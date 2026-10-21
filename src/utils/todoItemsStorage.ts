@@ -108,9 +108,9 @@ export const saveTodoItem = async (
   const migrated = items[0] ?? item;
 
   try {
-    await putTaskInDB(migrated, skipSyncEvent);
-    if (!skipSyncEvent) debouncedSyncTasksToDrive();
-    return { item: migrated, changed, persisted: true };
+    const persisted = await putTaskInDB(migrated, skipSyncEvent);
+    if (persisted && !skipSyncEvent) debouncedSyncTasksToDrive();
+    return { item: migrated, changed, persisted };
   } catch (e) {
     console.error('Failed to save task:', e);
     return { item: migrated, changed, persisted: false };

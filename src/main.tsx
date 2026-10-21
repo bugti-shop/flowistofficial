@@ -11,6 +11,10 @@ import { initAppZoom } from "@/utils/appZoom";
 // Restore the user's saved accessibility zoom before the tree renders so
 // there's no visible resize flash on boot.
 initAppZoom();
+// Apply before React/fallback paints. The launcher host is not an app page.
+if (window.location.pathname === '/quick-add') {
+  document.body.classList.add('quick-add-overlay');
+}
 
 // Add platform class to body for platform-specific CSS
 if (Capacitor.isNativePlatform()) {
@@ -174,7 +178,8 @@ if (!hasCacheBeenCleared && !Capacitor.isNativePlatform() && window.location.pat
 }
 
 // No spinner, but keep the root painted so mobile/web never looks like a crashed white page.
-const EmptyFallback = () => <div className="min-h-screen bg-background" aria-hidden="true" />;
+const EmptyFallback = () => window.location.pathname === '/quick-add'
+  ? null : <div className="min-h-screen bg-background" aria-hidden="true" />;
 
 // Catch uncaught synchronous errors that escape React's error boundary
 window.addEventListener('error', (event) => {

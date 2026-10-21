@@ -460,22 +460,24 @@ export const updateTaskInDB = async (taskId: string, updates: Partial<TodoItem>)
       
       transaction.oncomplete = () => {
         if (updatedForSync) {
-          scheduleTaskCloudPush([updatedForSync]);
+          accountPut('task', updatedForSync.id, updatedForSync);
         }
         // Was 1800ms for completions — too slow for Virtual Journey / progress
         // to feel live. Journey advancement is idempotent per task id, so a
         // short debounce is safe even for rapid bulk-completes.
-        dispatchTasksUpdated(200);
-        resolve(true);
+        dispatchTasksUpdated();
+        resolve(!!updatedForSync);
       };
       transaction.onerror = () => {
-        dispatchTasksUpdated(200);
-        resolve(true);
+        clearTasksCache();
+        resolve(false);
       };
+      transaction.onabort = () => { clearTasksCache(); resolve(false); };
     });
   } catch (e) {
     console.warn('Update task failed, cache is still updated:', e);
-    return true; // Graceful degradation
+    clearTasksCache();
+    return false;
   }
 };
 
@@ -545,25 +547,28 @@ export const putTaskInDB = async (task: TodoItem, skipSyncEvent = false): Promis
     cacheVersion++;
   }
 
-  if (!skipSyncEvent) scheduleTaskCloudPush([hydrated]);
-
   try {
     const db = await openDB();
     return new Promise((resolve) => {
       const transaction = db.transaction(STORE_NAME, 'readwrite');
       transaction.objectStore(STORE_NAME).put(hydrated);
       transaction.oncomplete = () => {
-        if (!skipSyncEvent) dispatchTasksUpdated(250);
+        if (!skipSyncEvent) {
+          accountPut('task', hydrated.id, hydrated);
+          dispatchTasksUpdated();
+        }
         resolve(true);
       };
       transaction.onerror = () => {
-        if (!skipSyncEvent) dispatchTasksUpdated(250);
-        resolve(true);
+        clearTasksCache();
+        resolve(false);
       };
+      transaction.onabort = () => { clearTasksCache(); resolve(false); };
     });
   } catch (e) {
     console.warn('Put task failed, cache is still updated:', e);
-    return true;
+    clearTasksCache();
+    return false;
   }
 };
 
@@ -797,8 +802,6 @@ export const deleteTaskFromDB = async (taskId: string): Promise<boolean> => {
     }
   }
   
-  accountDelete('task', taskId);
-
   try {
     const db = await openDB();
 
@@ -808,7 +811,8 @@ export const deleteTaskFromDB = async (taskId: string): Promise<boolean> => {
       store.delete(taskId);
       
       transaction.oncomplete = () => {
-        dispatchTasksUpdated(250);
+        accountDelete('task', taskId);
+        dispatchTasksUpdated();
         // Track deletion for cross-device sync and upload immediately
         import('@/utils/deletionTracker').then(({ trackDeletion, loadDeletions }) => {
           trackDeletion(taskId, 'tasks');
@@ -819,13 +823,15 @@ export const deleteTaskFromDB = async (taskId: string): Promise<boolean> => {
         resolve(true);
       };
       transaction.onerror = () => {
-        dispatchTasksUpdated(250);
-        resolve(true);
+        clearTasksCache();
+        resolve(false);
       };
+      transaction.onabort = () => { clearTasksCache(); resolve(false); };
     });
   } catch (e) {
     console.warn('Delete task failed, cache is still updated:', e);
-    return true; // Graceful degradation
+    clearTasksCache();
+    return false;
   }
 };
 

@@ -82,7 +82,7 @@ interface TaskSection {
 interface TaskInputSheetProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddTask: (task: Omit<TodoItem, 'id' | 'completed'>) => void;
+  onAddTask: (task: Omit<TodoItem, 'id' | 'completed'>) => void | Promise<void>;
   folders: Folder[];
   selectedFolderId?: string | null;
   onCreateFolder: (name: string, color: string) => void;
@@ -116,6 +116,8 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   // any external re-render side-effect. Genuine user closes (backdrop tap,
   // swipe-down, hardware back, X button) still work outside this window.
   const justAddedAtRef = useRef(0);
+  const sendingRef = useRef(false);
+  const [isSending, setIsSending] = useState(false);
   const onClose = useCallback(() => {
     if (Date.now() - justAddedAtRef.current < 600) return;
     rawOnClose();
@@ -455,14 +457,14 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     setFolderId(selectedFolderId ?? undefined);
   }, [isOpen, selectedFolderId]);
 
-  const handleSend = (e?: React.MouseEvent) => {
+  const handleSend = async (e?: React.MouseEvent) => {
     // Prevent event from bubbling up and closing the sheet
     if (e) {
       e.stopPropagation();
       e.preventDefault();
     }
     
-    if (!taskText.trim() && !voiceRecording) return;
+    if (sendingRef.current || (!taskText.trim() && !voiceRecording)) return;
 
     // Use natural language parsing to extract date/time/priority/repeat/location/tags/folder from text
     const parsed = taskText.trim() ? parseNaturalLanguageTask(taskText) : null;
@@ -538,7 +540,18 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     // onClose() triggered by focus/keyboard/re-render is ignored and the
     // sheet stays open for the user's next task.
     justAddedAtRef.current = Date.now();
-    onAddTask(mainTask);
+    sendingRef.current = true;
+    setIsSending(true);
+    try {
+      await onAddTask(mainTask);
+    } catch {
+      sendingRef.current = false;
+      setIsSending(false);
+      pendingSubtasksRef.current = subtasks;
+      return; // Preserve input so a failed local write can be retried.
+    }
+    sendingRef.current = false;
+    setIsSending(false);
 
     
     // Reset fields using setTimeout for native batching (prevents jerk/flicker)
@@ -1022,6 +1035,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                 onMouseDown={(e) => e.preventDefault()}
                 onTouchStart={(e) => e.preventDefault()}
                 onClick={(e) => handleSend(e)}
+                disabled={isSending}
                 size="icon"
                 aria-label={t('common.send', 'Send')}
                 className="w-10 h-10 rounded-lg bg-primary hover:opacity-90 flex items-center justify-center transition-all flex-shrink-0"
