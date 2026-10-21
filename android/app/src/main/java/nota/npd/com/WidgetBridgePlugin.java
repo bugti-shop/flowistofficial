@@ -37,7 +37,13 @@ public class WidgetBridgePlugin extends Plugin {
     public void consumeCompletions(PluginCall call) {
         List<String> ids = FlowistWidgetTaskStore.consumeCompleted(getContext());
         JSObject ret = new JSObject();
-        ret.put("ids", new JSArray(ids.toArray(new String[0])));
+        // Build the array with put(String), which does not throw, instead of
+        // the JSArray(Collection) constructor that declares JSONException.
+        JSArray idArray = new JSArray();
+        for (String id : ids) {
+            idArray.put(id);
+        }
+        ret.put("ids", idArray);
         call.resolve(ret);
     }
 }
