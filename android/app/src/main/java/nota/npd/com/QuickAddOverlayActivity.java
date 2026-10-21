@@ -3,8 +3,14 @@ package nota.npd.com;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.CapConfig;
+import org.json.JSONObject;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
 
 /**
  * Translucent overlay activity launched by the Quick-Add home-screen widget.
@@ -23,45 +29,61 @@ public class QuickAddOverlayActivity extends BridgeActivity {
         // Register the tiny native close-bridge BEFORE super.onCreate so the
         // web layer can call QuickAddOverlay.close() the instant it mounts.
         registerPlugin(QuickAddOverlayPlugin.class);
+        registerPlugin(WidgetBridgePlugin.class);
+        registerPlugin(FlowistAlarmPlugin.class);
         super.onCreate(savedInstanceState);
+    }
 
-        // Force the whole window chain to TRANSPARENT. Any single opaque
-        // layer here produces the white flash users report during hydration.
-        try {
-            getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            getWindow().getDecorView().setBackgroundColor(Color.TRANSPARENT);
-        } catch (Throwable ignored) {}
-
-        // BridgeActivity's default load points the WebView at "/" which briefly
-        // renders the full app (AppContent) before React Router can redirect —
-        // producing the "opens full app instead of overlay" flash users see.
-        // Stop the in-flight default load and immediately swap in "/quick-add"
-        // so App.tsx's `isQuickAddBoot` branch renders QuickAddShell from the
-        // very first paint. `post()` guarantees this runs on the WebView's
-        // handler thread after the bridge finishes its own setup.
-        try {
-            final android.webkit.WebView wv = getBridge().getWebView();
-
-            // Transparent WebView + parent container so no white paint bleeds
-            // through before the React sheet mounts.
-            wv.setBackgroundColor(Color.TRANSPARENT);
-            try {
-                android.view.ViewParent p = wv.getParent();
-                if (p instanceof android.view.View) {
-                    ((android.view.View) p).setBackgroundColor(Color.TRANSPARENT);
-                }
-            } catch (Throwable ignored) {}
-
-            String base = getBridge().getLocalUrl();
-            if (base == null || base.isEmpty()) base = "https://localhost";
-            final String target = base + "/quick-add";
-            wv.stopLoading();
-            wv.post(new Runnable() {
-                @Override public void run() { wv.loadUrl(target); }
-            });
-        } catch (Throwable ignored) {
-            // If anything goes wrong we fall back to the default page — the
-            // React RootRedirect will still show something, never a crash.
+    @Override
+    protected void load() {
+        // BridgeActivity replaces the activity theme before calling load().
+        // Restore the translucent theme and configure the FIRST navigation,
+        // rather than loading '/' then redirecting an already painted app.
+        setTheme(R.style.AppTheme_QuickAddOverlay);
+        getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        getWindow().getDecorView().setBackgroundColor(Color.TRANSPARENT);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                | WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        WebView webView = findViewById(com.getcapacitor.android.R.id.webview);
+        if (webView != null) {
+            webView.setBackgroundColor(Color.TRANSPARENT);
+            if (webView.getParent() instanceof android.view.View) {
+                ((android.view.View) webView.getParent()).setBackgroundColor(Color.TRANSPARENT);
+            }
         }
+        try {
+            // Preserve hostname, scheme and plugin options: both WebViews MUST
+            // use the same origin/IndexedDB, including when the phone is offline.
+            JSONObject json;
+            try (InputStream in = getAssets().open("capacitor.config.json")) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                json = new JSONObject(out.toString("UTF-8"));
+            }
+            JSONObject server = json.optJSONObject("server");
+            if (server == null) server = new JSONObject();
+            server.remove("url"); // Bundled assets: launcher sheets work offline.
+            server.put("appStartPath", "/quick-add");
+            json.put("server", server);
+            JSONObject android = json.optJSONObject("android");
+            if (android == null) android = new JSONObject();
+            android.put("backgroundColor", "#00000000");
+            json.put("android", android);
+            JSONObject plugins = json.optJSONObject("plugins");
+            if (plugins == null) plugins = new JSONObject();
+            JSONObject splash = new JSONObject();
+            splash.put("launchShowDuration", 0);
+            splash.put("launchAutoHide", true);
+            splash.put("backgroundColor", "#00000000");
+            plugins.put("SplashScreen", splash);
+            json.put("plugins", plugins);
+            config = new CapConfig(getAssets(), json);
+        } catch (Exception e) {
+            config = new CapConfig.Builder(this).setStartPath("/quick-add")
+                    .setBackgroundColor("#00000000").create();
+        }
+        super.load();
     }
 }

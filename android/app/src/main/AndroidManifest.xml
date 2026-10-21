@@ -158,17 +158,8 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="nota.npd.com.action.QUICK_ADD" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="flowist" android:host="quick-add" />
-            </intent-filter>
-        </activity>
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
 
 
 
