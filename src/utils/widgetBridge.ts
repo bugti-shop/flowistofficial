@@ -12,7 +12,7 @@
  * Runs in both WebViews (MainActivity and the Quick-Add overlay), so adding a
  * task from the launcher overlay refreshes the widget instantly.
  */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core';
 
 interface WidgetTaskPayload {
   id: string;
@@ -23,6 +23,9 @@ interface WidgetTaskPayload {
 interface FlowistWidgetBridgePlugin {
   updateTasks(options: { tasks: WidgetTaskPayload[] }): Promise<void>;
   consumeCompletions(): Promise<{ ids: string[] }>;
+  acknowledgeCompletions(options: { ids: string[] }): Promise<void>;
+  signalChange(): Promise<void>;
+  addListener(event: 'tasksChanged', callback: () => void): Promise<PluginListenerHandle>;
 }
 
 const bridge = registerPlugin<FlowistWidgetBridgePlugin>('FlowistWidgetBridge');
@@ -30,7 +33,7 @@ const bridge = registerPlugin<FlowistWidgetBridgePlugin>('FlowistWidgetBridge');
 const isAndroidNative = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
-const pushTasksToWidget = async (): Promise<void> => {
+export const pushTasksToWidget = async (): Promise<void> => {
   const [{ loadTodoItems }, { getPriorities }] = await Promise.all([
     import('@/utils/todoItemsStorage'),
     import('@/utils/priorityStorage'),
@@ -60,38 +63,46 @@ const consumeWidgetCompletions = async (): Promise<void> => {
   const { ids } = await bridge.consumeCompletions();
   if (!ids || ids.length === 0) return;
   const { updateTodoItem } = await import('@/utils/todoItemsStorage');
+  const acknowledged: string[] = [];
   for (const id of ids) {
-    await updateTodoItem(id, { completed: true });
+    if (await updateTodoItem(id, { completed: true, completedAt: new Date() })) acknowledged.push(id);
   }
+  if (acknowledged.length) await bridge.acknowledgeCompletions({ ids: acknowledged });
+};
+
+export const signalWidgetTaskChange = async (): Promise<void> => {
+  if (!isAndroidNative()) return;
+  await pushTasksToWidget();
+  await bridge.signalChange();
 };
 
 let started = false;
+let work: Promise<void> = Promise.resolve();
+const serialize = (action: () => Promise<void>) => {
+  work = work.then(action).catch((error) => console.warn('[widget] refresh failed', error));
+  return work;
+};
 
 export const startWidgetBridge = (): void => {
   if (started || typeof window === 'undefined' || !isAndroidNative()) return;
   started = true;
-
-  const refresh = () => {
-    consumeWidgetCompletions()
-      .catch(() => {})
-      .then(() => pushTasksToWidget().catch(() => {}));
-  };
-
-  // Initial: apply anything completed from the widget, then mirror the list.
-  refresh();
-
-  // Every task save/add/delete dispatches 'tasksUpdated' — mirror it (debounced).
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  window.addEventListener('tasksUpdated', () => {
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(() => pushTasksToWidget().catch(() => {}), 400);
+  const refresh = () => serialize(async () => {
+    const { clearTasksCache } = await import('@/utils/taskStorage');
+    clearTasksCache();
+    await consumeWidgetCompletions();
+    window.dispatchEvent(new Event('tasksRestored'));
+    await pushTasksToWidget();
   });
-
-  // Coming back to the app: pick up completions made on the launcher.
+  // Native broadcasts reach every live WebView; no activity is launched.
+  bridge.addListener('tasksChanged', () => { void refresh(); }).catch(() => {});
+  void refresh();
+  window.addEventListener('tasksUpdated', () => { void serialize(pushTasksToWidget); });
+  window.addEventListener('prioritiesChanged', () => { void serialize(pushTasksToWidget); });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refresh();
+    if (document.visibilityState === 'visible') void refresh();
   });
-  window.addEventListener('focus', () => {
-    consumeWidgetCompletions().catch(() => {});
-  });
+  window.addEventListener('focus', () => { void refresh(); });
+  import('@capacitor/app').then(({ App }) =>
+    App.addListener('appStateChange', ({ isActive }) => { if (isActive) void refresh(); })
+  ).catch(() => {});
 };
