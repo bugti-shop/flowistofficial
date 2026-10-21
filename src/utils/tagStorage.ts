@@ -72,6 +72,13 @@ export const getAllTags = async (): Promise<AppTag[]> => {
   }
 };
 
+const pushTagsToAccount = () => {
+  void import('@/utils/accountStore').then(async (m) => {
+    if (!m.isAccountActive()) return;
+    m.accountPut('setting', '__tags', { value: await getAllTags() });
+  });
+};
+
 export const saveAllTags = async (tags: AppTag[]): Promise<void> => {
   try {
     const database = await openDB();
@@ -80,7 +87,7 @@ export const saveAllTags = async (tags: AppTag[]): Promise<void> => {
       const store = tx.objectStore(STORE_NAME);
       store.clear();
       tags.forEach(tag => store.put({ ...tag, createdAt: tag.createdAt instanceof Date ? tag.createdAt.toISOString() : tag.createdAt }));
-      tx.oncomplete = () => resolve();
+      tx.oncomplete = () => { pushTagsToAccount(); resolve(); };
       tx.onerror = () => reject(tx.error);
     });
   } catch (e) {
@@ -96,6 +103,7 @@ export const saveTag = async (tag: AppTag): Promise<void> => {
       const store = tx.objectStore(STORE_NAME);
       store.put({ ...tag, createdAt: tag.createdAt.toISOString() });
       tx.oncomplete = () => {
+        pushTagsToAccount();
         window.dispatchEvent(new Event('tagsUpdated'));
         resolve();
       };
@@ -114,6 +122,7 @@ export const deleteTag = async (tagId: string): Promise<void> => {
       const store = tx.objectStore(STORE_NAME);
       store.delete(tagId);
       tx.oncomplete = () => {
+        pushTagsToAccount();
         window.dispatchEvent(new Event('tagsUpdated'));
         resolve();
       };

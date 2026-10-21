@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_device_imports: {
+        Row: {
+          device_id: string
+          imported_at: string
+          user_id: string
+        }
+        Insert: {
+          device_id: string
+          imported_at?: string
+          user_id: string
+        }
+        Update: {
+          device_id?: string
+          imported_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      account_records: {
+        Row: {
+          client_id: string
+          content_hash: string | null
+          created_at: string
+          deleted_at: string | null
+          id: string
+          is_deleted: boolean
+          kind: string
+          payload: Json
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          client_id: string
+          content_hash?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          kind: string
+          payload?: Json
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          client_id?: string
+          content_hash?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          is_deleted?: boolean
+          kind?: string
+          payload?: Json
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
       business_leads: {
         Row: {
           audience: string
@@ -395,6 +455,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      habit_completions: {
+        Row: {
+          completed_on: string
+          data: Json
+          habit_client_id: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_on: string
+          data?: Json
+          habit_client_id: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_on?: string
+          data?: Json
+          habit_client_id?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       habit_logs: {
         Row: {
@@ -1771,6 +1858,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_mark_device_imported: {
+        Args: { p_device_id: string }
+        Returns: boolean
+      }
+      account_write: { Args: { p_items: Json }; Returns: Json }
       can_edit_project: {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean

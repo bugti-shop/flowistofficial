@@ -27,8 +27,13 @@ const writeLocal = (sections: HabitSection[]) => {
   window.dispatchEvent(new Event('habitSectionsUpdated'));
 };
 
+const pushSectionsToAccount = (sections: HabitSection[]) => {
+  void import('@/utils/accountStore').then((m) => m.accountPut('setting', '__habitSections', { value: sections }));
+};
+
 export const saveHabitSections = (sections: HabitSection[]) => {
   writeLocal(sections);
+  pushSectionsToAccount(sections);
 };
 
 /** Apply cloud snapshot — replaces local list and skips re-push. */
@@ -77,7 +82,7 @@ export const deleteHabitSection = (id: string) => {
   const sections = loadHabitSections()
     .filter((s) => s.id !== id)
     .map((s) => (s.parentSectionId === id ? { ...s, parentSectionId: undefined } : s));
-  writeLocal(sections);
+  saveHabitSections(sections);
 };
 
 export const reorderHabitSections = (ids: string[]) => {

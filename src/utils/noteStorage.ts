@@ -1,3 +1,4 @@
+import { accountDiffList, accountPut, accountDelete, noteSignature } from '@/utils/accountStore';
 import { Note } from '@/types/note';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { getTextPreviewFromHtml } from '@/utils/contentPreview';
@@ -57,6 +58,11 @@ const hydrateNote = (note: any): Note => ({
 const CONTENT_STUB_FLAG = '__contentStub';
 const CONTENT_PREVIEW_KEY = '__contentPreview';
 const CONTENT_LENGTH_KEY = '__contentLength';
+
+const stripNoteContent = (note: Note) => {
+  const { content: _content, ...meta } = note as Note & Record<string, unknown>;
+  return meta;
+};
 
 export const isNoteContentStub = (note: Note | null | undefined): boolean => {
   return Boolean(note && (note as any)[CONTENT_STUB_FLAG]);
@@ -427,13 +433,16 @@ export const saveNotesToDB = async (notes: Note[], skipSyncEvent = false): Promi
     }
   }
 
+  const previousNotes = notesCache && !notesCacheIsMetadata ? notesCache.slice() : null;
+
   // Update in-memory cache immediately
   notesCache = notes;
   notesCacheIsMetadata = false;
   notesCacheVersion++;
 
-  // Mirror to Lovable Cloud (offline-queued)
+  // Write changed notes to the signed-in account
   if (!skipSyncEvent) {
+    accountDiffList('note', previousNotes, notes, noteSignature);
   }
 
 
@@ -483,6 +492,7 @@ export const saveNoteToDBSingle = async (note: Note, skipCloudSync = false): Pro
     }
 
     if (!skipCloudSync) {
+      accountPut('note', noteToPersist.id, stripNoteContent(noteToPersist), { merge: true });
     }
 
     try {
@@ -514,8 +524,9 @@ export const saveNoteToDBSingle = async (note: Note, skipCloudSync = false): Pro
     notesCacheVersion++;
   }
 
-  // Mirror to Lovable Cloud
+  // Write to the signed-in account
   if (!skipCloudSync) {
+    accountPut('note', noteToPersist.id, noteToPersist);
   }
 
   try {
@@ -616,6 +627,10 @@ export const bulkPutNotesInDB = async (
   if (dispatchUpdate) window.dispatchEvent(new Event(skipCloudSync ? 'notesRestored' : 'notesUpdated'));
 
   if (!skipCloudSync) {
+    for (const n of hydrated) {
+      if (isNoteContentStub(n)) accountPut('note', n.id, stripNoteContent(n), { merge: true });
+      else accountPut('note', n.id, n);
+    }
   }
 };
 
@@ -626,8 +641,9 @@ export const deleteNoteFromDB = async (noteId: string, skipCloudSync = false): P
     notesCacheVersion++;
   }
 
-  // Mirror delete to Lovable Cloud
+  // Delete from the signed-in account
   if (!skipCloudSync) {
+    accountDelete('note', noteId);
   }
 
   try {
@@ -681,7 +697,7 @@ export const bulkDeleteNotesFromDB = async (
         uploadCategory('flowist_deletions.json', loadDeletions()).catch(() => {});
       }).catch(() => {});
     } catch {}
-    // Mirror deletes to Lovable Cloud in batches via storeBridge.
+    noteIds.forEach((id) => accountDelete('note', id));
   }
 
   // 3. Chunked IndexedDB deletes (yield between chunks).

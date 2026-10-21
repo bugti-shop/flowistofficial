@@ -1,3 +1,4 @@
+import { accountPut, accountDelete } from '@/utils/accountStore';
 import { Habit, normalizeHabit } from '@/types/habit';
 import { format, subDays, parseISO, isAfter, isBefore, startOfDay } from 'date-fns';
 
@@ -38,7 +39,7 @@ export const loadHabits = async (): Promise<Habit[]> => {
 };
 
 export const saveHabit = async (habit: Habit): Promise<void> => {
-  // Mirror to Lovable Cloud
+  accountPut('habit', habit.id, habit);
 
   const database = await openDB();
   return new Promise((resolve, reject) => {
@@ -53,7 +54,7 @@ export const saveHabit = async (habit: Habit): Promise<void> => {
 };
 
 export const saveHabitsBatch = async (habits: Habit[]): Promise<void> => {
-  // Mirror to Lovable Cloud
+  habits.forEach((h) => accountPut('habit', h.id, h));
 
   const database = await openDB();
   return new Promise((resolve, reject) => {
@@ -73,7 +74,7 @@ export const saveHabitsBatch = async (habits: Habit[]): Promise<void> => {
 };
 
 export const deleteHabit = async (id: string): Promise<void> => {
-  // Mirror delete to Lovable Cloud
+  accountDelete('habit', id);
 
   const database = await openDB();
   return new Promise((resolve, reject) => {
