@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 
 vi.mock('@/utils/accountStore', () => ({
@@ -16,7 +16,9 @@ describe('launcher offline task persistence', () => {
     await clearAllTasksFromDB();
     clearTasksCache();
     vi.clearAllMocks();
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
   });
+  afterEach(() => vi.restoreAllMocks());
   it('adds a task offline and reads it from durable storage after clearing the cache', async () => {
     const result = await saveTodoItem({ id: 'launcher-add', text: 'Buy milk', completed: false });
     expect(result.persisted).toBe(true);
@@ -44,5 +46,10 @@ describe('launcher offline task persistence', () => {
   });
   it('reports false when updating a task that is not in durable storage', async () => {
     expect(await updateTaskInDB('missing', { completed: true })).toBe(false);
+  });
+  it('does not report a saved task if its local transaction fails', async () => {
+    vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementation(() => { throw new Error('disk unavailable'); });
+    expect((await saveTodoItem({ id: 'failed', text: 'Retry me', completed: false })).persisted).toBe(false);
+    expect(accountPut).not.toHaveBeenCalled();
   });
 });

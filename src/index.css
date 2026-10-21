@@ -568,6 +568,10 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
     border: 1px solid hsl(var(--border));
     border-radius: 8px 8px 0 0;
   }
+  /* Dim the actual launcher rather than painting an opaque page behind it. */
+  body.quick-add-overlay > #root {
+    min-height: 100%;
+  }
 
 
   html,
