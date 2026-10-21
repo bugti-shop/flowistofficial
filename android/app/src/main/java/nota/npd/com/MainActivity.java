@@ -39,6 +39,45 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         // cold-start taps are available to JS on the first read.
         super.onCreate(savedInstanceState);
         storeWidgetPath(getIntent());
+        warmQuickAddOverlay();
+    }
+
+    /**
+     * Pre-warm the Chromium engine + quick-add JS bundle a few seconds after
+     * the main app opens, in a hidden WebView that shares this process. The
+     * widget's overlay activity runs in the SAME process, so the first + tap
+     * afterwards skips engine init and re-parses far less — the sheet opens
+     * near-instantly instead of hanging.
+     */
+    private android.webkit.WebView quickAddWarmWebView;
+
+    private void warmQuickAddOverlay() {
+        if (quickAddWarmWebView != null) return;
+        android.webkit.WebView main = getBridge() == null ? null : getBridge().getWebView();
+        if (main == null) return;
+        main.postDelayed(() -> {
+            if (isFinishing() || isDestroyed() || quickAddWarmWebView != null) return;
+            try {
+                android.webkit.WebView warm = new android.webkit.WebView(getApplicationContext());
+                warm.getSettings().setJavaScriptEnabled(true);
+                warm.getSettings().setDomStorageEnabled(true);
+                // Same bundled origin the overlay uses (server.url removed),
+                // so disk cache + engine state carry over.
+                warm.loadUrl("http://localhost/quick-add");
+                quickAddWarmWebView = warm;
+            } catch (Throwable ignored) {
+                quickAddWarmWebView = null;
+            }
+        }, 4000);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (quickAddWarmWebView != null) {
+            try { quickAddWarmWebView.destroy(); } catch (Throwable ignored) {}
+            quickAddWarmWebView = null;
+        }
+        super.onDestroy();
     }
 
     @Override
