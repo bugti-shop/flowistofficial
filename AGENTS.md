@@ -7,7 +7,7 @@
 - Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
 - HabitWeekGrid owns cards/date cells; HabitCalendarStrip owns week selection; habitPresentation separates display-only goals without mutating titles or rules; habitWeek owns saves to prevent stale quotas.
 - Inbox and task Calendar use TASK_FLAT_STYLE for strip geometry and explicit stack boundaries to prevent geometry drift.
-- Mark stack boundaries on row wrappers, not descendant position selectors, for shared draggable/virtualized corners.
+- Mark stack boundaries on row wrappers, not descendant position selectors.
 - Save task titles from the shared natural-language parser and use its metadata for inline scheduling; rotate composer examples through a shared non-repeating selector on open and send.
 
 - Reuse the shared floating add control on Notes/Tasks/Notebooks/Habits and the header-action portal where used so web and native WebViews keep identical layouts and safe-area spacing; composer motion belongs to those shared styles so both task views transition alike.
@@ -20,7 +20,7 @@
 - Share Notes date grouping, typography, ink and strip geometry across dashboards/notebooks.
 
 - Android launcher layers: opaque white, logo inside the adaptive mask.
-- Notes/To-Do tabs navigate on pointer-down (keyboard via click), guarded by pending path for equal instant response.
+- Notes/To-Do tabs navigate on pointer-down (keyboard via click), guarded by pending path.
 - Source native subscription totals from the matching store product or offering and disable purchase until a localized price arrives; never substitute a USD estimate in the iOS paywall.
 - Use Capacitor SystemBars' measured Android bottom inset with the WebView safe-area inset for `--safe-bottom`; navigation modes and WebView versions need device-reported spacing, not fixed heights.
 - Use native Android AlarmClock intents and a device-local reboot-restorable registry alongside existing local notifications; JS timers cannot wake a killed app or locked device.
@@ -31,10 +31,11 @@
 - Reader preserves floating coordinates and sanitized images without controls.
 - Shared free-feature policy exempts task Focus.
 - Alarm intents/events carry the scheduled occurrence so the ring screen shows the chosen time, not the current clock.
-- Run Android alarm audio and vibration independently; denied full-screen access falls back to a notification, not a background launch.
+- Run Android alarm audio and vibration independently; denied full-screen access falls back to a notification.
 - Android notification icons: white-backed large, monochrome small (small can't show color).
 - iOS task reminders: AlarmKit (iOS 26+) rings on lock screen; iOS 15-25 falls back to a time-sensitive bundled-sound notification with Stop/Complete actions in FlowistAlarmKitPlugin. Apple forbids custom lock-screen UI.
 - Use Android JDK 21; sign AABs via Codemagic's `flowist_keystore`, derive versions from `CM_BUILD_NUMBER`, and never commit secrets.
 - Android alarms: setAlarmClock → FlowistAlarmReceiver → ringing service full-screen notification; direct Activity PendingIntents fail on Android 14+.
 
-- Signed-in data: accountStore writes changes via version-checked account_write; account rows beat device cache; devices never exchange data. Widgets stay removed.
+- Signed-in data: accountStore writes via version-checked account_write; account rows beat device cache; devices never exchange data.
+- Tasks widget: native RemoteViews list fed by WidgetBridgePlugin; ring taps queue completions consumed on resume; + opens QuickAddOverlayActivity, no deep link.
