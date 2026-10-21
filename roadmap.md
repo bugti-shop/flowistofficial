@@ -1,0 +1,174 @@
+# Roadmap
+
+- [x] Use supplied bundled nib PNG, separate dark Notes surfaces, replace Notes folder flyout with an in-place chooser, and move To-Do Folders beneath Switch Folder. Browser verified loaded/inverted nib, populated dark cards/borders, single-folder filtering, and task folder creation/deletion persisting after reload; 16 regression tests pass and build OK. Physical native testing needs rebuilt apps/devices.
+
+- [x] Bundle original back/undo/share/edit PNG artwork across Notes reader/editor, Sketch back and Task Detail; saved-note/task browser checks confirm local 512px images, dark inversion and offline visibility; eleven Notes regression tests pass. Physical Android/iOS verification still needs sync/rebuild and devices.
+- [x] Restore bundled Notes/Task Detail vector glyphs without native hosting/mask dependencies; saved-note reading/editing and Inbox-created Task Detail verified in browser, with offline Notes glyph visibility.
+- [x] Correct native system-indicator contrast through shared SystemBars ownership, visible defaults and resume restoration; preserve immersive Focus and exit cleanup. Eleven regression tests pass and preview build OK.
+- [ ] Verify restored glyphs and time/battery/signal contrast on physical Android/iOS after sync/rebuild; devices unavailable here.
+
+- [x] Compact Matrix into one screen with smaller fonts, internal scroll and shared quadrant chooser; 360×619 shows seven short rows, all quadrants fit, selected Delegate task/completion persist after reload.
+- [x] Make default Low Priority blue throughout task controls and task Focus free; 38 focused tests pass. Removed timer gate and Pro crown.
+- [x] Restore reader inline/local and detached images; saved local image loads before editing, verified in browser without runtime errors.
+- [x] Verify task Focus start end-to-end using an Inbox-created task; start, quiet screen, tap reveal, pause, resume and stop work.
+
+- [x] Implement selected pastel 2×2 Matrix with gray Eliminate, full task titles and working rings/add controls. Phone/desktop checked; real task creation and completion persist after reload, quadrant navigation works, 34 task tests pass and build OK.
+
+- [x] Raise the Free Plan habit limit to four everywhere; comparison uses the shared allowance. Browser verified fourth creation/save/reload and fifth blocked; allowance test passes.
+- [x] Reuse Notes dashboard masonry cards and rich previews in Notes Calendar. Browser verified two columns, persisted checklist/bullets, full contained image, and opening the note reader; 14 focused tests passed and build OK.
+
+- [x] Compact Habits header, calendar and cards; lift rings within cards. Four 90px cards fit above navigation at 360×619; calendar switching, persisted check-ins and editing verified, 13 tests passed and build OK.
+
+- [x] Redesign Habits to supplied white header/calendar/elevated emoji cards; split displayed goal text from bold titles; replace Habits navigation icon. Thirteen tests passed; phone/desktop checked, calendar week switching works, check-ins persist, full original title remains editable. Native emoji appearance requires device testing; local sandbox has no emoji font.
+
+- [x] Increase Habits title/weekday fonts to 18px/14px, tighten weekday/ring tracks to 252px maximum, remove column highlight, and restore chosen emojis before titles. Phone/desktop screenshots verified no overflow; ten focused tests pass and build OK. Existing add/edit icon chooser retained; sandbox lacks some emoji glyphs.
+
+- [x] Show Notes preview images fully without cropping; tighten Habits ring spacing while preserving title-above-rings layout and extend selected-day highlight behind titles. Phone/desktop browser checks passed, square logo fully visible, check-in persisted after reload; 11 focused tests pass and build OK.
+
+- [x] Habits: all unchecked rings keep red borders/light-red fill, today highlight unchanged; title emojis removed without deleting saved choices, 16px full-width titles above seven weekday cells fit five words at 360px; 28px rings reduced 5% to 26.6px. Browser verified no overflow and check-in persistence after reload; ten habit tests pass, build OK.
+
+- [x] Make Notes dashboard default to reference masonry cards with three-line text, checklist/bullet previews and attached images. Fourteen focused tests pass; saved local notes verified after reload at 360px and 1280px, checklist completion and bullets preserved, image loads, no overflow/runtime errors, reading mode retains full text. Build OK.
+
+- [x] Implement reference Habits weekly grid, Today high-priority rings, chosen emojis, compact plus and working 1–7 days/week choice. Ten focused tests pass; browser verified creation, 3-day quota edit/read-back, persisted day check-in, plus opening Gallery and no phone/desktop overflow. Cloud sync unavailable because preview has no auth users; chosen emoji is stored/rendered but sandbox lacks its emoji font. Build OK.
+
+- [x] Lower the Notes list by 3% of screen height (3vh top padding on the list container). Live seeded Notes verified a 18.6px header-to-card gap on a 619px viewport (exactly 3vh), cards unclipped, headings unchanged. Build OK.
+
+- [x] Drop the Notes "Today" heading (timestamps already say today), keep Yesterday/day/month headings, and lift the note cards tighter under the folder row. Shared renderer change so all Notes views agree; 9 focused tests pass; seeded live Notes verified headings `Yesterday, September` with no Today and a 0px header-to-card gap. Build OK.
+
+
+- [x] Remove Notes home search/branding and white header band; put plain, uncolored folder names at the top and raise the notes. Live header verified with options intact, no search, and no runtime errors; eight preview/grouping tests pass. Populated-note and physical-device visual checks remain unavailable.
+
+
+- [x] Lock Sketch scrolling horizontally while preserving pinch navigation; replace inter-page gaps with a faint black horizontal separator. 18 tests pass; isolated live Sketch verified diagonal drag/inertia keep horizontal position, pinch changes viewport, and separator renders without a gap. Build OK; physical Android check remains outstanding.
+
+- [x] Remove Sketch's default top gap, constrain ordinary scrolling to paper boundaries, and speed up vertical navigation; preserve pinch zoom. 22 focused tests pass; isolated live Sketch screen verified default coverage, clamped diagonal drag and fast wheel extension to five pages. Build OK; physical Android and signed-in note attachment checks remain outstanding.
+
+- [x] Add Draw / Hand switching for finger and pen, with two-finger pan/pinch in both modes. Browser verified real touch and pen input, ink-free Hand navigation, pinch without stray draft ink, and saved sketch reopening; 18 tests pass and build OK. Signed-in attachment verification remains blocked by no auth users; physical Android testing remains outstanding.
+
+- [x] Stack Sketch pages vertically, inherit paper and size, append on downward scrolling, distinguish finger scrolling from pen drawing, and remove the bottom page slider. Browser verified grid inheritance, real finger scrolling without ink, page-local drawing and saved-page reopening; 24 focused tests pass. Signed-in attachment testing remains blocked by no auth users.
+
+- [x] Match Task Detail back/share/options artwork and capsules to Notes; remove only the header comment shortcut.
+
+- [x] Sketch multi-page notebook: A4/Letter/Square pages, Blank/Lined/Dot/Cornell/Weekly paper, live thumbnails, add/duplicate/delete/reorder; old drawings stay infinite.
+- [x] Keep Sketch draft transparent on Android and wrap scheduled redraws so frame timestamps cannot become canvas targets.
+
+- [x] Enlarge the Notes editor export (share) glyph to 22px while back and undo stay 19px, after a four-size render comparison picked 22px as the best visual match.
+
+- [x] Use the same new back glyph on the Sketch overlay header so both note screens share one navigation icon. Served editor module renders the masked glyph in both headers; type-check clean, 382 tests pass, build OK.
+- [x] Even out the stroke weight of the back, undo and share glyphs so all three read at one thickness. Re-cut artwork measures 42.4/40.0/41.0px on a 512 canvas (was 45/40/32 before sizing); light and dark render checks confirm uniform weight, no lost detail.
+
+
+- [x] Replace the Notes editor header back, undo and share icons with the supplied chevron, undo-arrow and share-tray artwork, masked to the header ink color. Both headers rendered in light and dark, type-check clean, preview serves the new markup and all three icon files load.
+
+- [x] Swap the Regular Note reading nib and edit glyphs for the supplied pen-tool and compose artwork, masked to the reader ink color so light and dark both tint correctly. Both glyphs rendered and checked in light and dark; the running preview serves the new markup and both icon files load.
+
+- [x] Attach Sketch to its originating Regular Note, remove details form, save/back returns to that note, and shrink reading controls by 5%. 27 focused tests pass; preview build OK.
+- [ ] Verify attached Sketch save/reopen in a signed-in preview; blocked because the project has no auth users.
+
+- [x] Remove retired note creation choices and automatic sketch recognition; open Regular Notes directly in reading mode, enable double-tap editing, route nib to a separate Sketch and reduce bottom icons by 3%. Saved legacy notes remain intact; templates create supported types. 22 focused tests pass; changed-file syntax checks pass. Public preview has no runtime errors; authenticated editor visual checks remain unavailable.
+
+- [x] Match only Notes card typography, compact strip sizing, spacing and ink to the supplied Inter reference; navigation and surrounding controls unchanged. Verified a real locally created note after save/reload on desktop and phone; Inter 14px/600 title, dark preview/time ink and 50px strip height. Eight existing preview/grouping tests pass; build OK.
+
+- [x] Add 240 paired daily-life/work note placeholders and rotate each opening without immediate repeats; bodies stay within two sentences. Ten focused tests pass; browser verified changed pairs, empty values, and saved user content read-back. Existing note layouts unchanged.
+
+- [x] Match Calendar task card size, spacing, rings, width, and stack corners to Inbox through shared styles; date controls and task actions unchanged. 44 focused tests pass; build OK. Signed-in visual verification remains blocked by no auth users in preview.
+
+- [x] Widen task cards, straighten every edge except first top corners, shorten Inbox header, default to Flat; replace examples and rotate on open/send; save scheduling tokens as metadata rather than titles. All 42 focused tests pass.
+- [x] Make the rotating example an "e.g." hint in larger medium-weight visible text, give a too-long example its own second composer line, push task cards down 3%, and remove the scan and AI buttons from the input sheet. 28 focused tests pass; build OK.
+- [ ] Visually verify Inbox and composer submission with a signed-in account; preview has no auth users and currently shows the public landing page.
+
+- [x] Restore Notes body previews; restyle task titles/rings/cards and Inbox header; remove dashboard search; stop automatically creating task sections. Verified saved task reload, 16px title, tinted blue Low ring, #f6f3ee background, empty section list and complete Notes preview; 16 focused tests pass.
+
+- [x] Remove Inbox/Mustafa folder chips and the header folder icon, paint the strip between task cards with the page background instead of white, and tighten the card gap. Verified on desktop (3 cards, 6px gap, gap pixel #f6f3ee, card white) and phone (2 cards, same gap and colours, header "Inbox" with no icon, no pills).
+
+- [x] Whiten Notes group outer borders, reduce all strips by 9%, show only complete short previews, fix Task Detail dark surfaces and unify startup/system theme.
+- [ ] Verify Task Detail and existing Notes visually with a signed-in account; requesting user's preview session unavailable.
+
+- [x] Match Notes and Calendar lower-page backgrounds in light/Obsidian, sync active notes and deletion across both, add Calendar row dividers, vary short previews without ellipses, and follow phone dark mode with Obsidian.
+
+- [x] Make Obsidian the free default dark palette and correct dark surfaces on task, notes, settings, habits, and matrix screens.
+- [x] Fix Notes bottom icon sizing and fit approximately one more six-letter word per line.
+- [x] Rotate native Focus fullscreen horizontally and stop ambient audio on Stop or exit.
+
+- [x] Restore separate left checklist/pen and right edit controls, enlarge their icons, and make legacy note titles and checklist text consistent in reading mode.
+
+- [x] Compact and lower Notes reading capsules, enlarge their icons and slightly enlarge checklist text; add backend-verified private Pro link redemption for signed-in users and guests without a login screen.
+
+- [x] Match reference checklist alignment, circle/text density and bottom icon size; fix completion toggles in reading and editing modes.
+
+- [x] Open every rich-text note in reading mode; add the reference bottom checklist/edit controls, editable checklist titles, red checked circles without strike-through, and restore the existing toolbar on edit.
+
+- [x] Brighten the glass capsules with a faint shadow; compact the Notes editor header, move undo beside share/options, remove redo and the metadata row, and raise title/body.
+
+- [x] Match the Notes editor header to the circular back/undo controls and borderless share/options capsule in the reference; make dashboard capsules smaller and remove their outlines.
+
+- [x] Match the screenshot's native sans-serif type in the Notes editor without rewriting saved notes; use black glass-capsule icons in light mode and white in dark mode.
+
+- [x] Put Notes and To-Do dashboard navigation and horizontal options dots in a matching right-aligned frosted glass capsule.
+
+- [x] Match Notes section headings to the Flowist header typeface and sentence case; enlarge only note preview text within fixed-height strips and remove note-type icons.
+
+- [x] Compact grouped Notes rows and headings, show a one-line content preview beside the date, tighten card typography, and preserve timestamps when a note is only opened.
+
+- [x] Restyle all Notes cards as quiet white, rounded date-grouped rows with date and optional tags; use the reference's geometric font in cards and note content without changing surrounding controls.
+
+- [x] Separate the To-Do Inbox chip from the search bar visibly and add the feature tutorial to Settings.
+
+- [x] Remove the Notes selection-format strip and dashboard theme/help icons; tighten header and Inbox spacing, shrink the add glyph, and animate task entry.
+
+- [x] Replace Notes, notebook, and task add bars with right-aligned red rounded-square buttons; relocate folder menus to the header, remove Folders labels, and tighten safe-area-aware top spacing.
+
+- [x] Audit notification and launcher references; replace cached legacy web notification images with versioned white-background logo and monochrome badge.
+- [x] Refresh Android notification resources and show the current white-background Flowist logo on reminder, focus, and alarm cards without changing launcher artwork.
+- [x] Add a securely signed Codemagic AAB workflow with automatic increasing Android version codes.
+- [x] Reduce the Android launcher mark further, move it to a fresh 2028 resource, and clean native builds to exclude stale icons.
+- [x] Shrink the Android launcher mark again and use a fresh opaque-white resource name to defeat stale green icon caching.
+- [x] Force Android push/reminder cards to refresh from the corrected white-background launcher icon and a fresh monochrome notification resource.
+- [x] Make the Android launcher logo smaller again while keeping its white background and mask-safe fit.
+- [x] Replace Android launcher green grid with white and use the original opaque logo at a smaller mask-safe fit.
+
+- [x] Replace iOS App Store and Android launcher icons with the supplied white-background Flowist logo; keep native icon backgrounds opaque.
+- [x] Enlarge the visible logo to a balanced fit inside the iOS and Android app icons without clipping it.
+- [x] Smooth Home and Progress tab switches by removing duplicate chart work and rendering Timeline rows incrementally without changing task actions.
+- [x] Make To-Do bottom navigation use Notes-style immediate pointer-down navigation, retaining keyboard activation and Profile origin.
+- [x] Keep Progress statistics warm and live across tab switches while deferring secondary work to prevent scroll stalls.
+- [x] Remove Progress's blocking loading screen and delay below-fold heavy cards until after the tab switch paints.
+- [x] Keep iPhone alarms at Apple's maximum permitted behavior: Time Sensitive lock-screen alerts plus a looping full-screen card after opening.
+- [x] Make To-Do Home → Progress → Profile navigation respond on one tap without blinking.
+- [x] Show the Flowist logo instead of Android's generic info icon for all local reminders, push notifications, focus alerts, and alarm notifications.
+- [x] Update iOS notification permission handling and add a Permissions screen for reminder/alarm status and device settings.
+- [x] Address App Store review 3.1.2(c): make the actual recurring billed total dominant throughout the iOS purchase flow, with trial terms secondary and no unverified prices.
+- [x] Complete Flowist red rebrand, logo replacement, and native splash refresh
+- [x] Apply the latest Flowist logo to Android, enlarge the splash logo, and update the crowned paywall artwork
+- [x] Make Timeline Board free and default, with a persistent light-red selected bottom tab
+- [x] Refine active bottom-navigation icon fills and make the selected pill glide without bounce
+- [x] Keep bottom navigation above Android gesture and three-button system controls using device-reported insets
+- [x] Add device-local Android exact alarms with lock-screen alarm, ringtone, vibration, snooze, and reboot restoration
+- [x] Add iOS Time Sensitive alarms with native scheduling, priority details, and Snooze/Dismiss actions that survive app termination
+- [x] Remove email/password sign-in (sheet deleted; Google + Apple buttons remain on profile/onboarding)
+- [x] CRON_SECRET saved by user via secure form
+- [x] Android full-screen alarm: light stacked-card UI, swipe-up to dismiss, 10-min snooze, Android 14+ full-screen permission check + settings prompt, notification fallback when denied
+- [ ] Verify alarms on real Android/iOS devices; Apple Critical Alerts entitlement must be approved before Silent/DND bypass can be signed and enabled
+- [ ] Verify full-screen alarm on a real Android device after `npx cap sync` (grant full-screen permission when prompted)
+- [x] Match the web Test Alarm screen to the light stacked-card Android alarm design
+- [x] Remove Wake-up Challenge from Settings and Android alarm while retaining Test Alarm
+- [x] Show the reminder title prominently and its exact scheduled date/time beneath it in the same light card on web and Android
+- [x] Keep existing notifications while showing Android full-screen alarms for task, note, habit, and countdown reminders; animate the swipe-up cue
+- [x] Use one Android alarm Activity for both locked and unlocked screens, launched by AlarmManager rather than relying on a background broadcast to open it
+- [x] Fix the first-open crash caused by subscription legal links rendering before the app's navigation is available
+- [x] Play real looping alarm audio with a sound-cycle progress bar on web and Android alarm cards; silence on Stop or swipe, including native Test Alarm
+- [x] Give task, note, habit, countdown, extra, and focus reminders an iPhone Time Sensitive alert with bundled sound and show the light alarm card with looping audio when the app is foregrounded or opened from the alert
+
+## Alarm UI ideas + web alarm testing (2026-09-29)
+- [x] Generate 10 alarm screen concept images (logo + task, light neutral theme)
+- [x] Web Test Alarm shows the in-app overlay; lock-screen testing requires a rebuilt Android app
+
+- [x] To-Do: start tasks higher, cut card gap to 2px, thicker rings, joined Todoist-style card stack (rounded only at top of first / bottom of last), #f1f4f9 background, oldest tasks on top, remove completion sound (vibration already off), random p1–p4 example tasks in add-task box.
+- [ ] Notes preview empty for long notes — user's message cut off; waiting for the full description.
+
+- [x] Preserve placed Notes images in reading mode; persisted photo matches editing at x90/y167 and 160×160.
+- [x] Simplify Focus controls; running hides controls until screen tap; verified reveal and auto-hide.
+- [x] Set To-do tabs to Home, Matrix, Progress, Calendar, Habits; move task settings into Notes settings. Six regression tests pass; task defaults sheet opens from Notes Settings.
+- [x] Apply Home, Progress, Matrix, Calendar, Habits to existing saved navigation too; verified old-layout migration in browser.
+- [x] Match horizontal Focus fullscreen on web, Android and iOS; browser verified running session and tap reveal; native bridge tests pass.
+- [ ] Verify horizontal Focus rotation and hidden system bars on physical Android/iOS after syncing and rebuilding; devices unavailable here.

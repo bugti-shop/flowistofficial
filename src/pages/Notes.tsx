@@ -1,0 +1,898 @@
+import { useState, useCallback, useEffect, useDeferredValue, useTransition, useMemo, startTransition } from 'react';
+import { BottomNavigation } from '@/components/BottomNavigation';
+import { Note } from '@/types/note';
+import { useSubscription } from '@/contexts/SubscriptionContext';
+import { NoteEditor } from '@/components/NoteEditor';
+import { Layers, Settings, Pin, Download, ListTodo, FileText, Archive, ArchiveRestore, Trash2, RotateCcw, Sun, Moon, Search, X, Crown, Tag, Sparkles, Loader2 } from 'lucide-react';
+import { AskNotesDialog } from '@/components/notes/AskNotesDialog';
+import { semanticSearchNotes, type SemanticSearchHit } from '@/utils/semanticSearch';
+import { NotesVirtualGrid } from '@/components/notes/NotesVirtualGrid';
+
+
+import { saveNoteToDBSingle, deleteNoteFromDB, bulkDeleteNotesFromDB, loadNoteFromDB, isNoteContentStub, makeMetadataNote } from '@/utils/noteStorage';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
+import { exportNoteToMarkdown } from '@/utils/markdownExport';
+import { sanitizeDisplayName } from '@/utils/duplicateName';
+import { getTextPreviewFromHtml } from '@/utils/contentPreview';
+import { getNoteCardPreview } from '@/utils/noteCardPreview';
+import { NotePreviewText } from '@/components/notes/NotePreviewText';
+import { toast } from 'sonner';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AppLogo } from '@/components/AppLogo';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useDarkMode } from '@/hooks/useDarkMode';
+import { prefetchRoute } from '@/utils/routePrefetch';
+
+import { useTranslation } from 'react-i18next';
+import { useNotes } from '@/contexts/NotesContext';
+import { logPerfEvent } from '@/utils/perfLogger';
+import { FeatureGuideButton } from '@/components/tours/FeatureGuideModal';
+import { EmptyStateHint } from '@/components/tours/EmptyStateHint';
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { TagManagementSheet } from '@/components/TagManagementSheet';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+
+const Notes = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { t } = useTranslation();
+  const { isDarkMode, toggleDarkMode, currentTheme } = useDarkMode();
+  
+  const { requireFeature, openPaywall, isPro, isNewFreeUser, softRequireCreate, softRequireMutate } = useSubscription();
+  
+  // Use global notes context - no more local loading!
+  const { notes, notesMeta, setNotes, isLoading, counts } = useNotes();
+  
+  const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<'active' | 'archived' | 'trash'>('active');
+  const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const [showTagManager, setShowTagManager] = useState(false);
+  const [filterTagIds, setFilterTagIds] = useState<string[]>([]);
+  const deferredFilterTagIds = useDeferredValue(filterTagIds);
+  const [allTags, setAllTags] = useState<import('@/utils/tagStorage').AppTag[]>([]);
+  const [semanticMode, setSemanticMode] = useState(false);
+  const [semanticHits, setSemanticHits] = useState<SemanticSearchHit[] | null>(null);
+  const [semanticLoading, setSemanticLoading] = useState(false);
+  const [askOpen, setAskOpen] = useState(false);
+
+  // Load tags for filtering
+  useEffect(() => {
+    import('@/utils/tagStorage').then(({ getAllTags }) => {
+      getAllTags().then(setAllTags);
+    });
+  }, []);
+
+  // Open a note when arriving via /notes?openNote=<id> OR via in-app mention event.
+  useEffect(() => {
+    const openById = (openId: string) => {
+      if (!openId) return false;
+      const found = notes.find(n => n.id === openId);
+      if (found) {
+        setViewMode(found.isDeleted ? 'trash' : found.isArchived ? 'archived' : 'active');
+        setSelectedNote(found);
+        setIsEditorOpen(true);
+        window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+        return true;
+      }
+      return false;
+    };
+    try {
+      const pending = JSON.parse(sessionStorage.getItem('lovable:pendingMention') || 'null') as { type?: string; id?: string; ts?: number } | null;
+      if (pending?.type === 'note' && pending.id && Date.now() - (pending.ts || 0) < 10_000 && openById(pending.id)) {
+        sessionStorage.removeItem('lovable:pendingMention');
+      }
+    } catch {}
+    const params = new URLSearchParams(window.location.search);
+    const openId = params.get('openNote');
+    const focusText = params.get('focusText');
+    if (openId && openById(openId)) {
+      // If the caller (e.g. the Home NoteBlocksWidget) asked us to focus a
+      // specific block, hand it off to NoteEditor once the editor has mounted
+      // and rendered its content. We rely on a small retry window because the
+      // rich-text DOM is not immediately available on first paint.
+      if (focusText) {
+        const start = Date.now();
+        const tryFocus = () => {
+          window.dispatchEvent(new CustomEvent('lovable:focusNoteBlock', { detail: { text: focusText } }));
+          if (Date.now() - start < 3000) window.setTimeout(tryFocus, 250);
+        };
+        window.setTimeout(tryFocus, 300);
+      }
+      // Only strip the params once the note actually opened — otherwise wait for notes to load.
+      params.delete('openNote');
+      params.delete('focusText');
+      const qs = params.toString();
+      window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
+    }
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail as { type?: string; id?: string } | undefined;
+      if (detail?.type === 'note' && detail.id) openById(detail.id);
+    };
+    window.addEventListener('lovable:openMention', handler as EventListener);
+    return () => window.removeEventListener('lovable:openMention', handler as EventListener);
+  }, [location.search, notes]);
+
+  useEffect(() => {
+    if (!showTagManager) {
+      import('@/utils/tagStorage').then(({ getAllTags }) => {
+        getAllTags().then(setAllTags);
+      });
+    }
+  }, [showTagManager]);
+
+  // First-note milestone: run the "create your first notebook" coach-mark once
+  // after the user creates their very first note.
+  useEffect(() => {
+    if (notes.length >= 1) {
+      import('@/features/tours/useFeatureTour').then((m) =>
+        m.notifyOnboardingMilestone('first-note'),
+      );
+    }
+  }, [notes.length]);
+
+
+
+
+  const handleSaveNote = useCallback((note: Note): boolean => {
+    const isExisting = notes.some(n => n.id === note.id);
+    if (isExisting) {
+      if (!softRequireMutate()) return false;
+    } else if (!isPro && !softRequireCreate('notes', notes.length)) {
+      return false;
+    }
+
+    const noteMeta = makeMetadataNote(note);
+    setNotes(prevNotes => {
+      const existingIndex = prevNotes.findIndex((n) => n.id === note.id);
+      let updatedNotes;
+      if (existingIndex >= 0) {
+        updatedNotes = prevNotes.map((n) => (n.id === note.id ? noteMeta : n));
+      } else {
+        updatedNotes = [noteMeta, ...prevNotes];
+      }
+      saveNoteToDBSingle(note);
+      // Onboarding signal — user has created at least one note.
+      import('@/utils/settingsStorage').then(({ setSetting }) => {
+        setSetting('onboarding-has-note', true, { skipCloudSync: true }).catch(() => {});
+        window.dispatchEvent(new Event('flowistOnboardingSignalChange'));
+      });
+
+      return updatedNotes;
+    });
+    return true;
+  }, [isPro, softRequireCreate, softRequireMutate, notes, setNotes]);
+
+  const handleEditNote = useCallback((note: Note) => {
+    // Open the modal shell first (urgent) so the tap feels instant on mobile.
+    // Mounting the heavy NoteEditor subtree is then handled as a low-priority
+    // transition, keeping the click→paint path under one frame even at 100k notes.
+    setIsEditorOpen(true);
+    startTransition(() => {
+      setSelectedNote(note);
+    });
+
+    if (isNoteContentStub(note)) {
+      loadNoteFromDB(note.id).then((fullNote) => {
+        if (fullNote) {
+          startTransition(() => setSelectedNote(fullNote));
+        }
+      }).catch(() => {});
+    }
+  }, []);
+
+  const handleTogglePin = (noteId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isPro && isNewFreeUser && !softRequireMutate()) return;
+    if (!requireFeature('pin_feature')) return;
+    let changedNote: Note | null = null;
+    const updatedNotes = notes.map((n) => {
+      if (n.id === noteId) {
+        changedNote = {
+          ...n,
+          isPinned: !n.isPinned,
+          pinnedOrder: !n.isPinned ? Date.now() : undefined,
+        };
+        return changedNote;
+      }
+      return n;
+    });
+    setNotes(updatedNotes);
+    if (changedNote) saveNoteToDBSingle(changedNote);
+  };
+
+  const handleToggleArchive = (noteId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isPro && isNewFreeUser && !softRequireMutate()) return;
+    const noteBeforeUpdate = notes.find(n => n.id === noteId);
+    let changedNote: Note | null = null;
+    const updatedNotes = notes.map((n) => {
+      if (n.id === noteId) {
+        const isArchiving = !n.isArchived;
+        changedNote = {
+          ...n,
+          isArchived: isArchiving,
+          archivedAt: isArchiving ? new Date() : undefined,
+          isPinned: isArchiving ? false : n.isPinned,
+        };
+        return changedNote;
+      }
+      return n;
+    });
+    setNotes(updatedNotes);
+    if (changedNote) saveNoteToDBSingle(changedNote);
+    toast.success(noteBeforeUpdate?.isArchived ? t('toasts.noteRestored') : t('toasts.noteArchived'));
+  };
+
+  const handleMoveToTrash = (noteId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isPro && isNewFreeUser && !softRequireMutate()) return;
+    let changedNote: Note | null = null;
+    const updatedNotes = notes.map((n) => {
+      if (n.id === noteId) {
+        changedNote = {
+          ...n,
+          isDeleted: true,
+          deletedAt: new Date(),
+          isArchived: false,
+          isPinned: false,
+        };
+        return changedNote;
+      }
+      return n;
+    });
+    setNotes(updatedNotes);
+    if (changedNote) saveNoteToDBSingle(changedNote);
+    toast.success(t('toasts.noteMoved'));
+  };
+
+  const handleRestoreFromTrash = (noteId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isPro && isNewFreeUser && !softRequireMutate()) return;
+    let changedNote: Note | null = null;
+    const updatedNotes = notes.map((n) => {
+      if (n.id === noteId) {
+        changedNote = {
+          ...n,
+          isDeleted: false,
+          deletedAt: undefined,
+        };
+        return changedNote;
+      }
+      return n;
+    });
+    setNotes(updatedNotes);
+    if (changedNote) saveNoteToDBSingle(changedNote);
+    toast.success(t('toasts.noteRestored'));
+  };
+
+  const handleDeletePermanently = (noteId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isPro && isNewFreeUser && !softRequireMutate()) return;
+    const updatedNotes = notes.filter((n) => n.id !== noteId);
+    setNotes(updatedNotes);
+    deleteNoteFromDB(noteId);
+    toast.success(t('toasts.noteDeleted'));
+  };
+
+  // Auto-delete notes older than 30 days in trash — run once on mount only
+  useEffect(() => {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    
+    setNotes(prev => {
+      const updatedNotes = prev.filter((n) => {
+        if (n.isDeleted && n.deletedAt) {
+          return new Date(n.deletedAt) > thirtyDaysAgo;
+        }
+        return true;
+      });
+      if (updatedNotes.length === prev.length) return prev; // no change — skip re-render
+      prev.filter((n) => n.isDeleted && n.deletedAt && new Date(n.deletedAt) <= thirtyDaysAgo)
+        .forEach((n) => deleteNoteFromDB(n.id));
+      return updatedNotes;
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleDragStart = (e: React.DragEvent, noteId: string) => {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/html', noteId);
+    e.dataTransfer.setData('text/plain', noteId);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const handleDrop = (e: React.DragEvent, targetNoteId: string) => {
+    e.preventDefault();
+    const started = performance.now();
+    const draggedNoteId = e.dataTransfer.getData('text/html') || e.dataTransfer.getData('text/plain');
+
+    if (draggedNoteId === targetNoteId) return;
+
+    const draggedNote = notes.find(n => n.id === draggedNoteId);
+    const targetNote = notes.find(n => n.id === targetNoteId);
+
+    if (!draggedNote || !targetNote) {
+      logPerfEvent('reorder', { list: 'notes', ok: false, reason: 'missing-note' });
+      toast.error('Could not move note', { id: 'note-reorder' });
+      return;
+    }
+
+    // Only allow reordering within pinned or unpinned sections
+    if (draggedNote.isPinned !== targetNote.isPinned) {
+      logPerfEvent('reorder', { list: 'notes', ok: false, reason: 'pinned-boundary' });
+      toast.error('Move notes inside the same section', { id: 'note-reorder' });
+      return;
+    }
+
+    const updatedNotes = [...notes];
+    const draggedIndex = updatedNotes.findIndex(n => n.id === draggedNoteId);
+    const targetIndex = updatedNotes.findIndex(n => n.id === targetNoteId);
+
+    const [removed] = updatedNotes.splice(draggedIndex, 1);
+    updatedNotes.splice(targetIndex, 0, removed);
+
+    // Update pinned order for all pinned notes
+    if (draggedNote.isPinned) {
+      updatedNotes.forEach((note, idx) => {
+        if (note.isPinned) {
+          note.pinnedOrder = idx;
+        }
+      });
+    }
+
+    setNotes(updatedNotes);
+    updatedNotes
+      .filter((n) => n.isPinned)
+      .forEach((n) => saveNoteToDBSingle(n));
+    logPerfEvent('reorder', { list: 'notes', ok: true, count: notes.length, ms: Math.round(performance.now() - started) });
+    toast.success('Note moved', { id: 'note-reorder', duration: 900 });
+  };
+
+  // Filter notes using lightweight metadata for instant performance
+  const notesMetaById = useMemo(() => new Map(notesMeta.map(meta => [meta.id, meta])), [notesMeta]);
+
+  // Debounced semantic search when semanticMode is enabled
+  useEffect(() => {
+    if (!semanticMode) { setSemanticHits(null); return; }
+    const q = deferredSearchQuery.trim();
+    if (!q) { setSemanticHits(null); return; }
+    let cancelled = false;
+    setSemanticLoading(true);
+    const handle = window.setTimeout(async () => {
+      try {
+        const hits = await semanticSearchNotes(q, 20);
+        if (!cancelled) setSemanticHits(hits);
+      } catch (e: any) {
+        if (!cancelled) {
+          setSemanticHits([]);
+          toast.error(e?.message || 'Semantic search failed');
+        }
+      } finally {
+        if (!cancelled) setSemanticLoading(false);
+      }
+    }, 350);
+    return () => { cancelled = true; window.clearTimeout(handle); };
+  }, [semanticMode, deferredSearchQuery]);
+
+  const semanticNoteIds = useMemo(
+    () => semanticHits ? new Set(semanticHits.map(h => h.note_id)) : null,
+    [semanticHits],
+  );
+  const semanticRank = useMemo(() => {
+    const m = new Map<string, number>();
+    (semanticHits ?? []).forEach((h, i) => m.set(h.note_id, i));
+    return m;
+  }, [semanticHits]);
+
+  const filteredNotes = useMemo(() => notes.filter(note => {
+    const meta = notesMetaById.get(note.id);
+
+    let viewMatch = false;
+    if (viewMode === 'trash') viewMatch = note.isDeleted === true;
+    else if (viewMode === 'archived') viewMatch = note.isArchived === true && !note.isDeleted;
+    else viewMatch = !note.isArchived && !note.isDeleted;
+
+    if (!viewMatch) return false;
+
+    if (deferredFilterTagIds.length > 0) {
+      if (!note.tagIds || !deferredFilterTagIds.some(id => note.tagIds!.includes(id))) {
+        return false;
+      }
+    }
+
+    if (deferredSearchQuery.trim()) {
+      if (semanticMode) {
+        return semanticNoteIds ? semanticNoteIds.has(note.id) : false;
+      }
+      const search = deferredSearchQuery.toLowerCase();
+      const titleMatch = note.title.toLowerCase().includes(search);
+      const contentMatch = meta?.contentPreview?.toLowerCase().includes(search) ?? false;
+      return titleMatch || contentMatch;
+    }
+
+    return true;
+  }), [notes, notesMetaById, viewMode, deferredFilterTagIds, deferredSearchQuery, semanticMode, semanticNoteIds]);
+
+  const sortedNotes = useMemo(() => [...filteredNotes].sort((a, b) => {
+    // In semantic mode with an active query, order by relevance
+    if (semanticMode && deferredSearchQuery.trim() && semanticRank.size > 0) {
+      const ra = semanticRank.get(a.id) ?? 999;
+      const rb = semanticRank.get(b.id) ?? 999;
+      if (ra !== rb) return ra - rb;
+    }
+    if (a.isPinned && !b.isPinned) return -1;
+    if (!a.isPinned && b.isPinned) return 1;
+    if (a.isPinned && b.isPinned) {
+      return (a.pinnedOrder || 0) - (b.pinnedOrder || 0);
+    }
+    return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+  }), [filteredNotes]);
+
+  // Use pre-computed counts from context — O(1) instead of 3x full-array scans
+  const activeCount = counts.active;
+  const archivedCount = counts.archived;
+  const trashCount = counts.trash;
+
+  const getDaysRemaining = (deletedAt: Date | undefined) => {
+    if (!deletedAt) return 30;
+    const deleted = new Date(deletedAt);
+    const now = new Date();
+    const daysPassed = Math.floor((now.getTime() - deleted.getTime()) / (1000 * 60 * 60 * 24));
+    return Math.max(0, 30 - daysPassed);
+  };
+
+  const handleEmptyTrash = async () => {
+    const trashed = notes.filter(n => n.isDeleted);
+    const updatedNotes = notes.filter(n => !n.isDeleted);
+    setNotes(updatedNotes);
+    const ids = trashed.map(n => n.id);
+    const total = ids.length;
+    const showProgress = total >= 500;
+    const toastId = showProgress ? `empty-trash-${Date.now()}` : undefined;
+    if (showProgress) toast.loading(`Deleting 0 / ${total.toLocaleString()}…`, { id: toastId });
+    await bulkDeleteNotesFromDB(
+      ids,
+      false,
+      showProgress ? ({ processed }) => {
+        toast.loading(`Deleting ${processed.toLocaleString()} / ${total.toLocaleString()}…`, { id: toastId });
+      } : undefined,
+    );
+    if (showProgress && toastId) toast.dismiss(toastId);
+    toast.success(t('notes.trashEmptied'));
+  };
+
+  return (
+    <div className="notes-page-shell min-h-screen min-h-screen-dynamic bg-notes-bg pb-14 md:pb-0 flex flex-col">
+
+       <div className="flex-1 min-w-0 flex flex-col bg-notes-bg">
+      <header className="bg-background sticky top-0 z-10" style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}>
+         <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1400px] mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 pt-3 pb-2">
+          <div className="flex items-center justify-between gap-1 xs:gap-2">
+            <div className="flex items-center gap-1.5 xs:gap-2 min-w-0 flex-shrink-0 md:hidden">
+              <AppLogo />
+              <h1 className="text-base xs:text-lg sm:text-xl font-bold" aria-label="Flowist — Your Personal Notes">{t('notes.title')}</h1>
+              
+            </div>
+            <div className="flex items-center gap-0.5 xs:gap-1 sm:gap-2 flex-shrink-0">
+              {!isPro && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => openPaywall('pro')}
+                  className="h-7 w-7 xs:h-8 xs:w-8 sm:h-10 sm:w-10 touch-target"
+                  title={t('common.goPro')}
+                >
+                  <Crown className="h-4 w-4 sm:h-5 sm:w-5" fill="#FFD700" color="#FFD700" />
+                </Button>
+              )}
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  if (!isPro && currentTheme !== 'light' && currentTheme !== 'dark' && currentTheme !== 'obsidian') {
+                    requireFeature('dark_mode');
+                    return;
+                  }
+                  toggleDarkMode(isPro);
+                }}
+                className="h-7 w-7 xs:h-8 xs:w-8 sm:h-10 sm:w-10 touch-target"
+                title={t('common.toggleDarkMode')}
+              >
+                {isDarkMode ? <Sun className="h-4 w-4 sm:h-5 sm:w-5" /> : <Moon className="h-4 w-4 sm:h-5 sm:w-5" />}
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => setShowTagManager(true)}
+                title={t('common.tags', 'Tags')}
+                className="h-7 w-7 xs:h-8 xs:w-8 sm:h-10 sm:w-10 touch-target"
+              >
+                <Tag className="h-4 w-4 xs:h-5 xs:w-5 sm:h-5 sm:w-5" />
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  void prefetchRoute('/todo/today');
+                  startTransition(() => {
+                    navigate('/todo/today');
+                  });
+                }}
+                title={t('common.switchToTodo')}
+                className="h-7 w-7 xs:h-8 xs:w-8 sm:h-10 sm:w-10 touch-target"
+              >
+                <ListTodo className="h-4 w-4 xs:h-5 xs:w-5 sm:h-6 sm:w-6" />
+              </Button>
+              <FeatureGuideButton />
+            </div>
+          </div>
+        </div>
+        <div className="h-[1px] bg-border" />
+      </header>
+
+       <main className="w-full flex-1 max-w-6xl xl:max-w-7xl 2xl:max-w-[1400px] mx-auto px-2 xs:px-3 sm:px-4 md:px-6 lg:px-8 py-3 xs:py-4 sm:py-6">
+        {/* Archive & Trash Tabs - Simplified to only Archive and Trash */}
+        <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as 'active' | 'archived' | 'trash')} className="mb-4">
+          <TabsList className="grid w-full grid-cols-2 max-w-md">
+            <TabsTrigger value="archived" className="flex items-center gap-1 text-xs sm:text-sm">
+              <Archive className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('notes.archived')}</span> ({archivedCount})
+            </TabsTrigger>
+            <TabsTrigger value="trash" className="flex items-center gap-1 text-xs sm:text-sm">
+              <Trash2 className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('notes.trash')}</span> ({trashCount})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {/* Search Bar */}
+        <div className="mb-4">
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <input
+                type="text"
+                placeholder={semanticMode ? 'Ask in plain language…' : t('notes.searchNotes')}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full px-4 py-2 pl-10 pr-9 rounded-lg border-none bg-secondary text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
+              />
+              {semanticLoading ? (
+                <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary animate-spin" />
+              ) : (
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              )}
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <button
+              onClick={() => setSemanticMode((v) => !v)}
+              title={semanticMode ? 'Semantic AI search on' : 'Turn on semantic AI search'}
+              className={cn(
+                'h-9 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors shrink-0',
+                semanticMode
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-secondary text-muted-foreground hover:text-foreground'
+              )}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              AI
+            </button>
+            <button
+              onClick={() => setAskOpen(true)}
+              title="Ask your notes"
+              className="h-9 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 bg-secondary hover:bg-accent text-foreground shrink-0"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              Ask
+            </button>
+          </div>
+          {semanticMode && deferredSearchQuery.trim() && !semanticLoading && semanticHits && semanticHits.length === 0 && (
+            <p className="text-xs text-muted-foreground mt-2">No semantically related notes found.</p>
+          )}
+          <div className="h-[1px] bg-border mt-3" />
+        </div>
+
+        {/* Tag filter chips */}
+        {allTags.length > 0 && (
+          <div className="mb-3 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+            {allTags.map(tag => (
+              <button
+                key={tag.id}
+                onClick={() => {
+                  setFilterTagIds(prev =>
+                    prev.includes(tag.id) ? prev.filter(id => id !== tag.id) : [...prev, tag.id]
+                  );
+                }}
+                className={cn(
+                  'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0',
+                  filterTagIds.includes(tag.id)
+                    ? 'text-white shadow-sm scale-105'
+                    : 'bg-muted text-muted-foreground hover:bg-accent'
+                )}
+                style={filterTagIds.includes(tag.id) ? { backgroundColor: `hsl(${tag.color})` } : undefined}
+              >
+                {tag.icon && <span>{tag.icon}</span>}
+                {tag.name}
+                {filterTagIds.includes(tag.id) && <X className="h-3 w-3 ml-0.5" />}
+              </button>
+            ))}
+          </div>
+        )}
+
+
+        {viewMode === 'trash' && trashCount > 0 && (
+          <div className="mb-4 flex justify-end">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button 
+                  variant="destructive" 
+                  size="sm"
+                  className="flex items-center gap-2"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  {t('notes.emptyTrash')} ({trashCount})
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>{t('notes.emptyTrash')}?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {t('dialogs.deleteWarning')}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleEmptyTrash} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                    {t('common.delete')}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        )}
+
+        {sortedNotes.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="text-muted-foreground">
+              {viewMode === 'trash' ? t('notes.trashEmpty') : viewMode === 'archived' ? t('notes.noArchivedNotes') : t('notes.noNotes')}
+            </p>
+            {viewMode === 'active' && (
+              <>
+                <p className="text-muted-foreground/60 text-sm mt-2">
+                  {t('emptyStates.tapToCreateNote')}
+                </p>
+                <EmptyStateHint
+                  tourId="note-types"
+                  message="Flowist has 6 note types — Sticky, Lined, Regular, Code, Sketch, and LinkedIn Formatter."
+                />
+              </>
+            )}
+          </div>
+        ) : (
+          <NotesVirtualGrid
+            notes={sortedNotes}
+            getRowKey={(row) => row.map((note) => `${note.id}:${note.updatedAt instanceof Date ? note.updatedAt.getTime() : new Date(note.updatedAt).getTime()}`).join('|')}
+            renderCard={(note) => {
+              return (
+              <div
+                draggable={!note.isArchived && !note.isDeleted}
+                onDragStart={(e) => handleDragStart(e, note.id)}
+                onDragOver={handleDragOver}
+                onDrop={(e) => handleDrop(e, note.id)}
+                onDragLeave={(e) => {
+                  const next = e.relatedTarget as Node | null;
+                  if (!next || !e.currentTarget.contains(next)) (e.currentTarget as HTMLElement).blur();
+                }}
+                className={cn(
+                  "notes-card cursor-pointer transition-colors relative group h-full overflow-hidden text-card-foreground",
+                  (note.isArchived || note.isDeleted) && "opacity-75"
+                )}
+                onClick={() => !note.isDeleted && handleEditNote(note)}
+              >
+                <div className="py-1 h-full flex flex-col justify-center min-w-0">
+                  <div className="absolute top-2 right-2 flex gap-1">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={(e) => e.stopPropagation()}
+                          className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                          title={t('common.export')}
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="bg-card z-50" onClick={(e) => e.stopPropagation()}>
+                        <DropdownMenuItem onClick={() => {
+                           import('@/utils/exportToDocx').then(({ exportNoteToDocx }) => exportNoteToDocx(note));
+                          toast.success(t('notes.exportedToWord'));
+                        }}>
+                          <Download className="h-4 w-4 mr-2" />
+                          {t('notes.exportWord')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => {
+                          exportNoteToMarkdown(note);
+                          toast.success(t('notes.exportedToMarkdown'));
+                        }}>
+                          <FileText className="h-4 w-4 mr-2" />
+                          {t('notes.exportMarkdown')}
+                        </DropdownMenuItem>
+                        {!note.isDeleted && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={(e) => {
+                              e.stopPropagation();
+                              handleToggleArchive(note.id, e as unknown as React.MouseEvent);
+                            }}>
+                              {note.isArchived ? (
+                                <>
+                                  <ArchiveRestore className="h-4 w-4 mr-2" />
+                                  {t('notes.restoreFromArchive')}
+                                </>
+                              ) : (
+                                <>
+                                  <Archive className="h-4 w-4 mr-2" />
+                                  {t('notes.archiveNote')}
+                                </>
+                              )}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => handleMoveToTrash(note.id, e as unknown as React.MouseEvent)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              {t('notes.moveToTrash')}
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                        {note.isDeleted && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={(e) => handleRestoreFromTrash(note.id, e as unknown as React.MouseEvent)}>
+                              <RotateCcw className="h-4 w-4 mr-2" />
+                              {t('notes.restore')}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={(e) => handleDeletePermanently(note.id, e as unknown as React.MouseEvent)}
+                              className="text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" />
+                              {t('notes.deletePermanently')}
+                            </DropdownMenuItem>
+                          </>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    {!note.isArchived && !note.isDeleted && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => handleTogglePin(note.id, e)}
+                        className={cn(
+                          "h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity z-10",
+                          note.isPinned && "opacity-100"
+                        )}
+                      >
+                        <Pin className={cn("h-4 w-4", note.isPinned && "fill-current")} />
+                      </Button>
+                    )}
+                    {note.isArchived && !note.isDeleted && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => handleToggleArchive(note.id, e)}
+                        className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                        title={t('common.restore')}
+                      >
+                        <ArchiveRestore className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {note.isDeleted && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={(e) => handleRestoreFromTrash(note.id, e)}
+                        className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                        title={t('notes.restoreFromTrash', 'Restore from Trash')}
+                      >
+                        <RotateCcw className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                   <h2 className="font-extrabold text-[15px] leading-5 text-card-foreground pr-10 truncate">
+                     {sanitizeDisplayName(note.title || t('notes.untitled'))}
+                   </h2>
+                   <div className="flex items-center gap-2 text-[11px] leading-4 text-muted-foreground min-w-0">
+                    <span className="shrink-0">
+                      {new Date(note.updatedAt).toLocaleDateString('en-US', {
+                        month: 'short',
+                         day: 'numeric', year: 'numeric'
+                      })}
+                    </span>
+                     <NotePreviewText text={getNoteCardPreview(note)} noteId={note.id} />
+                     {note.isDeleted && note.deletedAt && (
+                      <div className="inline-block px-2 py-1 rounded-full bg-destructive/20 text-xs text-destructive font-medium">
+                        {t('notes.daysRemaining', { days: getDaysRemaining(note.deletedAt) })}
+                      </div>
+                    )}
+                  </div>
+                   {note.tagIds?.length ? <span className="text-[10px] leading-3 text-muted-foreground truncate">{allTags.filter(tag => note.tagIds?.includes(tag.id)).map(tag => `#${tag.name}`).join(' · ')}</span> : null}
+                </div>
+              </div>
+            )}}
+          />
+        )}
+      </main>
+
+      {/* Only mount the heavy editor subtree when actually opening a note.
+          Keeps the notes list render path lean at 100k items. */}
+      {isEditorOpen && (
+        <NoteEditor
+          note={selectedNote}
+          isOpen={isEditorOpen}
+          onClose={() => {
+            setIsEditorOpen(false);
+            setSelectedNote(null);
+          }}
+          onSave={handleSaveNote}
+          allNotes={notes}
+          returnTo="/notesdashboard"
+        />
+      )}
+
+
+      {/* Tag Management Sheet */}
+      <TagManagementSheet
+        open={showTagManager}
+        onOpenChange={setShowTagManager}
+      />
+
+      <AskNotesDialog
+        open={askOpen}
+        onOpenChange={setAskOpen}
+        onOpenNote={(noteId) => {
+          setAskOpen(false);
+          navigate(`/notes?openNote=${noteId}`);
+        }}
+      />
+
+      <div className="md:hidden">
+        <BottomNavigation />
+      </div>
+      </div>
+    </div>
+  );
+};
+
+export default Notes;

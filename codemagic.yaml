@@ -1,0 +1,292 @@
+workflows:
+  android-aab:
+    name: Flowist Android AAB
+    max_build_duration: 60
+
+    environment:
+      node: 22.11.0
+      java: 21
+      # Upload the keystore in Codemagic with this reference name.
+      android_signing:
+        - flowist_keystore
+
+    scripts:
+      - name: Install Node dependencies
+        script: |
+          npm install
+
+      - name: Build web assets
+        script: |
+          npm run build
+
+      - name: Capacitor sync
+        script: |
+          npx cap sync android
+
+      - name: Verify Android signing
+        script: |
+          set -e
+          test -f "$CM_KEYSTORE_PATH"
+          test -n "$CM_KEYSTORE_PASSWORD"
+          test -n "$CM_KEY_ALIAS"
+          test -n "$CM_KEY_PASSWORD"
+          echo "Android signing identity is available."
+
+      - name: Show app version
+        script: |
+          # Diagnose which build-number variable Codemagic actually exports.
+          env | grep -iE "build.?number|CM_BUILD" | sort || true
+          BN="${CM_BUILD_NUMBER:-${BUILD_NUMBER:-$CI_BUILD_NUMBER}}"
+          if [ -z "$BN" ]; then
+            echo "ERROR: no build number variable found (CM_BUILD_NUMBER / BUILD_NUMBER / CI_BUILD_NUMBER all empty)."
+            exit 1
+          fi
+          echo "Build number : $BN"
+          echo "versionName  : 1.0.$BN"
+          echo "versionCode  : $((10000 + BN))"
+
+      - name: Build signed AAB + APK
+        script: |
+          cd android
+          chmod +x gradlew
+          java -version
+          # Clean first so no launcher resources from an earlier build can survive.
+          ./gradlew clean bundleRelease assembleRelease --no-daemon --console=plain --stacktrace
+
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/apk/release/*.apk
+      - android/app/build/outputs/mapping/release/mapping.txt
+
+    publishing:
+      email:
+        recipients:
+          - bugtishop@gmail.com
+        notify:
+          success: true
+          failure: true
+
+  android-apk:
+    name: Flowist Android APK
+    max_build_duration: 60
+
+    environment:
+      node: 22.11.0
+      # Capacitor 8 compiles Android sources with Java 21.
+      java: 21
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+
+    scripts:
+      - name: Install Node dependencies
+        script: |
+          npm install
+
+      - name: Build web assets
+        script: |
+          npm run build
+
+      - name: Capacitor sync
+        script: |
+          npx cap sync android
+
+      - name: Build APK
+        script: |
+          cd android
+          chmod +x gradlew
+          echo "Using Java runtime:"
+          java -version
+          set +e
+          set -o pipefail
+          ./gradlew clean assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee gradle-build.log
+          GRADLE_STATUS=${PIPESTATUS[0]}
+          set -e
+
+          if [ "$GRADLE_STATUS" -ne 0 ]; then
+            echo ""
+            echo "================ ANDROID BUILD ERROR ================"
+            grep -E -B 5 -A 15 "(^FAILURE:|^\* What went wrong:|^Execution failed for task|^Caused by:|error:|A failure occurred while executing|Could not resolve|Manifest merger failed|Android resource linking failed)" gradle-build.log | tail -n 300 || true
+            echo "======================================================="
+            exit "$GRADLE_STATUS"
+          fi
+
+    artifacts:
+      - android/app/build/outputs/apk/debug/*.apk
+      - android/gradle-build.log
+
+    publishing:
+      email:
+        recipients:
+          - bugtishop@gmail.com
+        notify:
+          success: true
+          failure: true
+
+  ios-app-store:
+    name: Flowist
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: Codemagic
+
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.flowist.app
+      vars:
+        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        BUNDLE_ID: "com.flowist.app"
+        node: 22.11.0
+      xcode: 26.0
+      cocoapods: default
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+
+    scripts:
+      - name: Install Node dependencies
+        script: |
+          npm install
+
+      - name: Build web assets
+        script: |
+          npm run build
+
+      - name: Bump iOS deployment target to 15.0
+        script: |
+          # Ensure Podfile platform is 15.0
+          sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/g" ios/App/Podfile || true
+          # Bump IPHONEOS_DEPLOYMENT_TARGET in Xcode project
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g" ios/App/App.xcodeproj/project.pbxproj
+          echo "iOS deployment target set to 15.0"
+
+      - name: Capacitor sync
+        script: |
+          set -e
+          rm -f ios/App/Podfile.lock ios/App/Pods/Manifest.lock
+          npx cap copy ios
+          cd ios/App
+          pod install --repo-update
+          cd ../..
+          npx cap update ios
+
+      - name: Install CocoaPods
+        script: |
+          cd ios/App && pod install
+
+      - name: Verify privacy manifests
+        script: |
+          bash ios-privacy-patches/audit-privacy-manifests.sh ios/App
+
+      - name: Patch PurchasesHybridCommon
+        script: |
+          FILE="ios/App/Pods/PurchasesHybridCommon/ios/PurchasesHybridCommon/PurchasesHybridCommon/StoreProduct+HybridAdditions.swift"
+          sed -i '' 's/subscriptionPeriod: SubscriptionPeriod)/subscriptionPeriod: RevenueCat.SubscriptionPeriod)/g' "$FILE"
+          sed -i '' 's/subscriptionPeriodUnit: SubscriptionPeriod.Unit)/subscriptionPeriodUnit: RevenueCat.SubscriptionPeriod.Unit)/g' "$FILE"
+          echo "Patch applied!"
+
+      - name: App Store Connect preflight & version bump
+        script: |
+          set -e
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" ios/App/App/Info.plist
+
+          # Delegate version/build computation to a helper script so the YAML
+          # block stays clean (no embedded multi-line Python).
+          bash scripts/ci/asc-preflight.sh
+
+      - name: Check build number
+        script: |
+          set -e
+          INFO_PLIST="ios/App/App/Info.plist"
+          PBXPROJ="ios/App/App.xcodeproj/project.pbxproj"
+
+          SHORT_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$INFO_PLIST" 2>/dev/null || echo "unknown")
+          BUILD_NUMBER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$INFO_PLIST" 2>/dev/null || echo "unknown")
+          MARKETING_VERSION=$(grep -m1 "MARKETING_VERSION = " "$PBXPROJ" | sed 's/.*MARKETING_VERSION = \([^;]*\);.*/\1/' || echo "unknown")
+          CURRENT_PROJECT_VERSION=$(grep -m1 "CURRENT_PROJECT_VERSION = " "$PBXPROJ" | sed 's/.*CURRENT_PROJECT_VERSION = \([^;]*\);.*/\1/' || echo "unknown")
+
+          echo "==================================================="
+          echo " BUILD NUMBER CHECK"
+          echo "==================================================="
+          echo " Bundle ID                  : $BUNDLE_ID"
+          echo " CFBundleShortVersionString : $SHORT_VERSION"
+          echo " CFBundleVersion (build #)  : $BUILD_NUMBER"
+          echo " MARKETING_VERSION (pbxproj): $MARKETING_VERSION"
+          echo " CURRENT_PROJECT_VERSION    : $CURRENT_PROJECT_VERSION"
+          echo "==================================================="
+
+          if [ "$BUILD_NUMBER" = "unknown" ] || [ -z "$BUILD_NUMBER" ]; then
+            echo "ERROR: CFBundleVersion is not set — App Store Connect upload will fail."
+            exit 1
+          fi
+          if [ "$SHORT_VERSION" = "unknown" ] || [ -z "$SHORT_VERSION" ]; then
+            echo "ERROR: CFBundleShortVersionString is not set — App Store Connect upload will fail."
+            exit 1
+          fi
+
+      - name: Set CODE_SIGN_ENTITLEMENTS in Xcode project
+        script: |
+          cd ios/App
+          PROJ="App.xcodeproj/project.pbxproj"
+          if grep -q "CODE_SIGN_ENTITLEMENTS" "$PROJ"; then
+            sed -i '' 's|CODE_SIGN_ENTITLEMENTS = .*;|CODE_SIGN_ENTITLEMENTS = App/App.entitlements;|g' "$PROJ"
+          else
+            sed -i '' '/PRODUCT_BUNDLE_IDENTIFIER/a\
+                    CODE_SIGN_ENTITLEMENTS = App\/App.entitlements;' "$PROJ"
+          fi
+
+      - name: Use Codemagic provisioning profiles
+        script: |
+          set -e
+          # Generates a matching export_options.plist with the real profile
+          # names that were fetched from App Store Connect.
+          xcode-project use-profiles \
+            --export-options-plist "$CM_BUILD_DIR/export_options.plist"
+
+      - name: Build & Archive
+        script: |
+          xcodebuild \
+            -workspace "$XCODE_WORKSPACE" \
+            -scheme "App" \
+            -configuration Release \
+            -archivePath build/App.xcarchive \
+            -destination "generic/platform=iOS" \
+            clean archive
+
+      - name: Export IPA
+        script: |
+          # Use the export_options.plist generated by `xcode-project use-profiles`
+          # so the provisioning profile names match what Codemagic fetched.
+          xcodebuild \
+            -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportPath build/ios \
+            -exportOptionsPlist "$CM_BUILD_DIR/export_options.plist"
+
+    artifacts:
+      - build/ios/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
+
+      email:
+        recipients:
+          - bugtishop@gmail.com
+        notify:
+          success: true
+          failure: true

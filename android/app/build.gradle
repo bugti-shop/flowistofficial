@@ -1,0 +1,99 @@
+apply plugin: 'com.android.application'
+
+// Codemagic exposes the incrementing build number as CM_BUILD_NUMBER; keep
+// fallbacks in case the variable name differs on some machines/plans.
+def codemagicBuildNumber = System.getenv("CM_BUILD_NUMBER") ?:
+        System.getenv("BUILD_NUMBER") ?:
+        System.getenv("CI_BUILD_NUMBER")
+def releaseKeystorePath = System.getenv("CM_KEYSTORE_PATH")
+def hasReleaseSigning = releaseKeystorePath &&
+        System.getenv("CM_KEYSTORE_PASSWORD") &&
+        System.getenv("CM_KEY_ALIAS") &&
+        System.getenv("CM_KEY_PASSWORD")
+
+android {
+    namespace = "nota.npd.com"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "nota.npd.com"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Codemagic's CM_BUILD_NUMBER increases with every build and is never
+        // reused, so each AAB/APK always gets a fresh, higher versionCode.
+        // The 10000 offset keeps uploads ahead of early manual APK builds.
+        // Release builds REQUIRE the build number — never fall back to a
+        // static value that could collide with an already-uploaded version.
+        if (codemagicBuildNumber == null && gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") || it.toLowerCase().contains("bundle") }) {
+            throw new GradleException("CM_BUILD_NUMBER is not set. Release builds must run on Codemagic so the version always increments.")
+        }
+        versionCode codemagicBuildNumber ? 10000 + codemagicBuildNumber.toInteger() : 3
+        versionName codemagicBuildNumber ? "1.0.${codemagicBuildNumber}" : "1.0.2"
+        println "Flowist version: ${android.defaultConfig.versionName} (versionCode ${android.defaultConfig.versionCode})"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(releaseKeystorePath)
+                storePassword System.getenv("CM_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CM_KEY_ALIAS")
+                keyPassword System.getenv("CM_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+}
+
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+    // Google Play Billing comes from RevenueCat (purchases-hybrid-common 18.x -> Billing 8);
+    // a manual older pin conflicts with it, so none is declared here.
+
+    // Android 12+ SplashScreen API (backward compatible to API 21)
+    implementation "androidx.core:core-splashscreen:1.2.0"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

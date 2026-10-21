@@ -1,0 +1,40 @@
+# Architecture rules
+
+- Shuffle paired hints on editor open, never while typing or in values.
+
+- Initialize appearance centrally before React, never on page mounts.
+- Notes previews use real opening content. Dashboard and Notes Calendar masonry cards use NotesMasonryGrid and NoteRichPreview with visible-only hydration for checklist/image fidelity and matching layouts; preserve the shared list-view renderer.
+- Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
+- HabitWeekGrid owns cards/date cells; HabitCalendarStrip owns week selection; habitPresentation separates display-only goals without mutating titles or rules; habitWeek owns saves to prevent stale quotas.
+- Inbox and task Calendar use TASK_FLAT_STYLE for strip geometry and explicit stack boundaries to prevent geometry drift.
+- Mark stack boundaries on row wrappers, not descendant position selectors, for shared draggable/virtualized corners.
+- Save task titles from the shared natural-language parser and use its metadata for inline scheduling; rotate composer examples through a shared non-repeating selector on open and send.
+
+- Reuse the shared floating add control on Notes/Tasks/Notebooks/Habits and the header-action portal where used so web and native WebViews keep identical layouts and safe-area spacing; composer motion belongs to those shared styles so both task views transition alike.
+- Share the dashboard switcher/options glass group; Notes places FolderManager's plainHeader beside it to reuse folder interactions without duplicate state.
+- Notes/Task Detail share capsule styles and NoteActionGlyph; original action PNGs including the nib use local Vite imports to avoid native/offline hosting failures. Keep the larger share glyph.
+- Open all Regular Notes in reading mode; double-tap or edit reuses the rich editor. Persist checklist toggles. The nib edits a drawing attachment in the same note; save/back restores its reader. Store encoded drawing data outside editable HTML in synced content; keep edit at right.
+- Centralize active note types and retired creation-link normalization in noteEntryRules for legacy content.
+- Sketch: no auto shapes; coalesced draft beneath upper layers; culled ink inherits `pageMeta`. Draw/Hand routing prevents stray ink; scroll bounds apply after extension. Pages share one global grid rhythm; the separator snaps to the page above's last grid line.
+- Redeem private Pro links only through the existing premium unlock function with a verified or anonymous session; update open-app access only after its confirmed entitlement write. URL tokens and local flags never grant access alone.
+- Share Notes date grouping, typography, ink and strip geometry across dashboards/notebooks.
+
+- Android launcher layers: opaque white, logo inside the adaptive mask.
+- Notes/To-Do tabs navigate on pointer-down (keyboard via click), guarded by pending path for equal instant response.
+- Source native subscription totals from the matching store product or offering and disable purchase until a localized price arrives; never substitute a USD estimate in the iOS paywall.
+- Use Capacitor SystemBars' measured Android bottom inset with the WebView safe-area inset for `--safe-bottom`; navigation modes and WebView versions need device-reported spacing, not fixed heights.
+- Use native Android AlarmClock intents and a device-local reboot-restorable registry alongside existing local notifications; JS timers cannot wake a killed app or locked device.
+- Match web/native alarm cards and Focus clock. Central SystemBars owns contrast/visibility, reapplies on resume/rotation, and serializes Focus exit restoration to avoid hidden indicators.
+- Embed task settings in Notes Settings without nested nav; share versioned tab migration with customization.
+
+- Matrix: scoped tokens, scroll regions, shared quadrant chooser; preserve mapping/saves.
+- Reader preserves floating coordinates and sanitized images without controls.
+- Shared free-feature policy exempts task Focus.
+- Alarm intents/events carry the scheduled occurrence so the ring screen shows the chosen time, not the current clock.
+- Run Android alarm audio and vibration independently; denied full-screen access falls back to a notification, not a background launch.
+- Android notification icons: white-backed large, monochrome small (small can't show color).
+- iOS task reminders: AlarmKit (iOS 26+) rings on lock screen; iOS 15-25 falls back to a time-sensitive bundled-sound notification with Stop/Complete actions in FlowistAlarmKitPlugin. Apple forbids custom lock-screen UI.
+- Use Android JDK 21; sign AABs via Codemagic's `flowist_keystore`, derive versions from `CM_BUILD_NUMBER`, and never commit secrets.
+- Android alarms fire via AlarmManager.setAlarmClock into FlowistAlarmReceiver, which starts the ringing service whose full-screen notification opens the alarm screen; direct Activity PendingIntents are blocked on Android 14+.
+
+- Data is device-local; cloud sync and home-screen widgets were removed by request; don't reintroduce without asking.
