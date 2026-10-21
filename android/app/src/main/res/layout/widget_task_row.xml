@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One task row in the widget list. Card background and text colors are
+     applied at runtime (light/dark) by FlowistTasksWidgetService. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_task_card_root"
     android:layout_width="match_parent"
-    android:layout_height="40dp"
+    android:layout_height="44dp"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:background="@drawable/widget_task_card"
-    android:layout_marginBottom="3dp">
+    android:background="@drawable/widget_task_card">
 
     <ImageView
         android:id="@+id/widget_task_ring"
