@@ -60,7 +60,7 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
          * 2dp stroke, drawn in the task's priority color (any custom hex the
          * app sends is honored by painting a bitmap at runtime).
          */
-        private Bitmap ringBitmap(String hex) {
+        Bitmap ringBitmap(String hex) {
             float d = context.getResources().getDisplayMetrics().density;
             int size = Math.round(24 * d);
             float stroke = 2 * d;

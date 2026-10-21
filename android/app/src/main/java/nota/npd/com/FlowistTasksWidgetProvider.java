@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.widget.RemoteViews;
+import android.content.ComponentName;
 
 /**
  * Home-screen Tasks widget. Renders entirely on the launcher:
@@ -37,19 +38,29 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_add_button, addPi);
 
-        Intent svc = new Intent(context, FlowistTasksWidgetService.class);
-        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
-        views.setRemoteAdapter(R.id.widget_task_list, svc);
-        views.setEmptyView(R.id.widget_task_list, R.id.widget_empty);
-
-        // Template for ring taps; the factory fills in the task id per row.
-        // Mutable so the fill-in extra (task id) can be merged at tap time.
-        Intent complete = new Intent(context, FlowistTasksWidgetProvider.class);
-        complete.setAction(ACTION_COMPLETE);
-        PendingIntent completePi = PendingIntent.getBroadcast(context, 0, complete,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-        views.setPendingIntentTemplate(R.id.widget_task_list, completePi);
+        // Direct PendingIntents avoid Android 12+ receiver/activity trampolines.
+        // The ring is a broadcast; the title launches ONLY the overlay Activity.
+        views.removeAllViews(R.id.widget_task_list);
+        java.util.List<FlowistWidgetTaskStore.WidgetTask> tasks = FlowistWidgetTaskStore.getTasks(context);
+        views.setViewVisibility(R.id.widget_empty, tasks.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
+        for (FlowistWidgetTaskStore.WidgetTask task : tasks) {
+            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_task_row);
+            row.setTextViewText(R.id.widget_task_text, task.text);
+            row.setImageViewBitmap(R.id.widget_task_ring,
+                    new FlowistTasksWidgetService.Factory(context).ringBitmap(task.color));
+            Intent complete = new Intent(context, FlowistTasksWidgetProvider.class)
+                    .setAction(ACTION_COMPLETE).setData(Uri.parse("flowist-widget:complete/" + Uri.encode(task.id)))
+                    .putExtra(EXTRA_TASK_ID, task.id);
+            row.setOnClickPendingIntent(R.id.widget_task_ring, PendingIntent.getBroadcast(context, 0, complete,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            Intent detail = new Intent(context, QuickAddOverlayActivity.class)
+                    .setData(Uri.parse("flowist-widget:detail/" + Uri.encode(task.id)))
+                    .putExtra(EXTRA_TASK_ID, task.id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            row.setOnClickPendingIntent(R.id.widget_task_text, PendingIntent.getActivity(context, 0, detail,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            views.addView(R.id.widget_task_list, row);
+        }
 
         mgr.updateAppWidget(widgetId, views);
     }
