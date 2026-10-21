@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tasks widget sizing: default footprint is wide (300dp, ~4 cells) and tall
+  enough for ~5 task rows (250dp). Fully resizable so the user can stretch it
+  edge-to-edge on any launcher.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="300dp"
+    android:minHeight="250dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="140dp"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_tasks"
+    android:widgetCategory="home_screen"
+    android:description="@string/flowist_tasks_widget_desc" />
