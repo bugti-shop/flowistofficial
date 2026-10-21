@@ -226,6 +226,14 @@ const deleteFromIndexedDB = async (kind: TaskMediaKind, id: string): Promise<voi
 export const saveTaskMedia = async (kind: TaskMediaKind, id: string, dataUrl: string): Promise<void> => {
   await saveToIndexedDB(kind, id, dataUrl);
   cache.set(makeTaskMediaRef(kind, id), dataUrl);
+  void import('./accountFiles').then((m) => m.queueFileUpload(kind, id));
+};
+
+/** Read only this device's copy (no account download). */
+export const getLocalTaskMedia = async (kind: TaskMediaKind, id: string): Promise<string | null> => {
+  const cached = cache.get(makeTaskMediaRef(kind, id));
+  if (cached) return cached;
+  return getFromIndexedDB(kind, id);
 };
 
 export const getTaskMedia = async (kind: TaskMediaKind, id: string): Promise<string | null> => {
@@ -233,7 +241,15 @@ export const getTaskMedia = async (kind: TaskMediaKind, id: string): Promise<str
   const cached = cache.get(ref);
   if (cached) return cached;
 
-  const dataUrl = await getFromIndexedDB(kind, id);
+  let dataUrl = await getFromIndexedDB(kind, id);
+  if (!dataUrl) {
+    // Not on this device yet: load the account copy and keep it for offline use.
+    try {
+      const { fetchAccountFile } = await import('./accountFiles');
+      dataUrl = await fetchAccountFile(kind, id);
+      if (dataUrl) await saveToIndexedDB(kind, id, dataUrl);
+    } catch { /* stay local-only */ }
+  }
 
   if (dataUrl) {
     cache.set(ref, dataUrl);
@@ -244,6 +260,7 @@ export const getTaskMedia = async (kind: TaskMediaKind, id: string): Promise<str
 export const deleteTaskMedia = async (kind: TaskMediaKind, id: string): Promise<void> => {
   await deleteFromIndexedDB(kind, id);
   cache.delete(makeTaskMediaRef(kind, id));
+  void import('./accountFiles').then((m) => m.queueFileDelete(kind, id));
 };
 
 export const resolveTaskMediaUrl = async (refOrUrl: string): Promise<string> => {
