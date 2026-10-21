@@ -1,0 +1,47 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import 'fake-indexeddb/auto';
+
+vi.mock('@/utils/accountStore', () => ({
+  accountPut: vi.fn(), accountDelete: vi.fn(), accountDiffList: vi.fn(), taskSignature: vi.fn(),
+}));
+vi.mock('@/utils/unlimitedStorage', () => ({ requestUnlimitedStorage: vi.fn(async () => {}), LRUCache: class {} }));
+vi.mock('@/utils/googleDriveSync', () => ({ uploadCategory: vi.fn(async () => {}), syncTasksToDrive: vi.fn(async () => {}) }));
+import { clearAllTasksFromDB, clearTasksCache, loadTasksFromDB, putTaskInDB, updateTaskInDB, deleteTaskFromDB } from '@/utils/taskStorage';
+import { saveTodoItem } from '@/utils/todoItemsStorage';
+import { accountPut } from '@/utils/accountStore';
+
+describe('launcher offline task persistence', () => {
+  beforeEach(async () => {
+    await clearAllTasksFromDB();
+    clearTasksCache();
+    vi.clearAllMocks();
+  });
+  it('adds a task offline and reads it from durable storage after clearing the cache', async () => {
+    const result = await saveTodoItem({ id: 'launcher-add', text: 'Buy milk', completed: false });
+    expect(result.persisted).toBe(true);
+    clearTasksCache();
+    expect((await loadTasksFromDB()).map(task => task.id)).toEqual(['launcher-add']);
+    expect(accountPut).toHaveBeenCalledWith('task', 'launcher-add', expect.objectContaining({ text: 'Buy milk' }));
+  });
+  it('keeps retries idempotent with the same task ID', async () => {
+    await putTaskInDB({ id: 'retry', text: 'Walk', completed: false });
+    await putTaskInDB({ id: 'retry', text: 'Walk', completed: false });
+    clearTasksCache();
+    expect((await loadTasksFromDB()).length).toBe(1);
+  });
+  it('persists a completion before reporting success', async () => {
+    await putTaskInDB({ id: 'ring', text: 'Study', completed: false });
+    expect(await updateTaskInDB('ring', { completed: true })).toBe(true);
+    clearTasksCache();
+    expect((await loadTasksFromDB())[0]?.completed).toBe(true);
+  });
+  it('persists deletion so a reopened overlay cannot restore the task', async () => {
+    await putTaskInDB({ id: 'delete', text: 'Old task', completed: false });
+    expect(await deleteTaskFromDB('delete')).toBe(true);
+    clearTasksCache();
+    expect(await loadTasksFromDB()).toEqual([]);
+  });
+  it('reports false when updating a task that is not in durable storage', async () => {
+    expect(await updateTaskInDB('missing', { completed: true })).toBe(false);
+  });
+});

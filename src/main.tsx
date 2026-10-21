@@ -289,7 +289,7 @@ const renderApp = () => {
 const bootstrap = async () => {
   await migrateLocalStorageToIndexedDB();
   await initializeTheme();
-  if (Capacitor.isNativePlatform()) {
+  if (Capacitor.isNativePlatform() && window.location.pathname !== '/quick-add') {
     try {
       const { Preferences } = await import('@capacitor/preferences');
       const { value } = await Preferences.get({ key: 'widget_pending_path' });
