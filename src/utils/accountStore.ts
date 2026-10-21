@@ -482,6 +482,7 @@ const activate = async (u: string, opts: { full: boolean }) => {
   uid = u;
   if (!opts.full) await refreshFromAccount();
   if (pending.size) void flush();
+  void import('@/utils/accountFiles').then((m) => m.moveDeviceFilesToAccount());
 };
 
 /* ----------------------------------------------------------- lifecycle */
