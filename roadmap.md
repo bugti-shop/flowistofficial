@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Account-backed data: notes, tasks/subtasks, folders, sections, tags, settings, habits + one-per-date completions, streak/notebook settings saved to the signed-in account with versions, server timestamps, soft deletes and retry-safe IDs; one-time "move this device's data" choice; Saved/Saving…/Offline/Couldn't save — Retry indicator; English "sync" wording replaced.
+- [ ] Verify the account flow end-to-end with a real signed-in user (no accounts exist in the preview yet).
+- [ ] Move device-only files (voice recordings, task images/attachments stored on the device) into private account file storage.
+- [ ] Replace remaining "sync" wording in non-English translations.
+
 - [x] Use supplied bundled nib PNG, separate dark Notes surfaces, replace Notes folder flyout with an in-place chooser, and move To-Do Folders beneath Switch Folder. Browser verified loaded/inverted nib, populated dark cards/borders, single-folder filtering, and task folder creation/deletion persisting after reload; 16 regression tests pass and build OK. Physical native testing needs rebuilt apps/devices.
 
 - [x] Bundle original back/undo/share/edit PNG artwork across Notes reader/editor, Sketch back and Task Detail; saved-note/task browser checks confirm local 512px images, dark inversion and offline visibility; eleven Notes regression tests pass. Physical Android/iOS verification still needs sync/rebuild and devices.

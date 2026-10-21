@@ -37,4 +37,4 @@
 - Use Android JDK 21; sign AABs via Codemagic's `flowist_keystore`, derive versions from `CM_BUILD_NUMBER`, and never commit secrets.
 - Android alarms fire via AlarmManager.setAlarmClock into FlowistAlarmReceiver, which starts the ringing service whose full-screen notification opens the alarm screen; direct Activity PendingIntents are blocked on Android 14+.
 
-- Data is device-local; cloud sync and home-screen widgets were removed by request; don't reintroduce without asking.
+- Signed-in data is account-backed: accountStore writes every change to account_records via the version-checked account_write function and account rows always win over the device cache; devices never exchange data, and user-facing copy never says "sync". Home-screen widgets stay removed.
