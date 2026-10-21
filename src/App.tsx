@@ -44,7 +44,7 @@ import { FocusBackgroundBar } from "@/components/focus/FocusBackgroundBar";
 import { RadixPointerEventsRescue } from "@/components/RadixPointerEventsRescue";
 import { DesktopSidebar } from "@/components/desktop/DesktopSidebar";
 import { AuthDeepLinkBridge } from "@/components/AuthDeepLinkBridge";
-import { AccountSaveIndicator, AccountMoveDialog } from "@/components/AccountDataStatus";
+import { AccountMoveDialog } from "@/components/AccountDataStatus";
 import { startAccountStore } from "@/utils/accountStore";
 
 startAccountStore();
@@ -920,7 +920,6 @@ const AppContent = () => {
     <>
       <Toaster />
       <Sonner />
-      <AccountSaveIndicator />
       <AccountMoveDialog />
       <PerfDiagnosticsPanel />
       <FocusBackgroundBar />
