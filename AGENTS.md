@@ -35,6 +35,6 @@
 - Android notification icons: white-backed large, monochrome small (small can't show color).
 - iOS task reminders: AlarmKit (iOS 26+) rings on lock screen; iOS 15-25 falls back to a time-sensitive bundled-sound notification with Stop/Complete actions in FlowistAlarmKitPlugin. Apple forbids custom lock-screen UI.
 - Use Android JDK 21; sign AABs via Codemagic's `flowist_keystore`, derive versions from `CM_BUILD_NUMBER`, and never commit secrets.
-- Android alarms fire via AlarmManager.setAlarmClock into FlowistAlarmReceiver, which starts the ringing service whose full-screen notification opens the alarm screen; direct Activity PendingIntents are blocked on Android 14+.
+- Android alarms: setAlarmClock → FlowistAlarmReceiver → ringing service full-screen notification; direct Activity PendingIntents fail on Android 14+.
 
-- Data is device-local; cloud sync and home-screen widgets were removed by request; don't reintroduce without asking.
+- Signed-in data: accountStore writes changes via version-checked account_write; account rows beat device cache; devices never exchange data. Widgets stay removed.

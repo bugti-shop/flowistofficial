@@ -143,6 +143,7 @@ export const setSetting = async <T>(key: string, value: T, options?: { skipCloud
   // Mirror the full settings snapshot to Lovable Cloud (debounced inside bridge).
   // We snapshot the warm cache because the cloud row is user-level, not per-key.
   if (!options?.skipCloudSync) {
+    void import('@/utils/accountStore').then((m) => m.accountPutSetting(key, value));
   }
 
   try {
@@ -167,6 +168,7 @@ export const setManySettings = async (
   for (const [key, value] of pairs) {
     _warmCache.set(key, value);
   }
+  void import('@/utils/accountStore').then((m) => pairs.forEach(([key, value]) => m.accountPutSetting(key, value)));
 
   try {
     await withRetry((database) => new Promise<void>((resolve, reject) => {
@@ -186,6 +188,8 @@ export const setManySettings = async (
 };
 
 export const removeSetting = async (key: string): Promise<void> => {
+  _warmCache.delete(key);
+  void import('@/utils/accountStore').then((m) => m.accountDeleteSetting(key));
   try {
     await withRetry((database) => new Promise<void>((resolve, reject) => {
       const transaction = database.transaction([STORE_NAME], 'readwrite');

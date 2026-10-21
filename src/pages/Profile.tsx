@@ -200,7 +200,7 @@ export default function Profile() {
 
     try {
       const googleUser = await signInWithTimeout;
-      toast({ title: t('profile.signInSuccess', 'Signed in successfully'), description: t('profile.signInSuccessCloud', 'Your account is connected for real-time sync.') });
+      toast({ title: t('profile.signInSuccess', 'Signed in successfully'), description: t('profile.signInSuccessCloud', 'Your data is saved to your account.') });
       // Run RevenueCat init in background — don't block the UI
       (async () => {
         try {

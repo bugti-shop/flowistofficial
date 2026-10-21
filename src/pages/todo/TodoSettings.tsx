@@ -432,7 +432,7 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
     },
     {
       rows: [
-        { label: isBackingUp ? t('settings.backingUp', 'Backing up...') : t('settings.backupData', 'Backup Data'), icon: Cloud, color: '#32ADE6', disabled: isBackingUp, onClick: () => { if (requireFeature('backup')) handleBackupData(); }, keywords: ['sync', 'export', 'save', 'cloud', 'drive'] },
+        { label: isBackingUp ? t('settings.backingUp', 'Backing up...') : t('settings.backupData', 'Backup Data'), icon: Cloud, color: '#32ADE6', disabled: isBackingUp, onClick: () => { if (requireFeature('backup')) handleBackupData(); }, keywords: ['export', 'save', 'cloud', 'drive'] },
         { label: t('settings.restoreData', 'Restore Data'), icon: RotateCcw, color: '#5AC8CE', onClick: handleRestoreData, keywords: ['import', 'recover'] },
         { label: t('settings.downloadData', 'Download Data'), icon: Download, color: '#34C759', onClick: handleDownloadData, keywords: ['export', 'json'] },
         { label: t('settings.deleteData', 'Delete Data'), icon: Trash2, color: '#FF9500', onClick: handleDeleteData, keywords: ['wipe', 'clear', 'reset'] },

@@ -84,7 +84,7 @@ const Settings = () => {
     },
     {
       rows: [
-        { label: 'Sync & Backup', icon: Cloud, color: '#32ADE6', onClick: () => { if (requireFeature('backup')) state.handleBackupData(); }, keywords: ['export', 'save', 'drive', 'restore', 'cloud'] },
+        { label: 'Backup', icon: Cloud, color: '#32ADE6', onClick: () => { if (requireFeature('backup')) state.handleBackupData(); }, keywords: ['export', 'save', 'drive', 'restore', 'cloud'] },
         { label: 'Feature Guide', icon: HelpCircle, color: '#34C759', onClick: () => setShowFeatureGuide(true), keywords: ['tutorial', 'tour', 'walkthrough', 'guide', 'help'] },
         { label: 'Help & Support', icon: HelpCircle, color: '#34C759', onClick: () => setShowFeedbackDialog(true), keywords: ['feedback', 'contact', 'faq'] },
         { label: 'About', icon: Info, color: '#48484A', onClick: () => state.setShowTermsDialog(true), keywords: ['version', 'terms', 'legal', 'privacy'] },
@@ -165,7 +165,7 @@ const Settings = () => {
                 <div key={row.label} className="relative">
                   <button
                     onClick={row.onClick}
-                    disabled={row.label === 'Sync & Backup' && isBackingUp}
+                    disabled={row.label === 'Backup' && isBackingUp}
                     data-tour={row.dataTour}
                     className="w-full flex items-center gap-3 pl-3 pr-4 py-[9px] active:bg-black/[0.04] dark:active:bg-white/[0.06] transition-colors disabled:opacity-60"
                   >

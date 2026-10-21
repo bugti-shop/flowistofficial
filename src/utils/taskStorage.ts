@@ -1,3 +1,4 @@
+import { accountDiffList, accountPut, accountDelete, taskSignature } from '@/utils/accountStore';
 // IndexedDB-based storage for task data
 // Ultra-optimized for 600k+ tasks without quota issues
 // Features: connection pooling, batch writes, streaming, memory management
@@ -92,6 +93,7 @@ const flushTaskCloudPush = () => {
   pendingCloudPush.clear();
   if (!batch.length) return;
   const run = () => {
+    batch.forEach((task) => accountPut('task', task.id, task));
   };
   if (typeof window === 'undefined') {
     run();
@@ -108,7 +110,7 @@ const scheduleTaskCloudPush = (tasks: TodoItem[]) => {
   if (!tasks.length) return;
   tasks.forEach((task) => pendingCloudPush.set(task.id, task));
   if (pendingCloudPushTimer) clearTimeout(pendingCloudPushTimer);
-  pendingCloudPushTimer = setTimeout(flushTaskCloudPush, tasks.length > 50 ? 900 : 6000);
+  pendingCloudPushTimer = setTimeout(flushTaskCloudPush, 900);
 };
 
 // Connection pooling - reuse database connection (never close)
@@ -275,12 +277,15 @@ export const saveTasksToDB = async (items: TodoItem[], skipSyncEvent = false): P
   // sample/template tasks cannot be imported again on the next launch.
   markLocalStorageMigrationDone();
 
+  const previousTasks = tasksCache ? tasksCache.slice() : null;
+
   // ALWAYS update in-memory cache immediately so any sync reads see latest data
   setTasksCache(items);
 
   // Mirror to Lovable Cloud (offline-queued). Skipped when this save was itself
   // triggered by an inbound realtime event (skipSyncEvent=true) to avoid loops.
   if (!skipSyncEvent) {
+    accountDiffList('task', previousTasks, items, taskSignature);
   }
 
 
@@ -792,7 +797,7 @@ export const deleteTaskFromDB = async (taskId: string): Promise<boolean> => {
     }
   }
   
-  // Mirror delete to Lovable Cloud
+  accountDelete('task', taskId);
 
   try {
     const db = await openDB();
@@ -842,8 +847,9 @@ export const bulkDeleteTasksFromDB = async (
     cacheVersion++;
   }
 
-  // 2. Single tracker write + cloud deletes (batched).
+  // 2. Single tracker write + account deletes.
   if (!skipSyncEvent) {
+    taskIds.forEach((id) => accountDelete('task', id));
     try {
       const { trackDeletions, loadDeletions } = await import('@/utils/deletionTracker');
       trackDeletions(taskIds, 'tasks');

@@ -6,6 +6,7 @@ Disable all haptic and vibration feedback across the entire app, including navig
 AI features NEVER gated by subscription/trial/RevenueCat/Stripe. Only sign-in + daily cap + concurrency lock. `src/utils/aiFeatureGuard.ts` is locked.
 Markdown shortcuts in notes editor body must always be active — never gate on the settings toggle.
 No-argument slash shortcuts in notes editor should auto-run when complete, especially on mobile.
+User hates device-to-device "sync": account cloud is single source of truth; never show words sync/syncing/last synced/sync now — only Saved, Saving…, Offline, Couldn't save — Retry. Nothing goes public without explicit Share.
 
 ## Memories
 - [Continuous Sketch pages](mem://features/sketch-vertical-pages) — Vertical inherited pages, automatic extension and finger-versus-pen input
