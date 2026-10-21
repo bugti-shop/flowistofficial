@@ -52,7 +52,10 @@ public class WidgetBridgePlugin extends Plugin {
     public void updateTasks(PluginCall call) {
         try {
             JSArray tasks = call.getArray("tasks", new JSArray());
-            FlowistWidgetTaskStore.setTasks(getContext(), new JSONArray(tasks.toString()));
+            JSArray folders = call.getArray("folders", new JSArray());
+            boolean dark = call.getBoolean("dark", true);
+            FlowistWidgetTaskStore.setTasks(getContext(), new JSONArray(tasks.toString()),
+                    new JSONArray(folders.toString()), dark);
             call.resolve();
         } catch (Exception e) {
             call.reject("updateTasks failed", e);

@@ -18,10 +18,19 @@ interface WidgetTaskPayload {
   id: string;
   text: string;
   color: string;
+  /** Empty string = Inbox (no folder). */
+  folderId: string;
+  /** Completed tasks render in the widget's Completed section. */
+  done: boolean;
+}
+
+interface WidgetFolderPayload {
+  id: string;
+  name: string;
 }
 
 interface FlowistWidgetBridgePlugin {
-  updateTasks(options: { tasks: WidgetTaskPayload[] }): Promise<void>;
+  updateTasks(options: { tasks: WidgetTaskPayload[]; folders: WidgetFolderPayload[]; dark: boolean }): Promise<void>;
   consumeCompletions(): Promise<{ ids: string[] }>;
   acknowledgeCompletions(options: { ids: string[] }): Promise<void>;
   signalChange(): Promise<void>;
@@ -34,16 +43,25 @@ const isAndroidNative = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
 export const pushTasksToWidget = async (): Promise<void> => {
-  const [{ loadTodoItems }, { getPriorities }] = await Promise.all([
+  const [{ loadTodoItems }, { getPriorities }, { loadFolders }] = await Promise.all([
     import('@/utils/todoItemsStorage'),
     import('@/utils/priorityStorage'),
+    import('@/utils/folderStorage'),
   ]);
-  const [items, priorities] = await Promise.all([loadTodoItems(), getPriorities()]);
+  const [items, priorities, folders] = await Promise.all([loadTodoItems(), getPriorities(), loadFolders()]);
 
   const colorOf = (priorityId?: string): string =>
     priorities.find((p) => p.id === (priorityId || 'none'))?.color || '#94a3b8';
 
-  const tasks: WidgetTaskPayload[] = items
+  const toPayload = (t: (typeof items)[number], done: boolean): WidgetTaskPayload => ({
+    id: t.id,
+    text: t.text,
+    color: colorOf(t.priority),
+    folderId: t.folderId || '',
+    done,
+  });
+
+  const openTasks = items
     .filter((t) => !t.completed)
     .sort((a, b) => {
       // Pinned first, then earliest due date, then original order — same
@@ -53,9 +71,19 @@ export const pushTasksToWidget = async (): Promise<void> => {
       const bd = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
       return ad - bd;
     })
-    .map((t) => ({ id: t.id, text: t.text, color: colorOf(t.priority) }));
+    .map((t) => toPayload(t, false));
 
-  await bridge.updateTasks({ tasks });
+  // Newest completions first, capped so huge histories never bloat the widget.
+  const doneTasks = items
+    .filter((t) => t.completed)
+    .sort((a, b) => new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime())
+    .slice(0, 50)
+    .map((t) => toPayload(t, true));
+
+  const folderPayload: WidgetFolderPayload[] = folders.map((f) => ({ id: f.id, name: f.name }));
+  const dark = document.documentElement.classList.contains('dark');
+
+  await bridge.updateTasks({ tasks: [...openTasks, ...doneTasks], folders: folderPayload, dark });
 };
 
 const consumeWidgetCompletions = async (): Promise<void> => {
@@ -92,11 +120,23 @@ export const startWidgetBridge = (): void => {
     window.dispatchEvent(new Event('tasksRestored'));
     await pushTasksToWidget();
   });
+  // Trailing debounce: bursts of task events (e.g. adding several tasks in a
+  // row) collapse into one native push instead of one IPC round-trip each.
+  let pushTimer: ReturnType<typeof setTimeout> | undefined;
+  const schedulePush = () => {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { void serialize(pushTasksToWidget); }, 200);
+  };
   // Native broadcasts reach every live WebView; no activity is launched.
   bridge.addListener('tasksChanged', () => { void refresh(); }).catch(() => {});
   void refresh();
-  window.addEventListener('tasksUpdated', () => { void serialize(pushTasksToWidget); });
-  window.addEventListener('prioritiesChanged', () => { void serialize(pushTasksToWidget); });
+  window.addEventListener('tasksUpdated', schedulePush);
+  window.addEventListener('prioritiesChanged', schedulePush);
+  // Widget follows the app theme: re-push whenever the root class changes.
+  new MutationObserver(schedulePush).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void refresh();
   });

@@ -38,7 +38,9 @@ public class QuickAddOverlayPlugin extends Plugin {
     @PluginMethod
     public void close(PluginCall call) {
         try {
-            if (getActivity() != null) getActivity().finish();
+            // Park the activity instead of finishing it: the WebView stays
+            // warm in memory, so the next "+" tap shows the sheet instantly.
+            if (getActivity() != null) getActivity().moveTaskToBack(true);
         } catch (Throwable ignored) {}
         call.resolve(new JSObject().put("ok", true));
     }

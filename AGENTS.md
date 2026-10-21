@@ -34,8 +34,8 @@
 - Run Android alarm audio and vibration independently; denied full-screen access falls back to a notification.
 - Android notification icons: white-backed large, monochrome small (small can't show color).
 - iOS task reminders: AlarmKit (iOS 26+) rings on lock screen; iOS 15-25 falls back to a time-sensitive bundled-sound notification with Stop/Complete actions in FlowistAlarmKitPlugin. Apple forbids custom lock-screen UI.
-- Use Android JDK 21; sign AABs via Codemagic's `flowist_keystore`, derive versions from `CM_BUILD_NUMBER`, and never commit secrets.
+- Use Android JDK 21; sign AABs via Codemagic's `flowist_keystore`, derive versions from `CM_BUILD_NUMBER`; never commit secrets.
 - Android alarms: setAlarmClock → FlowistAlarmReceiver → ringing service full-screen notification; direct Activity PendingIntents fail on Android 14+.
 
 - Signed-in data: accountStore writes via version-checked account_write; account rows beat device cache; devices never exchange data.
-- Widget: direct PendingIntents/broadcasts; acknowledge completions after durable writes. Shared-origin bundled overlay reuses input/detail UI; no MainActivity.
+- Widget: ListView+RemoteViewsService; broadcast template (ring=complete, title=detail); theme/folders from JS; debounced. Overlay warm; no MainActivity.
