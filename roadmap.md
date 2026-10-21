@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Fix Android launcher task overlay startup/transparency/keyboard and offline saves without opening MainActivity.
+- [ ] Make widget completion/add/delete propagation immediate and durable; add launcher task details with back-to-launcher dismissal.
+- [ ] Straighten widget corners, compact distinct task cards, enlarge + touch target; verify tests and available flows.
+
 - [x] Account-backed data: notes, tasks/subtasks, folders, sections, tags, settings, habits + one-per-date completions, streak/notebook settings saved to the signed-in account with versions, server timestamps, soft deletes and retry-safe IDs; one-time "move this device's data" choice; Saved/Saving…/Offline/Couldn't save — Retry indicator; English "sync" wording replaced.
 - [ ] Verify the account flow end-to-end with a real signed-in user (no accounts exist in the preview yet).
 - [x] Move device files (voice recordings, task images/attachments) into private account file storage; local copy kept for offline, other devices download on open.
