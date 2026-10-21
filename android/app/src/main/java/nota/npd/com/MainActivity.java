@@ -43,8 +43,8 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
     }
 
     /**
-     * Pre-warm the Chromium engine + quick-add JS bundle a few seconds after
-     * the main app opens, in a hidden WebView that shares this process. The
+     * Pre-warm the Chromium engine + quick-add JS bundle the moment the main
+     * app's first frame is posted (no delay), in a hidden WebView that shares this process. The
      * widget's overlay activity runs in the SAME process, so the first + tap
      * afterwards skips engine init and re-parses far less — the sheet opens
      * near-instantly instead of hanging.
@@ -55,7 +55,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         if (quickAddWarmWebView != null) return;
         android.webkit.WebView main = getBridge() == null ? null : getBridge().getWebView();
         if (main == null) return;
-        main.postDelayed(() -> {
+        main.post(() -> {
             if (isFinishing() || isDestroyed() || quickAddWarmWebView != null) return;
             try {
                 android.webkit.WebView warm = new android.webkit.WebView(getApplicationContext());
@@ -68,7 +68,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
             } catch (Throwable ignored) {
                 quickAddWarmWebView = null;
             }
-        }, 4000);
+        });
     }
 
     @Override
