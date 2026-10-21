@@ -1,5 +1,6 @@
 package nota.npd.com;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -85,5 +86,23 @@ public class QuickAddOverlayActivity extends BridgeActivity {
                     .setBackgroundColor("#00000000").create();
         }
         super.load();
+    }
+
+    /**
+     * The overlay is parked (moveTaskToBack) rather than finished when the
+     * sheet closes, so a later widget tap reaches this warm activity through
+     * onNewIntent. Forward the tap to the WebView: the /quick-add page listens
+     * for 'quickAddReopen' and resets itself — no cold reload, the sheet and
+     * keyboard appear instantly.
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String taskId = intent.getStringExtra(FlowistTasksWidgetProvider.EXTRA_TASK_ID);
+        String js = "window.dispatchEvent(new CustomEvent('quickAddReopen',{detail:{taskId:"
+                + (taskId == null ? "null" : JSONObject.quote(taskId)) + "}}))";
+        WebView webView = getBridge() == null ? null : getBridge().getWebView();
+        if (webView != null) webView.post(() -> webView.evaluateJavascript(js, null));
     }
 }
