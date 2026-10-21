@@ -41,7 +41,7 @@ const pushTasksToWidget = async (): Promise<void> => {
     priorities.find((p) => p.id === (priorityId || 'none'))?.color || '#94a3b8';
 
   const tasks: WidgetTaskPayload[] = items
-    .filter((t) => !t.completed && !t.parentId)
+    .filter((t) => !t.completed)
     .sort((a, b) => {
       // Pinned first, then earliest due date, then original order — same
       // reading order the in-app list uses.
