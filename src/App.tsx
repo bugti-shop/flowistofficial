@@ -46,8 +46,10 @@ import { DesktopSidebar } from "@/components/desktop/DesktopSidebar";
 import { AuthDeepLinkBridge } from "@/components/AuthDeepLinkBridge";
 import { AccountMoveDialog } from "@/components/AccountDataStatus";
 import { startAccountStore } from "@/utils/accountStore";
+import { startWidgetBridge } from "@/utils/widgetBridge";
 
 startAccountStore();
+startWidgetBridge();
 import { AnalyticsRouteTracker } from "@/components/AnalyticsRouteTracker";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { useTourBootstrap } from "@/features/tours/useFeatureTour";
