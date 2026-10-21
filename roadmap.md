@@ -10,8 +10,8 @@
 - [x] Move device files (voice recordings, task images/attachments) into private account file storage; local copy kept for offline, other devices download on open.
 - [x] Replace account "sync" wording in all translations (calendar/sketch audio features keep their own meaning).
 - [x] Native offline detection via phone network status; changes queue and save when back online.
-- [x] Native Android Tasks widget: full-width dark card, ~5 rows, in-app ring (24dp/2dp, exact priority colors), + opens the QuickAddOverlayActivity task sheet (no deep link), ring taps complete on the launcher and the app consumes them on resume; app pushes its task list to the widget on every save. Build OK.
-- [ ] Test widget on a real Android phone after `npx cap sync`: place widget, stretch full width, add/complete tasks from the launcher, verify the app shows them.
+- [x] Native Android Tasks widget: full-width card, scrollable ListView (no paging arrows), in-app ring (24dp/2dp, exact priority colors), Completed section per folder, header strip (Flowist logo + folder title + chevron folder picker + red circled +), light/dark following the app theme, rounded corners, debounced native refreshes so rapid adds can't hang the launcher, + opens the warm QuickAddOverlayActivity sheet instantly (no deep link), ring taps complete on the launcher and title taps open Task Detail in the overlay; the app consumes completions on resume.
+- [ ] Test widget on a real Android phone after `git pull` + `npx cap sync`: place widget, scroll the list, pick folders from the chevron, add/complete tasks rapidly from the launcher (watch for hangs), confirm the + sheet opens fast the second time, verify light/dark follows the app theme.
 
 - [x] Use supplied bundled nib PNG, separate dark Notes surfaces, replace Notes folder flyout with an in-place chooser, and move To-Do Folders beneath Switch Folder. Browser verified loaded/inverted nib, populated dark cards/borders, single-folder filtering, and task folder creation/deletion persisting after reload; 16 regression tests pass and build OK. Physical native testing needs rebuilt apps/devices.
 
