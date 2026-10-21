@@ -50,7 +50,6 @@ import { startAccountStore } from "@/utils/accountStore";
 startAccountStore();
 import { AnalyticsRouteTracker } from "@/components/AnalyticsRouteTracker";
 import { BottomNavigation } from "@/components/BottomNavigation";
-import { WidgetAddTask, WidgetNewSticky, WidgetNewLined, WidgetNewRegular, WidgetNewSketch } from "@/pages/WidgetEntry";
 import { useTourBootstrap } from "@/features/tours/useFeatureTour";
 
 
@@ -544,11 +543,6 @@ const AppRoutes = () => {
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/admin/onboarding" element={<AdminOnboarding />} />
-            <Route path="/w/add-task" element={<WidgetAddTask />} />
-            <Route path="/w/new/sticky" element={<WidgetNewSticky />} />
-            <Route path="/w/new/lined" element={<WidgetNewLined />} />
-            <Route path="/w/new/regular" element={<WidgetNewRegular />} />
-            <Route path="/w/new/sketch" element={<WidgetNewSketch />} />
             <Route path="/premium-unlock" element={<PremiumUnlock />} />
             <Route path="/quick-add" element={<QuickAdd />} />
             <Route path="/p/:slug" element={<PublicNote />} />
