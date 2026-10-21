@@ -23,6 +23,22 @@
             android:textStyle="bold" />
 
         <ImageButton
+            android:id="@+id/widget_previous_button"
+            android:layout_width="36dp"
+            android:layout_height="48dp"
+            android:padding="8dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Previous tasks"
+            android:src="@android:drawable/ic_media_previous" />
+        <ImageButton
+            android:id="@+id/widget_next_button"
+            android:layout_width="36dp"
+            android:layout_height="48dp"
+            android:padding="8dp"
+            android:background="@android:color/transparent"
+            android:contentDescription="Next tasks"
+            android:src="@android:drawable/ic_media_next" />
+        <ImageButton
             android:id="@+id/widget_add_button"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -38,16 +54,11 @@
         android:layout_weight="1"
         android:layout_marginTop="2dp">
 
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:fillViewport="false">
             <LinearLayout
                 android:id="@+id/widget_task_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
-        </ScrollView>
 
         <TextView
             android:id="@+id/widget_empty"

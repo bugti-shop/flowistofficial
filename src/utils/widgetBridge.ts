@@ -53,7 +53,6 @@ export const pushTasksToWidget = async (): Promise<void> => {
       const bd = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
       return ad - bd;
     })
-    .slice(0, 100)
     .map((t) => ({ id: t.id, text: t.text, color: colorOf(t.priority) }));
 
   await bridge.updateTasks({ tasks });

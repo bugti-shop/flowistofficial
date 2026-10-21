@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto';
 
 vi.mock('@/utils/accountStore', () => ({
   accountPut: vi.fn(), accountDelete: vi.fn(), accountDiffList: vi.fn(), taskSignature: vi.fn(),
+  accountPutSetting: vi.fn(), accountDeleteSetting: vi.fn(),
 }));
 vi.mock('@/utils/unlimitedStorage', () => ({ requestUnlimitedStorage: vi.fn(async () => {}), LRUCache: class {} }));
 vi.mock('@/utils/googleDriveSync', () => ({ uploadCategory: vi.fn(async () => {}), syncTasksToDrive: vi.fn(async () => {}) }));
