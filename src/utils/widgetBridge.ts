@@ -120,11 +120,23 @@ export const startWidgetBridge = (): void => {
     window.dispatchEvent(new Event('tasksRestored'));
     await pushTasksToWidget();
   });
+  // Trailing debounce: bursts of task events (e.g. adding several tasks in a
+  // row) collapse into one native push instead of one IPC round-trip each.
+  let pushTimer: ReturnType<typeof setTimeout> | undefined;
+  const schedulePush = () => {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => { void serialize(pushTasksToWidget); }, 200);
+  };
   // Native broadcasts reach every live WebView; no activity is launched.
   bridge.addListener('tasksChanged', () => { void refresh(); }).catch(() => {});
   void refresh();
-  window.addEventListener('tasksUpdated', () => { void serialize(pushTasksToWidget); });
-  window.addEventListener('prioritiesChanged', () => { void serialize(pushTasksToWidget); });
+  window.addEventListener('tasksUpdated', schedulePush);
+  window.addEventListener('prioritiesChanged', schedulePush);
+  // Widget follows the app theme: re-push whenever the root class changes.
+  new MutationObserver(schedulePush).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void refresh();
   });

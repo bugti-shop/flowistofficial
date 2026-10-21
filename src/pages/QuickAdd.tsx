@@ -59,6 +59,25 @@ const QuickAdd = () => {
     return () => clearTimeout(timer);
   }, [ready, taskId, isOpen]);
 
+  // The native overlay activity is parked (not finished) when the sheet
+  // closes, so the next widget tap arrives here as 'quickAddReopen' on the
+  // warm WebView: reset the sheet instantly, no reload.
+  useEffect(() => {
+    if (Capacitor.getPlatform() !== 'android') return;
+    const onReopen = (event: Event) => {
+      const id = (event as CustomEvent<{ taskId?: string }>).detail?.taskId;
+      setTaskId(id || undefined);
+      setIsOpen(true);
+      void (async () => {
+        clearTasksCache();
+        const loaded = await loadTodoItems();
+        setItems(loaded);
+      })();
+    };
+    window.addEventListener('quickAddReopen', onReopen);
+    return () => window.removeEventListener('quickAddReopen', onReopen);
+  }, []);
+
   useEffect(() => {
     (async () => {
       try {
