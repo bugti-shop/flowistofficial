@@ -20,6 +20,7 @@
  */
 import { useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { clearTasksCache } from "@/utils/taskStorage";
 
 const PENDING_NAV_KEY = "quickAdd:pendingNavigation";
 const LAST_ADDED_AT_KEY = "quickAdd:lastAddedAt";
@@ -35,6 +36,7 @@ export const useQuickAddSync = () => {
     let disposed = false;
 
     const reloadTasks = () => {
+      clearTasksCache();
       // The Today page listens for `tasksRestored` and reloads from IDB
       // without re-uploading (avoids the sync loop).
       try {

@@ -21,6 +21,32 @@ import java.util.List;
  */
 @CapacitorPlugin(name = "FlowistWidgetBridge")
 public class WidgetBridgePlugin extends Plugin {
+    static final String ACTION_CHANGED = "nota.npd.com.action.WIDGET_TASKS_CHANGED";
+    private android.content.BroadcastReceiver receiver;
+
+    @Override public void load() {
+        receiver = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(android.content.Context context, android.content.Intent intent) {
+                notifyListeners("tasksChanged", new JSObject());
+            }
+        };
+        androidx.core.content.ContextCompat.registerReceiver(getContext(), receiver,
+                new android.content.IntentFilter(ACTION_CHANGED), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
+
+    @Override protected void handleOnDestroy() {
+        if (receiver != null) getContext().unregisterReceiver(receiver);
+    }
+
+    @PluginMethod public void signalChange(PluginCall call) {
+        getContext().sendBroadcast(new android.content.Intent(ACTION_CHANGED).setPackage(getContext().getPackageName()));
+        call.resolve();
+    }
+
+    @PluginMethod public void acknowledgeCompletions(PluginCall call) {
+        FlowistWidgetTaskStore.acknowledgeCompleted(getContext(), call.getArray("ids", new JSArray()));
+        call.resolve();
+    }
 
     @PluginMethod
     public void updateTasks(PluginCall call) {

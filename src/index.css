@@ -559,6 +559,19 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
     background: transparent !important;
     background-color: transparent !important;
   }
+  body.quick-add-overlay .launcher-task-detail {
+    top: max(48px, var(--safe-top, 0px));
+    left: 8px !important;
+    right: 8px;
+    bottom: var(--safe-bottom, 0px);
+    height: auto !important;
+    border: 1px solid hsl(var(--border));
+    border-radius: 8px 8px 0 0;
+  }
+  /* Dim the actual launcher rather than painting an opaque page behind it. */
+  body.quick-add-overlay > #root {
+    min-height: 100%;
+  }
 
 
   html,

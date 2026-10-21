@@ -21,6 +21,7 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
 
     public static final String ACTION_COMPLETE = "nota.npd.com.action.WIDGET_TASK_COMPLETE";
     public static final String EXTRA_TASK_ID = "task_id";
+    private static final String ACTION_PAGE = "nota.npd.com.action.WIDGET_TASK_PAGE";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
@@ -37,19 +38,41 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_add_button, addPi);
 
-        Intent svc = new Intent(context, FlowistTasksWidgetService.class);
-        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
-        views.setRemoteAdapter(R.id.widget_task_list, svc);
-        views.setEmptyView(R.id.widget_task_list, R.id.widget_empty);
-
-        // Template for ring taps; the factory fills in the task id per row.
-        // Mutable so the fill-in extra (task id) can be merged at tap time.
-        Intent complete = new Intent(context, FlowistTasksWidgetProvider.class);
-        complete.setAction(ACTION_COMPLETE);
-        PendingIntent completePi = PendingIntent.getBroadcast(context, 0, complete,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
-        views.setPendingIntentTemplate(R.id.widget_task_list, completePi);
+        // Direct PendingIntents avoid Android 12+ receiver/activity trampolines.
+        // The ring is a broadcast; the title launches ONLY the overlay Activity.
+        views.removeAllViews(R.id.widget_task_list);
+        java.util.List<FlowistWidgetTaskStore.WidgetTask> tasks = FlowistWidgetTaskStore.getTasks(context);
+        android.content.SharedPreferences paging = context.getSharedPreferences("flowist_widget_pages", Context.MODE_PRIVATE);
+        int pages = Math.max(1, (tasks.size() + 4) / 5);
+        int page = Math.min(pages - 1, Math.max(0, paging.getInt("page_" + widgetId, 0)));
+        int[] controls = { R.id.widget_previous_button, R.id.widget_next_button };
+        for (int i = 0; i < controls.length; i++) {
+            Intent change = new Intent(context, FlowistTasksWidgetProvider.class).setAction(ACTION_PAGE)
+                    .setData(Uri.parse("flowist-widget:page/" + widgetId + "/" + i))
+                    .putExtra("widget_id", widgetId).putExtra("page", i == 0 ? Math.max(0, page - 1) : Math.min(pages - 1, page + 1));
+            views.setOnClickPendingIntent(controls[i], PendingIntent.getBroadcast(context, 0, change,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            views.setViewVisibility(controls[i], pages > 1 ? android.view.View.VISIBLE : android.view.View.GONE);
+        }
+        views.setViewVisibility(R.id.widget_empty, tasks.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
+        for (FlowistWidgetTaskStore.WidgetTask task : tasks.subList(page * 5, Math.min(tasks.size(), page * 5 + 5))) {
+            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_task_row);
+            row.setTextViewText(R.id.widget_task_text, task.text);
+            row.setImageViewBitmap(R.id.widget_task_ring,
+                    new FlowistTasksWidgetService.Factory(context).ringBitmap(task.color));
+            Intent complete = new Intent(context, FlowistTasksWidgetProvider.class)
+                    .setAction(ACTION_COMPLETE).setData(Uri.parse("flowist-widget:complete/" + Uri.encode(task.id)))
+                    .putExtra(EXTRA_TASK_ID, task.id);
+            row.setOnClickPendingIntent(R.id.widget_task_ring, PendingIntent.getBroadcast(context, 0, complete,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            Intent detail = new Intent(context, QuickAddOverlayActivity.class)
+                    .setData(Uri.parse("flowist-widget:detail/" + Uri.encode(task.id)))
+                    .putExtra(EXTRA_TASK_ID, task.id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            row.setOnClickPendingIntent(R.id.widget_task_text, PendingIntent.getActivity(context, 0, detail,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            views.addView(R.id.widget_task_list, row);
+        }
 
         mgr.updateAppWidget(widgetId, views);
     }
@@ -57,6 +80,14 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
+        if (intent != null && ACTION_PAGE.equals(intent.getAction())) {
+            int widgetId = intent.getIntExtra("widget_id", -1);
+            if (widgetId != -1) {
+                context.getSharedPreferences("flowist_widget_pages", Context.MODE_PRIVATE).edit()
+                        .putInt("page_" + widgetId, intent.getIntExtra("page", 0)).apply();
+                updateWidget(context, AppWidgetManager.getInstance(context), widgetId);
+            }
+        }
         if (intent != null && ACTION_COMPLETE.equals(intent.getAction())) {
             String id = intent.getStringExtra(EXTRA_TASK_ID);
             if (id != null) FlowistWidgetTaskStore.markCompleted(context, id);

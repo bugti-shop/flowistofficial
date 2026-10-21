@@ -83,6 +83,7 @@ import { PremiumCrown } from './PremiumCrown';
 import { ReminderCountdown } from './reminders/ReminderCountdown';
 
 interface TaskDetailPageProps {
+  launcherOverlay?: boolean;
   isOpen: boolean;
   task: TodoItem | null;
   folders: Folder[];
@@ -102,6 +103,7 @@ const TAG_COLORS = [
 
 
 export const TaskDetailPage = ({
+  launcherOverlay = false,
   isOpen,
   task,
   folders,
@@ -743,6 +745,7 @@ export const TaskDetailPage = ({
     <div 
       className={cn(
         "fixed inset-y-0 right-0 left-0 z-50 flex flex-col transition-transform duration-300 border-l border-border pointer-events-auto bg-background text-foreground",
+        launcherOverlay && "launcher-task-detail",
         isOpen ? "translate-x-0" : "translate-x-full"
       )}
       style={{

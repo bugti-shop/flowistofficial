@@ -2,16 +2,21 @@ import { useCallback, useEffect, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { TaskInputSheet } from "@/components/TaskInputSheet";
 import { getSetting } from "@/utils/settingsStorage";
-import { saveTodoItem } from "@/utils/todoItemsStorage";
+import { loadTodoItems, deleteTodoItem, saveTodoItem } from "@/utils/todoItemsStorage";
 import { genId } from "@/utils/genId";
 import { TodoItem, Folder, TaskSection } from "@/types/note";
 import { toast } from "sonner";
+import { TaskDetailPage } from "@/components/TaskDetailPage";
+import { signalWidgetTaskChange } from "@/utils/widgetBridge";
+import { clearTasksCache } from "@/utils/taskStorage";
 
 // Native bridge exposed by QuickAddOverlayActivity/QuickAddOverlayPlugin.
 // On web / iOS (no plugin registered) close() is a no-op — we fall back to
 // closing the sheet in-page.
 interface QuickAddOverlayPlugin {
   close(): Promise<{ ok: boolean }>;
+  getLaunchContext(): Promise<{ taskId?: string }>;
+  showKeyboard(): Promise<void>;
 }
 const QuickAddOverlay = registerPlugin<QuickAddOverlayPlugin>("QuickAddOverlay");
 
@@ -29,6 +34,30 @@ const QuickAdd = () => {
   const [folders, setFolders] = useState<Folder[]>([]);
   const [sections] = useState<TaskSection[]>([]);
   const [isOpen, setIsOpen] = useState(true);
+  const [ready, setReady] = useState(false);
+  const [taskId, setTaskId] = useState<string>();
+  const [items, setItems] = useState<TodoItem[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const context = Capacitor.getPlatform() === 'android'
+        ? await QuickAddOverlay.getLaunchContext().catch(() => ({} as { taskId?: string })) : {};
+      clearTasksCache();
+      const loaded = await loadTodoItems();
+      if (!active) return;
+      setItems(loaded);
+      setTaskId(context.taskId);
+      setReady(true);
+    })();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || taskId || !isOpen || Capacitor.getPlatform() !== 'android') return;
+    const timer = setTimeout(() => { QuickAddOverlay.showKeyboard().catch(() => {}); }, 200);
+    return () => clearTimeout(timer);
+  }, [ready, taskId, isOpen]);
 
   useEffect(() => {
     (async () => {
@@ -83,40 +112,15 @@ const QuickAdd = () => {
         // already in the main-app IndexedDB from this isolated overlay WebView.
         const { persisted } = await saveTodoItem(newItem);
         if (!persisted) throw new Error("persist failed");
-        window.dispatchEvent(new Event("tasksUpdated"));
-        // Realtime cross-WebView signals so the main app instantly
-        // reconciles + routes to Today, even if it's already open in the
-        // background.  Three channels for max coverage:
-        //   1) BroadcastChannel — same-origin, same-device, sub-frame push
-        //   2) storage event    — cross-WebView on Android (shared origin)
-        //   3) localStorage flag — cold-start pickup when main app boots
-        const payload = {
-          type: "task-added" as const,
-          id: newItem.id,
-          at: Date.now(),
-          source: "quick-add" as const,
-        };
-        try {
-          const bc = new BroadcastChannel("flowist:tasks");
-          bc.postMessage(payload);
-          bc.close();
-        } catch {}
-        try {
-          localStorage.setItem("quickAdd:lastAddedAt", String(payload.at));
-          localStorage.setItem("quickAdd:lastAddedId", payload.id);
-          // Tells the main app: on next resume, navigate to Today and
-          // highlight this task.  Consumed + cleared by useQuickAddSync.
-          localStorage.setItem(
-            "quickAdd:pendingNavigation",
-            JSON.stringify({ route: "/todo/today", taskId: payload.id, at: payload.at }),
-          );
-        } catch {}
-        if (newItem.reminderTime) {
+        setItems(previous => [newItem, ...previous]);
+        await notifyChange(newItem.id);
+        const reminderTime = newItem.reminderTime;
+        if (reminderTime) {
           import("@/utils/reminderScheduler").then(({ scheduleTaskReminder }) => {
             scheduleTaskReminder(
               newItem.id,
               newItem.text,
-              new Date(newItem.reminderTime!),
+              new Date(reminderTime),
               newItem.isUrgent,
               newItem.priority,
             ).catch(() => {});
@@ -125,6 +129,7 @@ const QuickAdd = () => {
       } catch (e) {
         console.warn("[quick-add] save failed", e);
         toast.error("Could not save task");
+        throw e;
       }
     },
     [],
@@ -147,24 +152,68 @@ const QuickAdd = () => {
     [folders],
   );
 
+  const notifyChange = async (id: string) => {
+    window.dispatchEvent(new Event('tasksUpdated'));
+    try {
+      const channel = new BroadcastChannel('flowist:tasks');
+      channel.postMessage({ type: 'task-added', id, source: 'quick-add' });
+      channel.close();
+      localStorage.setItem('quickAdd:lastAddedAt', String(Date.now()));
+      localStorage.setItem('quickAdd:lastAddedId', id);
+    } catch {}
+    // Notification failure must not turn a successfully saved task into a retry.
+    await signalWidgetTaskChange().catch(() => {});
+  };
+
+  const updateTask = async (task: TodoItem) => {
+    const result = await saveTodoItem(task);
+    if (!result.persisted) { toast.error('Could not save task'); return; }
+    setItems(previous => previous.map(item => item.id === task.id ? result.item : item));
+    await notifyChange(task.id);
+  };
+  const deleteTask = async (id: string) => {
+    if (!await deleteTodoItem(id)) { toast.error('Could not delete task'); return; }
+    setItems(previous => previous.filter(item => item.id !== id));
+    await notifyChange(id);
+    closeOverlay();
+  };
+  const convertTask = async (task: TodoItem) => {
+    try {
+      const { saveNoteToDBSingle } = await import('@/utils/noteStorage');
+      await saveNoteToDBSingle({
+        id: genId(), type: 'regular', title: task.text, content: task.description || '',
+        voiceRecordings: [], images: task.imageUrl ? [task.imageUrl] : [],
+        createdAt: new Date(), updatedAt: new Date(),
+      });
+      await deleteTask(task.id);
+    } catch { toast.error('Could not convert task'); }
+  };
+  const selectedTask = items.find(item => item.id === taskId) ?? null;
+
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "transparent",
-        pointerEvents: "auto",
-      }}
-    >
-      <TaskInputSheet
-        isOpen={isOpen}
-        onClose={closeOverlay}
-        onAddTask={handleAddTask}
-        folders={folders}
-        selectedFolderId={null}
-        onCreateFolder={handleCreateFolder}
-        sections={sections}
-      />
+    <div className="fixed inset-0 pointer-events-auto">
+      {ready && taskId ? <>
+        <div className="absolute inset-0" onClick={closeOverlay} />
+        <TaskDetailPage
+          launcherOverlay isOpen={isOpen} task={selectedTask} folders={folders} allTasks={items}
+          onClose={closeOverlay} onUpdate={updateTask} onDelete={deleteTask}
+          onDuplicate={async task => {
+            const duplicate = { ...task, id: genId(), completed: false };
+            const saved = await saveTodoItem(duplicate);
+            if (!saved.persisted) { toast.error('Could not save task'); return; }
+            setItems(previous => [saved.item, ...previous]);
+            await notifyChange(duplicate.id);
+          }}
+          onConvertToNote={convertTask}
+          onMoveToFolder={(id, folderId) => {
+            const task = items.find(item => item.id === id);
+            if (task) void updateTask({ ...task, folderId: folderId ?? undefined });
+          }}
+        />
+      </> : ready && <TaskInputSheet
+        isOpen={isOpen} onClose={closeOverlay} onAddTask={handleAddTask}
+        folders={folders} selectedFolderId={null} onCreateFolder={handleCreateFolder} sections={sections}
+      />}
     </div>
   );
 };

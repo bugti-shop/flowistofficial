@@ -41,8 +41,15 @@ public final class FlowistWidgetTaskStore {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    public static void setTasks(Context c, JSONArray tasks) {
-        prefs(c).edit().putString(KEY_TASKS, tasks.toString()).apply();
+    public static synchronized void setTasks(Context c, JSONArray tasks) {
+        // Never resurrect a completion while another WebView is reconciling.
+        List<String> pending = consumeCompleted(c);
+        JSONArray visible = new JSONArray();
+        for (int i = 0; i < tasks.length(); i++) {
+            JSONObject task = tasks.optJSONObject(i);
+            if (task != null && !pending.contains(task.optString("id"))) visible.put(task);
+        }
+        prefs(c).edit().putString(KEY_TASKS, visible.toString()).commit();
         notifyWidgets(c);
     }
 
@@ -63,10 +70,12 @@ public final class FlowistWidgetTaskStore {
     }
 
     /** Mark a task completed from the widget: hide the row instantly and queue the id for the app. */
-    public static void markCompleted(Context c, String id) {
+    public static synchronized void markCompleted(Context c, String id) {
         try {
             JSONArray done = new JSONArray(prefs(c).getString(KEY_COMPLETED, "[]"));
-            done.put(id);
+            boolean exists = false;
+            for (int i = 0; i < done.length(); i++) if (id.equals(done.optString(i))) exists = true;
+            if (!exists) done.put(id);
             JSONArray arr = new JSONArray(prefs(c).getString(KEY_TASKS, "[]"));
             JSONArray next = new JSONArray();
             for (int i = 0; i < arr.length(); i++) {
@@ -76,9 +85,10 @@ public final class FlowistWidgetTaskStore {
             prefs(c).edit()
                     .putString(KEY_COMPLETED, done.toString())
                     .putString(KEY_TASKS, next.toString())
-                    .apply();
+                    .commit();
         } catch (JSONException ignored) {}
         notifyWidgets(c);
+        c.sendBroadcast(new android.content.Intent(WidgetBridgePlugin.ACTION_CHANGED).setPackage(c.getPackageName()));
     }
 
     /** Returns and clears the ids completed from the widget, for the app to apply to real storage. */
@@ -88,13 +98,18 @@ public final class FlowistWidgetTaskStore {
             JSONArray arr = new JSONArray(prefs(c).getString(KEY_COMPLETED, "[]"));
             for (int i = 0; i < arr.length(); i++) out.add(arr.optString(i));
         } catch (JSONException ignored) {}
-        prefs(c).edit().putString(KEY_COMPLETED, "[]").apply();
         return out;
+    }
+
+    public static synchronized void acknowledgeCompleted(Context c, JSONArray ids) {
+        List<String> done = consumeCompleted(c);
+        for (int i = 0; i < ids.length(); i++) done.remove(ids.optString(i));
+        prefs(c).edit().putString(KEY_COMPLETED, new JSONArray(done).toString()).commit();
     }
 
     public static void notifyWidgets(Context c) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(c);
         int[] ids = mgr.getAppWidgetIds(new ComponentName(c, FlowistTasksWidgetProvider.class));
-        if (ids.length > 0) mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_task_list);
+        for (int id : ids) FlowistTasksWidgetProvider.updateWidget(c, mgr, id);
     }
 }
