@@ -18,10 +18,19 @@ interface WidgetTaskPayload {
   id: string;
   text: string;
   color: string;
+  /** Empty string = Inbox (no folder). */
+  folderId: string;
+  /** Completed tasks render in the widget's Completed section. */
+  done: boolean;
+}
+
+interface WidgetFolderPayload {
+  id: string;
+  name: string;
 }
 
 interface FlowistWidgetBridgePlugin {
-  updateTasks(options: { tasks: WidgetTaskPayload[] }): Promise<void>;
+  updateTasks(options: { tasks: WidgetTaskPayload[]; folders: WidgetFolderPayload[]; dark: boolean }): Promise<void>;
   consumeCompletions(): Promise<{ ids: string[] }>;
   acknowledgeCompletions(options: { ids: string[] }): Promise<void>;
   signalChange(): Promise<void>;
@@ -34,16 +43,25 @@ const isAndroidNative = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
 export const pushTasksToWidget = async (): Promise<void> => {
-  const [{ loadTodoItems }, { getPriorities }] = await Promise.all([
+  const [{ loadTodoItems }, { getPriorities }, { loadFolders }] = await Promise.all([
     import('@/utils/todoItemsStorage'),
     import('@/utils/priorityStorage'),
+    import('@/utils/folderStorage'),
   ]);
-  const [items, priorities] = await Promise.all([loadTodoItems(), getPriorities()]);
+  const [items, priorities, folders] = await Promise.all([loadTodoItems(), getPriorities(), loadFolders()]);
 
   const colorOf = (priorityId?: string): string =>
     priorities.find((p) => p.id === (priorityId || 'none'))?.color || '#94a3b8';
 
-  const tasks: WidgetTaskPayload[] = items
+  const toPayload = (t: (typeof items)[number], done: boolean): WidgetTaskPayload => ({
+    id: t.id,
+    text: t.text,
+    color: colorOf(t.priority),
+    folderId: t.folderId || '',
+    done,
+  });
+
+  const openTasks = items
     .filter((t) => !t.completed)
     .sort((a, b) => {
       // Pinned first, then earliest due date, then original order — same
@@ -53,9 +71,19 @@ export const pushTasksToWidget = async (): Promise<void> => {
       const bd = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
       return ad - bd;
     })
-    .map((t) => ({ id: t.id, text: t.text, color: colorOf(t.priority) }));
+    .map((t) => toPayload(t, false));
 
-  await bridge.updateTasks({ tasks });
+  // Newest completions first, capped so huge histories never bloat the widget.
+  const doneTasks = items
+    .filter((t) => t.completed)
+    .sort((a, b) => new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime())
+    .slice(0, 50)
+    .map((t) => toPayload(t, true));
+
+  const folderPayload: WidgetFolderPayload[] = folders.map((f) => ({ id: f.id, name: f.name }));
+  const dark = document.documentElement.classList.contains('dark');
+
+  await bridge.updateTasks({ tasks: [...openTasks, ...doneTasks], folders: folderPayload, dark });
 };
 
 const consumeWidgetCompletions = async (): Promise<void> => {
