@@ -38,4 +38,4 @@
 - Android alarms: setAlarmClock → FlowistAlarmReceiver → ringing service full-screen notification; direct Activity PendingIntents fail on Android 14+.
 
 - Signed-in data: accountStore writes via version-checked account_write; account rows beat device cache; devices never exchange data.
-- Tasks widget: native RemoteViews list fed by WidgetBridgePlugin; ring taps queue completions consumed on resume; + opens QuickAddOverlayActivity, no deep link.
+- Widget: direct PendingIntents/broadcasts; acknowledge completions after durable writes. Shared-origin bundled overlay reuses input/detail UI; no MainActivity.
