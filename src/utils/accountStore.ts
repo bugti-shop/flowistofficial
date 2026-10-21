@@ -64,8 +64,20 @@ export const subscribeSaveStatus = (fn: (s: SaveStatus) => void) => {
   return () => { listeners.delete(fn); };
 };
 export const isAccountActive = () => uid !== null;
+export const getAccountUserId = () => uid;
 
-const isOnline = () => typeof navigator === 'undefined' || navigator.onLine !== false;
+// Native apps report connectivity through the Network plugin (navigator.onLine is unreliable in WebViews).
+let nativeOnline: boolean | null = null;
+export const isOnline = () =>
+  nativeOnline !== null ? nativeOnline : (typeof navigator === 'undefined' || navigator.onLine !== false);
+const onConnectivity = (online: boolean) => {
+  if (!uid) return;
+  if (online) {
+    setStatus(pending.size ? 'saving' : 'idle');
+    void flush(); void refreshFromAccount();
+    void import('@/utils/accountFiles').then((m) => m.flushFileUploads());
+  } else setStatus('offline');
+};
 
 /* ---------------------------------------------------------- persistence */
 
@@ -457,6 +469,7 @@ const finishBinding = async (u: string) => {
   window.dispatchEvent(new Event('accountMoveDecided'));
   await activate(u, { full: true });
   setStatus('saved');
+  void import('@/utils/accountFiles').then((m) => m.moveDeviceFilesToAccount());
 };
 
 const activate = async (u: string, opts: { full: boolean }) => {
@@ -531,8 +544,21 @@ export const startAccountStore = () => {
     if (id) setTimeout(() => { void onSignedIn(id); }, 0);
     else if (event === 'SIGNED_OUT') onSignedOut();
   });
-  window.addEventListener('online', () => { if (uid) { setStatus(pending.size ? 'saving' : 'idle'); void flush(); void refreshFromAccount(); } });
-  window.addEventListener('offline', () => { if (uid) setStatus('offline'); });
+  window.addEventListener('online', () => { if (nativeOnline === null) onConnectivity(true); });
+  window.addEventListener('offline', () => { if (nativeOnline === null) onConnectivity(false); });
+  void (async () => {
+    try {
+      const { Capacitor } = await import('@capacitor/core');
+      if (!Capacitor.isNativePlatform()) return;
+      const { Network } = await import('@capacitor/network');
+      nativeOnline = (await Network.getStatus()).connected;
+      Network.addListener('networkStatusChange', (s) => {
+        const was = nativeOnline;
+        nativeOnline = s.connected;
+        if (was !== s.connected) onConnectivity(s.connected);
+      });
+    } catch { /* plugin unavailable: fall back to browser events */ }
+  })();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && uid) void refreshFromAccount();
   });
