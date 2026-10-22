@@ -199,6 +199,11 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
                 path.lineTo(size * 0.72f, size * 0.34f);
                 canvas.drawPath(path, check);
             } else {
+                // Very light priority tint inside the ring, like the app.
+                Paint tint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                tint.setStyle(Paint.Style.FILL);
+                tint.setColor(Color.argb(38, Color.red(color), Color.green(color), Color.blue(color)));
+                canvas.drawCircle(size / 2f, size / 2f, r, tint);
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(stroke);
                 canvas.drawCircle(size / 2f, size / 2f, r, paint);

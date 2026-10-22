@@ -1741,7 +1741,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                 ...taskData,
               };
               const existing = await loadTodoItems();
-              await saveTodoItems([task, ...existing]);
+              await saveTodoItems([...existing, task]);
               // Notify embedded TodayPage to reload tasks from IndexedDB
               window.dispatchEvent(new Event('tasksRestored'));
               setCreatedTasks(prev => {
