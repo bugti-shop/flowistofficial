@@ -227,7 +227,6 @@ export const TaskDetailPage = ({
     const closeForTour = () => {
       setShowSubtaskInput(false);
       setIsSubtaskInputSheetOpen(false);
-      setShowDateTimePage(false);
       setShowDependencySheet(false);
       setShowExtraReminderSheet(false);
       setShowSubtaskDetailSheet(false);
