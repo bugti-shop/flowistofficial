@@ -153,6 +153,14 @@ public final class FlowistWidgetTaskStore {
         return prefs(c).getString(KEY_SELECTED_FOLDER, "");
     }
 
+    /** Selected folder, falling back to Inbox when that folder was deleted in the app. */
+    public static String resolveSelectedFolder(Context c) {
+        String selected = getSelectedFolder(c);
+        if (selected.isEmpty()) return "";
+        for (WidgetFolder f : getFolders(c)) if (f.id.equals(selected)) return selected;
+        return "";
+    }
+
     public static void setSelectedFolder(Context c, String folderId) {
         prefs(c).edit().putString(KEY_SELECTED_FOLDER, folderId == null ? "" : folderId).apply();
     }
