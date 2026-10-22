@@ -29,7 +29,7 @@ import {
   Flag,
   FolderIcon,
   Image as ImageIcon,
-  ArrowRight,
+  ArrowUp,
   Bell,
   Clock3,
   Plus,
@@ -1014,55 +1014,12 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
           </div>
 
-          <div className="task-composer-values">
-            <div className="relative min-w-0">
-              <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">
-                <Bell /><span>{liveReminder ? formatComposerDate(liveReminder) : t('taskInput.reminder', 'Reminder')}</span>
-              </Button>
-              <input type="datetime-local" aria-label={t('taskInput.reminder', 'Reminder')}
-                className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                value={liveReminder ? format(liveReminder, "yyyy-MM-dd'T'HH:mm") : ''}
-                onChange={e => { const picked = new Date(e.target.value); if (isNaN(picked.getTime())) return; setDueDate(picked); setReminderTime(picked); }} />
-            </div>
-            <div className="relative min-w-0">
-              <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">
-                <Clock3 /><span>{liveDeadline ? formatComposerDate(liveDeadline) : t('taskInput.noDeadline', 'No deadline')}</span>
-              </Button>
-              <input type="datetime-local" aria-label={t('taskInput.deadline', 'Deadline')}
-                className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                value={liveDeadline ? format(liveDeadline, "yyyy-MM-dd'T'HH:mm") : ''}
-                onClick={e => { if (!requireFeature('deadline')) e.preventDefault(); }}
-                onChange={e => { const picked = new Date(e.target.value); if (!isNaN(picked.getTime())) setDeadline(picked); }} />
-            </div>
-            <Button variant="outline" className="task-composer-chip" aria-label={t('editActions.repeat', 'Repeat')} onClick={() => setShowDateTimePage(true)}>
-              <Repeat /><span>{liveRepeat ? t(`dateTime.frequency.${liveRepeat}`, liveRepeat) : t('taskInput.never', 'Never')}</span>
-            </Button>
-            <Popover open={showPriorityMenu} onOpenChange={setShowPriorityMenu}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="task-composer-chip" aria-label={t('taskInput.priority', 'Priority')}>
-                  <Flag className={cn(livePriority === 'none' ? 'text-warning fill-warning' : livePriority === 'high' ? 'text-destructive fill-destructive' : livePriority === 'medium' ? 'text-warning fill-warning' : 'text-info fill-info')} />
-                  <span>{livePriority === 'none' ? t('common.none', 'None') : getPriorityName(livePriority)}</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="task-composer-flat task-composer-flat w-48 p-2 z-[100]" align="end">
-                {priorities.map(p => <Button key={p.id} variant="ghost" className="w-full justify-start" onClick={() => { setPriority(p.id); setShowPriorityMenu(false); }}>
-                  <Flag style={{ color: p.color }} />{p.name}
-                </Button>)}
-              </PopoverContent>
-            </Popover>
-          </div>
+          {/* Action items (Reminder, Deadline, Repeat, Priority, details, tags, folder, …) live inside the + panel below. */}
 
           <div className="task-composer-footer">
             <Button variant="outline" size="icon" className="task-composer-plus" aria-label={t('taskInput.moreOptions', 'More task options')} aria-expanded={showMoreActions} onClick={() => setShowMoreActions(value => !value)}><Plus /></Button>
-            <Popover open={showDescriptionInput} onOpenChange={setShowDescriptionInput}>
-              <PopoverTrigger asChild><Button variant="outline" className="task-composer-details"><ListTodo /><span>{t('taskInput.addDetails', 'Add details')}</span></Button></PopoverTrigger>
-              <PopoverContent className="task-composer-flat task-composer-flat w-72 p-3 z-[100]" align="start">
-                <MentionDescriptionEditor value={description} onChange={setDescription} placeholder={t('taskInput.addMoreDetails')} minHeight={96} />
-                <Button variant="ghost" className="w-full mt-3" onClick={() => setShowDescriptionInput(false)}>{t('common.done')}</Button>
-              </PopoverContent>
-            </Popover>
             <Button variant="ghost" className="task-composer-send" disabled={isSending || (!taskText.trim() && !voiceRecording)} onMouseDown={e => e.preventDefault()} onClick={handleSend} aria-label={t('common.send', 'Send')}>
-              <span>{t('common.send', 'Send')}</span><ArrowRight />
+              <ArrowUp />
             </Button>
           </div>
 
@@ -1224,6 +1181,52 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
           {/* Urgent indicator removed — urgent action no longer exists */}
 
           <div className="task-composer-more" hidden={!showMoreActions}>
+            <div className="relative min-w-0">
+              <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">
+                <Bell /><span>{liveReminder ? formatComposerDate(liveReminder) : t('taskInput.reminder', 'Reminder')}</span>
+              </Button>
+              <input type="datetime-local" aria-label={t('taskInput.reminder', 'Reminder')}
+                className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                value={liveReminder ? format(liveReminder, "yyyy-MM-dd'T'HH:mm") : ''}
+                onChange={e => { const picked = new Date(e.target.value); if (isNaN(picked.getTime())) return; setDueDate(picked); setReminderTime(picked); }} />
+            </div>
+            <div className="relative min-w-0">
+              <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">
+                <Clock3 /><span>{liveDeadline ? formatComposerDate(liveDeadline) : t('taskInput.noDeadline', 'No deadline')}</span>
+              </Button>
+              <input type="datetime-local" aria-label={t('taskInput.deadline', 'Deadline')}
+                className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                value={liveDeadline ? format(liveDeadline, "yyyy-MM-dd'T'HH:mm") : ''}
+                onClick={e => { if (!requireFeature('deadline')) e.preventDefault(); }}
+                onChange={e => { const picked = new Date(e.target.value); if (!isNaN(picked.getTime())) setDeadline(picked); }} />
+            </div>
+            <Button variant="outline" className="task-composer-chip" aria-label={t('editActions.repeat', 'Repeat')} onClick={() => setShowDateTimePage(true)}>
+              <Repeat /><span>{liveRepeat ? t(`dateTime.frequency.${liveRepeat}`, liveRepeat) : t('taskInput.never', 'Never')}</span>
+            </Button>
+            <Popover open={showPriorityMenu} onOpenChange={setShowPriorityMenu}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="task-composer-chip" aria-label={t('taskInput.priority', 'Priority')}>
+                  <Flag className={cn(livePriority === 'none' ? 'text-warning fill-warning' : livePriority === 'high' ? 'text-destructive fill-destructive' : livePriority === 'medium' ? 'text-warning fill-warning' : 'text-info fill-info')} />
+                  <span>{livePriority === 'none' ? t('common.none', 'None') : getPriorityName(livePriority)}</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="task-composer-flat w-48 p-2 z-[100]" align="end">
+                {priorities.map(p => <Button key={p.id} variant="ghost" className="w-full justify-start" onClick={() => { setPriority(p.id); setShowPriorityMenu(false); }}>
+                  <Flag style={{ color: p.color }} />{p.name}
+                </Button>)}
+              </PopoverContent>
+            </Popover>
+            <Popover open={showDescriptionInput} onOpenChange={setShowDescriptionInput}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="task-composer-chip" aria-label={t('taskInput.addDetails', 'Add details')}>
+                  <ListTodo /><span>{t('taskInput.addDetails', 'Add details')}</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="task-composer-flat w-72 p-3 z-[100]" align="start">
+                <MentionDescriptionEditor value={description} onChange={setDescription} placeholder={t('taskInput.addMoreDetails')} minHeight={96} />
+                <Button variant="ghost" className="w-full mt-3" onClick={() => setShowDescriptionInput(false)}>{t('common.done')}</Button>
+              </PopoverContent>
+            </Popover>
             {/* Render action buttons in the order defined by actionItems */}
             {actionItems.filter(a => a.enabled && !['date', 'deadline', 'repeat', 'priority', 'description'].includes(a.id)).map((action) => {
               if (action.id === 'tags') {
