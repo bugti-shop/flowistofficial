@@ -39,3 +39,4 @@
 
 - Signed-in data: accountStore writes via version-checked account_write; account rows beat device cache; devices never exchange data.
 - Widget: ListView+RemoteViewsService; broadcast template; todoFolders/sections via widgetPayload; native folder popup; + adds to it; no MainActivity.
+- Notes/Habits widgets share collection provider geometry and per-widget Notes folders; native check-ins use acknowledged absolute per-date events, while the warm launcher host reuses NoteEditor and isolated Habit routes without MainActivity so offline edits stay durable and retry-safe.
