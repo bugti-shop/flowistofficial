@@ -963,7 +963,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       />
 
       <div
-        className="fixed left-3 right-3 lg:left-1/2 lg:right-auto lg:w-[min(720px,92vw)] bg-card z-[70] rounded-3xl pointer-events-auto overflow-y-auto task-composer"
+        className={`fixed left-3 right-3 lg:left-1/2 lg:right-auto lg:w-[min(720px,92vw)] bg-card z-[70] rounded-3xl pointer-events-auto overflow-y-auto task-composer${showMoreActions ? ' task-composer--more-open' : ''}`}
         style={{
           bottom: isDesktop ? 'auto' : (shouldLiftForKeyboard ? `${keyboardHeight + 10}px` : 'max(var(--safe-bottom, 0px), 12px)'),
           top: isDesktop ? '50%' : undefined,
