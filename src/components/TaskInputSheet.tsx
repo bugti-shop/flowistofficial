@@ -42,7 +42,6 @@ import {
   FileText,
   MapPin,
   Sparkles,
-  LayoutTemplate,
   Paperclip,
   File,
   Trash2,
@@ -55,7 +54,6 @@ import { WaveformVisualizer } from './WaveformVisualizer';
 import { VoiceTrimmer } from './VoiceTrimmer';
 import { WaveformProgressBar } from './WaveformProgressBar';
 
-import { TaskTemplateSheet, TaskTemplate } from './TaskTemplateSheet';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
