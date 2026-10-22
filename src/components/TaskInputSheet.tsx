@@ -46,8 +46,6 @@ import {
   File,
   Trash2,
   Crown,
-  Timer,
-
   Repeat,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
