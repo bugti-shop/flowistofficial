@@ -1407,9 +1407,24 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                 );
               }
 
-              // Repeat is handled in the Date/Time page
+              // Repeat still uses the full Date/Time page (repeat rules UI)
               if (action.id === 'repeat') {
-                return null;
+                return (
+                  <button
+                    key={action.id}
+                    type="button"
+                    onClick={() => setShowDateTimePage(true)}
+                    className={cn(
+                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                      repeatType !== 'none' ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted"
+                    )}
+                  >
+                    <Repeat className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                    <span className="text-sm whitespace-nowrap text-muted-foreground">
+                      {t('editActions.repeat', { defaultValue: 'Repeat' })}
+                    </span>
+                  </button>
+                );
               }
 
               // Reminder has its own date + clock picker
