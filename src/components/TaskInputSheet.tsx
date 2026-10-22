@@ -194,12 +194,11 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   }, [isOpen, onClose]);
 
   const { requireFeature, isRecurringSubscriber, isPro, isLocalTrial, isAdminBypass, isRevenueCatTrial, requireCapacity } = useSubscription();
-  const isStripeTrialing = typeof window !== 'undefined' && Boolean((window as any).__stripeIsTrialing);
-  const isPaidTrial = isStripeTrialing || isRevenueCatTrial;
+  const isPaidTrial = isRevenueCatTrial;
   const isOnTrial = isLocalTrial || isPaidTrial;
   const isPaidPro = isPro && !isOnTrial;
   // Unlimited AI for: paid Pro, admin (BUGTI), and any trial with a card on file
-  // (Stripe web trial or Android/iOS native RevenueCat trial).
+  // (Android/iOS native RevenueCat trial).
   const hasUnlimitedAi = isPaidPro || isAdminBypass || isPaidTrial;
   const [taskText, setTaskText] = useState('');
   const [priority, setPriority] = useState<Priority>('none');
