@@ -47,6 +47,7 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
         private final int widgetId;
         private final List<Row> rows = new ArrayList<>();
         private boolean dark = true;
+        private int rowPadPx = 0;
 
         Factory(Context context, int widgetId) { this.context = context; this.widgetId = widgetId; }
 
@@ -60,6 +61,9 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
         @Override
         public void onDataSetChanged() {
             dark = FlowistWidgetTaskStore.isDark(context);
+            int rowDp = FlowistWidgetTaskStore.getRowHeightDp(context, widgetId);
+            float density = context.getResources().getDisplayMetrics().density;
+            rowPadPx = Math.round(Math.max(0, rowDp - FlowistTasksWidgetProvider.MIN_ROW) / 2f * density);
             String folder = FlowistWidgetTaskStore.resolveSelectedFolder(context);
             List<FlowistWidgetTaskStore.WidgetTask> unsectioned = new ArrayList<>();
             List<FlowistWidgetTaskStore.WidgetTask> done = new ArrayList<>();
@@ -139,6 +143,7 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
             RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_task_row);
             row.setInt(R.id.widget_task_card_root, "setBackgroundResource",
                     dark ? R.drawable.widget_task_card : R.drawable.widget_task_card_light);
+            row.setViewPadding(R.id.widget_task_card_root, 0, rowPadPx, 0, rowPadPx);
             row.setTextViewText(R.id.widget_task_text, t.text);
             int textColor;
             if (t.done) {

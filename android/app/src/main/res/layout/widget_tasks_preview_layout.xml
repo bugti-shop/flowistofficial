@@ -7,4 +7,4 @@
     android:scaleType="fitCenter"
     android:adjustViewBounds="true"
     android:contentDescription="@string/flowist_tasks_widget_desc"
-    android:src="@drawable/widget_tasks_preview" />
+    android:src="@drawable/widget_tasks_preview_v2" />
