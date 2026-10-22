@@ -1835,8 +1835,8 @@ iframe.webclip-iframe {
 .task-add-button-opening { opacity: 0; animation: none; transition: none; }
 .task-sheet-backdrop { animation: none; transition: none; }
 .task-composer { font-family: var(--notes-font); letter-spacing: 0; }
-.task-composer-body { display: flex; flex-direction: column; padding: 5px 13px 11px; }
-.task-composer-title { min-height: 26px; margin-bottom: 4px; padding-top: 8px; }
+.task-composer-body { display: flex; flex-direction: column; padding: 4px 13px 9px; }
+.task-composer-title { min-height: 25px; margin-bottom: 4px; padding-top: 7px; }
 .task-composer-input { caret-color: hsl(var(--primary)); font-weight: 400; }
 .task-composer { --composer-chip-bg: 240 14% 97%; --composer-plus-bg: 0 0% 86%; }
 .dark .task-composer { --composer-chip-bg: var(--muted); --composer-plus-bg: 0 0% 32%; }
@@ -1862,8 +1862,8 @@ iframe.webclip-iframe {
 .task-composer button:active, .task-composer-flat button:active { transform: none; translate: none; filter: none; }
 .task-composer-flat { background: hsl(var(--popover)); border-color: hsl(var(--border)); }
 @media (min-width: 600px) {
-  .task-composer-body { padding: 10px 20px 14px; }
-  .task-composer-title { min-height: 34px; margin-bottom: 6px; }
+  .task-composer-body { padding: 9px 20px 12px; }
+  .task-composer-title { min-height: 33px; margin-bottom: 6px; }
   .task-composer-input { font-size: 17px; line-height: 24px; }
   .task-composer-values { gap: 6px; margin: 0 -20px 8px; padding: 0 20px; }
   .task-composer-footer { gap: 10px; }
