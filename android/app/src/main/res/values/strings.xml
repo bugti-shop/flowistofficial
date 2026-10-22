@@ -25,8 +25,4 @@
     <string name="widget_no_habits">No habits</string>
     <string name="widget_add_note">Add note</string>
     <string name="widget_add_habit">Add habit</string>
-
-    <string name="flowist_composer_widget_label">Flowist Quick Task</string>
-    <string name="flowist_composer_widget_desc">Type a task right from your home screen</string>
-    <string name="widget_composer_placeholder">Add a task…</string>
 </resources>
