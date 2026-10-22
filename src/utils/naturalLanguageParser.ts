@@ -367,33 +367,38 @@ function parseFolderName(text: string): { folderName?: string; cleanedText: stri
  * due date. When no time is given the deadline falls at the end of that day.
  */
 function parseDeadline(text: string): { date: Date; cleanedText: string } | null {
-  const keyword = /\bdeadline\b(?:[\s:]+(?:is|on|at|by|for))?[\s:]*/i;
-  const kwMatch = text.match(keyword);
-  if (!kwMatch || kwMatch.index === undefined) return null;
+  const keyword = /\bdeadline\b(?:[\s:]+(?:is|on|at|by|for))?[\s:]*/gi;
+  let kwMatch: RegExpExecArray | null;
 
-  const after = text.slice(kwMatch.index + kwMatch[0].length);
-  // The deadline's own date/time ends where a reminder phrase begins, so
-  // "deadline is 23 october remind me tomorrow at 9am" keeps 9am for the reminder.
-  const reminderKwIdx = after.search(/\b(?:remind(?:\s+me)?|notify(?:\s+me)?)\b/i);
-  const dateScope = reminderKwIdx === -1 ? after : after.slice(0, reminderKwIdx);
+  // Try each "deadline" keyword; use the first one actually followed by a date,
+  // so "deadline task deadline is 23 october" binds to the second keyword.
+  while ((kwMatch = keyword.exec(text)) !== null) {
+    const after = text.slice(kwMatch.index + kwMatch[0].length);
+    // The deadline's own date/time ends where a reminder phrase begins, so
+    // "deadline is 23 october remind me tomorrow at 9am" keeps 9am for the reminder.
+    const reminderKwIdx = after.search(/\b(?:remind(?:\s+me)?|notify(?:\s+me)?)\b/i);
+    const dateScope = reminderKwIdx === -1 ? after : after.slice(0, reminderKwIdx);
 
-  const dateResult = parseDate(dateScope);
-  if (!dateResult) return null;
+    const dateResult = parseDate(dateScope);
+    if (!dateResult) continue;
 
-  let date = dateResult.date;
-  let remaining = after.replace(dateResult.matched, ' ');
+    let date = dateResult.date;
+    let remaining = after.replace(dateResult.matched, ' ');
 
-  const timeResult = parseTime(dateScope.replace(dateResult.matched, ' '));
-  if (timeResult) {
-    date = setHours(setMinutes(date, timeResult.minutes), timeResult.hours);
-    remaining = remaining.replace(timeResult.matched, ' ');
-  } else {
-    // No explicit time — the whole day is available before the hard cutoff.
-    date = setHours(setMinutes(startOfDay(date), 59), 23);
+    const timeResult = parseTime(dateScope.replace(dateResult.matched, ' '));
+    if (timeResult) {
+      date = setHours(setMinutes(date, timeResult.minutes), timeResult.hours);
+      remaining = remaining.replace(timeResult.matched, ' ');
+    } else {
+      // No explicit time — the whole day is available before the hard cutoff.
+      date = setHours(setMinutes(startOfDay(date), 59), 23);
+    }
+
+    const cleanedText = (text.slice(0, kwMatch.index) + ' ' + remaining).replace(/\s+/g, ' ').trim();
+    return { date, cleanedText };
   }
 
-  const cleanedText = (text.slice(0, kwMatch.index) + ' ' + remaining).replace(/\s+/g, ' ').trim();
-  return { date, cleanedText };
+  return null;
 }
 
 function parseReminderOffset(text: string): { offset: string; matched: string } | null {
