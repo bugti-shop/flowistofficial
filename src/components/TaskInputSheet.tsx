@@ -1003,11 +1003,26 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                   handleSend();
                 }
               }}
-              className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 text-[15px] leading-6 task-composer-input shadow-none outline-none focus:outline-none focus-visible:ring-0 placeholder:text-muted-foreground/75 placeholder:font-medium"
+              className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 text-[16.5px] leading-6 task-composer-input shadow-none outline-none focus:outline-none focus-visible:ring-0 placeholder:text-muted-foreground/75 placeholder:font-medium"
               autoFocus
             />
 
           </div>
+
+          {taskText.trim() && (() => {
+            const p = parsedTask;
+            const items: string[] = [];
+            if (p?.reminderTime) items.push(`🔔 ${formatComposerDate(new Date(p.reminderTime))}`);
+            else if (p?.dueDate) items.push(`📅 ${formatComposerDate(new Date(p.dueDate))}`);
+            if (p?.deadline) items.push(`⏰ ${t('taskInput.deadline', 'Deadline')} ${formatComposerDate(new Date(p.deadline))}`);
+            if (p?.priority && p.priority !== 'none') items.push(`🚩 ${p.priority}`);
+            if (p?.repeatType && p.repeatType !== 'none') items.push(`🔁 ${p.repeatType}`);
+            if (p?.folderName) items.push(`📁 ${p.folderName}`);
+            if (p?.location) items.push(`📍 ${p.location}`);
+            return <div className="task-composer-detected" aria-live="polite">
+              {items.length ? items.map(i => <span key={i}>{i}</span>) : <span className="is-none">{t('taskInput.nothingDetected', 'Nothing detected')}</span>}
+            </div>;
+          })()}
 
           {/* Action items (Reminder, Deadline, Repeat, Priority, details, tags, folder, …) live inside the + panel below. */}
 
