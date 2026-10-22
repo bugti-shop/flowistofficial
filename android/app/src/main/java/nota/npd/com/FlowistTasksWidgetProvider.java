@@ -126,7 +126,8 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
                             .setAction("nota.npd.com.action.WIDGET_DETAIL")
                             .setData(Uri.parse("flowist-widget:detail/" + Uri.encode(taskId)))
                             .putExtra(EXTRA_TASK_ID, taskId)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                    | Intent.FLAG_ACTIVITY_NO_ANIMATION);
                     try {
                         context.startActivity(detail);
                     } catch (Exception ignored) {}
