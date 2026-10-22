@@ -155,39 +155,34 @@ const QuickAdd = () => {
 
   const handleAddTask = useCallback(
     async (task: Omit<TodoItem, "id" | "completed">) => {
-      // A retry of the same text after a failed/timed-out save reuses its id,
-      // so a late-finishing first write can never produce a duplicate.
-      const failed = failedAttemptRef.current;
-      const id = failed && failed.text === task.text ? failed.id : genId();
-      try {
-        const newItem: TodoItem = { id, completed: false, ...task };
-        // Use per-item put (NOT full-list replace) so we never clobber tasks
-        // already in the main-app IndexedDB from this isolated overlay WebView.
-        const { persisted } = await withTimeout(saveTodoItem(newItem));
-        if (!persisted) throw new Error("persist failed");
-        failedAttemptRef.current = null;
-        setItems(previous => [...previous.filter(item => item.id !== id), newItem]);
-        // Fire-and-forget: widget refresh must never hold the Send button.
-        void notifyChange(newItem.id);
-        const reminderTime = newItem.reminderTime;
-        if (reminderTime) {
-          import("@/utils/reminderScheduler").then(({ scheduleTaskReminder }) => {
-            scheduleTaskReminder(
-              newItem.id,
-              newItem.text,
-              new Date(reminderTime),
-              newItem.isUrgent,
-              newItem.priority,
-            ).catch(() => {});
-          });
+      // Send clears the sheet immediately; the write finishes in the background.
+      // A slow phone write used to hold Send even though the task was saved.
+      const id = genId();
+      const newItem: TodoItem = { id, completed: false, ...task };
+      setItems(previous => [...previous.filter(item => item.id !== id), newItem]);
+      void (async () => {
+        // Same id on every attempt, so a late-finishing write never duplicates.
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const { persisted } = await withTimeout(saveTodoItem(newItem), 15000);
+            if (!persisted) throw new Error("persist failed");
+            void notifyChange(id);
+            const reminderTime = newItem.reminderTime;
+            if (reminderTime) {
+              import("@/utils/reminderScheduler").then(({ scheduleTaskReminder }) => {
+                scheduleTaskReminder(id, newItem.text, new Date(reminderTime), newItem.isUrgent, newItem.priority).catch(() => {});
+              });
+            }
+            return;
+          } catch (e) {
+            console.warn("[quick-add] save attempt failed", e);
+            clearTasksCache();
+            await new Promise(resolve => setTimeout(resolve, 600));
+          }
         }
-      } catch (e) {
-        console.warn("[quick-add] save failed", e);
-        failedAttemptRef.current = { id, text: task.text };
-        clearTasksCache();
-        toast.error("Could not save task — tap send again");
-        throw e;
-      }
+        setItems(previous => previous.filter(item => item.id !== id));
+        toast.error(`Could not save "${newItem.text}" — please add it again`);
+      })();
     },
     [],
   );
