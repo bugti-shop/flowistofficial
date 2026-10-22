@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tasks widget: compact consistent box. The header strip (logo + title +
-     folder chevron + red circled +) sits on its own tinted band; the task
+     chevron beside the title + red circled +) sits on its own tinted band; the task
      list below is a real scrollable ListView served by
      FlowistTasksWidgetService — no paging buttons. Light/dark colors are
      applied at runtime from the theme flag the app pushes. -->
@@ -15,58 +15,65 @@
     <LinearLayout
         android:id="@+id/widget_header"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="60dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="@drawable/widget_header_bg_dark">
 
-        <ImageView
-            android:id="@+id/widget_logo"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="10dp"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/flowist_logo_68" />
-
-        <TextView
-            android:id="@+id/widget_title"
+        <!-- Logo + title + chevron form one tap target that opens the
+             floating folder picker; the chevron sits right beside the title. -->
+        <LinearLayout
+            android:id="@+id/widget_folder_toggle_group"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:ellipsize="end"
-            android:singleLine="true"
-            android:text="@string/widget_inbox_title"
-            android:textColor="@color/widget_text"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical|start"
+            android:contentDescription="@string/widget_choose_folder">
 
-        <ImageButton
-            android:id="@+id/widget_folder_toggle"
-            android:layout_width="40dp"
-            android:layout_height="48dp"
-            android:padding="12dp"
-            android:background="@android:color/transparent"
-            android:contentDescription="@string/widget_choose_folder"
-            android:src="@drawable/ic_widget_chevron" />
+            <ImageView
+                android:id="@+id/widget_logo"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/flowist_logo_68" />
 
+            <TextView
+                android:id="@+id/widget_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxWidth="180dp"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="@string/widget_inbox_title"
+                android:textColor="@color/widget_text"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/widget_folder_toggle"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="4dp"
+                android:padding="3dp"
+                android:contentDescription="@string/widget_choose_folder"
+                android:src="@drawable/ic_widget_chevron" />
+        </LinearLayout>
+
+        <!-- Red circled + : 56dp icon (50% larger than before). -->
         <ImageButton
             android:id="@+id/widget_add_button"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginEnd="4dp"
-            android:padding="5dp"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_marginEnd="2dp"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
             android:background="@android:color/transparent"
             android:contentDescription="@string/widget_add_task"
             android:src="@drawable/ic_widget_add_circle" />
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/widget_folder_list"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:visibility="gone" />
 
     <FrameLayout
         android:layout_width="match_parent"
