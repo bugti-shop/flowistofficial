@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { TaskInputSheet } from "@/components/TaskInputSheet";
 import { getSetting } from "@/utils/settingsStorage";
@@ -58,7 +58,6 @@ const QuickAdd = () => {
   // state from a previous session can block the Send button.
   const [sessionKey, setSessionKey] = useState(0);
   const [items, setItems] = useState<TodoItem[]>([]);
-  const failedAttemptRef = useRef<{ id: string; text: string } | null>(null);
 
   useEffect(() => {
     let active = true;
