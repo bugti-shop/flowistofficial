@@ -64,12 +64,15 @@ const QuickAdd = () => {
     let active = true;
     (async () => {
       const context = await readLaunchContext();
+      if (!active) return;
+      setTaskId(context.taskId);
+      setLaunchFolderId(context.folderId || null);
+      // Adding a task needs no task list: show the sheet now, load in background.
+      if (!context.taskId) setReady(true);
       clearTasksCache();
       const loaded = await withTimeout(loadTodoItems()).catch(() => [] as TodoItem[]);
       if (!active) return;
       setItems(loaded);
-      setTaskId(context.taskId);
-      setLaunchFolderId(context.folderId || null);
       setReady(true);
     })();
     return () => { active = false; };
@@ -77,7 +80,7 @@ const QuickAdd = () => {
 
   useEffect(() => {
     if (!ready || taskId || !isOpen || Capacitor.getPlatform() !== 'android') return;
-    const timer = setTimeout(() => { QuickAddOverlay.showKeyboard().catch(() => {}); }, 200);
+    const timer = setTimeout(() => { QuickAddOverlay.showKeyboard().catch(() => {}); }, 60);
     return () => clearTimeout(timer);
   }, [ready, taskId, isOpen, sessionKey]);
 

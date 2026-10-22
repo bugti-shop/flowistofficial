@@ -32,3 +32,13 @@ describe('widget payload', () => {
     expect(p.tasks.map((t) => [t.id, t.done])).toEqual([['o', false], ['d', true]]);
   });
 });
+
+describe('task order', () => {
+  it('lists open widget tasks oldest first, newest at the bottom', () => {
+    const p = buildWidgetPayload([
+      { id: 'new', text: 'New', completed: false, createdAt: new Date('2026-10-22T10:00:00Z') },
+      { id: 'old', text: 'Old', completed: false, createdAt: new Date('2026-10-20T10:00:00Z') },
+    ] as never, [], folders, []);
+    expect(p.tasks.map((t) => t.id)).toEqual(['old', 'new']);
+  });
+});
