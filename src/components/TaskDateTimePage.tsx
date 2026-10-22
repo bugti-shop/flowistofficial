@@ -353,6 +353,7 @@ export const TaskDateTimePage = ({
             </SelectContent>
           </Select>
         </div>
+        )}
 
         {/* Repeat Section - only show if hideRepeat is false */}
         {!hideRepeat && (
