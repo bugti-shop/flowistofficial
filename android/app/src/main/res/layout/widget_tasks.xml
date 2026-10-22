@@ -15,7 +15,7 @@
     <LinearLayout
         android:id="@+id/widget_header"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="56dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:background="@drawable/widget_header_bg_dark">
@@ -62,12 +62,13 @@
                 android:src="@drawable/ic_widget_chevron" />
         </LinearLayout>
 
-        <!-- Red circled + : 56dp icon (50% larger than before). -->
+        <!-- Red circled + : 15% smaller than before; the right edge gap
+             (margin + padding + vector inset) mirrors the logo's 10dp start. -->
         <ImageButton
             android:id="@+id/widget_add_button"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
-            android:layout_marginEnd="2dp"
+            android:layout_width="51dp"
+            android:layout_height="51dp"
+            android:layout_marginEnd="4dp"
             android:padding="2dp"
             android:scaleType="fitCenter"
             android:background="@android:color/transparent"

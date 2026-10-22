@@ -174,6 +174,15 @@ public final class FlowistWidgetTaskStore {
         prefs(c).edit().putBoolean(KEY_COMPLETED_OPEN_PREFIX + widgetId, open).apply();
     }
 
+    /** Row height (dp) computed from the widget's real size so 5 rows fit exactly. */
+    public static int getRowHeightDp(Context c, int widgetId) {
+        return prefs(c).getInt("row_height_" + widgetId, 44);
+    }
+
+    public static void setRowHeightDp(Context c, int widgetId, int dp) {
+        prefs(c).edit().putInt("row_height_" + widgetId, dp).apply();
+    }
+
     /**
      * Mark a task completed from the widget: move it into the Completed
      * section instantly and queue the id for the app to apply to storage.

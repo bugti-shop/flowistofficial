@@ -1,26 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One task row in the widget list. Card background and text colors are
-     applied at runtime (light/dark) by FlowistTasksWidgetService. -->
+<!-- One task row in the widget list. Card background, text colors and the
+     vertical padding (so five rows fit the widget exactly) are applied at
+     runtime by FlowistTasksWidgetService. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_task_card_root"
     android:layout_width="match_parent"
-    android:layout_height="44dp"
+    android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp"
     android:background="@drawable/widget_task_card">
 
     <ImageView
         android:id="@+id/widget_task_ring"
         android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:padding="8dp"
+        android:layout_height="36dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
         android:src="@drawable/widget_ring_placeholder"
         android:contentDescription="@string/widget_complete_task" />
 
     <TextView
         android:id="@+id/widget_task_text"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="36dp"
         android:gravity="center_vertical"
         android:layout_weight="1"
         android:paddingStart="4dp"

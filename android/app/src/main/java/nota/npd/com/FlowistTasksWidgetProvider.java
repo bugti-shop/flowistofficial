@@ -38,8 +38,40 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
-        for (int id : ids) updateWidget(context, mgr, id);
+        for (int id : ids) {
+            measureRows(context, mgr, id);
+            updateWidget(context, mgr, id);
+        }
         QuickAddWarmup.warm(context);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager mgr, int widgetId,
+                                          android.os.Bundle options) {
+        measureRows(context, mgr, widgetId);
+        updateWidget(context, mgr, widgetId);
+    }
+
+    // Layout constants (dp) — must match widget_tasks.xml.
+    private static final int ROOT_PADDING = 4, HEADER = 56, LIST_TOP = 4, DIVIDER = 3, VISIBLE_ROWS = 5;
+    static final int MIN_ROW = 36, MAX_ROW = 56;
+
+    /**
+     * Size rows from the widget's actual height so exactly five task cards
+     * fit with the same 4dp edge on every side — no half-cut fifth row.
+     */
+    static void measureRows(Context context, AppWidgetManager mgr, int widgetId) {
+        try {
+            android.os.Bundle o = mgr.getAppWidgetOptions(widgetId);
+            boolean portrait = context.getResources().getConfiguration().orientation
+                    != android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+            int h = o.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+                    : AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            if (h <= 0) return;
+            int avail = h - ROOT_PADDING * 2 - HEADER - LIST_TOP - DIVIDER * (VISIBLE_ROWS - 1) - 1;
+            int row = Math.max(MIN_ROW, Math.min(MAX_ROW, avail / VISIBLE_ROWS));
+            FlowistWidgetTaskStore.setRowHeightDp(context, widgetId, row);
+        } catch (Exception ignored) {}
     }
 
     static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {

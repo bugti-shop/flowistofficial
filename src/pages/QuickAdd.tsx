@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { TaskInputSheet } from "@/components/TaskInputSheet";
 import { getSetting } from "@/utils/settingsStorage";
@@ -13,12 +13,29 @@ import { clearTasksCache } from "@/utils/taskStorage";
 // Native bridge exposed by QuickAddOverlayActivity/QuickAddOverlayPlugin.
 // On web / iOS (no plugin registered) close() is a no-op — we fall back to
 // closing the sheet in-page.
+interface LaunchContext { taskId?: string; folderId?: string }
 interface QuickAddOverlayPlugin {
   close(): Promise<{ ok: boolean }>;
-  getLaunchContext(): Promise<{ taskId?: string }>;
+  getLaunchContext(): Promise<LaunchContext>;
   showKeyboard(): Promise<void>;
 }
 const QuickAddOverlay = registerPlugin<QuickAddOverlayPlugin>("QuickAddOverlay");
+
+const SAVE_TIMEOUT_MS = 6000;
+/** A hung storage call must never freeze the Send button until app restart. */
+const withTimeout = <T,>(work: Promise<T>, ms = SAVE_TIMEOUT_MS): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("save timed out")), ms);
+    work.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
+    );
+  });
+
+const readLaunchContext = (): Promise<LaunchContext> =>
+  Capacitor.getPlatform() === 'android'
+    ? withTimeout(QuickAddOverlay.getLaunchContext(), 1500).catch(() => ({}))
+    : Promise.resolve({});
 
 /**
  * Lightweight route rendered inside the translucent Android overlay Activity.
@@ -36,18 +53,23 @@ const QuickAdd = () => {
   const [isOpen, setIsOpen] = useState(true);
   const [ready, setReady] = useState(false);
   const [taskId, setTaskId] = useState<string>();
+  const [launchFolderId, setLaunchFolderId] = useState<string | null>(null);
+  // Bumped on every widget reopen: remounts the sheet so no stale "sending"
+  // state from a previous session can block the Send button.
+  const [sessionKey, setSessionKey] = useState(0);
   const [items, setItems] = useState<TodoItem[]>([]);
+  const failedAttemptRef = useRef<{ id: string; text: string } | null>(null);
 
   useEffect(() => {
     let active = true;
     (async () => {
-      const context = Capacitor.getPlatform() === 'android'
-        ? await QuickAddOverlay.getLaunchContext().catch(() => ({} as { taskId?: string })) : {};
+      const context = await readLaunchContext();
       clearTasksCache();
-      const loaded = await loadTodoItems();
+      const loaded = await withTimeout(loadTodoItems()).catch(() => [] as TodoItem[]);
       if (!active) return;
       setItems(loaded);
       setTaskId(context.taskId);
+      setLaunchFolderId(context.folderId || null);
       setReady(true);
     })();
     return () => { active = false; };
@@ -57,7 +79,7 @@ const QuickAdd = () => {
     if (!ready || taskId || !isOpen || Capacitor.getPlatform() !== 'android') return;
     const timer = setTimeout(() => { QuickAddOverlay.showKeyboard().catch(() => {}); }, 200);
     return () => clearTimeout(timer);
-  }, [ready, taskId, isOpen]);
+  }, [ready, taskId, isOpen, sessionKey]);
 
   // The native overlay activity is parked (not finished) when the sheet
   // closes, so the next widget tap arrives here as 'quickAddReopen' on the
@@ -67,11 +89,16 @@ const QuickAdd = () => {
     const onReopen = (event: Event) => {
       const id = (event as CustomEvent<{ taskId?: string }>).detail?.taskId;
       setTaskId(id || undefined);
+      setSessionKey(key => key + 1);
       setIsOpen(true);
       void (async () => {
+        const context = await readLaunchContext();
+        setLaunchFolderId(context.folderId || null);
         clearTasksCache();
-        const loaded = await loadTodoItems();
-        setItems(loaded);
+        const loaded = await withTimeout(loadTodoItems()).catch(() => null);
+        if (loaded) setItems(loaded);
+        const f = await getSetting<Folder[]>("todoFolders", []).catch(() => null);
+        if (Array.isArray(f)) setFolders(f);
       })();
     };
     window.addEventListener('quickAddReopen', onReopen);
@@ -125,14 +152,20 @@ const QuickAdd = () => {
 
   const handleAddTask = useCallback(
     async (task: Omit<TodoItem, "id" | "completed">) => {
+      // A retry of the same text after a failed/timed-out save reuses its id,
+      // so a late-finishing first write can never produce a duplicate.
+      const failed = failedAttemptRef.current;
+      const id = failed && failed.text === task.text ? failed.id : genId();
       try {
-        const newItem: TodoItem = { id: genId(), completed: false, ...task };
+        const newItem: TodoItem = { id, completed: false, ...task };
         // Use per-item put (NOT full-list replace) so we never clobber tasks
         // already in the main-app IndexedDB from this isolated overlay WebView.
-        const { persisted } = await saveTodoItem(newItem);
+        const { persisted } = await withTimeout(saveTodoItem(newItem));
         if (!persisted) throw new Error("persist failed");
-        setItems(previous => [newItem, ...previous]);
-        await notifyChange(newItem.id);
+        failedAttemptRef.current = null;
+        setItems(previous => [newItem, ...previous.filter(item => item.id !== id)]);
+        // Fire-and-forget: widget refresh must never hold the Send button.
+        void notifyChange(newItem.id);
         const reminderTime = newItem.reminderTime;
         if (reminderTime) {
           import("@/utils/reminderScheduler").then(({ scheduleTaskReminder }) => {
@@ -147,7 +180,9 @@ const QuickAdd = () => {
         }
       } catch (e) {
         console.warn("[quick-add] save failed", e);
-        toast.error("Could not save task");
+        failedAttemptRef.current = { id, text: task.text };
+        clearTasksCache();
+        toast.error("Could not save task — tap send again");
         throw e;
       }
     },
@@ -181,7 +216,7 @@ const QuickAdd = () => {
       localStorage.setItem('quickAdd:lastAddedId', id);
     } catch {}
     // Notification failure must not turn a successfully saved task into a retry.
-    await signalWidgetTaskChange().catch(() => {});
+    await withTimeout(signalWidgetTaskChange(), 4000).catch(() => {});
   };
 
   const updateTask = async (task: TodoItem) => {
@@ -230,8 +265,9 @@ const QuickAdd = () => {
           }}
         />
       </> : ready && <TaskInputSheet
+        key={sessionKey}
         isOpen={isOpen} onClose={closeOverlay} onAddTask={handleAddTask}
-        folders={folders} selectedFolderId={null} onCreateFolder={handleCreateFolder} sections={sections}
+        folders={folders} selectedFolderId={launchFolderId} onCreateFolder={handleCreateFolder} sections={sections}
       />}
     </div>
   );

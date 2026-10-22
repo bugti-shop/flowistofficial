@@ -18,7 +18,9 @@ public class QuickAddOverlayPlugin extends Plugin {
     public void getLaunchContext(PluginCall call) {
         String id = getActivity() == null ? null :
                 getActivity().getIntent().getStringExtra(FlowistTasksWidgetProvider.EXTRA_TASK_ID);
-        call.resolve(new JSObject().put("taskId", id));
+        // The folder currently shown on the widget: new tasks go there, not Inbox.
+        String folderId = FlowistWidgetTaskStore.resolveSelectedFolder(getContext());
+        call.resolve(new JSObject().put("taskId", id).put("folderId", folderId));
     }
 
     @PluginMethod
