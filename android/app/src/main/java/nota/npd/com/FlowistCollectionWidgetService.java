@@ -53,7 +53,6 @@ public class FlowistCollectionWidgetService extends RemoteViewsService {
             } else {
                 int p = Math.round(10 * density);
                 v.setViewPadding(R.id.widget_collection_card, 0, p, 0, p);
-                v.setInt(R.id.widget_collection_card, "setMinimumHeight", Math.round(height * density));
             }
             v.setInt(R.id.widget_collection_card, "setBackgroundResource", dark ? R.drawable.widget_task_card : R.drawable.widget_task_card_light);
             v.setTextViewText(R.id.widget_collection_title, item.optString("title"));
