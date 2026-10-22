@@ -1853,7 +1853,7 @@ iframe.webclip-iframe {
 .task-composer-more[hidden] { display: none; }
 .task-composer-more > button, .task-composer-more > div > button { border-color: hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); border-radius: 999px; }
 .task-composer-more button span, .task-composer-more button svg { color: inherit; }
-.task-composer, .task-composer *, .task-composer-flat, .task-composer-flat *, body:has(.task-composer) [role="dialog"], body:has(.task-composer) [role="dialog"] *, body:has(.task-composer) [data-radix-popper-content-wrapper] * { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+.task-composer, .task-composer *, .task-composer-aux *, .task-composer-flat, .task-composer-flat *, body:has(.task-composer) [role="dialog"], body:has(.task-composer) [role="dialog"] *, body:has(.task-composer) [data-radix-popper-content-wrapper] * { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
 .task-composer button:active, .task-composer-flat button:active { transform: none; translate: none; filter: none; }
 .task-composer-flat { background: hsl(var(--popover)); border-color: hsl(var(--border)); }
 @media (min-width: 600px) {

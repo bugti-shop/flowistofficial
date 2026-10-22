@@ -1415,6 +1415,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         </div>
       </div>
 
+      <div className="task-composer-aux">
       <Dialog open={showFolderDialog} onOpenChange={setShowFolderDialog}>
         <DialogContent className="task-composer-flat max-w-md" style={{ zIndex: document.body.classList.contains('onboarding-active') ? 400 : 100 }}>
           <DialogHeader>
@@ -1519,6 +1520,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
           onEnsureSection={onEnsureSection}
         />
       </SafeComponent>
+      </div>
     </>
   );
 };
