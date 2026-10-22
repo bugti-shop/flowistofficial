@@ -638,7 +638,7 @@ const AppContent = () => {
     return true;
   });
 
-  const { isPro, isLoading: subLoading, isVerifyingCheckout, isNewFreeUser, openPaywall } = useSubscription();
+  const { isPro, isLoading: subLoading, isNewFreeUser, openPaywall } = useSubscription();
   openPaywallRef.current = openPaywall;
   const awaitingSubscriptionChoice = useRef(
     sessionStorage.getItem('awaitingSubscriptionChoice') === 'true'
@@ -737,7 +737,7 @@ const AppContent = () => {
   // paywall timer "fresh" so that if they later cancel and lose access, they
   // get a full 6-day window before the next paywall — not an instant one.
   useEffect(() => {
-    if (subLoading || isVerifyingCheckout) return;
+    if (subLoading) return;
     if (isPro) {
       awaitingSubscriptionChoice.current = false;
       sessionStorage.removeItem('awaitingSubscriptionChoice');
@@ -747,7 +747,7 @@ const AppContent = () => {
         localStorage.setItem(FIRST_PAYWALL_SHOWN_KEY, 'true');
       } catch {}
     }
-  }, [isPro, subLoading, isVerifyingCheckout]);
+  }, [isPro, subLoading]);
 
   // Show paywall for FREE users only:
   //  - First launch ever (no record) → show once shortly after app load
@@ -757,7 +757,7 @@ const AppContent = () => {
   // false, this effect re-runs and the 6-day timer (refreshed above while Pro)
   // gates the next prompt.
   useEffect(() => {
-    if (subLoading || isVerifyingCheckout) return;
+    if (subLoading) return;
     // The private-link screen must stay readable while a guest link is checked.
     if (window.location.pathname === '/premium-unlock') return;
     if (isPro) return;
@@ -789,7 +789,7 @@ const AppContent = () => {
       } catch {}
     }, 800);
     return () => window.clearTimeout(t);
-  }, [isPro, subLoading, isVerifyingCheckout, showLanding]);
+  }, [isPro, subLoading, showLanding]);
 
   // Kept only so existing refs below don't error; onboarding never "completes" now.
   const onboardingJustCompleted = useRef(false);
@@ -811,22 +811,6 @@ const AppContent = () => {
 
   // Share-target listener is mounted inside <BrowserRouter> (see ShareIntentBridge
   // in AppRoutes) because useShareIntent uses useNavigate, which requires Router context.
-
-  // Listen for "secure your subscription" message (purchase without sign-up)
-  useEffect(() => {
-    const handler = async () => {
-      try {
-        const { toast: uiToast } = await import('@/components/ui/use-toast');
-        uiToast({
-          title: '🔒 Secure Your Subscription',
-          description: 'If you want to secure your subscription, please sign up with your Google account in Profile.',
-          duration: 15000,
-        });
-      } catch {}
-    };
-    window.addEventListener('showSecureSubscriptionMessage', handler);
-    return () => window.removeEventListener('showSecureSubscriptionMessage', handler);
-  }, []);
 
   // Defer non-critical sync hooks until after first paint
   const deferredInit = useRef(false);

@@ -896,7 +896,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
 
   // Listen for sign-out event — reset all subscription state and show paywall
-  // Works for both web (Stripe) and native (RevenueCat/Google Play)
+  // Works for both web and native (RevenueCat/Google Play)
   useEffect(() => {
     const handleSignOut = async () => {
       console.log('SubscriptionContext: User signed out, resetting subscription state');
@@ -1135,7 +1135,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const isCachedSubscriber = rcIsPro && !localLoading;
   const isLoading = isCachedSubscriber ? false : (localLoading || rcLoading || (Capacitor.isNativePlatform() && !isInitialized) || (!Capacitor.isNativePlatform() && !isWebSubscriptionResolved));
 
-  // Detect plan type from RevenueCat entitlement, Stripe, or offline cache
+  // Detect plan type from RevenueCat entitlement or offline cache
   const planType: SubscriptionPlanType = useMemo(() => {
     if (!isPro) return 'none';
     if (localProAccess) return 'monthly';
