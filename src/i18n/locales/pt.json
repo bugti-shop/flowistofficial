@@ -84,7 +84,7 @@
     "organizationDesc": "Prioridade, tags e pastas",
     "media": "Mídia",
     "mediaDesc": "Imagens e anexos",
-    "date": "Data",
+    "date": "Lembretes",
     "deadline": "Prazo",
     "reminders": "Lembretes",
     "repeat": "Repetir",
@@ -2328,7 +2328,7 @@
   "taskInput": {
     "placeholder": "ex. Comprar mantimentos amanhã às 17h",
     "templates": "Modelos",
-    "date": "Data",
+    "date": "Lembretes",
     "deadline": "Prazo",
     "priority": "Prioridade",
     "folder": "Pasta",

@@ -84,7 +84,7 @@
     "organizationDesc": "Priorität, Tags & Ordner",
     "media": "Medien",
     "mediaDesc": "Bilder & Anhänge",
-    "date": "Datum",
+    "date": "Erinnerungen",
     "deadline": "Frist",
     "reminders": "Erinnerungen",
     "repeat": "Wiederholen",
@@ -2328,7 +2328,7 @@
   "taskInput": {
     "placeholder": "z.B. Lebensmittel kaufen morgen um 17 Uhr",
     "templates": "Vorlagen",
-    "date": "Datum",
+    "date": "Erinnerungen",
     "deadline": "Frist",
     "priority": "Priorität",
     "folder": "Ordner",

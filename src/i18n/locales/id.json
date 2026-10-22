@@ -84,7 +84,7 @@
     "organizationDesc": "Prioritas, tag & folder",
     "media": "Media",
     "mediaDesc": "Gambar & lampiran",
-    "date": "Tanggal",
+    "date": "Pengingat",
     "deadline": "Tenggat waktu",
     "reminders": "Pengingat",
     "repeat": "Ulangi",
@@ -2231,7 +2231,7 @@
   "taskInput": {
     "placeholder": "misalnya Beli bahan makanan besok jam 5 sore",
     "templates": "Templat",
-    "date": "Tanggal",
+    "date": "Pengingat",
     "deadline": "Tenggat Waktu",
     "priority": "Prioritas",
     "folder": "Folder",

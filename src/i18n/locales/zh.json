@@ -84,7 +84,7 @@
     "organizationDesc": "优先级、标签和文件夹",
     "media": "媒体",
     "mediaDesc": "图片和附件",
-    "date": "日期",
+    "date": "提醒",
     "deadline": "截止日期",
     "reminders": "提醒",
     "repeat": "重复",
@@ -2330,7 +2330,7 @@
   "taskInput": {
     "placeholder": "例如：明天下午5点买菜",
     "templates": "模板",
-    "date": "日期",
+    "date": "提醒",
     "deadline": "截止日期",
     "priority": "优先级",
     "folder": "文件夹",

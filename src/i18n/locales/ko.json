@@ -84,7 +84,7 @@
     "organizationDesc": "우선순위, 태그 및 폴더",
     "media": "미디어",
     "mediaDesc": "이미지 및 첨부 파일",
-    "date": "날짜",
+    "date": "알림",
     "deadline": "마감일",
     "reminders": "알림",
     "repeat": "반복",
@@ -2328,7 +2328,7 @@
   "taskInput": {
     "placeholder": "예: 내일 오후 5시에 장보기",
     "templates": "템플릿",
-    "date": "날짜",
+    "date": "알림",
     "deadline": "마감일",
     "priority": "우선순위",
     "folder": "폴더",

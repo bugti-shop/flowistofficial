@@ -51,7 +51,7 @@ export const getDefaultActions = (t: (key: string) => string): ActionItem[] => [
 ];
 
 export const defaultActions: ActionItem[] = [
-  { id: 'date', name: 'Date', icon: CalendarIcon, enabled: true, color: 'text-primary', group: 'scheduling' },
+  { id: 'date', name: 'Reminder', icon: CalendarIcon, enabled: true, color: 'text-primary', group: 'scheduling' },
   { id: 'deadline', name: 'Deadline', icon: CalendarClock, enabled: true, color: 'text-destructive', group: 'scheduling' },
   { id: 'reminder', name: 'Reminders', icon: Timer, enabled: true, color: 'text-primary', group: 'scheduling' },
   { id: 'repeat', name: 'Repeat', icon: Repeat, enabled: true, color: 'text-primary', group: 'scheduling' },

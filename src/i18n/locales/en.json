@@ -84,7 +84,7 @@
     "organizationDesc": "Priority, tags & folders",
     "media": "Media",
     "mediaDesc": "Images & attachments",
-    "date": "Date",
+    "date": "Reminders",
     "deadline": "Deadline",
     "reminders": "Reminders",
     "repeat": "Repeat",
@@ -2252,7 +2252,7 @@
   "taskInput": {
     "placeholder": "e.g. Buy groceries tomorrow at 5pm",
     "templates": "Templates",
-    "date": "Date",
+    "date": "Reminders",
     "deadline": "Deadline",
     "priority": "Priority",
     "folder": "Folder",
