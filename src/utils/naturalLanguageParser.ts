@@ -380,7 +380,9 @@ function parseDeadline(text: string): { date: Date; cleanedText: string } | null
     const dateScope = reminderKwIdx === -1 ? after : after.slice(0, reminderKwIdx);
 
     const dateResult = parseDate(dateScope);
-    if (!dateResult) continue;
+    // The date must sit right after the keyword (small fillers like "next"
+    // allowed); otherwise this "deadline" is task text, not the cutoff phrase.
+    if (!dateResult || dateScope.trimStart().indexOf(dateResult.matched) > 12) continue;
 
     let date = dateResult.date;
     let remaining = after.replace(dateResult.matched, ' ');
