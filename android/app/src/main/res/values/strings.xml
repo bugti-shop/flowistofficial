@@ -16,5 +16,14 @@
     <string name="widget_no_tasks">No tasks</string>
     <string name="widget_completed">Completed</string>
     <string name="widget_choose_folder">Choose folder</string>
+    <string name="flowist_notes_widget_label">Flowist Notes</string>
+    <string name="flowist_notes_widget_desc">Your notes on the home screen</string>
+    <string name="flowist_habits_widget_label">Flowist Habit Tracker</string>
+    <string name="flowist_habits_widget_desc">Check in to your habits on the home screen</string>
+    <string name="widget_habit_tracker">Habit Tracker</string>
+    <string name="widget_no_notes">No notes</string>
+    <string name="widget_no_habits">No habits</string>
+    <string name="widget_add_note">Add note</string>
+    <string name="widget_add_habit">Add habit</string>
 
 </resources>

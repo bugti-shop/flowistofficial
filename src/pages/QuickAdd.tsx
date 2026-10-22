@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { TaskInputSheet } from "@/components/TaskInputSheet";
 import { getSetting } from "@/utils/settingsStorage";
@@ -13,7 +13,7 @@ import { clearTasksCache } from "@/utils/taskStorage";
 // Native bridge exposed by QuickAddOverlayActivity/QuickAddOverlayPlugin.
 // On web / iOS (no plugin registered) close() is a no-op — we fall back to
 // closing the sheet in-page.
-interface LaunchContext { taskId?: string; folderId?: string }
+interface LaunchContext { taskId?: string; folderId?: string; kind?: 'tasks' | 'notes' | 'habits'; itemId?: string }
 interface QuickAddOverlayPlugin {
   close(): Promise<{ ok: boolean }>;
   getLaunchContext(): Promise<LaunchContext>;
@@ -276,4 +276,45 @@ const QuickAdd = () => {
   );
 };
 
-export default QuickAdd;
+const CollectionOverlay = lazy(() => import('@/components/LauncherCollectionOverlay').then(m => ({ default: m.LauncherCollectionOverlay })));
+
+const LauncherHost = () => {
+  const [context, setContext] = useState<LaunchContext | null>(null);
+  const [open, setOpen] = useState(true);
+  const [session, setSession] = useState(0);
+  const close = useCallback(() => {
+    setOpen(false);
+    if (Capacitor.isNativePlatform()) void QuickAddOverlay.close().catch(() => {});
+  }, []);
+  useEffect(() => {
+    let active = true;
+    const read = async () => {
+      // Web-only inspection path; native always takes its explicit Intent context.
+      const webKind = new URLSearchParams(window.location.search).get('kind');
+      const value = Capacitor.isNativePlatform() ? await readLaunchContext()
+        : { kind: webKind === 'notes' || webKind === 'habits' ? webKind : 'tasks' } as LaunchContext;
+      if (active) { setContext(value); setOpen(true); setSession(n => n + 1); }
+    };
+    void read();
+    window.addEventListener('quickAddReopen', read);
+    return () => { active = false; window.removeEventListener('quickAddReopen', read); };
+  }, []);
+  useEffect(() => {
+    if (context?.kind !== 'notes' && context?.kind !== 'habits') return;
+    document.body.classList.add('quick-add-overlay');
+    const nodes = [document.documentElement, document.body, document.getElementById('root')].filter((n): n is HTMLElement => !!n);
+    const previous = nodes.map(n => n.style.background);
+    nodes.forEach(n => { n.style.background = 'transparent'; });
+    return () => {
+      nodes.forEach((n, i) => { n.style.background = previous[i]; });
+      document.body.classList.remove('quick-add-overlay');
+    };
+  }, [context?.kind]);
+  if (!context || !open) return null;
+  if (context.kind === 'notes' || context.kind === 'habits') return <Suspense fallback={null}>
+    <CollectionOverlay key={session} kind={context.kind} itemId={context.itemId} folderId={context.folderId} onClose={close} />
+  </Suspense>;
+  return <QuickAdd key={`task-${session}`} />;
+};
+
+export default LauncherHost;
