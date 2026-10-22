@@ -156,23 +156,9 @@ function usePaywallLogic() {
           setTimeout(() => setAdminError(''), 4000);
         }
       } else {
-        // Web: Stripe checkout
-        const { data: { session } } = await supabase.auth.getSession();
-        const headers: Record<string, string> = {};
-        if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
-
-        const { data, error } = await supabase.functions.invoke('create-checkout', {
-          body: { planType },
-          headers,
-        });
-
-        if (error || !data?.url) {
-          console.error('Checkout error:', error || data?.error);
-          setAdminError(data?.error || 'Failed to create checkout session');
-          setTimeout(() => setAdminError(''), 5000);
-          return;
-        }
-        window.location.href = data.url;
+        // Web has no payment provider — subscriptions are sold in the mobile app only
+        setAdminError(t('onboarding.paywall.webPurchaseUnavailable', 'Subscriptions are available in the Flowist mobile app'));
+        setTimeout(() => setAdminError(''), 5000);
       }
     } catch (error: any) {
       if (error.code !== 'PURCHASE_CANCELLED' && !error.userCancelled) {
@@ -202,41 +188,9 @@ function usePaywallLogic() {
           setTimeout(() => setAdminError(''), 4000);
         }
       } else {
-        // Web: check Stripe subscription status
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        // If no auth session, ask for email
-        if (!session?.access_token && !restoreEmail.trim()) {
-          setShowRestoreEmail(true);
-          setAdminError('Enter the email you used to subscribe');
-          setTimeout(() => setAdminError(''), 5000);
-          setIsRestoring(false);
-          return;
-        }
-
-        const headers: Record<string, string> = {};
-        if (session?.access_token) {
-          headers['Authorization'] = `Bearer ${session.access_token}`;
-        }
-
-        const { data, error } = await supabase.functions.invoke('check-subscription', {
-          body: restoreEmail.trim() ? { email: restoreEmail.trim() } : undefined,
-          headers,
-        });
-
-        if (data?.subscribed) {
-          // Mark as subscribed locally
-          try { localStorage.setItem('flowist_stripe_subscribed', 'true'); } catch {}
-          try { localStorage.setItem('flowist_trial_used', 'true'); } catch {}
-          if (data.plan_type) {
-            (window as any).__stripePlanType = data.plan_type;
-          }
-          window.dispatchEvent(new Event('stripeSubscriptionRestored'));
-          closePaywall();
-        } else {
-          setAdminError(t('onboarding.paywall.noActivePurchases'));
-          setTimeout(() => setAdminError(''), 4000);
-        }
+        // Web has no payment provider — restore happens in the mobile app
+        setAdminError(t('onboarding.paywall.webRestoreUnavailable', 'Restore is available in the Flowist mobile app'));
+        setTimeout(() => setAdminError(''), 5000);
       }
     } catch (error: any) {
       console.error('Restore failed:', error);

@@ -229,8 +229,6 @@ export default function Profile() {
     } catch {}
     // Clear all local subscription flags so paywall shows after sign out
     try {
-      localStorage.removeItem('flowist_stripe_subscribed');
-      localStorage.removeItem('flowist_stripe_customer_email');
       localStorage.removeItem('flowist_trial_used');
     } catch {}
     // Dispatch event so SubscriptionContext resets state

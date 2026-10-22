@@ -630,7 +630,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
   const [showOnboardingCertificate, setShowOnboardingCertificate] = useState(false);
   const [showReadyScreen, setShowReadyScreen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { openPaywall, checkStripeByEmail } = useSubscription();
+  const { openPaywall } = useSubscription();
   
 
   // ===== ONBOARDING STATE PERSISTENCE =====
@@ -1384,19 +1384,8 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
               await triggerHaptic();
               try {
                 const { signInWithGoogle } = await import('@/utils/googleAuth');
-                const user = await signInWithGoogle(true);
-                if (user?.email) {
-                  // Check Stripe for existing subscription on this Gmail
-                  const hasSubscription = await checkStripeByEmail(user.email);
-                  if (hasSubscription) {
-                    // User has active subscription — skip onboarding, go to app
-                    await setSetting('onboarding_completed', true);
-                    await setSetting('onboarding_progress_state', null);
-                    onComplete();
-                    return;
-                  }
-                }
-                // No subscription found — continue to onboarding
+                await signInWithGoogle(true);
+                // Continue to onboarding
                 setStep(0);
               } catch (err) {
                 console.error('Google sign-in failed:', err);
