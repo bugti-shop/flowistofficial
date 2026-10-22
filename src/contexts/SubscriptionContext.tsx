@@ -876,193 +876,6 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  const hasVerifiedStripeAccess = useCallback((data: any) => {
-    const status = data?.subscription_status;
-    return Boolean(data?.subscribed || status === 'active' || status === 'trialing' || status === 'past_due');
-  }, []);
-
-  // Check Stripe subscription on web — silently in background
-  // Never flashes paywall for returning subscribers; trusts local cache until server says otherwise
-  const checkStripeSubscription = useCallback(async () => {
-    if (Capacitor.isNativePlatform()) return;
-    
-    // Don't reset isWebSubscriptionResolved if we already have a cached result
-    // This prevents the loading/paywall flash on refresh
-    const wasCached = (() => {
-      try { return localStorage.getItem('flowist_stripe_subscribed') === 'true'; } catch { return false; }
-    })();
-    if (!wasCached) {
-      setIsWebSubscriptionResolved(false);
-    }
-    
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const storedEmail = (() => {
-        try {
-          return localStorage.getItem('flowist_stripe_customer_email')?.trim() || null;
-        } catch {
-          return null;
-        }
-      })();
-
-      const headers: Record<string, string> = {};
-      if (session?.access_token) {
-        headers.Authorization = `Bearer ${session.access_token}`;
-      }
-
-      if (!session?.access_token && !storedEmail) {
-        if (!isAdminBypass && !wasCached) {
-          setRcIsPro(false);
-        }
-        return;
-      }
-      
-      const { data, error } = await supabase.functions.invoke('check-subscription', {
-        headers,
-        body: !session?.access_token && storedEmail ? { email: storedEmail } : undefined,
-      });
-      
-      if (error) {
-        console.error('Stripe check-subscription error:', error);
-        // On error, don't revoke access for cached subscribers — fail open
-        return;
-      }
-      
-      if (hasVerifiedStripeAccess(data)) {
-        setRcIsPro(true);
-        if (data.plan_type) {
-          (window as any).__stripePlanType = data.plan_type;
-          (window as any).__stripeIsTrialing = data.is_trialing || false;
-        }
-        if (data.customer_email) {
-          try { localStorage.setItem('flowist_stripe_customer_email', data.customer_email); } catch {}
-        }
-        try { localStorage.setItem('flowist_stripe_subscribed', 'true'); } catch {}
-        try { localStorage.setItem('flowist_trial_used', 'true'); } catch {}
-        // Cache plan details for offline-first access
-        try {
-          if (data.plan_type) localStorage.setItem('flowist_stripe_plan', data.plan_type);
-          localStorage.setItem('flowist_stripe_trialing', data.is_trialing ? 'true' : 'false');
-          localStorage.setItem('flowist_sub_verified_at', String(Date.now()));
-        } catch {}
-        setShowPaywall(false);
-        setPaywallFeature(null);
-      } else {
-        // Server confirmed no subscription — only revoke if verification is recent (not stale network error)
-        if (!isAdminBypass) {
-          setRcIsPro(false);
-          try {
-            localStorage.removeItem('flowist_stripe_subscribed');
-            localStorage.removeItem('flowist_stripe_customer_email');
-            localStorage.removeItem('flowist_stripe_plan');
-            localStorage.removeItem('flowist_sub_verified_at');
-          } catch {}
-        }
-      }
-    } catch (err) {
-      console.error('Failed to check Stripe subscription:', err);
-      // Network error — don't revoke access for cached subscribers
-    } finally {
-      setIsWebSubscriptionResolved(true);
-    }
-  }, [hasVerifiedStripeAccess, isAdminBypass]);
-
-  // Check for Stripe checkout success redirect — verify with server, don't trust URL alone
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('stripe_success') === 'true') {
-      console.log('Stripe checkout success detected, verifying with server...');
-      const plan = params.get('plan');
-      const sessionId = params.get('session_id');
-      if (plan) {
-        (window as any).__stripePlanType = plan;
-      }
-      setIsWebSubscriptionResolved(false);
-      setIsVerifyingCheckout(true);
-      setCheckoutVerificationFailed(false);
-      // Clean URL immediately
-      const url = new URL(window.location.href);
-      url.searchParams.delete('stripe_success');
-      url.searchParams.delete('plan');
-      url.searchParams.delete('session_id');
-      window.history.replaceState({}, '', url.pathname);
-      
-      // Verify subscription with server — retry a few times since webhook may not have fired yet
-      const verifyWithRetry = async (retries = 5) => {
-        for (let i = 0; i < retries; i++) {
-          try {
-            const { data: { session } } = await supabase.auth.getSession();
-            const headers: Record<string, string> = {};
-            if (session?.access_token) {
-              headers.Authorization = `Bearer ${session.access_token}`;
-            }
-            if (!session?.access_token && !sessionId) break;
-            
-            const { data, error } = await supabase.functions.invoke('check-subscription', {
-              headers,
-              body: sessionId ? { session_id: sessionId } : undefined,
-            });
-            
-            if (error) {
-              console.error('Stripe verify attempt', i + 1, 'error:', error);
-            }
-            
-            if (hasVerifiedStripeAccess(data)) {
-              console.log('Stripe subscription verified on attempt', i + 1);
-              setRcIsPro(true);
-              if (data.plan_type) {
-                (window as any).__stripePlanType = data.plan_type;
-                (window as any).__stripeIsTrialing = data.is_trialing || false;
-              }
-              if (data.customer_email) {
-                try { localStorage.setItem('flowist_stripe_customer_email', data.customer_email); } catch {}
-              }
-              try { localStorage.setItem('flowist_stripe_subscribed', 'true'); } catch {}
-              try { localStorage.setItem('flowist_trial_used', 'true'); } catch {}
-              setShowPaywall(false);
-              setPaywallFeature(null);
-              setIsWebSubscriptionResolved(true);
-              setIsVerifyingCheckout(false);
-              
-              // If no authenticated user, show "secure your subscription" message
-              const { data: { session: currentSession } } = await supabase.auth.getSession();
-              if (!currentSession?.user) {
-                window.dispatchEvent(new CustomEvent('showSecureSubscriptionMessage'));
-              }
-              return;
-            }
-          } catch (err) {
-            console.error('Stripe verify attempt', i + 1, 'failed:', err);
-          }
-          // Wait before retrying (2s, 4s, 6s, 8s, 10s)
-          if (i < retries - 1) {
-            await new Promise(r => setTimeout(r, (i + 1) * 2000));
-          }
-        }
-        console.warn('Stripe subscription not confirmed after retries');
-        setIsWebSubscriptionResolved(true);
-        setIsVerifyingCheckout(false);
-        setCheckoutVerificationFailed(true);
-      };
-      
-      void verifyWithRetry();
-    }
-  }, [hasVerifiedStripeAccess]);
-
-  // Restore local Stripe subscription on mount — verify with server
-  // Don't blindly trust localStorage; always confirm with Stripe API
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) return;
-    try {
-      if (localStorage.getItem('flowist_stripe_subscribed') === 'true') {
-        // Don't set rcIsPro here — let checkStripeSubscription verify with server
-        // This prevents back-button bypass from Stripe checkout
-        console.log('Stripe: Found local subscription flag, will verify with server');
-      }
-    } catch {}
-  }, []);
-
   // Auto-initialize RevenueCat on mount with Firebase UID for subscription association
   useEffect(() => {
     if (!isInitialized && Capacitor.isNativePlatform()) {
@@ -1078,37 +891,9 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       initWithFirebaseUser();
     } else if (!Capacitor.isNativePlatform()) {
       setIsInitialized(true);
-      // Check Stripe subscription on web
-      checkStripeSubscription();
     }
-  }, [initialize, isInitialized, checkStripeSubscription]);
+  }, [initialize, isInitialized]);
 
-  // Periodically check Stripe subscription on web (every 60s)
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) return;
-    const interval = setInterval(checkStripeSubscription, 60000);
-    return () => clearInterval(interval);
-  }, [checkStripeSubscription]);
-
-  // Re-check Stripe sub when returning to the tab (after checkout redirect)
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) return;
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        checkStripeSubscription();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [checkStripeSubscription]);
-
-  // Listen for stripe restore event from paywall
-  useEffect(() => {
-    if (Capacitor.isNativePlatform()) return;
-    const handleRestore = () => checkStripeSubscription();
-    window.addEventListener('stripeSubscriptionRestored', handleRestore);
-    return () => window.removeEventListener('stripeSubscriptionRestored', handleRestore);
-  }, [checkStripeSubscription]);
 
   // Listen for sign-out event — reset all subscription state and show paywall
   // Works for both web (Stripe) and native (RevenueCat/Google Play)
@@ -1141,15 +926,9 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       setLocalTrialExpired(false);
       setGraceExpired(false);
       setIsWebSubscriptionResolved(true);
-      (window as any).__stripePlanType = undefined;
-      (window as any).__stripeIsTrialing = undefined;
       // Clear local trial start so it doesn't grant access after sign-out
       setSetting('flowist_trial_start', 0).catch(() => {});
       setSetting('flowist_admin_bypass', false).catch(() => {});
-      try {
-        localStorage.removeItem('flowist_stripe_subscribed');
-        localStorage.removeItem('flowist_stripe_customer_email');
-      } catch {}
 
       // Only reset onboarding if NO grace period (grace = user stays in app)
       if (!wasPro) {
@@ -1181,26 +960,6 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
           try { localStorage.setItem('flowist_rc_entitled', hasEntitlement ? 'true' : 'false'); localStorage.setItem('flowist_rc_verified_at', String(Date.now())); } catch {}
           if (hasEntitlement) void syncNativeEntitlementToBackend();
           console.log('RevenueCat: Logged in with Firebase UID, isPro:', hasEntitlement);
-          
-          // Also check Stripe subscription for this Gmail (cross-platform sync)
-          if (!hasEntitlement && storedUser.email) {
-            try {
-              const { data } = await supabase.functions.invoke('check-subscription', {
-                body: { email: storedUser.email.trim().toLowerCase() },
-              });
-              if (data?.subscribed) {
-                setRcIsPro(true);
-                if (data.plan_type) {
-                  (window as any).__stripePlanType = data.plan_type;
-                  (window as any).__stripeIsTrialing = data.is_trialing || false;
-                }
-                try { localStorage.setItem('flowist_stripe_subscribed', 'true'); } catch {}
-                console.log('RevenueCat: No entitlement but found Stripe subscription for', storedUser.email);
-              }
-            } catch (e) {
-              console.warn('Stripe cross-platform check failed:', e);
-            }
-          }
         }
       } catch (err) {
         console.error('RevenueCat: Error syncing auth state', err);
@@ -1368,11 +1127,9 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [isInitialized, checkEntitlement, syncNativeEntitlementToBackend]);
-  // On web: only Stripe-verified subscription or admin bypass grants access (no local trial)
-  // On native: RevenueCat + local trial still works
-  const isPro = Capacitor.isNativePlatform()
-    ? (rcIsPro || localProAccess || signoutGraceActive)
-    : (rcIsPro || localProAccess || signoutGraceActive);
+  // Pro access comes from RevenueCat (native), admin bypass, premium-link unlock,
+  // or sign-out grace. Web has no separate payment provider.
+  const isPro = rcIsPro || localProAccess || signoutGraceActive;
   const tier: SubscriptionTier = isPro ? 'premium' : 'free';
   // Never block loading for cached subscribers — they get instant access
   const isCachedSubscriber = rcIsPro && !localLoading;
@@ -1382,15 +1139,6 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const planType: SubscriptionPlanType = useMemo(() => {
     if (!isPro) return 'none';
     if (localProAccess) return 'monthly';
-    // Web Stripe plan type (live or cached)
-    const stripePlan = (window as any).__stripePlanType || (() => {
-      try { return localStorage.getItem('flowist_stripe_plan'); } catch { return null; }
-    })();
-    if (!Capacitor.isNativePlatform() && stripePlan) {
-      if (stripePlan === 'weekly') return 'weekly';
-      if (stripePlan === 'monthly') return 'monthly';
-      if (stripePlan === 'yearly') return 'yearly';
-    }
     // Native: check RC customer info or cached product
     if (!customerInfo) {
       // Offline fallback: use cached product identifier
@@ -1605,37 +1353,6 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
 
 
-  // Check Stripe subscription by email (used from onboarding Google sign-in)
-  const checkStripeByEmail = useCallback(async (email: string): Promise<boolean> => {
-    try {
-      const { data, error } = await supabase.functions.invoke('check-subscription', {
-        body: { email: email.trim().toLowerCase() },
-      });
-      if (error) {
-        console.error('checkStripeByEmail error:', error);
-        return false;
-      }
-      if (data?.subscribed) {
-        setRcIsPro(true);
-        if (data.plan_type) {
-          (window as any).__stripePlanType = data.plan_type;
-          (window as any).__stripeIsTrialing = data.is_trialing || false;
-        }
-        try { localStorage.setItem('flowist_stripe_customer_email', email.trim().toLowerCase()); } catch {}
-        try { localStorage.setItem('flowist_stripe_subscribed', 'true'); } catch {}
-        setShowPaywall(false);
-        setPaywallFeature(null);
-        return true;
-      }
-      setRcIsPro(false);
-      return false;
-    } catch (err) {
-      console.error('checkStripeByEmail failed:', err);
-      setRcIsPro(false);
-      return false;
-    }
-  }, []);
-
   return (
     <UnifiedBillingContext.Provider
       value={{
@@ -1653,11 +1370,8 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
           const ent = customerInfo?.entitlements?.active?.[ENTITLEMENT_ID] as any;
           return ent?.periodType === 'TRIAL';
         })(),
-        checkStripeByEmail,
         // Feature gating
         showPaywall,
-        isVerifyingCheckout,
-        checkoutVerificationFailed,
         paywallFeature,
         openPaywall,
         closePaywall,
@@ -1709,10 +1423,7 @@ const FALLBACK_CONTEXT: UnifiedBillingContextType = {
   graceExpired: false,
   isAdminBypass: false,
   isRevenueCatTrial: false,
-  checkStripeByEmail: async () => false,
   showPaywall: false,
-  isVerifyingCheckout: false,
-  checkoutVerificationFailed: false,
   paywallFeature: null,
   openPaywall: () => {},
   closePaywall: () => {},
