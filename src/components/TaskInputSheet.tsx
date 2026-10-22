@@ -1817,6 +1817,30 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         hideRepeat={true}
       />
 
+      {/* Reminder Page - Date + clock picker, the chosen moment IS the reminder */}
+      <TaskDateTimePage
+        isOpen={showReminderPage}
+        onClose={() => setShowReminderPage(false)}
+        onSave={(data) => {
+          let reminderDate = data.selectedDate ? new Date(data.selectedDate) : undefined;
+          if (reminderDate && data.selectedTime) {
+            let hour = data.selectedTime.hour;
+            if (data.selectedTime.period === 'PM' && hour !== 12) {
+              hour += 12;
+            } else if (data.selectedTime.period === 'AM' && hour === 12) {
+              hour = 0;
+            }
+            reminderDate.setHours(hour, data.selectedTime.minute, 0, 0);
+          }
+          setReminderTime(reminderDate);
+          setShowReminderPage(false);
+          toast.success(t('toasts.reminderSaved', { defaultValue: 'Reminder saved' }));
+        }}
+        initialDate={reminderTime}
+        hideRepeat={true}
+        hideReminder={true}
+      />
+
       {/* Edit Actions Sheet */}
       <EditActionsSheet
         isOpen={showEditActions}
@@ -1837,12 +1861,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         onSelectionChange={setSelectedTagIds}
       />
 
-      {/* Task Template Sheet */}
-      <TaskTemplateSheet
-        isOpen={showTemplateSheet}
-        onClose={() => setShowTemplateSheet(false)}
-        onSelectTemplate={handleSelectTemplate}
-      />
 
       {/* AI vision: Scan tasks from a paper / sticky-note image */}
       <SafeComponent fallback={null}>
