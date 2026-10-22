@@ -122,7 +122,6 @@ export const TaskDetailPage = ({
   const [newSubtaskText, setNewSubtaskText] = useState('');
   const [showSubtaskInput, setShowSubtaskInput] = useState(false);
   const [isSubtaskInputSheetOpen, setIsSubtaskInputSheetOpen] = useState(false);
-  const [showDateTimePage] = useState(false);
   const [showDependencySheet, setShowDependencySheet] = useState(false);
   const [showExtraReminderSheet, setShowExtraReminderSheet] = useState(false);
   const [showTagInput, setShowTagInput] = useState(false);
@@ -135,7 +134,6 @@ export const TaskDetailPage = ({
   const [voicePlaybackSpeed, setVoicePlaybackSpeed] = useState(1);
   const [resolvedAudioUrl, setResolvedAudioUrl] = useState<string | null>(null);
   const VOICE_PLAYBACK_SPEEDS = [0.5, 1, 1.5, 2];
-  const [reminderOffset, setReminderOffset] = useState<string>('');
   const [repeatSettings, setRepeatSettings] = useState<RepeatSettings | undefined>();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const subtaskInputRef = useRef<HTMLInputElement>(null);
@@ -407,54 +405,7 @@ export const TaskDetailPage = ({
     onUpdate({ ...task, subtasks: reordered });
   };
 
-  const handleDateTimeSave = async (data: {
-    selectedDate?: Date;
-    selectedTime?: { hour: number; minute: number; period: 'AM' | 'PM' };
-    reminder?: string;
-    repeatSettings?: RepeatSettings;
-  }) => {
-    try { await Haptics.impact({ style: ImpactStyle.Light }); } catch {}
-    
-    let reminderTime: Date | undefined;
-    
-    if (data.selectedDate && data.selectedTime) {
-      reminderTime = new Date(data.selectedDate);
-      let hours = data.selectedTime.hour;
-      if (data.selectedTime.period === 'PM' && hours !== 12) hours += 12;
-      if (data.selectedTime.period === 'AM' && hours === 12) hours = 0;
-      reminderTime.setHours(hours, data.selectedTime.minute, 0, 0);
-    }
-
-    const updatedTask: TodoItem = {
-      ...task,
-      dueDate: data.selectedDate,
-      reminderTime,
-      repeatType: data.repeatSettings?.frequency as any || 'none',
-    };
-
-    onUpdate(updatedTask);
-    
-    // Store reminder offset and repeat settings
-    setReminderOffset(data.reminder || '');
-    setRepeatSettings(data.repeatSettings);
-
-    // Schedule reminder in background (non-blocking)
-    if (updatedTask.reminderTime) {
-      import('@/utils/reminderScheduler').then(({ scheduleTaskReminder }) => {
-        scheduleTaskReminder(updatedTask.id, updatedTask.text, new Date(updatedTask.reminderTime!), updatedTask.isUrgent, updatedTask.priority).catch(console.warn);
-      });
-    } else {
-      import('@/utils/reminderScheduler').then(({ cancelTaskReminder }) => {
-        cancelTaskReminder(updatedTask.id).catch(console.warn);
-      });
-    }
-
-    // CLOSE SHEET FIRST — never block UI on native plugin calls
-    setShowDateTimePage(false);
-    toast.success(data.selectedDate ? t('taskDetailToasts.dateTimeReminderSaved') : t('taskDetailToasts.dateSaved'));
-
-    // Notification scheduling removed
-  };
+  // Due Date page removed — the Deadline row edits task.deadline directly.
 
   const handleSaveExtraReminder = async (value: ExtraReminderValue) => {
     // Legacy single-value callback: kept for backward compatibility. The full
