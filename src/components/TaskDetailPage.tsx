@@ -34,7 +34,6 @@ import {
   Pin,
   Trash2,
   Plus,
-  Calendar as CalendarIcon,
   FileText,
   Tag,
   X,
