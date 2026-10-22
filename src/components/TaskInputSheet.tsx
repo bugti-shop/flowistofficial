@@ -46,8 +46,6 @@ import {
   File,
   Trash2,
   Crown,
-  AlertTriangle,
-  Bell,
   Repeat,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
@@ -235,13 +233,13 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const { tags: globalTags, resolveTagIds, invalidateCache: refreshGlobalTags } = useGlobalTags();
   const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
   const [estimatedHours, setEstimatedHours] = useState<number | undefined>();
-  const [isUrgent, setIsUrgent] = useState(false);
   
   // Load saved actions, tags, and task settings from IndexedDB
   useEffect(() => {
     const loadSavedData = async () => {
       const savedActions = await getSetting<ActionItem[] | null>('taskInputActions', null);
-      if (savedActions) setActionItems(savedActions);
+      // 'reminder' and 'urgent' actions were removed; strip them from any saved layout
+      if (savedActions) setActionItems(savedActions.filter(a => a.id !== 'reminder' && a.id !== 'urgent'));
       const savedTasksSettings = await getSetting<TasksSettings | null>('tasksSettings', null);
       if (savedTasksSettings) setTasksSettings(savedTasksSettings);
     };
@@ -402,7 +400,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       setShowDescriptionInput(false);
       setAttachments([]);
       setVoiceRecording(undefined);
-      setIsUrgent(false);
       setIsRecording(false);
       setRecordingTime(0);
       recordingTimeRef.current = 0;
@@ -530,7 +527,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       location: finalLocation,
       subtasks: subtasks,
       // Removed: attachments, estimatedHours (Effort Estimation) — no longer saved on tasks.
-      isUrgent: isUrgent || undefined,
       assigneeId,
     };
 
@@ -586,7 +582,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       setAttachments([]);
       setEstimatedHours(undefined);
       setVoiceRecording(undefined);
-      setIsUrgent(false);
       focusTaskInput();
     }, 0);
   };
@@ -943,7 +938,8 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const resolvedSelectedTags = resolveTagIds(selectedTagIds);
   const detectedTaskPreview = parsedTask;
   // Manual picks win; otherwise reflect what the text parser detected ("remind me ...", "deadline ...").
-  const liveReminderTime = reminderTime || parsedTask?.reminderTime;
+  // (reminder action removed — reminder time is set via the Reminder date action)
+
   const liveDeadline = deadline || parsedTask?.deadline;
 
   if (!isOpen) return null;
@@ -1290,18 +1286,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
             </div>
           )}
 
-          {/* Urgent indicator */}
-          {isUrgent && (
-            <div className="px-4 py-2 bg-destructive/10 dark:bg-destructive/20 rounded-lg flex items-center gap-2 mb-4 border border-destructive/30">
-              <AlertTriangle className="h-4 w-4 text-destructive animate-pulse" />
-              <span className="text-sm text-destructive font-medium">
-                {t('taskInput.urgentEnabled', 'Urgent — Full-screen reminder will trigger')}
-              </span>
-              <button onClick={() => setIsUrgent(false)} className="ml-auto">
-                <X className="h-4 w-4 text-destructive hover:text-destructive/70" />
-              </button>
-            </div>
-          )}
+          {/* Urgent indicator removed — urgent action no longer exists */}
 
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             {/* Render action buttons in the order defined by actionItems */}
@@ -1426,39 +1411,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
               }
 
               // Reminder has its own date + clock picker
-              if (action.id === 'reminder') {
-                return (
-                  <div key={action.id} className="relative">
-                    <button
-                      type="button"
-                      className={cn(
-                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                        liveReminderTime ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30" : "border-border bg-card hover:bg-muted"
-                      )}
-                    >
-                      {liveReminderTime && <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full" />}
-                      <Bell className={cn("h-4 w-4 flex-shrink-0", liveReminderTime ? "text-orange-500" : "text-muted-foreground")} />
-                      <span className={cn("text-sm whitespace-nowrap", liveReminderTime ? "text-orange-600 dark:text-orange-400" : "text-muted-foreground")}>
-                        {liveReminderTime ? format(liveReminderTime, 'MMM d, h:mm a') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
-                      </span>
-                    </button>
-                    {/* Native device date+time picker (system sheet) */}
-                    <input
-                      type="datetime-local"
-                      aria-label={t('taskInput.reminder', { defaultValue: 'Reminder' })}
-                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                      value={liveReminderTime ? format(liveReminderTime, "yyyy-MM-dd'T'HH:mm") : ''}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        if (!v) return;
-                        const picked = new Date(v);
-                        if (isNaN(picked.getTime())) return;
-                        setReminderTime(picked);
-                      }}
-                    />
-                  </div>
-                );
-              }
+              // 'reminder' action removed — the date (Reminder) action covers reminder time
 
               if (action.id === 'tags') {
                 return (
@@ -1685,28 +1638,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                 );
               }
 
-              if (action.id === 'urgent') {
-                return (
-                  <button
-                    key={action.id}
-                    onClick={() => {
-                      if (!requireFeature('urgent_reminder')) return;
-                      setIsUrgent(!isUrgent);
-                    }}
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      isUrgent ? "border-destructive bg-destructive/10 dark:bg-destructive/20" : "border-border bg-card hover:bg-muted"
-                    )}
-                  >
-                    {isUrgent && <span className="absolute -top-1 -right-1 w-2 h-2 bg-destructive rounded-full animate-pulse" />}
-                    <AlertTriangle className={cn("h-4 w-4 flex-shrink-0", isUrgent ? "text-destructive" : "text-muted-foreground")} />
-                    <span className={cn("text-sm whitespace-nowrap", isUrgent ? "text-destructive font-medium" : "text-muted-foreground")}>
-                      {t('taskInput.urgent', 'Urgent')}
-                    </span>
-                    
-                  </button>
-                );
-              }
+              // 'urgent' action removed
 
               return null;
             })}
@@ -1808,6 +1740,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         onSave={handleDateTimeSave}
         initialDate={dueDate}
         initialRepeatSettings={repeatSettings}
+        repeatOnly
       />
 
       {/* Edit Actions Sheet */}

@@ -11,7 +11,6 @@ import {
   GripVertical, 
   Calendar as CalendarIcon,
   Flag,
-  Timer,
   Tag,
   CalendarClock,
   FolderIcon,
@@ -21,8 +20,7 @@ import {
   ChevronDown,
   ListTodo,
   FileText,
-  Paperclip,
-  AlertTriangle
+  Paperclip
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -38,9 +36,7 @@ export interface ActionItem {
 export const getDefaultActions = (t: (key: string) => string): ActionItem[] => [
   { id: 'date', name: t('editActions.date'), icon: CalendarIcon, enabled: true, color: 'text-primary', group: 'scheduling' },
   { id: 'deadline', name: t('editActions.deadline'), icon: CalendarClock, enabled: true, color: 'text-destructive', group: 'scheduling' },
-  { id: 'reminder', name: t('editActions.reminders'), icon: Timer, enabled: true, color: 'text-primary', group: 'scheduling' },
   { id: 'repeat', name: t('editActions.repeat'), icon: Repeat, enabled: true, color: 'text-primary', group: 'scheduling' },
-  { id: 'urgent', name: t('editActions.urgent'), icon: AlertTriangle, enabled: true, color: 'text-destructive', group: 'scheduling' },
   { id: 'priority', name: t('editActions.priority'), icon: Flag, enabled: true, color: 'text-primary', group: 'organization' },
   { id: 'tags', name: t('editActions.tags'), icon: Tag, enabled: true, color: 'text-primary', group: 'organization' },
   { id: 'folder', name: t('editActions.folder'), icon: FolderIcon, enabled: true, color: 'text-primary', group: 'organization' },
@@ -53,9 +49,7 @@ export const getDefaultActions = (t: (key: string) => string): ActionItem[] => [
 export const defaultActions: ActionItem[] = [
   { id: 'date', name: 'Reminder', icon: CalendarIcon, enabled: true, color: 'text-primary', group: 'scheduling' },
   { id: 'deadline', name: 'Deadline', icon: CalendarClock, enabled: true, color: 'text-destructive', group: 'scheduling' },
-  { id: 'reminder', name: 'Reminders', icon: Timer, enabled: true, color: 'text-primary', group: 'scheduling' },
   { id: 'repeat', name: 'Repeat', icon: Repeat, enabled: true, color: 'text-primary', group: 'scheduling' },
-  { id: 'urgent', name: 'Urgent', icon: AlertTriangle, enabled: true, color: 'text-destructive', group: 'scheduling' },
   { id: 'priority', name: 'Priority', icon: Flag, enabled: true, color: 'text-primary', group: 'organization' },
   { id: 'tags', name: 'Tags', icon: Tag, enabled: true, color: 'text-primary', group: 'organization' },
   { id: 'folder', name: 'Folder', icon: FolderIcon, enabled: true, color: 'text-primary', group: 'organization' },
@@ -81,9 +75,7 @@ interface EditActionsSheetProps {
 const actionNameMap: Record<string, string> = {
   date: 'editActions.date',
   deadline: 'editActions.deadline',
-  reminder: 'editActions.reminders',
   repeat: 'editActions.repeat',
-  urgent: 'editActions.urgent',
   priority: 'editActions.priority',
   tags: 'editActions.tags',
   folder: 'editActions.folder',

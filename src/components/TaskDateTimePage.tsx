@@ -43,6 +43,8 @@ interface TaskDateTimePageProps {
   hideRepeat?: boolean;
   /** Hide the relative-reminder dropdown (used when the page itself picks the reminder time). */
   hideReminder?: boolean;
+  /** Show only the repeat frequency picker (no date, time, reminder, or advanced repeat options). */
+  repeatOnly?: boolean;
 }
 
 export const TaskDateTimePage = ({
@@ -55,6 +57,7 @@ export const TaskDateTimePage = ({
   initialRepeatSettings,
   hideRepeat = false,
   hideReminder = false,
+  repeatOnly = false,
 }: TaskDateTimePageProps) => {
   const { t } = useTranslation();
   const today = new Date();
@@ -139,7 +142,12 @@ export const TaskDateTimePage = ({
   const handleNextMonth = () => setCurrentMonthOffset(prev => prev + 1);
 
   const handleSave = () => {
-    const repeatSettings: RepeatSettings | undefined = repeatFrequency ? {
+    const repeatSettings: RepeatSettings | undefined = repeatFrequency ? (repeatOnly ? {
+      // Simplified repeat: just the frequency, repeats forever
+      frequency: repeatFrequency,
+      interval: 1,
+      endsType: 'never',
+    } : {
       frequency: repeatFrequency,
       interval: parseInt(repeatInterval) || 1,
       endsType: repeatEndsType,
@@ -147,7 +155,7 @@ export const TaskDateTimePage = ({
       endsAfterOccurrences: repeatEndsType === 'after_occurrences' ? parseInt(repeatEndsOccurrences) : undefined,
       weeklyDays: repeatFrequency === 'weekly' ? weeklyDays : undefined,
       monthlyDay: repeatFrequency === 'monthly' ? parseInt(monthlyDay) : undefined,
-    } : undefined;
+    }) : undefined;
 
     onSave({
       selectedDate,
@@ -215,6 +223,8 @@ export const TaskDateTimePage = ({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
+        {!repeatOnly && (
+        <>
         {/* Quick Date Buttons */}
         <div className="px-6 pt-4 pb-2">
           <div className="flex gap-2 overflow-x-auto pb-2">
@@ -335,9 +345,11 @@ export const TaskDateTimePage = ({
             onPeriodChange={setSelectedPeriod}
           />
         </div>
+        </>
+        )}
 
         {/* Reminder Section */}
-        {!hideReminder && (
+        {!hideReminder && !repeatOnly && (
         <div className="px-6 py-4 border-t border-border">
           <h4 className="text-sm font-medium mb-3">{t('dateTime.reminder')}</h4>
           <Select value={reminder} onValueChange={setReminder}>
@@ -378,8 +390,8 @@ export const TaskDateTimePage = ({
               ))}
             </div>
 
-            {/* Repeat Options */}
-            {repeatFrequency && (
+            {/* Repeat Options (hidden in simplified repeat-only mode) */}
+            {repeatFrequency && !repeatOnly && (
               <div className="space-y-4 animate-in slide-in-from-top-2">
                 {/* Repeat Every */}
                 <div className="flex items-center justify-between">
