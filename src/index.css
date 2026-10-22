@@ -1831,25 +1831,40 @@ iframe.webclip-iframe {
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Coordinated task quick-add: the add control lifts while the composer rises. */
-@keyframes task-add-lift {
-  from { translate: 0 0; opacity: 1; }
-  to { translate: 0 -40px; opacity: 0; }
-}
-@keyframes task-sheet-rise {
-  from { translate: 0 48px; opacity: 0; }
-  to { translate: 0 0; opacity: 1; }
-}
-@keyframes task-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.task-add-button-opening { animation: task-add-lift 200ms ease-out both; }
-.task-sheet-enter { animation: task-sheet-rise 240ms cubic-bezier(.2,.8,.2,1) both; }
-.task-sheet-backdrop { animation: task-backdrop-in 220ms ease-out both; }
-@media (prefers-reduced-motion: reduce) {
-  .task-add-button-opening, .task-sheet-enter, .task-sheet-backdrop { animation: none; }
-  .task-add-button-opening { opacity: 0; }
+/* The shared app/launcher composer is deliberately instant and flat. */
+.task-add-button-opening { opacity: 0; animation: none; transition: none; }
+.task-sheet-backdrop { animation: none; transition: none; }
+.task-composer { font-family: var(--notes-font); letter-spacing: 0; }
+.task-composer-body { padding: 14px 18px 20px; }
+.task-composer-title { min-height: 76px; margin-bottom: 16px; }
+.task-composer-input { caret-color: hsl(var(--primary)); font-weight: 400; }
+.task-composer-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
+.task-composer .task-composer-chip { width: 100%; min-height: 42px; height: auto; padding: 9px 12px; border-radius: 999px; border-color: hsl(var(--border) / .6); background: hsl(var(--card)); color: hsl(var(--foreground)); font-weight: 400; justify-content: flex-start; }
+.task-composer-chip span { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.task-composer .task-composer-chip svg { width: 20px; height: 20px; }
+.task-composer-footer { display: grid; grid-template-columns: 44px auto minmax(100px, 1fr); align-items: center; gap: 10px; margin-bottom: 4px; }
+.task-composer .task-composer-plus { width: 44px; height: 44px; border-radius: 999px; background: hsl(var(--card)); border-color: hsl(var(--border) / .6); }
+.task-composer .task-composer-plus svg { width: 25px; height: 25px; }
+.task-composer .task-composer-details { height: 44px; padding: 0 13px; border-radius: 999px; background: hsl(var(--card)); border-color: hsl(var(--border) / .6); font-weight: 400; }
+.task-composer .task-composer-details svg { width: 20px; height: 20px; }
+.task-composer .task-composer-send { height: 48px; min-width: 0; padding: 0 18px; margin-left: 4px; border: 0; border-radius: 22px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: 18px; font-weight: 500; justify-content: space-between; }
+.task-composer .task-composer-send svg { width: 24px; height: 24px; }
+.task-composer-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid hsl(var(--border)); }
+.task-composer-more[hidden] { display: none; }
+.task-composer-more > button, .task-composer-more > div > button { border-color: hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); border-radius: 999px; }
+.task-composer-more button span, .task-composer-more button svg { color: inherit; }
+.task-composer, .task-composer *, .task-composer-aux *, .task-composer-flat, .task-composer-flat *, body:has(.task-composer) [role="dialog"], body:has(.task-composer) [role="dialog"] *, body:has(.task-composer) [data-radix-popper-content-wrapper] * { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+.task-composer button:active, .task-composer-flat button:active { transform: none; translate: none; filter: none; }
+.task-composer-flat { background: hsl(var(--popover)); border-color: hsl(var(--border)); }
+@media (min-width: 600px) {
+  .task-composer-body { padding: 22px 32px 28px; }
+  .task-composer-title { min-height: 88px; margin-bottom: 20px; }
+  .task-composer-input { font-size: 30px; line-height: 40px; }
+  .task-composer-values { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, .9fr) minmax(0, .8fr); gap: 14px; margin-bottom: 34px; }
+  .task-composer-footer { grid-template-columns: 60px auto minmax(180px, 1fr); gap: 16px; }
+  .task-composer .task-composer-plus { width: 60px; height: 60px; }
+  .task-composer .task-composer-details { height: 60px; padding: 0 24px; font-size: 18px; }
+  .task-composer .task-composer-send { height: 64px; margin-left: 70px; font-size: 24px; padding: 0 26px; border-radius: 28px; }
 }
 
 /* Focus growing garden scene */

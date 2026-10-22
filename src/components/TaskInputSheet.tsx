@@ -29,7 +29,10 @@ import {
   Flag,
   FolderIcon,
   Image as ImageIcon,
-  Send,
+  ArrowRight,
+  Bell,
+  Clock3,
+  Plus,
   X,
   Play,
   Pause,
@@ -128,7 +131,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   // Swipe-down to close
   const swipeStartY = useRef<number | null>(null);
   const swipeCurrentY = useRef<number>(0);
-  const [swipeOffset, setSwipeOffset] = useState(0);
+
   
   const handleSwipeTouchStart = useCallback((e: React.TouchEvent) => {
     swipeStartY.current = e.touches[0].clientY;
@@ -139,7 +142,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     if (swipeStartY.current === null) return;
     const delta = e.touches[0].clientY - swipeStartY.current;
     if (delta > 0) {
-      setSwipeOffset(delta);
       swipeCurrentY.current = delta;
     }
   }, []);
@@ -148,7 +150,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     if (swipeCurrentY.current > 80) {
       onClose();
     }
-    setSwipeOffset(0);
     swipeStartY.current = null;
     swipeCurrentY.current = 0;
   }, [onClose]);
@@ -228,6 +229,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const [showDescriptionInput, setShowDescriptionInput] = useState(false);
   const [showLocationInput, setShowLocationInput] = useState(false);
   const [showEditActions, setShowEditActions] = useState(false);
+  const [showMoreActions, setShowMoreActions] = useState(false);
   const [actionItems, setActionItems] = useState<ActionItem[]>(defaultActions);
   const [tasksSettings, setTasksSettings] = useState<TasksSettings | null>(null);
   const { tags: globalTags, resolveTagIds, invalidateCache: refreshGlobalTags } = useGlobalTags();
@@ -287,8 +289,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
   useEffect(() => {
     if (!isOpen || typeof window === 'undefined') return;
-    const id = window.setTimeout(focusTaskInput, 80);
-    return () => window.clearTimeout(id);
+    focusTaskInput();
   }, [isOpen, focusTaskInput]);
 
   // The composer grows with the typed text. A long rotating example gets the
@@ -297,7 +298,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     const el = inputRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.max(el.scrollHeight, placeholderIsLong ? 52 : 26)}px`;
+    el.style.height = `${Math.max(el.scrollHeight, 60)}px`;
   }, [taskText, placeholderIsLong, isOpen]);
 
 
@@ -398,6 +399,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       setDescription('');
       setLocation('');
       setShowDescriptionInput(false);
+      setShowMoreActions(false);
       setAttachments([]);
       setVoiceRecording(undefined);
       setIsRecording(false);
@@ -579,6 +581,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       setFolderId(selectedFolderId ?? undefined);
       setSectionId(selectedSectionId ?? undefined);
       setShowDescriptionInput(false);
+      setShowMoreActions(false);
       setAttachments([]);
       setEstimatedHours(undefined);
       setVoiceRecording(undefined);
@@ -941,6 +944,14 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   // (reminder action removed — reminder time is set via the Reminder date action)
 
   const liveDeadline = deadline || parsedTask?.deadline;
+  const liveReminder = reminderTime || parsedTask?.reminderTime || dueDate || parsedTask?.dueDate;
+  const livePriority = parsedTask?.priority ?? priority;
+  const liveRepeat = repeatSettings?.frequency || (repeatType !== 'none' ? repeatType : parsedTask?.repeatType);
+  const formatComposerDate = (date: Date) => {
+    const today = new Date();
+    const dateLabel = date.toDateString() === today.toDateString() ? t('common.today', 'Today') : format(date, 'MMM d');
+    return `${dateLabel} ${format(date, 'h:mm a')}`;
+  };
 
   if (!isOpen) return null;
 
@@ -952,16 +963,13 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       />
 
       <div
-        className="fixed left-0 right-0 lg:left-1/2 lg:right-auto lg:w-[min(420px,92vw)] bg-card z-[70] rounded-t-3xl lg:rounded-2xl shadow-2xl pointer-events-auto transition-opacity overflow-y-auto lg:border lg:border-border task-sheet-enter"
+        className="fixed left-0 right-0 lg:left-1/2 lg:right-auto lg:w-[min(720px,92vw)] bg-card z-[70] rounded-t-3xl lg:rounded-3xl pointer-events-auto overflow-y-auto task-composer"
         style={{ 
           bottom: isDesktop ? 'auto' : (shouldLiftForKeyboard ? `${keyboardHeight}px` : '0px'),
           top: isDesktop ? '50%' : undefined,
           paddingBottom: keyboardHeight > 0 ? '0px' : 'max(var(--safe-bottom, 0px), 4px)',
           maxHeight: isDesktop ? '85vh' : (isAndroidNative ? '60vh' : (shouldLiftForKeyboard ? `calc(100vh - ${keyboardHeight}px)` : '80vh')),
-          transform: isDesktop
-            ? `translate(-50%, -50%)${swipeOffset > 0 ? ` translateY(${swipeOffset}px)` : ''}`
-            : (swipeOffset > 0 ? `translateY(${swipeOffset}px)` : undefined),
-          opacity: swipeOffset > 60 ? 0.6 : 1,
+          transform: isDesktop ? 'translate(-50%, -50%)' : undefined,
         }}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
@@ -973,7 +981,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         <div className="flex justify-center pt-3 pb-2">
           <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
         </div>
-        <div className="px-4 pt-2 pb-4">
+        <div className="task-composer-body">
           {quadrantOptions && onQuadrantChange && (
             <Select value={selectedQuadrant} onValueChange={onQuadrantChange}>
               <SelectTrigger className="mb-3" aria-label="Quadrant"><SelectValue placeholder="Choose quadrant" /></SelectTrigger>
@@ -982,7 +990,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
               </SelectContent>
             </Select>
           )}
-          <div className={cn("flex gap-3 mb-2", placeholderIsLong ? "items-end min-h-[52px]" : "items-center")}>
+          <div className="flex items-start task-composer-title">
             <textarea
               data-tour="task-input-sheet-input"
               ref={inputRef}
@@ -1000,93 +1008,64 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                   handleSend();
                 }
               }}
-              className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 text-[18px] leading-6 shadow-none outline-none focus:outline-none focus-visible:ring-0 placeholder:text-muted-foreground/75 placeholder:font-medium"
+              className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 text-[24px] leading-8 task-composer-input shadow-none outline-none focus:outline-none focus-visible:ring-0 placeholder:text-muted-foreground/75 placeholder:font-medium"
               autoFocus
             />
 
-            {(taskText.trim() || voiceRecording) && (
-              <Button
-                onMouseDown={(e) => e.preventDefault()}
-                onTouchStart={(e) => e.preventDefault()}
-                onClick={(e) => handleSend(e)}
-                disabled={isSending}
-                size="icon"
-                aria-label={t('common.send', 'Send')}
-                className="w-10 h-10 rounded-lg bg-primary hover:opacity-90 flex items-center justify-center transition-all flex-shrink-0"
-              >
-                <Send className="h-5 w-5 text-primary-foreground rotate-45" />
-              </Button>
-            )}
           </div>
 
-          {/* Natural Language Parsing Preview */}
-          {detectedTaskPreview && (detectedTaskPreview.dueDate || detectedTaskPreview.priority || detectedTaskPreview.repeatType || detectedTaskPreview.location || (detectedTaskPreview.tags && detectedTaskPreview.tags.length > 0) || ('folderName' in detectedTaskPreview && detectedTaskPreview.folderName) || detectedTaskPreview.description || ('estimatedHours' in detectedTaskPreview && detectedTaskPreview.estimatedHours) || ('reminderOffset' in detectedTaskPreview && detectedTaskPreview.reminderOffset)) && (
-            <div className="flex items-center gap-2 mb-3 px-1 flex-wrap">
-              <Sparkles className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-              <span className="text-xs text-muted-foreground">{t('tasks.detected')}:</span>
-              {detectedTaskPreview.dueDate && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
-                  <CalendarIcon className="h-3 w-3" />
-                  {format(detectedTaskPreview.dueDate, 'MMM d, h:mm a')}
-                </span>
-              )}
-              {'reminderOffset' in detectedTaskPreview && detectedTaskPreview.reminderOffset && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-warning/10 text-warning">
-                  🔔 {detectedTaskPreview.reminderOffset === 'exact' ? t('taskInput.atTime') : detectedTaskPreview.reminderOffset}
-                </span>
-              )}
-              {detectedTaskPreview.repeatType && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-accent-purple/10 text-accent-purple">
-                  <Timer className="h-3 w-3" />
-                  {detectedTaskPreview.repeatType === 'custom' && 'repeatDays' in detectedTaskPreview && detectedTaskPreview.repeatDays
-                    ? `${t('dateTime.repeatEvery')} ${[t('dateTime.weekDays.sun'), t('dateTime.weekDays.mon'), t('dateTime.weekDays.tue'), t('dateTime.weekDays.wed'), t('dateTime.weekDays.thu'), t('dateTime.weekDays.fri'), t('dateTime.weekDays.sat')].filter((_, i) => detectedTaskPreview.repeatDays?.includes(i)).join(', ')}`
-                    : detectedTaskPreview.repeatType}
-                </span>
-              )}
-              {detectedTaskPreview.location && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-info/10 text-info">
-                  <MapPin className="h-3 w-3" />
-                  {detectedTaskPreview.location}
-                </span>
-              )}
-              {detectedTaskPreview.priority && (
-                <span className={cn(
-                  "inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full",
-                  detectedTaskPreview.priority === 'high' && "bg-destructive/10 text-destructive",
-                  detectedTaskPreview.priority === 'medium' && "bg-warning/10 text-warning",
-                  detectedTaskPreview.priority === 'low' && "bg-info/10 text-info",
-                )}>
-                  <Flag className="h-3 w-3" />
-                  {detectedTaskPreview.priority}
-                </span>
-              )}
-              {detectedTaskPreview.tags && detectedTaskPreview.tags.length > 0 && detectedTaskPreview.tags.map(tag => (
-                <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-accent-teal/10 text-accent-teal">
-                  <Tag className="h-3 w-3" />
-                  {tag}
-                </span>
-              ))}
-              {'folderName' in detectedTaskPreview && detectedTaskPreview.folderName && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-streak/10 text-streak">
-                  <FolderIcon className="h-3 w-3" />
-                  {detectedTaskPreview.folderName}
-                </span>
-              )}
-              {'estimatedHours' in detectedTaskPreview && detectedTaskPreview.estimatedHours && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-accent-indigo/10 text-accent-indigo">
-                  ⏱ {detectedTaskPreview.estimatedHours >= 1 
-                    ? `${Math.floor(detectedTaskPreview.estimatedHours)}h${Math.round((detectedTaskPreview.estimatedHours % 1) * 60) > 0 ? `${Math.round((detectedTaskPreview.estimatedHours % 1) * 60)}m` : ''}`
-                    : `${Math.round(detectedTaskPreview.estimatedHours * 60)}m`}
-                </span>
-              )}
-              {detectedTaskPreview.description && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-muted text-muted-foreground max-w-[200px] truncate">
-                  <FileText className="h-3 w-3 flex-shrink-0" />
-                  {detectedTaskPreview.description}
-                </span>
-              )}
+          <div className="task-composer-values">
+            <div className="relative min-w-0">
+              <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">
+                <Bell /><span>{liveReminder ? formatComposerDate(liveReminder) : t('taskInput.reminder', 'Reminder')}</span>
+              </Button>
+              <input type="datetime-local" aria-label={t('taskInput.reminder', 'Reminder')}
+                className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                value={liveReminder ? format(liveReminder, "yyyy-MM-dd'T'HH:mm") : ''}
+                onChange={e => { const picked = new Date(e.target.value); if (isNaN(picked.getTime())) return; setDueDate(picked); setReminderTime(picked); }} />
             </div>
-          )}
+            <div className="relative min-w-0">
+              <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">
+                <Clock3 /><span>{liveDeadline ? formatComposerDate(liveDeadline) : t('taskInput.noDeadline', 'No deadline')}</span>
+              </Button>
+              <input type="datetime-local" aria-label={t('taskInput.deadline', 'Deadline')}
+                className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                value={liveDeadline ? format(liveDeadline, "yyyy-MM-dd'T'HH:mm") : ''}
+                onClick={e => { if (!requireFeature('deadline')) e.preventDefault(); }}
+                onChange={e => { const picked = new Date(e.target.value); if (!isNaN(picked.getTime())) setDeadline(picked); }} />
+            </div>
+            <Button variant="outline" className="task-composer-chip" aria-label={t('editActions.repeat', 'Repeat')} onClick={() => setShowDateTimePage(true)}>
+              <Repeat /><span>{liveRepeat ? t(`dateTime.frequency.${liveRepeat}`, liveRepeat) : t('taskInput.never', 'Never')}</span>
+            </Button>
+            <Popover open={showPriorityMenu} onOpenChange={setShowPriorityMenu}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="task-composer-chip" aria-label={t('taskInput.priority', 'Priority')}>
+                  <Flag className={cn(livePriority === 'none' ? 'text-warning fill-warning' : livePriority === 'high' ? 'text-destructive fill-destructive' : livePriority === 'medium' ? 'text-warning fill-warning' : 'text-info fill-info')} />
+                  <span>{livePriority === 'none' ? t('common.none', 'None') : getPriorityName(livePriority)}</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="task-composer-flat task-composer-flat w-48 p-2 z-[100]" align="end">
+                {priorities.map(p => <Button key={p.id} variant="ghost" className="w-full justify-start" onClick={() => { setPriority(p.id); setShowPriorityMenu(false); }}>
+                  <Flag style={{ color: p.color }} />{p.name}
+                </Button>)}
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <div className="task-composer-footer">
+            <Button variant="outline" size="icon" className="task-composer-plus" aria-label={t('taskInput.moreOptions', 'More task options')} aria-expanded={showMoreActions} onClick={() => setShowMoreActions(value => !value)}><Plus /></Button>
+            <Popover open={showDescriptionInput} onOpenChange={setShowDescriptionInput}>
+              <PopoverTrigger asChild><Button variant="outline" className="task-composer-details"><ListTodo /><span>{t('taskInput.addDetails', 'Add details')}</span></Button></PopoverTrigger>
+              <PopoverContent className="task-composer-flat task-composer-flat w-72 p-3 z-[100]" align="start">
+                <MentionDescriptionEditor value={description} onChange={setDescription} placeholder={t('taskInput.addMoreDetails')} minHeight={96} />
+                <Button variant="ghost" className="w-full mt-3" onClick={() => setShowDescriptionInput(false)}>{t('common.done')}</Button>
+              </PopoverContent>
+            </Popover>
+            <Button variant="ghost" className="task-composer-send" disabled={isSending || (!taskText.trim() && !voiceRecording)} onMouseDown={e => e.preventDefault()} onClick={handleSend} aria-label={t('common.send', 'Send')}>
+              <span>{t('common.send', 'Send')}</span><ArrowRight />
+            </Button>
+          </div>
+
           {voiceRecording && !showTrimmer && (
             <div className="px-4 py-3 bg-primary/10 rounded-lg flex items-center gap-3 mb-4 border border-primary/20">
               <button
@@ -1177,50 +1156,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
             </div>
           )}
 
-          {/* Date/Time/Repeat indicator */}
-          {(dueDate || repeatSettings) && (
-            <div className="px-4 py-2 bg-blue-50 dark:bg-blue-950/20 rounded-lg flex items-center gap-2 mb-4">
-              <CalendarCheck className="h-4 w-4 text-blue-500" />
-              <span className="text-sm text-blue-700 dark:text-blue-300 font-medium">
-                {dueDate ? format(dueDate, 'MMM d') : ''}
-                {dueDate && (dueDate.getHours() !== 0 || dueDate.getMinutes() !== 0) ? ` • ${format(dueDate, 'h:mm a')}` : ''}
-                {repeatSettings ? ` • ${t('taskInput.repeatsFrequency', { frequency: t(`dateTime.frequency.${repeatSettings.frequency}`) })}` : ''}
-              </span>
-              <button
-                onClick={() => {
-                  setDueDate(undefined);
-                  setReminderTime(undefined);
-                  setRepeatSettings(undefined);
-                  setRepeatType('none');
-                  setRepeatDays([]);
-                }}
-                className="ml-auto"
-              >
-                <X className="h-4 w-4 text-blue-500 hover:text-blue-700" />
-              </button>
-            </div>
-          )}
-
-          {/* Deadline indicator */}
-          {deadline && (
-            <div className="px-4 py-2 bg-rose-50 dark:bg-rose-950/20 rounded-lg flex items-center gap-2 mb-4">
-              <CalendarClock className="h-4 w-4 text-rose-500" />
-              <span className="text-sm text-rose-700 dark:text-rose-300 font-medium">
-                {t('taskInput.deadlineLabel', { date: format(deadline, 'MMM d') })}
-                {deadlineReminderTime ? ` • ${t('taskInput.reminderAt', { time: format(deadlineReminderTime, 'h:mm a') })}` : ''}
-              </span>
-              <button
-                onClick={() => {
-                  setDeadline(undefined);
-                  setDeadlineReminderTime(undefined);
-                }}
-                className="ml-auto"
-              >
-                <X className="h-4 w-4 text-rose-500 hover:text-rose-700" />
-              </button>
-            </div>
-          )}
-
           {/* Scheduled-date indicator (when you plan to work on it) */}
           {scheduledDate && (
             <div className="px-4 py-2 bg-violet-50 dark:bg-violet-950/20 rounded-lg flex items-center gap-2 mb-4">
@@ -1288,131 +1223,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
           {/* Urgent indicator removed — urgent action no longer exists */}
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+          <div className="task-composer-more" hidden={!showMoreActions}>
             {/* Render action buttons in the order defined by actionItems */}
-            {actionItems.filter(a => a.enabled).map((action) => {
-              if (action.id === 'date') {
-                return (
-                  <div key={action.id} className="relative">
-                    <button
-                      type="button"
-                      className={cn(
-                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                        dueDate ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border bg-card hover:bg-muted"
-                      )}
-                    >
-                      {dueDate && <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-500 rounded-full" />}
-                      {dueDate ? (
-                        <CalendarCheck className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                      ) : (
-                        <CalendarIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                      )}
-                      <span className={cn("text-sm whitespace-nowrap", dueDate ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground")}>
-                        {dueDate ? format(dueDate, 'MMM d') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
-                      </span>
-                    </button>
-                    {/* Native device date+time picker (system sheet) */}
-                    <input
-                      type="datetime-local"
-                      aria-label={t('taskInput.reminder', { defaultValue: 'Reminder' })}
-                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                      value={dueDate ? format(dueDate, "yyyy-MM-dd'T'HH:mm") : ''}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        if (!v) return;
-                        const picked = new Date(v);
-                        if (isNaN(picked.getTime())) return;
-                        setDueDate(picked);
-                        setReminderTime(picked);
-                      }}
-                    />
-                  </div>
-                );
-              }
-
-              if (action.id === 'priority') {
-                const currentPriorityColor = getPriorityColor(priority);
-                const currentPriorityName = getPriorityName(priority);
-                return (
-                  <Popover key={action.id} open={showPriorityMenu} onOpenChange={setShowPriorityMenu}>
-                    <PopoverTrigger asChild>
-                      <button 
-                        className="relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap"
-                        style={{
-                          borderColor: priority !== 'none' ? currentPriorityColor : undefined,
-                          backgroundColor: priority !== 'none' ? `${currentPriorityColor}15` : undefined,
-                        }}
-                      >
-                        {priority !== 'none' && (
-                          <span 
-                            className="absolute -top-1 -right-1 w-2 h-2 rounded-full"
-                            style={{ backgroundColor: currentPriorityColor }}
-                          />
-                        )}
-                        <Flag 
-                          className="h-4 w-4 flex-shrink-0"
-                          style={{ 
-                            color: priority !== 'none' ? currentPriorityColor : undefined,
-                            fill: priority !== 'none' ? currentPriorityColor : 'none',
-                          }}
-                        />
-                        <span 
-                          className="text-sm whitespace-nowrap"
-                          style={{ color: priority !== 'none' ? currentPriorityColor : undefined }}
-                        >
-                          {priority !== 'none' ? currentPriorityName : t('taskInput.priority')}
-                        </span>
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-48 p-2 bg-popover z-[100]" align="start">
-                      <div className="space-y-1">
-                        {priorities.map((p) => (
-                          <Button 
-                            key={p.id}
-                            variant="ghost" 
-                            size="sm" 
-                            className="w-full justify-start" 
-                            onClick={() => { setPriority(p.id); setShowPriorityMenu(false); }}
-                          >
-                            <Flag 
-                              className="h-4 w-4 mr-2" 
-                              style={{ 
-                                color: p.color, 
-                                fill: p.id !== 'none' ? p.color : 'none' 
-                              }} 
-                            />
-                            {p.name}
-                          </Button>
-                        ))}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                );
-              }
-
-              // Repeat still uses the full Date/Time page (repeat rules UI)
-              if (action.id === 'repeat') {
-                return (
-                  <button
-                    key={action.id}
-                    type="button"
-                    onClick={() => setShowDateTimePage(true)}
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      repeatType !== 'none' ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted"
-                    )}
-                  >
-                    <Repeat className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
-                    <span className="text-sm whitespace-nowrap text-muted-foreground">
-                      {t('editActions.repeat', { defaultValue: 'Repeat' })}
-                    </span>
-                  </button>
-                );
-              }
-
-              // Reminder has its own date + clock picker
-              // 'reminder' action removed — the date (Reminder) action covers reminder time
-
+            {actionItems.filter(a => a.enabled && !['date', 'deadline', 'repeat', 'priority', 'description'].includes(a.id)).map((action) => {
               if (action.id === 'tags') {
                 return (
                   <button
@@ -1429,42 +1242,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                       {selectedTagIds.length > 0 ? `${selectedTagIds.length} ${t('taskInput.tags')}` : t('taskInput.tags')}
                     </span>
                   </button>
-                );
-              }
-
-              if (action.id === 'deadline') {
-                return (
-                  <div key={action.id} className="relative">
-                    <button
-                      type="button"
-                      onClick={() => { requireFeature('deadline'); }}
-                      className={cn(
-                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                        liveDeadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
-                      )}
-                    >
-                      {liveDeadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
-                      <CalendarClock className={cn("h-4 w-4 flex-shrink-0", liveDeadline ? "text-rose-500" : "text-muted-foreground")} />
-                      <span className={cn("text-sm whitespace-nowrap", liveDeadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
-                        {liveDeadline ? format(liveDeadline, 'MMM d') : t('taskInput.deadline')}
-                      </span>
-                    </button>
-                    {/* Native device date+time picker (system sheet) */}
-                    <input
-                      type="datetime-local"
-                      aria-label={t('taskInput.deadline')}
-                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                      value={liveDeadline ? format(liveDeadline, "yyyy-MM-dd'T'HH:mm") : ''}
-                      onClick={(e) => { if (!requireFeature('deadline')) e.preventDefault(); }}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        if (!v) return;
-                        const picked = new Date(v);
-                        if (isNaN(picked.getTime())) return;
-                        setDeadline(picked);
-                      }}
-                    />
-                  </div>
                 );
               }
 
@@ -1485,7 +1262,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                         </span>
                       </button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-56 p-2 bg-popover z-[100]" align="start">
+                    <PopoverContent className="task-composer-flat w-56 p-2 bg-popover z-[100]" align="start">
                       <div className="space-y-1">
                         {sections.map((section) => (
                           <Button
@@ -1562,7 +1339,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                         </span>
                       </button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-72 p-3 bg-popover z-[100]" align="start">
+                    <PopoverContent className="task-composer-flat w-72 p-3 bg-popover z-[100]" align="start">
                       <div className="space-y-3">
                         <p className="text-sm font-medium">{t('taskInput.attachments', 'File Attachments')}</p>
                         
@@ -1595,42 +1372,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                         >
                           <Paperclip className="h-4 w-4 mr-2" />
                           {t('taskInput.addFiles', 'Add Files')}
-                        </Button>
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                );
-              }
-
-              if (action.id === 'description') {
-                return (
-                  <Popover key={action.id} open={showDescriptionInput} onOpenChange={setShowDescriptionInput}>
-                    <PopoverTrigger asChild>
-                      <button
-                        className={cn(
-                          "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                          description ? "border-cyan-500 bg-cyan-50 dark:bg-cyan-950/30" : "border-border bg-card hover:bg-muted"
-                        )}
-                      >
-                        {description && <span className="absolute -top-1 -right-1 w-2 h-2 bg-cyan-500 rounded-full" />}
-                        <FileText className={cn("h-4 w-4 flex-shrink-0", description ? "text-cyan-500" : "text-muted-foreground")} />
-                        <span className={cn("text-sm whitespace-nowrap", description ? "text-cyan-600 dark:text-cyan-400" : "text-muted-foreground")}>
-                          {description ? t('taskInput.hasDescription') : t('taskInput.description')}
-                        </span>
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-72 p-3 bg-popover z-[100]" align="start">
-                      <div className="space-y-3">
-                        <p className="text-sm font-medium">{t('taskInput.taskDescription')}</p>
-                        <MentionDescriptionEditor
-                          value={description}
-                          onChange={setDescription}
-                          placeholder={t('taskInput.addMoreDetails')}
-                          className="min-h-24 resize-none"
-                          minHeight={96}
-                        />
-                        <Button size="sm" className="w-full" onClick={() => setShowDescriptionInput(false)}>
-                          {t('common.done')}
                         </Button>
                       </div>
                     </PopoverContent>
@@ -1674,8 +1415,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         </div>
       </div>
 
+      <div className="task-composer-aux">
       <Dialog open={showFolderDialog} onOpenChange={setShowFolderDialog}>
-        <DialogContent className="max-w-md" style={{ zIndex: document.body.classList.contains('onboarding-active') ? 400 : 100 }}>
+        <DialogContent className="task-composer-flat max-w-md" style={{ zIndex: document.body.classList.contains('onboarding-active') ? 400 : 100 }}>
           <DialogHeader>
             <DialogTitle>{t('taskInput.selectOrCreateFolder')}</DialogTitle>
           </DialogHeader>
@@ -1778,6 +1520,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
           onEnsureSection={onEnsureSection}
         />
       </SafeComponent>
+      </div>
     </>
   );
 };

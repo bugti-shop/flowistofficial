@@ -10,7 +10,7 @@
 - Mark stack boundaries on row wrappers, not descendant position selectors.
 - Save task titles from the shared natural-language parser and use its metadata for inline scheduling; rotate composer examples through a shared non-repeating selector on open and send.
 
-- Reuse the shared floating add control on Notes/Tasks/Notebooks/Habits and the header-action portal where used so web and native WebViews keep identical layouts and safe-area spacing; composer motion belongs to those shared styles so both task views transition alike.
+- Reuse the shared floating add control on Notes/Tasks/Notebooks/Habits and the header-action portal where used so web and native WebViews keep identical layouts and safe-area spacing; TaskInputSheet owns the shared app/launcher composer geometry and flat, motion-free styles so all entry points stay identical.
 - Share the dashboard switcher/options glass group; Notes places FolderManager's plainHeader beside it to reuse folder interactions without duplicate state.
 - Notes/Task Detail share capsule styles and NoteActionGlyph; original action PNGs including the nib use local Vite imports to avoid native/offline hosting failures. Keep the larger share glyph.
 - Open all Regular Notes in reading mode; double-tap or edit reuses the rich editor. Persist checklist toggles. The nib edits a drawing attachment in the same note; save/back restores its reader. Store encoded drawing data outside editable HTML in synced content; keep edit at right.
