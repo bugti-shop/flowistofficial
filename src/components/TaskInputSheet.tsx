@@ -211,8 +211,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const [sectionId, setSectionId] = useState<string | undefined>();
   const [assigneeId, setAssigneeId] = useState<string | undefined>();
   const [showDateTimePage, setShowDateTimePage] = useState(false);
-  const [showDeadlinePage, setShowDeadlinePage] = useState(false);
-  const [showReminderPage, setShowReminderPage] = useState(false);
   const [showPriorityMenu, setShowPriorityMenu] = useState(false);
   const [showFolderDialog, setShowFolderDialog] = useState(false);
   const [showSectionPopover, setShowSectionPopover] = useState(false);
@@ -1811,72 +1809,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         onSave={handleDateTimeSave}
         initialDate={dueDate}
         initialRepeatSettings={repeatSettings}
-      />
-
-      {/* Deadline Page - Date/Time/Reminder without repeat */}
-      <TaskDateTimePage
-        isOpen={showDeadlinePage}
-        onClose={() => setShowDeadlinePage(false)}
-        onSave={(data) => {
-          setDeadline(data.selectedDate);
-          if (data.reminder && data.reminder !== 'none' && data.selectedDate) {
-            const reminderDate = new Date(data.selectedDate);
-            switch (data.reminder) {
-              case '5min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 5);
-                break;
-              case '10min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 10);
-                break;
-              case '15min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 15);
-                break;
-              case '30min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 30);
-                break;
-              case '1hour':
-                reminderDate.setHours(reminderDate.getHours() - 1);
-                break;
-              case '2hours':
-                reminderDate.setHours(reminderDate.getHours() - 2);
-                break;
-              case '1day':
-                reminderDate.setDate(reminderDate.getDate() - 1);
-                break;
-            }
-            setDeadlineReminderTime(reminderDate);
-          } else {
-            setDeadlineReminderTime(undefined);
-          }
-          setShowDeadlinePage(false);
-          toast.success(t('toasts.deadlineSaved'));
-        }}
-        initialDate={deadline}
-        hideRepeat={true}
-      />
-
-      {/* Reminder Page - Date + clock picker, the chosen moment IS the reminder */}
-      <TaskDateTimePage
-        isOpen={showReminderPage}
-        onClose={() => setShowReminderPage(false)}
-        onSave={(data) => {
-          let reminderDate = data.selectedDate ? new Date(data.selectedDate) : undefined;
-          if (reminderDate && data.selectedTime) {
-            let hour = data.selectedTime.hour;
-            if (data.selectedTime.period === 'PM' && hour !== 12) {
-              hour += 12;
-            } else if (data.selectedTime.period === 'AM' && hour === 12) {
-              hour = 0;
-            }
-            reminderDate.setHours(hour, data.selectedTime.minute, 0, 0);
-          }
-          setReminderTime(reminderDate);
-          setShowReminderPage(false);
-          toast.success(t('toasts.reminderSaved', { defaultValue: 'Reminder saved' }));
-        }}
-        initialDate={reminderTime}
-        hideRepeat={true}
-        hideReminder={true}
       />
 
       {/* Edit Actions Sheet */}
