@@ -372,13 +372,18 @@ function parseDeadline(text: string): { date: Date; cleanedText: string } | null
   if (!kwMatch || kwMatch.index === undefined) return null;
 
   const after = text.slice(kwMatch.index + kwMatch[0].length);
-  const dateResult = parseDate(after);
+  // The deadline's own date/time ends where a reminder phrase begins, so
+  // "deadline is 23 october remind me tomorrow at 9am" keeps 9am for the reminder.
+  const reminderKwIdx = after.search(/\b(?:remind(?:\s+me)?|notify(?:\s+me)?)\b/i);
+  const dateScope = reminderKwIdx === -1 ? after : after.slice(0, reminderKwIdx);
+
+  const dateResult = parseDate(dateScope);
   if (!dateResult) return null;
 
   let date = dateResult.date;
   let remaining = after.replace(dateResult.matched, ' ');
 
-  const timeResult = parseTime(remaining);
+  const timeResult = parseTime(dateScope.replace(dateResult.matched, ' '));
   if (timeResult) {
     date = setHours(setMinutes(date, timeResult.minutes), timeResult.hours);
     remaining = remaining.replace(timeResult.matched, ' ');
