@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Apply the selected flat Task Input Sheet across app and launcher with no shadows or animations; preserve existing task options and verify creation/read-back.
+
 - [x] Add Android Notes and Habit Tracker launcher lists with matching dimensions, four Notes / three Habits visible, scrolling, Notes folders, and independent add/detail overlays.
 - [x] Verify collection widget rules (22 focused tests), standalone Notes/Habits creation and durable local read-back, and widget XML parsing.
 - [ ] Compile/install new Notes/Habits widgets and verify scrolling, folder selection, check-ins, opening/back and offline on a physical launcher; Android SDK/device unavailable here.
