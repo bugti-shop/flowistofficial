@@ -504,12 +504,12 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
     // ---- Validation: the three dates are independent but must be coherent ----
     // Rule: scheduledDate <= deadline, and dueDate <= deadline (deadline is hard).
-    if (deadline) {
-      if (scheduledDate && scheduledDate.getTime() > deadline.getTime()) {
+    if (finalDeadline) {
+      if (scheduledDate && scheduledDate.getTime() > finalDeadline.getTime()) {
         setDateValidationError(t('taskInput.errors.scheduledAfterDeadline', { defaultValue: 'Scheduled date must be on or before the deadline.' }));
         return;
       }
-      if (finalDueDate && new Date(finalDueDate).getTime() > deadline.getTime()) {
+      if (finalDueDate && new Date(finalDueDate).getTime() > finalDeadline.getTime()) {
         setDateValidationError(t('taskInput.errors.dueAfterDeadline', { defaultValue: 'Due date cannot be later than the deadline.' }));
         return;
       }
@@ -521,7 +521,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       priority: finalPriority,
       dueDate: finalDueDate,
       scheduledDate,
-      deadline,
+      deadline: finalDeadline,
       reminderTime: finalReminderTime,
       repeatType: finalRepeatType,
       repeatDays: finalRepeatDays,
