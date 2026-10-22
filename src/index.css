@@ -1844,7 +1844,7 @@ iframe.webclip-iframe {
 .task-composer .task-composer-chip { width: auto; flex: 0 0 auto; height: 28px; min-height: 28px; padding: 0 10px; gap: 5px; border-radius: 20px; border: 1px solid hsl(var(--border) / .5); background: hsl(var(--composer-chip-bg)); font-size: 11.5px; white-space: nowrap; color: hsl(var(--foreground)); font-weight: 400; justify-content: flex-start; }
 .task-composer-chip span { white-space: nowrap; text-align: left; }
 .task-composer .task-composer-chip svg { width: 13px; height: 13px; }
-.task-composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; order: 3; }
+.task-composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 7px; margin-bottom: 3px; order: 3; }
 .task-composer .task-composer-plus { width: 34px; height: 34px; border-radius: 999px; background: hsl(var(--composer-plus-bg)); border-color: transparent; }
 .task-composer .task-composer-plus svg { width: 18px; height: 18px; }
 /* The composer footer is just the circular + and the red up-arrow send button; all actions live in the + panel. */
