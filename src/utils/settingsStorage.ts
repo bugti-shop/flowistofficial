@@ -139,6 +139,10 @@ export const getSetting = async <T>(key: string, defaultValue: T): Promise<T> =>
 export const setSetting = async <T>(key: string, value: T, options?: { skipCloudSync?: boolean }): Promise<void> => {
   // Always update warm cache immediately so reads are instant
   _warmCache.set(key, value);
+  // The home-screen widget groups tasks by these; let it refresh on any write path.
+  if ((key === 'todoFolders' || key === 'todoSections') && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('widgetSourceChanged'));
+  }
 
   // Mirror the full settings snapshot to Lovable Cloud (debounced inside bridge).
   // We snapshot the warm cache because the cloud row is user-level, not per-key.

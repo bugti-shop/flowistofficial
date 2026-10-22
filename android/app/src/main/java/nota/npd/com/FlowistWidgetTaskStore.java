@@ -39,7 +39,8 @@ public final class FlowistWidgetTaskStore {
     private static final String KEY_FOLDERS = "folders_json";
     private static final String KEY_DARK = "dark_theme";
     private static final String KEY_SELECTED_FOLDER = "selected_folder";
-    private static final String KEY_PANEL_PREFIX = "folder_panel_";
+    private static final String KEY_SECTIONS = "sections_json";
+    private static final String KEY_COMPLETED_OPEN_PREFIX = "completed_open_";
     private static final long NOTIFY_DEBOUNCE_MS = 250;
 
     private FlowistWidgetTaskStore() {}
@@ -49,7 +50,16 @@ public final class FlowistWidgetTaskStore {
         public String text;
         public String color;
         public String folderId;
+        public String sectionId;
         public boolean done;
+    }
+
+    public static class WidgetSection {
+        public String id;
+        public String name;
+        public String color;
+        /** Empty = global section shown in every folder. */
+        public String folderId;
     }
 
     public static class WidgetFolder {
@@ -61,7 +71,7 @@ public final class FlowistWidgetTaskStore {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    public static synchronized void setTasks(Context c, JSONArray tasks, JSONArray folders, boolean dark) {
+    public static synchronized void setTasks(Context c, JSONArray tasks, JSONArray folders, JSONArray sections, boolean dark) {
         // Never resurrect a pending widget completion as an open task while
         // another WebView is still reconciling it.
         List<String> pending = consumeCompleted(c);
@@ -77,6 +87,7 @@ public final class FlowistWidgetTaskStore {
         prefs(c).edit()
                 .putString(KEY_TASKS, normalized.toString())
                 .putString(KEY_FOLDERS, folders != null ? folders.toString() : "[]")
+                .putString(KEY_SECTIONS, sections != null ? sections.toString() : "[]")
                 .putBoolean(KEY_DARK, dark)
                 .apply();
         notifyWidgets(c);
@@ -93,6 +104,7 @@ public final class FlowistWidgetTaskStore {
                 t.text = o.optString("text");
                 t.color = o.optString("color", "#94a3b8");
                 t.folderId = o.optString("folderId", "");
+                t.sectionId = o.optString("sectionId", "");
                 t.done = o.optBoolean("done", false);
                 out.add(t);
             }
@@ -115,6 +127,23 @@ public final class FlowistWidgetTaskStore {
         return out;
     }
 
+    public static List<WidgetSection> getSections(Context c) {
+        List<WidgetSection> out = new ArrayList<>();
+        try {
+            JSONArray arr = new JSONArray(prefs(c).getString(KEY_SECTIONS, "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                WidgetSection s = new WidgetSection();
+                s.id = o.optString("id");
+                s.name = o.optString("name");
+                s.color = o.optString("color", "#94a3b8");
+                s.folderId = o.optString("folderId", "");
+                if (s.id != null && !s.id.isEmpty()) out.add(s);
+            }
+        } catch (JSONException ignored) {}
+        return out;
+    }
+
     public static boolean isDark(Context c) {
         return prefs(c).getBoolean(KEY_DARK, true);
     }
@@ -124,16 +153,25 @@ public final class FlowistWidgetTaskStore {
         return prefs(c).getString(KEY_SELECTED_FOLDER, "");
     }
 
+    /** Selected folder, falling back to Inbox when that folder was deleted in the app. */
+    public static String resolveSelectedFolder(Context c) {
+        String selected = getSelectedFolder(c);
+        if (selected.isEmpty()) return "";
+        for (WidgetFolder f : getFolders(c)) if (f.id.equals(selected)) return selected;
+        return "";
+    }
+
     public static void setSelectedFolder(Context c, String folderId) {
         prefs(c).edit().putString(KEY_SELECTED_FOLDER, folderId == null ? "" : folderId).apply();
     }
 
-    public static boolean isFolderPanelOpen(Context c, int widgetId) {
-        return prefs(c).getBoolean(KEY_PANEL_PREFIX + widgetId, false);
+    /** Completed section is collapsed (hidden) by default; the header toggles it. */
+    public static boolean isCompletedOpen(Context c, int widgetId) {
+        return prefs(c).getBoolean(KEY_COMPLETED_OPEN_PREFIX + widgetId, false);
     }
 
-    public static void setFolderPanelOpen(Context c, int widgetId, boolean open) {
-        prefs(c).edit().putBoolean(KEY_PANEL_PREFIX + widgetId, open).apply();
+    public static void setCompletedOpen(Context c, int widgetId, boolean open) {
+        prefs(c).edit().putBoolean(KEY_COMPLETED_OPEN_PREFIX + widgetId, open).apply();
     }
 
     /**

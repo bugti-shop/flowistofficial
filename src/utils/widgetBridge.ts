@@ -13,24 +13,11 @@
  * task from the launcher overlay refreshes the widget instantly.
  */
 import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core';
-
-interface WidgetTaskPayload {
-  id: string;
-  text: string;
-  color: string;
-  /** Empty string = Inbox (no folder). */
-  folderId: string;
-  /** Completed tasks render in the widget's Completed section. */
-  done: boolean;
-}
-
-interface WidgetFolderPayload {
-  id: string;
-  name: string;
-}
+import type { Folder, TaskSection } from '@/types/note';
+import { buildWidgetPayload, type WidgetPayload } from '@/utils/widgetPayload';
 
 interface FlowistWidgetBridgePlugin {
-  updateTasks(options: { tasks: WidgetTaskPayload[]; folders: WidgetFolderPayload[]; dark: boolean }): Promise<void>;
+  updateTasks(options: WidgetPayload & { dark: boolean }): Promise<void>;
   consumeCompletions(): Promise<{ ids: string[] }>;
   acknowledgeCompletions(options: { ids: string[] }): Promise<void>;
   signalChange(): Promise<void>;
@@ -43,47 +30,21 @@ const isAndroidNative = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
 export const pushTasksToWidget = async (): Promise<void> => {
-  const [{ loadTodoItems }, { getPriorities }, { loadFolders }] = await Promise.all([
+  const [{ loadTodoItems }, { getPriorities }, { getSetting }] = await Promise.all([
     import('@/utils/todoItemsStorage'),
     import('@/utils/priorityStorage'),
-    import('@/utils/folderStorage'),
+    import('@/utils/settingsStorage'),
   ]);
-  const [items, priorities, folders] = await Promise.all([loadTodoItems(), getPriorities(), loadFolders()]);
-
-  const colorOf = (priorityId?: string): string =>
-    priorities.find((p) => p.id === (priorityId || 'none'))?.color || '#94a3b8';
-
-  const toPayload = (t: (typeof items)[number], done: boolean): WidgetTaskPayload => ({
-    id: t.id,
-    text: t.text,
-    color: colorOf(t.priority),
-    folderId: t.folderId || '',
-    done,
-  });
-
-  const openTasks = items
-    .filter((t) => !t.completed)
-    .sort((a, b) => {
-      // Pinned first, then earliest due date, then original order — same
-      // reading order the in-app list uses.
-      if (!!a.isPinned !== !!b.isPinned) return a.isPinned ? -1 : 1;
-      const ad = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
-      const bd = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
-      return ad - bd;
-    })
-    .map((t) => toPayload(t, false));
-
-  // Newest completions first, capped so huge histories never bloat the widget.
-  const doneTasks = items
-    .filter((t) => t.completed)
-    .sort((a, b) => new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime())
-    .slice(0, 50)
-    .map((t) => toPayload(t, true));
-
-  const folderPayload: WidgetFolderPayload[] = folders.map((f) => ({ id: f.id, name: f.name }));
+  // Task folders/sections live in the To-Do settings (not the Notes folders).
+  const [items, priorities, folders, sections] = await Promise.all([
+    loadTodoItems(),
+    getPriorities(),
+    getSetting<Folder[] | null>('todoFolders', null),
+    getSetting<TaskSection[]>('todoSections', []),
+  ]);
+  const payload = buildWidgetPayload(items, priorities, folders || [], sections || []);
   const dark = document.documentElement.classList.contains('dark');
-
-  await bridge.updateTasks({ tasks: [...openTasks, ...doneTasks], folders: folderPayload, dark });
+  await bridge.updateTasks({ ...payload, dark });
 };
 
 const consumeWidgetCompletions = async (): Promise<void> => {
@@ -132,6 +93,12 @@ export const startWidgetBridge = (): void => {
   void refresh();
   window.addEventListener('tasksUpdated', schedulePush);
   window.addEventListener('prioritiesChanged', schedulePush);
+  // Folder / section edits change the widget's grouping too.
+  window.addEventListener('foldersUpdated', schedulePush);
+  window.addEventListener('sectionsUpdated', schedulePush);
+  window.addEventListener('widgetSourceChanged', schedulePush);
+  // Leaving the app: flush immediately so the launcher shows the latest list.
+  const flushNow = () => { clearTimeout(pushTimer); void serialize(pushTasksToWidget); };
   // Widget follows the app theme: re-push whenever the root class changes.
   new MutationObserver(schedulePush).observe(document.documentElement, {
     attributes: true,
@@ -139,9 +106,10 @@ export const startWidgetBridge = (): void => {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void refresh();
+    else flushNow();
   });
   window.addEventListener('focus', () => { void refresh(); });
   import('@capacitor/app').then(({ App }) =>
-    App.addListener('appStateChange', ({ isActive }) => { if (isActive) void refresh(); })
+    App.addListener('appStateChange', ({ isActive }) => { if (isActive) void refresh(); else flushNow(); })
   ).catch(() => {});
 };

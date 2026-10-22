@@ -17,8 +17,9 @@ import android.widget.RemoteViews;
  * - The red circled "+" button launches QuickAddOverlayActivity — the
  *   translucent overlay hosting the real in-app TaskInputSheet. No deep
  *   link, MainActivity never starts.
- * - The chevron beside the title opens a folder panel; choosing a folder
- *   filters the list and retitles the header.
+ * - The title + chevron open WidgetFolderPickerActivity, a native popup
+ *   over the launcher; choosing a folder filters the list and retitles it.
+ * - The Completed header toggles (hidden by default) through the template.
  * - Ring taps and title taps arrive here as ACTION_ITEM broadcasts through
  *   the list's PendingIntent template: rings complete the task natively,
  *   titles launch the same overlay showing Task Detail.
@@ -30,15 +31,15 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_COMPLETE = "nota.npd.com.action.WIDGET_TASK_COMPLETE";
     public static final String EXTRA_TASK_ID = "task_id";
     public static final String ACTION_ITEM = "nota.npd.com.action.WIDGET_ITEM";
-    public static final String ACTION_TOGGLE_FOLDERS = "nota.npd.com.action.WIDGET_TOGGLE_FOLDERS";
-    public static final String ACTION_SELECT_FOLDER = "nota.npd.com.action.WIDGET_SELECT_FOLDER";
     public static final String EXTRA_TARGET = "target";
     public static final String TARGET_COMPLETE = "complete";
     public static final String TARGET_DETAIL = "detail";
+    public static final String TARGET_TOGGLE_COMPLETED = "toggle_completed";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
         for (int id : ids) updateWidget(context, mgr, id);
+        QuickAddWarmup.warm(context);
     }
 
     static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {
@@ -55,7 +56,7 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
         views.setInt(R.id.widget_folder_toggle, "setColorFilter", mutedColor);
 
         // Header title = selected folder name, or Inbox.
-        String selectedFolder = FlowistWidgetTaskStore.getSelectedFolder(context);
+        String selectedFolder = FlowistWidgetTaskStore.resolveSelectedFolder(context);
         String title = context.getString(R.string.widget_inbox_title);
         for (FlowistWidgetTaskStore.WidgetFolder f : FlowistWidgetTaskStore.getFolders(context)) {
             if (f.id.equals(selectedFolder)) title = f.name;
@@ -66,30 +67,20 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
         // "+" opens the Quick-Add overlay activity directly (no deep link).
         Intent add = new Intent(context, QuickAddOverlayActivity.class);
         add.setAction("nota.npd.com.action.QUICK_ADD");
-        add.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        add.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         PendingIntent addPi = PendingIntent.getActivity(context, 0, add,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_add_button, addPi);
 
-        // Chevron toggles the folder panel (pure broadcast, nothing launches).
-        Intent toggle = new Intent(context, FlowistTasksWidgetProvider.class)
-                .setAction(ACTION_TOGGLE_FOLDERS)
+        // Title + chevron open the native folder picker as a floating popup
+        // over the launcher (outside the widget). No WebView, no MainActivity.
+        Intent pick = new Intent(context, WidgetFolderPickerActivity.class)
                 .setData(Uri.parse("flowist-widget:folders/" + widgetId))
-                .putExtra("widget_id", widgetId);
-        views.setOnClickPendingIntent(R.id.widget_folder_toggle, PendingIntent.getBroadcast(context, 0, toggle,
+                .putExtra("widget_id", widgetId)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        views.setOnClickPendingIntent(R.id.widget_folder_toggle_group, PendingIntent.getActivity(context, widgetId, pick,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-
-        // Folder panel: Inbox + every folder, each a direct broadcast.
-        views.removeAllViews(R.id.widget_folder_list);
-        boolean panelOpen = FlowistWidgetTaskStore.isFolderPanelOpen(context, widgetId);
-        views.setViewVisibility(R.id.widget_folder_list, panelOpen ? View.VISIBLE : View.GONE);
-        if (panelOpen) {
-            addFolderRow(context, views, widgetId, "", context.getString(R.string.widget_inbox_title),
-                    textColor, selectedFolder);
-            for (FlowistWidgetTaskStore.WidgetFolder f : FlowistWidgetTaskStore.getFolders(context)) {
-                addFolderRow(context, views, widgetId, f.id, f.name, textColor, selectedFolder);
-            }
-        }
 
         // Scrollable task list served by the RemoteViewsService.
         Intent adapter = new Intent(context, FlowistTasksWidgetService.class);
@@ -108,22 +99,6 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
         mgr.notifyAppWidgetViewDataChanged(new int[]{widgetId}, R.id.widget_task_list);
     }
 
-    private static void addFolderRow(Context context, RemoteViews views, int widgetId,
-                                     String folderId, String name, int textColor, String selectedFolder) {
-        RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_folder_row);
-        row.setTextViewText(R.id.widget_folder_name, name);
-        row.setTextColor(R.id.widget_folder_name,
-                folderId.equals(selectedFolder) ? Color.parseColor("#DB252D") : textColor);
-        Intent pick = new Intent(context, FlowistTasksWidgetProvider.class)
-                .setAction(ACTION_SELECT_FOLDER)
-                .setData(Uri.parse("flowist-widget:folder/" + widgetId + "/" + Uri.encode(folderId)))
-                .putExtra("widget_id", widgetId)
-                .putExtra("folder_id", folderId);
-        row.setOnClickPendingIntent(R.id.widget_folder_name, PendingIntent.getBroadcast(context, 0, pick,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        views.addView(R.id.widget_folder_list, row);
-    }
-
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
@@ -131,8 +106,17 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
         AppWidgetManager mgr = AppWidgetManager.getInstance(context);
         switch (intent.getAction()) {
             case ACTION_ITEM: {
+                if (TARGET_TOGGLE_COMPLETED.equals(intent.getStringExtra(EXTRA_TARGET))) {
+                    int widgetId = intent.getIntExtra("widget_id", -1);
+                    if (widgetId != -1) {
+                        FlowistWidgetTaskStore.setCompletedOpen(context, widgetId,
+                                !FlowistWidgetTaskStore.isCompletedOpen(context, widgetId));
+                        mgr.notifyAppWidgetViewDataChanged(new int[]{widgetId}, R.id.widget_task_list);
+                    }
+                    return;
+                }
                 String taskId = intent.getStringExtra(EXTRA_TASK_ID);
-                if (taskId == null) return;
+                if (taskId == null || taskId.isEmpty()) return;
                 if (TARGET_COMPLETE.equals(intent.getStringExtra(EXTRA_TARGET))) {
                     FlowistWidgetTaskStore.markCompleted(context, taskId);
                 } else if (TARGET_DETAIL.equals(intent.getStringExtra(EXTRA_TARGET))) {
@@ -142,7 +126,8 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
                             .setAction("nota.npd.com.action.WIDGET_DETAIL")
                             .setData(Uri.parse("flowist-widget:detail/" + Uri.encode(taskId)))
                             .putExtra(EXTRA_TASK_ID, taskId)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                    | Intent.FLAG_ACTIVITY_NO_ANIMATION);
                     try {
                         context.startActivity(detail);
                     } catch (Exception ignored) {}
@@ -152,24 +137,6 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
             case ACTION_COMPLETE: {
                 String id = intent.getStringExtra(EXTRA_TASK_ID);
                 if (id != null) FlowistWidgetTaskStore.markCompleted(context, id);
-                return;
-            }
-            case ACTION_TOGGLE_FOLDERS: {
-                int widgetId = intent.getIntExtra("widget_id", -1);
-                if (widgetId != -1) {
-                    FlowistWidgetTaskStore.setFolderPanelOpen(context, widgetId,
-                            !FlowistWidgetTaskStore.isFolderPanelOpen(context, widgetId));
-                    updateWidget(context, mgr, widgetId);
-                }
-                return;
-            }
-            case ACTION_SELECT_FOLDER: {
-                int widgetId = intent.getIntExtra("widget_id", -1);
-                FlowistWidgetTaskStore.setSelectedFolder(context, intent.getStringExtra("folder_id"));
-                if (widgetId != -1) {
-                    FlowistWidgetTaskStore.setFolderPanelOpen(context, widgetId, false);
-                    updateWidget(context, mgr, widgetId);
-                }
                 return;
             }
             default:

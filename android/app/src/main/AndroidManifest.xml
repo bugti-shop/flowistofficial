@@ -165,6 +165,17 @@
 
 
 
+        <!-- Native floating folder picker for the Tasks widget: shown over the
+             launcher, no WebView, no MainActivity. -->
+        <activity
+            android:name=".WidgetFolderPickerActivity"
+            android:theme="@style/AppTheme.WidgetPopup"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:noHistory="true"
+            android:exported="false" />
+
         <!-- Home-screen Tasks widget: fully native list rendered on the
              launcher. Ring taps complete tasks via a broadcast (no app
              launch); the "+" button opens QuickAddOverlayActivity with the
