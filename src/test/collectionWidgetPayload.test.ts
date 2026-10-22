@@ -9,7 +9,7 @@ const note = (id: string, extra: Partial<Note> = {}): Note => ({ id, type: 'regu
 const habit: Habit = { id: 'water', name: 'Drink water', emoji: '💧', color: '#f00', frequency: 'daily',
   completions: [], currentStreak: 0, bestStreak: 0, isArchived: false, createdAt: today.toISOString(), updatedAt: today.toISOString() };
 const folders: Folder[] = [{ id: 'inbox', name: 'Inbox', isDefault: true, color: '', createdAt: today },
-  { id: 'work', name: 'Work', color: '', createdAt: today }];
+  { id: 'work', name: 'Work', isDefault: false, color: '', createdAt: today }];
 
 describe('launcher collection widget rules', () => {
   it('allocates four visible Notes and three Habits without limiting scrolling data', () => {

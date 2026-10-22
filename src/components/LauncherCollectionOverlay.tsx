@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useNavigate } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import type { Note, Folder } from '@/types/note';
 import { clearNotesCache, loadNoteFromDB, loadNotesMetadataFromDB, saveNoteToDBSingle } from '@/utils/noteStorage';
@@ -18,15 +18,21 @@ const CloseLauncher = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => { onClose(); }, [onClose]);
   return null;
 };
-const HabitLauncherRoutes = ({ onClose }: { onClose: () => void }) => {
+const HabitLauncherRoutes = ({ onClose, itemId }: { onClose: () => void; itemId?: string }) => {
   const navigate = useNavigate();
+  const [initialized, setInitialized] = useState(false);
+  useEffect(() => {
+    navigate('/launcher-close', { replace: true });
+    navigate(itemId ? `/todo/habits/${encodeURIComponent(itemId)}` : '/todo/habits/new');
+    setInitialized(true);
+  }, [itemId, navigate]);
   useHardwareBackButton({ onBack: () => navigate(-1), priority: 'navigation' });
   useEffect(() => {
     const changed = () => { void signalCollectionWidgetChange().catch(() => {}); };
     window.addEventListener('habitsUpdated', changed);
     return () => window.removeEventListener('habitsUpdated', changed);
   }, []);
-  return <Routes>
+  return initialized && <Routes>
     <Route path="/launcher-close" element={<CloseLauncher onClose={onClose} />} />
     <Route path="/todo/habits" element={<CloseLauncher onClose={onClose} />} />
     <Route path="/todo/habits/new" element={<HabitNew />} />
@@ -82,9 +88,7 @@ export const LauncherCollectionOverlay = ({ kind, itemId, folderId, onClose }: {
       defaultType="regular" defaultFolderId={targetFolder} allNotes={notes} skipHistory />
       : <div className="fixed inset-0 overflow-y-auto bg-background text-foreground">
         <LazyMotion features={domAnimation}>
-          <MemoryRouter initialEntries={['/launcher-close', itemId ? `/todo/habits/${encodeURIComponent(itemId)}` : '/todo/habits/new']} initialIndex={1}>
-            <HabitLauncherRoutes onClose={onClose} />
-          </MemoryRouter>
+          <HabitLauncherRoutes onClose={onClose} itemId={itemId} />
         </LazyMotion>
       </div>}
   </Suspense>;
