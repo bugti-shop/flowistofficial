@@ -6,10 +6,10 @@
     <color name="widget_muted">#99FFFFFF</color>
     <color name="widget_text_light">#1F2937</color>
     <color name="widget_muted_light">#6B7280</color>
-    <color name="widget_background_light">#FFFFFF</color>
+    <color name="widget_background_light">#F1F4F9</color>
     <color name="widget_header_light">#FBFAF8</color>
     <color name="widget_header_dark">#2B2C33</color>
-    <color name="widget_card_light">#F4F3EF</color>
+    <color name="widget_card_light">#FFFFFF</color>
     <color name="colorPrimary">#db252d</color>
     <color name="colorPrimaryDark">#b51e25</color>
     <color name="colorAccent">#db252d</color>
