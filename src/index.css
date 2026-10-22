@@ -1840,19 +1840,16 @@ iframe.webclip-iframe {
 .task-composer-input { caret-color: hsl(var(--primary)); font-weight: 400; }
 .task-composer { --composer-chip-bg: 240 14% 97%; }
 .dark .task-composer { --composer-chip-bg: var(--muted); }
-.task-composer-values { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0 -18px 24px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-.task-composer-values::-webkit-scrollbar { display: none; }
-.task-composer-values > * { flex: 0 0 auto; }
+.task-composer-values { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 -18px 24px; padding: 0 18px; }
 .task-composer .task-composer-chip { width: auto; flex: 0 0 auto; height: 38px; min-height: 38px; padding: 0 13px; gap: 6px; border-radius: 20px; border: 1px solid hsl(var(--border) / .5); background: hsl(var(--composer-chip-bg)); font-size: 14px; white-space: nowrap; color: hsl(var(--foreground)); font-weight: 400; justify-content: flex-start; }
 .task-composer-chip span { white-space: nowrap; text-align: left; }
 .task-composer .task-composer-chip svg { width: 17px; height: 17px; }
-.task-composer-footer { display: grid; grid-template-columns: 44px auto minmax(100px, 1fr); align-items: center; gap: 10px; margin-bottom: 4px; }
+.task-composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
 .task-composer .task-composer-plus { width: 44px; height: 44px; border-radius: 999px; background: hsl(var(--card)); border-color: hsl(var(--border) / .6); }
 .task-composer .task-composer-plus svg { width: 25px; height: 25px; }
-.task-composer .task-composer-details { height: 44px; padding: 0 13px; border-radius: 999px; background: hsl(var(--card)); border-color: hsl(var(--border) / .6); font-weight: 400; }
-.task-composer .task-composer-details svg { width: 20px; height: 20px; }
-.task-composer .task-composer-send { height: 48px; min-width: 0; padding: 0 18px; margin-left: 4px; border: 0; border-radius: 22px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: 18px; font-weight: 500; justify-content: space-between; }
-.task-composer .task-composer-send svg { width: 24px; height: 24px; }
+/* The composer footer is just the circular + and the red up-arrow send button; all actions live in the + panel. */
+.task-composer .task-composer-send { width: 52px; height: 52px; padding: 0; border: 0; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); justify-content: center; }
+.task-composer .task-composer-send svg { width: 26px; height: 26px; }
 .task-composer-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid hsl(var(--border)); }
 .task-composer-more[hidden] { display: none; }
 .task-composer-more > button, .task-composer-more > div > button { border-color: hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); border-radius: 999px; }
@@ -1864,11 +1861,11 @@ iframe.webclip-iframe {
   .task-composer-body { padding: 22px 32px 28px; }
   .task-composer-title { min-height: 88px; margin-bottom: 20px; }
   .task-composer-input { font-size: 30px; line-height: 40px; }
-  .task-composer-values { gap: 8px; margin: 0 -32px 34px; padding: 0 32px; }
-  .task-composer-footer { grid-template-columns: 60px auto minmax(180px, 1fr); gap: 16px; }
+  .task-composer-values { gap: 8px; margin: 0 -32px 20px; padding: 0 32px; }
+  .task-composer-footer { gap: 16px; }
   .task-composer .task-composer-plus { width: 60px; height: 60px; }
-  .task-composer .task-composer-details { height: 60px; padding: 0 24px; font-size: 18px; }
-  .task-composer .task-composer-send { height: 64px; margin-left: 70px; font-size: 24px; padding: 0 26px; border-radius: 28px; }
+  /* details pill removed */
+  .task-composer .task-composer-send { width: 64px; height: 64px; }
 }
 
 /* Focus growing garden scene */

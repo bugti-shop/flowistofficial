@@ -34,7 +34,6 @@ import {
   Pin,
   Trash2,
   Plus,
-  Calendar as CalendarIcon,
   FileText,
   Tag,
   X,
@@ -122,7 +121,6 @@ export const TaskDetailPage = ({
   const [newSubtaskText, setNewSubtaskText] = useState('');
   const [showSubtaskInput, setShowSubtaskInput] = useState(false);
   const [isSubtaskInputSheetOpen, setIsSubtaskInputSheetOpen] = useState(false);
-  const [showDateTimePage, setShowDateTimePage] = useState(false);
   const [showDependencySheet, setShowDependencySheet] = useState(false);
   const [showExtraReminderSheet, setShowExtraReminderSheet] = useState(false);
   const [showTagInput, setShowTagInput] = useState(false);
@@ -135,7 +133,6 @@ export const TaskDetailPage = ({
   const [voicePlaybackSpeed, setVoicePlaybackSpeed] = useState(1);
   const [resolvedAudioUrl, setResolvedAudioUrl] = useState<string | null>(null);
   const VOICE_PLAYBACK_SPEEDS = [0.5, 1, 1.5, 2];
-  const [reminderOffset, setReminderOffset] = useState<string>('');
   const [repeatSettings, setRepeatSettings] = useState<RepeatSettings | undefined>();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const subtaskInputRef = useRef<HTMLInputElement>(null);
@@ -229,7 +226,6 @@ export const TaskDetailPage = ({
     const closeForTour = () => {
       setShowSubtaskInput(false);
       setIsSubtaskInputSheetOpen(false);
-      setShowDateTimePage(false);
       setShowDependencySheet(false);
       setShowExtraReminderSheet(false);
       setShowSubtaskDetailSheet(false);
@@ -407,54 +403,7 @@ export const TaskDetailPage = ({
     onUpdate({ ...task, subtasks: reordered });
   };
 
-  const handleDateTimeSave = async (data: {
-    selectedDate?: Date;
-    selectedTime?: { hour: number; minute: number; period: 'AM' | 'PM' };
-    reminder?: string;
-    repeatSettings?: RepeatSettings;
-  }) => {
-    try { await Haptics.impact({ style: ImpactStyle.Light }); } catch {}
-    
-    let reminderTime: Date | undefined;
-    
-    if (data.selectedDate && data.selectedTime) {
-      reminderTime = new Date(data.selectedDate);
-      let hours = data.selectedTime.hour;
-      if (data.selectedTime.period === 'PM' && hours !== 12) hours += 12;
-      if (data.selectedTime.period === 'AM' && hours === 12) hours = 0;
-      reminderTime.setHours(hours, data.selectedTime.minute, 0, 0);
-    }
-
-    const updatedTask: TodoItem = {
-      ...task,
-      dueDate: data.selectedDate,
-      reminderTime,
-      repeatType: data.repeatSettings?.frequency as any || 'none',
-    };
-
-    onUpdate(updatedTask);
-    
-    // Store reminder offset and repeat settings
-    setReminderOffset(data.reminder || '');
-    setRepeatSettings(data.repeatSettings);
-
-    // Schedule reminder in background (non-blocking)
-    if (updatedTask.reminderTime) {
-      import('@/utils/reminderScheduler').then(({ scheduleTaskReminder }) => {
-        scheduleTaskReminder(updatedTask.id, updatedTask.text, new Date(updatedTask.reminderTime!), updatedTask.isUrgent, updatedTask.priority).catch(console.warn);
-      });
-    } else {
-      import('@/utils/reminderScheduler').then(({ cancelTaskReminder }) => {
-        cancelTaskReminder(updatedTask.id).catch(console.warn);
-      });
-    }
-
-    // CLOSE SHEET FIRST — never block UI on native plugin calls
-    setShowDateTimePage(false);
-    toast.success(data.selectedDate ? t('taskDetailToasts.dateTimeReminderSaved') : t('taskDetailToasts.dateSaved'));
-
-    // Notification scheduling removed
-  };
+  // Due Date page removed — the Deadline row edits task.deadline directly.
 
   const handleSaveExtraReminder = async (value: ExtraReminderValue) => {
     // Legacy single-value callback: kept for backward compatibility. The full
@@ -919,16 +868,38 @@ export const TaskDetailPage = ({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <button type="button" onPointerDown={stopNestedTap} onClick={(e) => { e.stopPropagation(); setShowDateTimePage(true); }} className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/40 transition-colors text-left">
+          <div className="relative w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/40 transition-colors text-left cursor-pointer">
             <span className="flex-shrink-0 h-3.5 w-3.5 flex items-center justify-center">
-              <CalendarIcon className="h-3.5 w-3.5" />
+              <Hourglass className="h-3.5 w-3.5" />
             </span>
-            <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">Due Date</span>
-            <span className="text-[12.5px] leading-none text-muted-foreground">
-              {task.dueDate ? format(new Date(task.dueDate), 'EEE, MMM d, yyyy') : 'None'}
+            <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">{t('taskDetail.deadline', 'Deadline')}</span>
+            <span className="text-[12.5px] leading-none text-muted-foreground truncate max-w-[50%]">
+              {task.deadline ? format(new Date(task.deadline), 'EEE, MMM d, yyyy • h:mm a') : 'None'}
             </span>
-            <ChevronRight className="h-3 w-3 text-muted-foreground/70 ml-0.5" />
-          </button>
+            {task.deadline && (
+              <button
+                type="button"
+                aria-label={t('common.clear', 'Clear')}
+                className="relative z-10 -mr-1 p-1 text-muted-foreground"
+                onClick={(e) => { e.stopPropagation(); onUpdate({ ...task, deadline: undefined }); toast.success(t('toasts.saved')); }}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            <input
+              type="datetime-local"
+              aria-label={t('taskDetail.deadline', 'Deadline')}
+              className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+              value={task.deadline ? format(new Date(task.deadline), "yyyy-MM-dd'T'HH:mm") : ''}
+              onClick={(e) => { if (!requireFeature('deadline')) e.preventDefault(); }}
+              onChange={(e) => {
+                const picked = new Date(e.target.value);
+                if (isNaN(picked.getTime())) return;
+                onUpdate({ ...task, deadline: picked });
+                toast.success(t('toasts.saved'));
+              }}
+            />
+          </div>
 
           <button
             type="button"
@@ -950,6 +921,7 @@ export const TaskDetailPage = ({
               {(() => {
                 const list = (task as any).extraReminders as Array<{ time: Date }> | undefined;
                 if (list && list.length) return list.length === 1 ? format(new Date(list[0].time), 'MMM d, h:mm a') : `${list.length} reminders`;
+                if (task.reminderTime) return format(new Date(task.reminderTime), 'MMM d, h:mm a');
                 if (task.extraReminderTime) return format(new Date(task.extraReminderTime), 'MMM d, h:mm a');
                 return 'None';
               })()}
@@ -1216,11 +1188,11 @@ export const TaskDetailPage = ({
                   <span className="text-[13px] font-medium blur-[6px] select-none">Jan 5, 2025 • 3:45 PM</span>
                 )}
               </div>
-              {task.dueDate && (
+              {task.deadline && (
                 <div className="flex items-center justify-between px-4 py-3.5">
-                  <span className="text-[13px] text-muted-foreground">{t('taskDetail.dueDate', 'Due Date')}</span>
+                  <span className="text-[13px] text-muted-foreground">{t('taskDetail.deadline', 'Deadline')}</span>
                   <span className="text-[13px] font-medium">
-                    {format(new Date(task.dueDate), 'MMM d, yyyy • h:mm a')}
+                    {format(new Date(task.deadline), 'MMM d, yyyy • h:mm a')}
                   </span>
                 </div>
               )}
@@ -1250,20 +1222,7 @@ export const TaskDetailPage = ({
       <div style={{ paddingBottom: 'var(--safe-bottom, 0px)' }} />
 
 
-      {/* TaskDateTimePage */}
-      <TaskDateTimePage
-        isOpen={showDateTimePage}
-        onClose={() => setShowDateTimePage(false)}
-        onSave={handleDateTimeSave}
-        initialDate={task.dueDate ? new Date(task.dueDate) : undefined}
-        initialTime={task.reminderTime ? {
-          hour: new Date(task.reminderTime).getHours() % 12 || 12,
-          minute: new Date(task.reminderTime).getMinutes(),
-          period: new Date(task.reminderTime).getHours() >= 12 ? 'PM' : 'AM'
-        } : undefined}
-        initialReminder={reminderOffset}
-        initialRepeatSettings={repeatSettings}
-      />
+      {/* Due Date page removed — this sheet edits Deadline directly. */}
 
       {/* Extra Reminder Sheet */}
       <TaskReminderSheet
