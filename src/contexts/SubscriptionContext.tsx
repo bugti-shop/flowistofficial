@@ -207,12 +207,9 @@ interface UnifiedBillingContextType {
   isAdminBypass: boolean;
   /** True when RevenueCat reports the active entitlement is in its free-trial period (Android/iOS native trial — card on file). */
   isRevenueCatTrial: boolean;
-  checkStripeByEmail: (email: string) => Promise<boolean>;
-  
+
   // Feature gating
   showPaywall: boolean;
-  isVerifyingCheckout: boolean;
-  checkoutVerificationFailed: boolean;
   paywallFeature: string | null;
   openPaywall: (feature?: string, options?: { daily?: boolean }) => void;
   closePaywall: () => void;
@@ -298,21 +295,11 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   // If cached as subscribed, skip local loading entirely — instant access
   const [localLoading, setLocalLoading] = useState(() => {
     try {
-      if (!Capacitor.isNativePlatform() && localStorage.getItem('flowist_stripe_subscribed') === 'true') return false;
       if (Capacitor.isNativePlatform() && localStorage.getItem('flowist_rc_entitled') === 'true') return false;
     } catch {}
     return true;
   });
-  // On web: if user was previously verified as subscribed, trust local cache instantly
-  // and verify silently in background — no paywall flash for returning subscribers
-  const [showPaywall, setShowPaywall] = useState(() => {
-    if (Capacitor.isNativePlatform()) return false;
-    try {
-      // If previously verified as subscribed, don't show paywall on mount
-      if (localStorage.getItem('flowist_stripe_subscribed') === 'true') return false;
-    } catch {}
-    return false;
-  });
+  const [showPaywall, setShowPaywall] = useState(false);
   const [paywallFeature, setPaywallFeature] = useState<string | null>(null);
   const [isLocalTrial, setIsLocalTrial] = useState(false);
   const [localTrialExpired, setLocalTrialExpired] = useState(false);
@@ -322,7 +309,6 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   // Cache expiry windows — after this, cached entitlement is NOT trusted on mount.
   // This prevents deleted/cancelled customers from keeping access indefinitely offline.
   const RC_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;   // 7 days for native (RC)
-  const STRIPE_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;   // 24h for web (Stripe)
   const isCacheFresh = (key: string, maxAgeMs: number): boolean => {
     try {
       const ts = Number(localStorage.getItem(key) || '0');
@@ -345,10 +331,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   // Initialize rcIsPro from local cache only when cache is FRESH (verified recently).
   const [rcIsPro, setRcIsPro] = useState(() => {
     try {
-      if (!Capacitor.isNativePlatform()) {
-        return localStorage.getItem('flowist_stripe_subscribed') === 'true'
-          && isCacheFresh('flowist_sub_verified_at', STRIPE_CACHE_MAX_AGE_MS);
-      }
+      if (!Capacitor.isNativePlatform()) return false;
       return localStorage.getItem('flowist_rc_entitled') === 'true'
         && isCacheFresh('flowist_rc_verified_at', RC_CACHE_MAX_AGE_MS);
     } catch {}
@@ -362,16 +345,8 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   // settings store asynchronously.
   const [isAdminBypass, setIsAdminBypass] = useState(false);
   // If locally cached as subscribed AND cache is fresh, mark as resolved to avoid loading state
-  const [isWebSubscriptionResolved, setIsWebSubscriptionResolved] = useState(() => {
-    if (Capacitor.isNativePlatform()) return true;
-    try {
-      if (localStorage.getItem('flowist_stripe_subscribed') === 'true'
-        && isCacheFresh('flowist_sub_verified_at', STRIPE_CACHE_MAX_AGE_MS)) return true;
-    } catch {}
-    return false;
-  });
-  const [isVerifyingCheckout, setIsVerifyingCheckout] = useState(false);
-  const [checkoutVerificationFailed, setCheckoutVerificationFailed] = useState(false);
+  // Web has no payment provider — subscription state is always resolved.
+  const [isWebSubscriptionResolved, setIsWebSubscriptionResolved] = useState(true);
 
   // Soft paywall state — true for brand-new free users post-onboarding (no pre-existing data).
   // Cached from localStorage for instant access on mount; verified async via getSetting.
