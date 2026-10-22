@@ -474,6 +474,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     // Use parsed values if available, otherwise use manually set values
     const finalText = parsed?.text || (voiceRecording ? 'Voice Task' : '');
     const finalDueDate = parsed?.dueDate || dueDate;
+    const finalDeadline = parsed?.deadline || deadline;
     const finalPriority = parsed?.priority ?? (priority !== 'none' ? priority : undefined);
     const finalRepeatType = repeatType !== 'none' ? repeatType : parsed?.repeatType;
     const finalDescription = description.trim() || parsed?.description;
@@ -969,6 +970,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
   const resolvedSelectedTags = resolveTagIds(selectedTagIds);
   const detectedTaskPreview = parsedTask;
+  // Manual picks win; otherwise reflect what the text parser detected ("remind me ...", "deadline ...").
+  const liveReminderTime = reminderTime || parsedTask?.reminderTime;
+  const liveDeadline = deadline || parsedTask?.deadline;
 
   if (!isOpen) return null;
 
@@ -1464,13 +1468,13 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                     onClick={() => { if (!requireFeature('deadline')) return; setShowDeadlinePage(true); }}
                     className={cn(
                       "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      deadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
+                      liveDeadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
                     )}
                   >
-                    {deadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
-                    <CalendarClock className={cn("h-4 w-4 flex-shrink-0", deadline ? "text-rose-500" : "text-muted-foreground")} />
-                    <span className={cn("text-sm whitespace-nowrap", deadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
-                      {deadline ? format(deadline, 'MMM d') : t('taskInput.deadline')}
+                    {liveDeadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
+                    <CalendarClock className={cn("h-4 w-4 flex-shrink-0", liveDeadline ? "text-rose-500" : "text-muted-foreground")} />
+                    <span className={cn("text-sm whitespace-nowrap", liveDeadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
+                      {liveDeadline ? format(liveDeadline, 'MMM d') : t('taskInput.deadline')}
                     </span>
                   </button>
                 );
