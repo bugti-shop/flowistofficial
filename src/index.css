@@ -1835,35 +1835,38 @@ iframe.webclip-iframe {
 .task-add-button-opening { opacity: 0; animation: none; transition: none; }
 .task-sheet-backdrop { animation: none; transition: none; }
 .task-composer { font-family: var(--notes-font); letter-spacing: 0; }
-.task-composer-body { display: flex; flex-direction: column; padding: 8px 14px 10px; }
-.task-composer-title { min-height: 34px; margin-bottom: 6px; }
+.task-composer-body { display: flex; flex-direction: column; padding: 6px 14px 12px; }
+.task-composer-title { min-height: 28px; margin-bottom: 4px; }
 .task-composer-input { caret-color: hsl(var(--primary)); font-weight: 400; }
-.task-composer { --composer-chip-bg: 240 14% 97%; }
-.dark .task-composer { --composer-chip-bg: var(--muted); }
+.task-composer { --composer-chip-bg: 240 14% 97%; --composer-plus-bg: 0 0% 86%; }
+.dark .task-composer { --composer-chip-bg: var(--muted); --composer-plus-bg: 0 0% 32%; }
 .task-composer-values { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 -14px 12px; padding: 0 14px; }
 .task-composer .task-composer-chip { width: auto; flex: 0 0 auto; height: 28px; min-height: 28px; padding: 0 10px; gap: 5px; border-radius: 20px; border: 1px solid hsl(var(--border) / .5); background: hsl(var(--composer-chip-bg)); font-size: 11.5px; white-space: nowrap; color: hsl(var(--foreground)); font-weight: 400; justify-content: flex-start; }
 .task-composer-chip span { white-space: nowrap; text-align: left; }
 .task-composer .task-composer-chip svg { width: 13px; height: 13px; }
-.task-composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 0; order: 3; }
-.task-composer .task-composer-plus { width: 30px; height: 30px; border-radius: 999px; background: hsl(var(--card)); border-color: hsl(var(--border) / .6); }
-.task-composer .task-composer-plus svg { width: 16px; height: 16px; }
+.task-composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; order: 3; }
+.task-composer .task-composer-plus { width: 34px; height: 34px; border-radius: 999px; background: hsl(var(--composer-plus-bg)); border-color: transparent; }
+.task-composer .task-composer-plus svg { width: 18px; height: 18px; }
 /* The composer footer is just the circular + and the red up-arrow send button; all actions live in the + panel. */
 .task-composer .task-composer-send { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); justify-content: center; }
 .task-composer .task-composer-send svg { width: 18px; height: 18px; }
-.task-composer-more { display: flex; flex-wrap: wrap; gap: 6px; order: 2; margin-top: 6px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid hsl(var(--border)); }
+/* + panel: vertical dropdown menu (icon + label rows), opening upward above the footer. */
+.task-composer-more { display: flex; flex-direction: column; gap: 2px; order: 2; margin-top: 4px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid hsl(var(--border)); }
 .task-composer-more[hidden] { display: none; }
-.task-composer-more > button, .task-composer-more > div > button { border-color: hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); border-radius: 999px; }
-.task-composer-more button span, .task-composer-more button svg { color: inherit; }
+.task-composer-more > div { width: 100%; }
+.task-composer-more .task-composer-chip, .task-composer-more button { width: 100%; justify-content: flex-start; gap: 12px; height: 40px; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; font-size: 14px; font-weight: 400; color: hsl(var(--foreground)); white-space: nowrap; }
+.task-composer-more button:hover { background: hsl(var(--muted)); }
+.task-composer-more button svg { width: 18px; height: 18px; flex-shrink: 0; }
 .task-composer, .task-composer *, .task-composer-aux *, .task-composer-flat, .task-composer-flat *, body:has(.task-composer) [role="dialog"], body:has(.task-composer) [role="dialog"] *, body:has(.task-composer) [data-radix-popper-content-wrapper] * { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
 .task-composer button:active, .task-composer-flat button:active { transform: none; translate: none; filter: none; }
 .task-composer-flat { background: hsl(var(--popover)); border-color: hsl(var(--border)); }
 @media (min-width: 600px) {
-  .task-composer-body { padding: 12px 20px 14px; }
-  .task-composer-title { min-height: 40px; margin-bottom: 8px; }
+  .task-composer-body { padding: 10px 20px 14px; }
+  .task-composer-title { min-height: 34px; margin-bottom: 6px; }
   .task-composer-input { font-size: 17px; line-height: 24px; }
-  .task-composer-values { gap: 6px; margin: 0 -20px 12px; padding: 0 20px; }
+  .task-composer-values { gap: 6px; margin: 0 -20px 8px; padding: 0 20px; }
   .task-composer-footer { gap: 10px; }
-  .task-composer .task-composer-plus { width: 34px; height: 34px; }
+  .task-composer .task-composer-plus { width: 38px; height: 38px; }
   /* details pill removed */
   .task-composer .task-composer-send { width: 40px; height: 40px; }
 }

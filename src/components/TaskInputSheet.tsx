@@ -963,12 +963,11 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       />
 
       <div
-        className="fixed left-0 right-0 lg:left-1/2 lg:right-auto lg:w-[min(720px,92vw)] bg-card z-[70] rounded-t-3xl lg:rounded-3xl pointer-events-auto overflow-y-auto task-composer"
-        style={{ 
-          bottom: isDesktop ? 'auto' : (shouldLiftForKeyboard ? `${keyboardHeight}px` : '0px'),
+        className="fixed left-3 right-3 lg:left-1/2 lg:right-auto lg:w-[min(720px,92vw)] bg-card z-[70] rounded-3xl pointer-events-auto overflow-y-auto task-composer"
+        style={{
+          bottom: isDesktop ? 'auto' : (shouldLiftForKeyboard ? `${keyboardHeight + 10}px` : 'max(var(--safe-bottom, 0px), 12px)'),
           top: isDesktop ? '50%' : undefined,
-          paddingBottom: keyboardHeight > 0 ? '0px' : 'max(var(--safe-bottom, 0px), 4px)',
-          maxHeight: isDesktop ? '85vh' : (isAndroidNative ? '60vh' : (shouldLiftForKeyboard ? `calc(100vh - ${keyboardHeight}px)` : '80vh')),
+          maxHeight: isDesktop ? '85vh' : (isAndroidNative ? '60vh' : (shouldLiftForKeyboard ? `calc(100vh - ${keyboardHeight + 20}px)` : '80vh')),
           transform: isDesktop ? 'translate(-50%, -50%)' : undefined,
         }}
         onPointerDown={(e) => e.stopPropagation()}
@@ -977,10 +976,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         onTouchMove={handleSwipeTouchMove}
         onTouchEnd={handleSwipeTouchEnd}
       >
-        {/* Swipe handle */}
-        <div className="flex justify-center pt-3 pb-2">
-          <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
-        </div>
         <div className="task-composer-body">
           {quadrantOptions && onQuadrantChange && (
             <Select value={selectedQuadrant} onValueChange={onQuadrantChange}>
