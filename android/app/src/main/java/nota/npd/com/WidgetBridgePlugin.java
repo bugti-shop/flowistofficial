@@ -43,6 +43,23 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve();
     }
 
+    @PluginMethod public void updateCollections(PluginCall call) {
+        try {
+            FlowistCollectionWidgetStore.update(getContext(), call.getArray("notes", new JSArray()),
+                    call.getArray("folders", new JSArray()), call.getArray("habits", new JSArray()), call.getBoolean("dark", false));
+            call.resolve();
+        } catch (Exception e) { call.reject("updateCollections failed", e); }
+    }
+    @PluginMethod public void consumeHabitCheckIns(PluginCall call) {
+        call.resolve(new JSObject().put("events", FlowistCollectionWidgetStore.array(getContext(), "pending")));
+    }
+    @PluginMethod public void acknowledgeHabitCheckIns(PluginCall call) {
+        try {
+            FlowistCollectionWidgetStore.acknowledge(getContext(), call.getArray("ids", new JSArray()));
+            call.resolve();
+        } catch (Exception e) { call.reject("acknowledgeHabitCheckIns failed", e); }
+    }
+
     @PluginMethod public void acknowledgeCompletions(PluginCall call) {
         FlowistWidgetTaskStore.acknowledgeCompleted(getContext(), call.getArray("ids", new JSArray()));
         call.resolve();
