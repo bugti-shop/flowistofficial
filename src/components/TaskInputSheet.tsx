@@ -48,6 +48,7 @@ import {
   Crown,
   AlertTriangle,
   Bell,
+  Repeat,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
 import { WaveformVisualizer } from './WaveformVisualizer';
