@@ -41,6 +41,8 @@ interface TaskDateTimePageProps {
   initialReminder?: string;
   initialRepeatSettings?: RepeatSettings;
   hideRepeat?: boolean;
+  /** Hide the relative-reminder dropdown (used when the page itself picks the reminder time). */
+  hideReminder?: boolean;
 }
 
 export const TaskDateTimePage = ({
@@ -52,6 +54,7 @@ export const TaskDateTimePage = ({
   initialReminder,
   initialRepeatSettings,
   hideRepeat = false,
+  hideReminder = false,
 }: TaskDateTimePageProps) => {
   const { t } = useTranslation();
   const today = new Date();
@@ -334,6 +337,7 @@ export const TaskDateTimePage = ({
         </div>
 
         {/* Reminder Section */}
+        {!hideReminder && (
         <div className="px-6 py-4 border-t border-border">
           <h4 className="text-sm font-medium mb-3">{t('dateTime.reminder')}</h4>
           <Select value={reminder} onValueChange={setReminder}>
