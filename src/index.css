@@ -1858,12 +1858,12 @@ iframe.webclip-iframe {
 .task-composer button:active, .task-composer-flat button:active { transform: none; translate: none; filter: none; }
 .task-composer-flat { background: hsl(var(--popover)); border-color: hsl(var(--border)); }
 @media (min-width: 600px) {
-  .task-composer-body { padding: 22px 32px 28px; }
-  .task-composer-title { min-height: 88px; margin-bottom: 20px; }
-  .task-composer-input { font-size: 30px; line-height: 40px; }
-  .task-composer-values { gap: 8px; margin: 0 -32px 20px; padding: 0 32px; }
-  .task-composer-footer { gap: 16px; }
-  .task-composer .task-composer-plus { width: 60px; height: 60px; }
+  .task-composer-body { padding: 12px 20px 14px; }
+  .task-composer-title { min-height: 40px; margin-bottom: 8px; }
+  .task-composer-input { font-size: 17px; line-height: 24px; }
+  .task-composer-values { gap: 6px; margin: 0 -20px 12px; padding: 0 20px; }
+  .task-composer-footer { gap: 10px; }
+  .task-composer .task-composer-plus { width: 34px; height: 34px; }
   /* details pill removed */
   .task-composer .task-composer-send { width: 64px; height: 64px; }
 }
