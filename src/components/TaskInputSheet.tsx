@@ -42,19 +42,18 @@ import {
   FileText,
   MapPin,
   Sparkles,
-  LayoutTemplate,
   Paperclip,
   File,
   Trash2,
   Crown,
   AlertTriangle,
+  Bell,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
 import { WaveformVisualizer } from './WaveformVisualizer';
 import { VoiceTrimmer } from './VoiceTrimmer';
 import { WaveformProgressBar } from './WaveformProgressBar';
 
-import { TaskTemplateSheet, TaskTemplate } from './TaskTemplateSheet';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format } from 'date-fns';
@@ -212,6 +211,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const [assigneeId, setAssigneeId] = useState<string | undefined>();
   const [showDateTimePage, setShowDateTimePage] = useState(false);
   const [showDeadlinePage, setShowDeadlinePage] = useState(false);
+  const [showReminderPage, setShowReminderPage] = useState(false);
   const [showPriorityMenu, setShowPriorityMenu] = useState(false);
   const [showFolderDialog, setShowFolderDialog] = useState(false);
   const [showSectionPopover, setShowSectionPopover] = useState(false);
@@ -232,7 +232,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const [showDescriptionInput, setShowDescriptionInput] = useState(false);
   const [showLocationInput, setShowLocationInput] = useState(false);
   const [showEditActions, setShowEditActions] = useState(false);
-  const [showTemplateSheet, setShowTemplateSheet] = useState(false);
   const [actionItems, setActionItems] = useState<ActionItem[]>(defaultActions);
   const [tasksSettings, setTasksSettings] = useState<TasksSettings | null>(null);
   const { tags: globalTags, resolveTagIds, invalidateCache: refreshGlobalTags } = useGlobalTags();
@@ -472,6 +471,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     // Use parsed values if available, otherwise use manually set values
     const finalText = parsed?.text || (voiceRecording ? 'Voice Task' : '');
     const finalDueDate = parsed?.dueDate || dueDate;
+    const finalDeadline = parsed?.deadline || deadline;
     const finalPriority = parsed?.priority ?? (priority !== 'none' ? priority : undefined);
     const finalRepeatType = repeatType !== 'none' ? repeatType : parsed?.repeatType;
     const finalDescription = description.trim() || parsed?.description;
@@ -501,12 +501,12 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
     // ---- Validation: the three dates are independent but must be coherent ----
     // Rule: scheduledDate <= deadline, and dueDate <= deadline (deadline is hard).
-    if (deadline) {
-      if (scheduledDate && scheduledDate.getTime() > deadline.getTime()) {
+    if (finalDeadline) {
+      if (scheduledDate && scheduledDate.getTime() > finalDeadline.getTime()) {
         setDateValidationError(t('taskInput.errors.scheduledAfterDeadline', { defaultValue: 'Scheduled date must be on or before the deadline.' }));
         return;
       }
-      if (finalDueDate && new Date(finalDueDate).getTime() > deadline.getTime()) {
+      if (finalDueDate && new Date(finalDueDate).getTime() > finalDeadline.getTime()) {
         setDateValidationError(t('taskInput.errors.dueAfterDeadline', { defaultValue: 'Due date cannot be later than the deadline.' }));
         return;
       }
@@ -518,7 +518,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       priority: finalPriority,
       dueDate: finalDueDate,
       scheduledDate,
-      deadline,
+      deadline: finalDeadline,
       reminderTime: finalReminderTime,
       repeatType: finalRepeatType,
       repeatDays: finalRepeatDays,
@@ -593,29 +593,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     }, 0);
   };
 
-  // Handle template selection
-  const handleSelectTemplate = (template: TaskTemplate) => {
-    setTaskText(template.taskText);
-    setPriority(template.priority);
-    setRepeatType(template.repeatType);
-    if (template.repeatDays) {
-      setRepeatDays(template.repeatDays);
-    }
-    // Template tags are legacy coloredTags - skip for global tags
-    
-    // Create subtasks from template
-    if (template.subtasks && template.subtasks.length > 0) {
-      const subtasksList = template.subtasks.map((text, idx) => ({
-        id: `subtask-${Date.now()}-${idx}`,
-        text,
-        completed: false
-      }));
-      // Store subtasks to be added when task is created (use ref for sync access)
-      pendingSubtasksRef.current = subtasksList as TodoItem[];
-    }
-    
-    toast.success(t('toasts.templateApplied', { name: template.name }));
-  };
 
   // Voice recording functions
   const formatRecordingTime = (seconds: number) => {
@@ -967,6 +944,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
   const resolvedSelectedTags = resolveTagIds(selectedTagIds);
   const detectedTaskPreview = parsedTask;
+  // Manual picks win; otherwise reflect what the text parser detected ("remind me ...", "deadline ...").
+  const liveReminderTime = reminderTime || parsedTask?.reminderTime;
+  const liveDeadline = deadline || parsedTask?.deadline;
 
   if (!isOpen) return null;
 
@@ -1326,15 +1306,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
           )}
 
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {/* Template button - always first */}
-            <button
-              onClick={() => setShowTemplateSheet(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-md border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all whitespace-nowrap"
-            >
-              <LayoutTemplate className="h-4 w-4 text-primary flex-shrink-0" />
-              <span className="text-sm text-primary font-medium">{t('taskInput.templates')}</span>
-            </button>
-            
             {/* Render action buttons in the order defined by actionItems */}
             {actionItems.filter(a => a.enabled).map((action) => {
               if (action.id === 'date') {
@@ -1420,9 +1391,29 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                 );
               }
 
-              // Reminder and Repeat are now handled in the Date/Time page
-              if (action.id === 'reminder' || action.id === 'repeat') {
+              // Repeat is handled in the Date/Time page
+              if (action.id === 'repeat') {
                 return null;
+              }
+
+              // Reminder has its own date + clock picker
+              if (action.id === 'reminder') {
+                return (
+                  <button
+                    key={action.id}
+                    onClick={() => setShowReminderPage(true)}
+                    className={cn(
+                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                      liveReminderTime ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30" : "border-border bg-card hover:bg-muted"
+                    )}
+                  >
+                    {liveReminderTime && <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full" />}
+                    <Bell className={cn("h-4 w-4 flex-shrink-0", liveReminderTime ? "text-orange-500" : "text-muted-foreground")} />
+                    <span className={cn("text-sm whitespace-nowrap", liveReminderTime ? "text-orange-600 dark:text-orange-400" : "text-muted-foreground")}>
+                      {liveReminderTime ? format(liveReminderTime, 'MMM d, h:mm a') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                    </span>
+                  </button>
+                );
               }
 
               if (action.id === 'tags') {
@@ -1451,13 +1442,13 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                     onClick={() => { if (!requireFeature('deadline')) return; setShowDeadlinePage(true); }}
                     className={cn(
                       "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      deadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
+                      liveDeadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
                     )}
                   >
-                    {deadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
-                    <CalendarClock className={cn("h-4 w-4 flex-shrink-0", deadline ? "text-rose-500" : "text-muted-foreground")} />
-                    <span className={cn("text-sm whitespace-nowrap", deadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
-                      {deadline ? format(deadline, 'MMM d') : t('taskInput.deadline')}
+                    {liveDeadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
+                    <CalendarClock className={cn("h-4 w-4 flex-shrink-0", liveDeadline ? "text-rose-500" : "text-muted-foreground")} />
+                    <span className={cn("text-sm whitespace-nowrap", liveDeadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
+                      {liveDeadline ? format(liveDeadline, 'MMM d') : t('taskInput.deadline')}
                     </span>
                   </button>
                 );
@@ -1800,6 +1791,30 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         hideRepeat={true}
       />
 
+      {/* Reminder Page - Date + clock picker, the chosen moment IS the reminder */}
+      <TaskDateTimePage
+        isOpen={showReminderPage}
+        onClose={() => setShowReminderPage(false)}
+        onSave={(data) => {
+          let reminderDate = data.selectedDate ? new Date(data.selectedDate) : undefined;
+          if (reminderDate && data.selectedTime) {
+            let hour = data.selectedTime.hour;
+            if (data.selectedTime.period === 'PM' && hour !== 12) {
+              hour += 12;
+            } else if (data.selectedTime.period === 'AM' && hour === 12) {
+              hour = 0;
+            }
+            reminderDate.setHours(hour, data.selectedTime.minute, 0, 0);
+          }
+          setReminderTime(reminderDate);
+          setShowReminderPage(false);
+          toast.success(t('toasts.reminderSaved', { defaultValue: 'Reminder saved' }));
+        }}
+        initialDate={reminderTime}
+        hideRepeat={true}
+        hideReminder={true}
+      />
+
       {/* Edit Actions Sheet */}
       <EditActionsSheet
         isOpen={showEditActions}
@@ -1820,12 +1835,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         onSelectionChange={setSelectedTagIds}
       />
 
-      {/* Task Template Sheet */}
-      <TaskTemplateSheet
-        isOpen={showTemplateSheet}
-        onClose={() => setShowTemplateSheet(false)}
-        onSelectTemplate={handleSelectTemplate}
-      />
 
       {/* AI vision: Scan tasks from a paper / sticky-note image */}
       <SafeComponent fallback={null}>

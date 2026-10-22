@@ -6,6 +6,7 @@ export interface ParsedTask {
   dueDate?: Date;
   reminderTime?: Date;
   reminderOffset?: string; // 'exact', '5min', '10min', '15min', '30min', '1hour', '1day'
+  deadline?: Date; // Parsed from "deadline ..." — hard cutoff, kept separate from dueDate
   priority?: 'high' | 'medium' | 'low' | 'none';
   repeatType?: RepeatType;
   repeatDays?: number[]; // 0-6 for Sunday-Saturday
@@ -360,6 +361,48 @@ function parseFolderName(text: string): { folderName?: string; cleanedText: stri
 }
 
 // ─── Core parse functions ───────────────────────────────────────
+/**
+ * Parse an explicit "deadline ..." phrase (e.g. "deadline is 23 october",
+ * "deadline friday at 5pm") into a hard-cutoff date, kept separate from the
+ * due date. When no time is given the deadline falls at the end of that day.
+ */
+function parseDeadline(text: string): { date: Date; cleanedText: string } | null {
+  const keyword = /\bdeadline\b(?:[\s:]+(?:is|on|at|by|for))?[\s:]*/gi;
+  let kwMatch: RegExpExecArray | null;
+
+  // Try each "deadline" keyword; use the first one actually followed by a date,
+  // so "deadline task deadline is 23 october" binds to the second keyword.
+  while ((kwMatch = keyword.exec(text)) !== null) {
+    const after = text.slice(kwMatch.index + kwMatch[0].length);
+    // The deadline's own date/time ends where a reminder phrase begins, so
+    // "deadline is 23 october remind me tomorrow at 9am" keeps 9am for the reminder.
+    const reminderKwIdx = after.search(/\b(?:remind(?:\s+me)?|notify(?:\s+me)?)\b/i);
+    const dateScope = reminderKwIdx === -1 ? after : after.slice(0, reminderKwIdx);
+
+    const dateResult = parseDate(dateScope);
+    // The date must sit right after the keyword (small fillers like "next"
+    // allowed); otherwise this "deadline" is task text, not the cutoff phrase.
+    if (!dateResult || dateScope.trimStart().indexOf(dateResult.matched) > 12) continue;
+
+    let date = dateResult.date;
+    let remaining = after.replace(dateResult.matched, ' ');
+
+    const timeResult = parseTime(dateScope.replace(dateResult.matched, ' '));
+    if (timeResult) {
+      date = setHours(setMinutes(date, timeResult.minutes), timeResult.hours);
+      remaining = remaining.replace(timeResult.matched, ' ');
+    } else {
+      // No explicit time — the whole day is available before the hard cutoff.
+      date = setHours(setMinutes(startOfDay(date), 59), 23);
+    }
+
+    const cleanedText = (text.slice(0, kwMatch.index) + ' ' + remaining).replace(/\s+/g, ' ').trim();
+    return { date, cleanedText };
+  }
+
+  return null;
+}
+
 function parseReminderOffset(text: string): { offset: string; matched: string } | null {
   for (const { pattern, getOffset } of reminderPatterns) {
     const match = text.match(pattern);
@@ -499,6 +542,8 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   let folderName: string | undefined;
   let description: string | undefined;
   let estimatedHours: number | undefined;
+  let deadline: Date | undefined;
+  
   
   // 1. Parse inline description first (// or -- at end)
   const descResult = parseInlineDescription(text);
@@ -525,6 +570,14 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   if (folderResult.folderName) {
     folderName = folderResult.folderName;
     text = folderResult.cleanedText;
+  }
+
+  // 3.5. Parse explicit deadline before any other date so "deadline is 23 october"
+  // never lands on the due date.
+  const deadlineResult = parseDeadline(text);
+  if (deadlineResult) {
+    deadline = deadlineResult.date;
+    text = deadlineResult.cleanedText;
   }
   
   // 4. Parse reminder offset
@@ -659,6 +712,7 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
     dueDate,
     reminderTime,
     reminderOffset,
+    deadline,
     priority,
     repeatType,
     repeatDays,
@@ -678,6 +732,9 @@ export function hasNaturalLanguagePatterns(input: string): boolean {
   
   // Remind / notify
   if (/\b(?:remind(?:\s+me)?|notify(?:\s+me)?)\b/i.test(input)) return true;
+
+  // Explicit deadline
+  if (/\bdeadline\b/i.test(input)) return true;
   
   // Effort estimation
   if (/(?:~|est(?:imate)?:|effort:)\s*\d/i.test(input)) return true;
