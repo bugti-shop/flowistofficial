@@ -234,7 +234,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const [showDescriptionInput, setShowDescriptionInput] = useState(false);
   const [showLocationInput, setShowLocationInput] = useState(false);
   const [showEditActions, setShowEditActions] = useState(false);
-  const [showTemplateSheet, setShowTemplateSheet] = useState(false);
   const [actionItems, setActionItems] = useState<ActionItem[]>(defaultActions);
   const [tasksSettings, setTasksSettings] = useState<TasksSettings | null>(null);
   const { tags: globalTags, resolveTagIds, invalidateCache: refreshGlobalTags } = useGlobalTags();
@@ -596,29 +595,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     }, 0);
   };
 
-  // Handle template selection
-  const handleSelectTemplate = (template: TaskTemplate) => {
-    setTaskText(template.taskText);
-    setPriority(template.priority);
-    setRepeatType(template.repeatType);
-    if (template.repeatDays) {
-      setRepeatDays(template.repeatDays);
-    }
-    // Template tags are legacy coloredTags - skip for global tags
-    
-    // Create subtasks from template
-    if (template.subtasks && template.subtasks.length > 0) {
-      const subtasksList = template.subtasks.map((text, idx) => ({
-        id: `subtask-${Date.now()}-${idx}`,
-        text,
-        completed: false
-      }));
-      // Store subtasks to be added when task is created (use ref for sync access)
-      pendingSubtasksRef.current = subtasksList as TodoItem[];
-    }
-    
-    toast.success(t('toasts.templateApplied', { name: template.name }));
-  };
 
   // Voice recording functions
   const formatRecordingTime = (seconds: number) => {
