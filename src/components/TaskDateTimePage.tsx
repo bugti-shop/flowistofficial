@@ -155,7 +155,7 @@ export const TaskDateTimePage = ({
       endsAfterOccurrences: repeatEndsType === 'after_occurrences' ? parseInt(repeatEndsOccurrences) : undefined,
       weeklyDays: repeatFrequency === 'weekly' ? weeklyDays : undefined,
       monthlyDay: repeatFrequency === 'monthly' ? parseInt(monthlyDay) : undefined,
-    } : undefined;
+    }) : undefined;
 
     onSave({
       selectedDate,
@@ -223,129 +223,18 @@ export const TaskDateTimePage = ({
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto">
+        {!repeatOnly && (
+        <>
         {/* Quick Date Buttons */}
         <div className="px-6 pt-4 pb-2">
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            <button
-              onClick={() => setSelectedDate(today)}
-              className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap",
-                selectedDate && isSameDay(selectedDate, today)
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              )}
-            >
-              {t('dateTime.today')}
-            </button>
-            <button
-              onClick={() => setSelectedDate(addDays(today, 1))}
-              className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap",
-                selectedDate && isSameDay(selectedDate, addDays(today, 1))
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              )}
-            >
-              {t('dateTime.tomorrow')}
-            </button>
-            <button
-              onClick={() => setSelectedDate(startOfWeek(addWeeks(today, 1), { weekStartsOn: 6 }))}
-              className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap",
-                selectedDate && isSameDay(selectedDate, startOfWeek(addWeeks(today, 1), { weekStartsOn: 6 }))
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              )}
-            >
-              {t('dateTime.thisWeekend')}
-            </button>
-            <button
-              onClick={() => setSelectedDate(addWeeks(today, 1))}
-              className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap",
-                selectedDate && isSameDay(selectedDate, addWeeks(today, 1))
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:bg-muted/80"
-              )}
-            >
-              {t('dateTime.nextWeek')}
-            </button>
-          </div>
-        </div>
-
-        {/* Calendar Section */}
-        <div className="px-6 pb-6 bg-card">
-          <div className="flex items-center justify-between mb-6">
-            <button
-              onClick={handlePrevMonth}
-              className="p-2 hover:bg-accent rounded-full transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4 text-foreground" />
-            </button>
-            <h3 className="text-base font-normal text-foreground text-center">
-              {format(displayMonth, 'MMMM yyyy')}
-            </h3>
-            <button
-              onClick={handleNextMonth}
-              className="p-2 hover:bg-accent rounded-full transition-colors"
-            >
-              <ChevronRight className="w-4 h-4 text-foreground" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-7 gap-2 mb-3">
-            {weekDays.map((day) => (
-              <div
-                key={day}
-                className="text-center text-xs font-normal text-muted-foreground h-8 flex items-center justify-center"
-              >
-                {day}
-              </div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: startPadding }).map((_, index) => (
-              <div key={`empty-${index}`} className="aspect-square" />
-            ))}
-
-            {daysInMonth.map((day) => {
-              const isToday = isSameDay(day, today);
-              const isSelected = selectedDate && isSameDay(day, selectedDate);
-
-              return (
-                <button
-                  key={day.toString()}
-                  onClick={() => setSelectedDate(day)}
-                  style={isSelected ? { backgroundColor: '#a3dbf6' } : {}}
-                  className={cn(
-                    "aspect-square w-full flex items-center justify-center rounded-lg text-xs font-normal transition-all focus:outline-none cursor-pointer",
-                    isSelected ? "text-foreground" : "text-foreground hover:bg-muted",
-                    isToday && !isSelected ? "ring-2 ring-primary" : ""
-                  )}
-                >
-                  {format(day, 'd')}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Time Section */}
-        <div className="px-6 py-6 border-t border-border">
-          <h4 className="text-sm font-medium mb-4">{t('dateTime.time')}</h4>
-          <ClockTimePicker
-            hour={selectedHour}
-            minute={selectedMinute}
-            period={selectedPeriod}
-            onHourChange={setSelectedHour}
-            onMinuteChange={setSelectedMinute}
-            onPeriodChange={setSelectedPeriod}
+...
           />
         </div>
+        </>
+        )}
 
         {/* Reminder Section */}
-        {!hideReminder && (
+        {!hideReminder && !repeatOnly && (
         <div className="px-6 py-4 border-t border-border">
           <h4 className="text-sm font-medium mb-3">{t('dateTime.reminder')}</h4>
           <Select value={reminder} onValueChange={setReminder}>
@@ -386,8 +275,8 @@ export const TaskDateTimePage = ({
               ))}
             </div>
 
-            {/* Repeat Options */}
-            {repeatFrequency && (
+            {/* Repeat Options (hidden in simplified repeat-only mode) */}
+            {repeatFrequency && !repeatOnly && (
               <div className="space-y-4 animate-in slide-in-from-top-2">
                 {/* Repeat Every */}
                 <div className="flex items-center justify-between">

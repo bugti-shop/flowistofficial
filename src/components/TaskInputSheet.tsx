@@ -938,7 +938,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const resolvedSelectedTags = resolveTagIds(selectedTagIds);
   const detectedTaskPreview = parsedTask;
   // Manual picks win; otherwise reflect what the text parser detected ("remind me ...", "deadline ...").
-  const liveReminderTime = reminderTime || parsedTask?.reminderTime;
+  // (reminder action removed — reminder time is set via the Reminder date action)
 
   const liveDeadline = deadline || parsedTask?.deadline;
 
