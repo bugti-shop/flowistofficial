@@ -3,6 +3,7 @@
  * Capacitor bridge so the grouping rules (Inbox, folders, sections) are
  * testable without a device.
  */
+import { compareOldestFirst } from '@/utils/taskOrder';
 import type { TodoItem, TaskSection, Folder } from '@/types/note';
 
 export interface WidgetTaskPayload {
@@ -63,9 +64,8 @@ export const buildWidgetPayload = (
     .filter((t) => !t.completed)
     .sort((a, b) => {
       if (!!a.isPinned !== !!b.isPinned) return a.isPinned ? -1 : 1;
-      const ad = a.dueDate ? new Date(a.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
-      const bd = b.dueDate ? new Date(b.dueDate).getTime() : Number.MAX_SAFE_INTEGER;
-      return ad - bd;
+      // Same order as the app: oldest on top, newest added at the bottom.
+      return compareOldestFirst(a, b);
     })
     .map((t) => toPayload(t, false));
 
