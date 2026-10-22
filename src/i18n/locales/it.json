@@ -84,7 +84,7 @@
     "organizationDesc": "Priorità, tag e cartelle",
     "media": "Media",
     "mediaDesc": "Immagini e allegati",
-    "date": "Data",
+    "date": "Promemoria",
     "deadline": "Scadenza",
     "reminders": "Promemoria",
     "repeat": "Ripeti",
@@ -2328,7 +2328,7 @@
   "taskInput": {
     "placeholder": "es. Compra spesa domani alle 17",
     "templates": "Modelli",
-    "date": "Data",
+    "date": "Promemoria",
     "deadline": "Scadenza",
     "priority": "Priorità",
     "folder": "Cartella",

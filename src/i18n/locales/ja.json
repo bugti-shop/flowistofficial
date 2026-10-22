@@ -84,7 +84,7 @@
     "organizationDesc": "優先度、タグ、フォルダ",
     "media": "メディア",
     "mediaDesc": "画像と添付ファイル",
-    "date": "日付",
+    "date": "リマインダー",
     "deadline": "期限",
     "reminders": "リマインダー",
     "repeat": "繰り返し",
@@ -2165,7 +2165,7 @@
   "taskInput": {
     "placeholder": "例：明日17時に買い物",
     "templates": "テンプレート",
-    "date": "日付",
+    "date": "リマインダー",
     "deadline": "期限",
     "priority": "優先度",
     "folder": "フォルダー",

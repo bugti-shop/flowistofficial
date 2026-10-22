@@ -84,7 +84,7 @@
     "organizationDesc": "Öncelik, etiketler ve klasörler",
     "media": "Medya",
     "mediaDesc": "Resimler ve ekler",
-    "date": "Tarih",
+    "date": "Hatırlatıcılar",
     "deadline": "Son tarih",
     "reminders": "Hatırlatıcılar",
     "repeat": "Tekrarla",
@@ -2165,7 +2165,7 @@
   "taskInput": {
     "placeholder": "örn. Yarın saat 17'de market alışverişi",
     "templates": "Şablonlar",
-    "date": "Tarih",
+    "date": "Hatırlatıcılar",
     "deadline": "Son Tarih",
     "priority": "Öncelik",
     "folder": "Klasör",

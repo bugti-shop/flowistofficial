@@ -84,7 +84,7 @@
     "organizationDesc": "Priorité, tags et dossiers",
     "media": "Médias",
     "mediaDesc": "Images et pièces jointes",
-    "date": "Date",
+    "date": "Rappels",
     "deadline": "Échéance",
     "reminders": "Rappels",
     "repeat": "Répéter",
@@ -2328,7 +2328,7 @@
   "taskInput": {
     "placeholder": "ex. Acheter des courses demain à 17h",
     "templates": "Modèles",
-    "date": "Date",
+    "date": "Rappels",
     "deadline": "Échéance",
     "priority": "Priorité",
     "folder": "Dossier",

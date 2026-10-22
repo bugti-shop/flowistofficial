@@ -84,7 +84,7 @@
     "organizationDesc": "Prioridad, etiquetas y carpetas",
     "media": "Multimedia",
     "mediaDesc": "Imágenes y adjuntos",
-    "date": "Fecha",
+    "date": "Recordatorios",
     "deadline": "Fecha límite",
     "reminders": "Recordatorios",
     "repeat": "Repetir",
@@ -2328,7 +2328,7 @@
   "taskInput": {
     "placeholder": "ej. Comprar víveres mañana a las 5pm",
     "templates": "Plantillas",
-    "date": "Fecha",
+    "date": "Recordatorios",
     "deadline": "Fecha límite",
     "priority": "Prioridad",
     "folder": "Carpeta",

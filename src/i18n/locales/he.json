@@ -84,7 +84,7 @@
     "organizationDesc": "עדיפות, תגיות ותיקיות",
     "media": "מדיה",
     "mediaDesc": "תמונות וקבצים מצורפים",
-    "date": "תאריך",
+    "date": "תזכורות",
     "deadline": "מועד אחרון",
     "reminders": "תזכורות",
     "repeat": "חזור",
@@ -2310,7 +2310,7 @@
   "taskInput": {
     "placeholder": "לדוגמה, קנה מצרכים מחר ב-17:00",
     "templates": "תבניות",
-    "date": "תאריך",
+    "date": "תזכורות",
     "deadline": "תאריך יעד",
     "priority": "עדיפות",
     "folder": "תיקייה",

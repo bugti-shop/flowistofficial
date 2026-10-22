@@ -48,6 +48,7 @@ import {
   Crown,
   AlertTriangle,
   Bell,
+  Repeat,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
 import { WaveformVisualizer } from './WaveformVisualizer';
@@ -210,8 +211,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const [sectionId, setSectionId] = useState<string | undefined>();
   const [assigneeId, setAssigneeId] = useState<string | undefined>();
   const [showDateTimePage, setShowDateTimePage] = useState(false);
-  const [showDeadlinePage, setShowDeadlinePage] = useState(false);
-  const [showReminderPage, setShowReminderPage] = useState(false);
   const [showPriorityMenu, setShowPriorityMenu] = useState(false);
   const [showFolderDialog, setShowFolderDialog] = useState(false);
   const [showSectionPopover, setShowSectionPopover] = useState(false);
@@ -1310,24 +1309,40 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
             {actionItems.filter(a => a.enabled).map((action) => {
               if (action.id === 'date') {
                 return (
-                  <button
-                    key={action.id}
-                    onClick={() => setShowDateTimePage(true)}
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      dueDate ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border bg-card hover:bg-muted"
-                    )}
-                  >
-                    {dueDate && <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-500 rounded-full" />}
-                    {dueDate ? (
-                      <CalendarCheck className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                    ) : (
-                      <CalendarIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                    )}
-                    <span className={cn("text-sm whitespace-nowrap", dueDate ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground")}>
-                      {dueDate ? format(dueDate, 'MMM d') : t('taskInput.date')}
-                    </span>
-                  </button>
+                  <div key={action.id} className="relative">
+                    <button
+                      type="button"
+                      className={cn(
+                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                        dueDate ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border bg-card hover:bg-muted"
+                      )}
+                    >
+                      {dueDate && <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-500 rounded-full" />}
+                      {dueDate ? (
+                        <CalendarCheck className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                      ) : (
+                        <CalendarIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      )}
+                      <span className={cn("text-sm whitespace-nowrap", dueDate ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground")}>
+                        {dueDate ? format(dueDate, 'MMM d') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                      </span>
+                    </button>
+                    {/* Native device date+time picker (system sheet) */}
+                    <input
+                      type="datetime-local"
+                      aria-label={t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                      value={dueDate ? format(dueDate, "yyyy-MM-dd'T'HH:mm") : ''}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!v) return;
+                        const picked = new Date(v);
+                        if (isNaN(picked.getTime())) return;
+                        setDueDate(picked);
+                        setReminderTime(picked);
+                      }}
+                    />
+                  </div>
                 );
               }
 
@@ -1391,28 +1406,58 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                 );
               }
 
-              // Repeat is handled in the Date/Time page
+              // Repeat still uses the full Date/Time page (repeat rules UI)
               if (action.id === 'repeat') {
-                return null;
+                return (
+                  <button
+                    key={action.id}
+                    type="button"
+                    onClick={() => setShowDateTimePage(true)}
+                    className={cn(
+                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                      repeatType !== 'none' ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-muted"
+                    )}
+                  >
+                    <Repeat className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                    <span className="text-sm whitespace-nowrap text-muted-foreground">
+                      {t('editActions.repeat', { defaultValue: 'Repeat' })}
+                    </span>
+                  </button>
+                );
               }
 
               // Reminder has its own date + clock picker
               if (action.id === 'reminder') {
                 return (
-                  <button
-                    key={action.id}
-                    onClick={() => setShowReminderPage(true)}
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      liveReminderTime ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30" : "border-border bg-card hover:bg-muted"
-                    )}
-                  >
-                    {liveReminderTime && <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full" />}
-                    <Bell className={cn("h-4 w-4 flex-shrink-0", liveReminderTime ? "text-orange-500" : "text-muted-foreground")} />
-                    <span className={cn("text-sm whitespace-nowrap", liveReminderTime ? "text-orange-600 dark:text-orange-400" : "text-muted-foreground")}>
-                      {liveReminderTime ? format(liveReminderTime, 'MMM d, h:mm a') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
-                    </span>
-                  </button>
+                  <div key={action.id} className="relative">
+                    <button
+                      type="button"
+                      className={cn(
+                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                        liveReminderTime ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30" : "border-border bg-card hover:bg-muted"
+                      )}
+                    >
+                      {liveReminderTime && <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full" />}
+                      <Bell className={cn("h-4 w-4 flex-shrink-0", liveReminderTime ? "text-orange-500" : "text-muted-foreground")} />
+                      <span className={cn("text-sm whitespace-nowrap", liveReminderTime ? "text-orange-600 dark:text-orange-400" : "text-muted-foreground")}>
+                        {liveReminderTime ? format(liveReminderTime, 'MMM d, h:mm a') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                      </span>
+                    </button>
+                    {/* Native device date+time picker (system sheet) */}
+                    <input
+                      type="datetime-local"
+                      aria-label={t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                      value={liveReminderTime ? format(liveReminderTime, "yyyy-MM-dd'T'HH:mm") : ''}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!v) return;
+                        const picked = new Date(v);
+                        if (isNaN(picked.getTime())) return;
+                        setReminderTime(picked);
+                      }}
+                    />
+                  </div>
                 );
               }
 
@@ -1437,20 +1482,37 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
               if (action.id === 'deadline') {
                 return (
-                  <button
-                    key={action.id}
-                    onClick={() => { if (!requireFeature('deadline')) return; setShowDeadlinePage(true); }}
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      liveDeadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
-                    )}
-                  >
-                    {liveDeadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
-                    <CalendarClock className={cn("h-4 w-4 flex-shrink-0", liveDeadline ? "text-rose-500" : "text-muted-foreground")} />
-                    <span className={cn("text-sm whitespace-nowrap", liveDeadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
-                      {liveDeadline ? format(liveDeadline, 'MMM d') : t('taskInput.deadline')}
-                    </span>
-                  </button>
+                  <div key={action.id} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => { requireFeature('deadline'); }}
+                      className={cn(
+                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                        liveDeadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
+                      )}
+                    >
+                      {liveDeadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
+                      <CalendarClock className={cn("h-4 w-4 flex-shrink-0", liveDeadline ? "text-rose-500" : "text-muted-foreground")} />
+                      <span className={cn("text-sm whitespace-nowrap", liveDeadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
+                        {liveDeadline ? format(liveDeadline, 'MMM d') : t('taskInput.deadline')}
+                      </span>
+                    </button>
+                    {/* Native device date+time picker (system sheet) */}
+                    <input
+                      type="datetime-local"
+                      aria-label={t('taskInput.deadline')}
+                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                      value={liveDeadline ? format(liveDeadline, "yyyy-MM-dd'T'HH:mm") : ''}
+                      onClick={(e) => { if (!requireFeature('deadline')) e.preventDefault(); }}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!v) return;
+                        const picked = new Date(v);
+                        if (isNaN(picked.getTime())) return;
+                        setDeadline(picked);
+                      }}
+                    />
+                  </div>
                 );
               }
 
@@ -1747,72 +1809,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         onSave={handleDateTimeSave}
         initialDate={dueDate}
         initialRepeatSettings={repeatSettings}
-      />
-
-      {/* Deadline Page - Date/Time/Reminder without repeat */}
-      <TaskDateTimePage
-        isOpen={showDeadlinePage}
-        onClose={() => setShowDeadlinePage(false)}
-        onSave={(data) => {
-          setDeadline(data.selectedDate);
-          if (data.reminder && data.reminder !== 'none' && data.selectedDate) {
-            const reminderDate = new Date(data.selectedDate);
-            switch (data.reminder) {
-              case '5min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 5);
-                break;
-              case '10min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 10);
-                break;
-              case '15min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 15);
-                break;
-              case '30min':
-                reminderDate.setMinutes(reminderDate.getMinutes() - 30);
-                break;
-              case '1hour':
-                reminderDate.setHours(reminderDate.getHours() - 1);
-                break;
-              case '2hours':
-                reminderDate.setHours(reminderDate.getHours() - 2);
-                break;
-              case '1day':
-                reminderDate.setDate(reminderDate.getDate() - 1);
-                break;
-            }
-            setDeadlineReminderTime(reminderDate);
-          } else {
-            setDeadlineReminderTime(undefined);
-          }
-          setShowDeadlinePage(false);
-          toast.success(t('toasts.deadlineSaved'));
-        }}
-        initialDate={deadline}
-        hideRepeat={true}
-      />
-
-      {/* Reminder Page - Date + clock picker, the chosen moment IS the reminder */}
-      <TaskDateTimePage
-        isOpen={showReminderPage}
-        onClose={() => setShowReminderPage(false)}
-        onSave={(data) => {
-          let reminderDate = data.selectedDate ? new Date(data.selectedDate) : undefined;
-          if (reminderDate && data.selectedTime) {
-            let hour = data.selectedTime.hour;
-            if (data.selectedTime.period === 'PM' && hour !== 12) {
-              hour += 12;
-            } else if (data.selectedTime.period === 'AM' && hour === 12) {
-              hour = 0;
-            }
-            reminderDate.setHours(hour, data.selectedTime.minute, 0, 0);
-          }
-          setReminderTime(reminderDate);
-          setShowReminderPage(false);
-          toast.success(t('toasts.reminderSaved', { defaultValue: 'Reminder saved' }));
-        }}
-        initialDate={reminderTime}
-        hideRepeat={true}
-        hideReminder={true}
       />
 
       {/* Edit Actions Sheet */}
