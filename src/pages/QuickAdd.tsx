@@ -151,14 +151,20 @@ const QuickAdd = () => {
 
   const handleAddTask = useCallback(
     async (task: Omit<TodoItem, "id" | "completed">) => {
+      // A retry of the same text after a failed/timed-out save reuses its id,
+      // so a late-finishing first write can never produce a duplicate.
+      const failed = failedAttemptRef.current;
+      const id = failed && failed.text === task.text ? failed.id : genId();
       try {
-        const newItem: TodoItem = { id: genId(), completed: false, ...task };
+        const newItem: TodoItem = { id, completed: false, ...task };
         // Use per-item put (NOT full-list replace) so we never clobber tasks
         // already in the main-app IndexedDB from this isolated overlay WebView.
-        const { persisted } = await saveTodoItem(newItem);
+        const { persisted } = await withTimeout(saveTodoItem(newItem));
         if (!persisted) throw new Error("persist failed");
-        setItems(previous => [newItem, ...previous]);
-        await notifyChange(newItem.id);
+        failedAttemptRef.current = null;
+        setItems(previous => [newItem, ...previous.filter(item => item.id !== id)]);
+        // Fire-and-forget: widget refresh must never hold the Send button.
+        void notifyChange(newItem.id);
         const reminderTime = newItem.reminderTime;
         if (reminderTime) {
           import("@/utils/reminderScheduler").then(({ scheduleTaskReminder }) => {
@@ -173,7 +179,9 @@ const QuickAdd = () => {
         }
       } catch (e) {
         console.warn("[quick-add] save failed", e);
-        toast.error("Could not save task");
+        failedAttemptRef.current = { id, text: task.text };
+        clearTasksCache();
+        toast.error("Could not save task — tap send again");
         throw e;
       }
     },
@@ -207,7 +215,7 @@ const QuickAdd = () => {
       localStorage.setItem('quickAdd:lastAddedId', id);
     } catch {}
     // Notification failure must not turn a successfully saved task into a retry.
-    await signalWidgetTaskChange().catch(() => {});
+    await withTimeout(signalWidgetTaskChange(), 4000).catch(() => {});
   };
 
   const updateTask = async (task: TodoItem) => {
