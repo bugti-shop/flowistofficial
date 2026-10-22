@@ -15,8 +15,12 @@
 import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core';
 import type { Folder, TaskSection } from '@/types/note';
 import { buildWidgetPayload, type WidgetPayload } from '@/utils/widgetPayload';
+import { buildCollectionWidgetPayload, applyWidgetHabitCheckIn, type WidgetHabitCheckIn } from '@/utils/collectionWidgetPayload';
 
 interface FlowistWidgetBridgePlugin {
+  updateCollections(options: ReturnType<typeof buildCollectionWidgetPayload> & { dark: boolean }): Promise<void>;
+  consumeHabitCheckIns(): Promise<{ events: WidgetHabitCheckIn[] }>;
+  acknowledgeHabitCheckIns(options: { ids: string[] }): Promise<void>;
   updateTasks(options: WidgetPayload & { dark: boolean }): Promise<void>;
   consumeCompletions(): Promise<{ ids: string[] }>;
   acknowledgeCompletions(options: { ids: string[] }): Promise<void>;
@@ -28,6 +32,35 @@ const bridge = registerPlugin<FlowistWidgetBridgePlugin>('FlowistWidgetBridge');
 
 const isAndroidNative = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+
+export const pushCollectionsToWidgets = async (): Promise<void> => {
+  if (!isAndroidNative()) return;
+  const [{ loadNotesMetadataFromDB }, { loadHabits }, { getSetting }] = await Promise.all([
+    import('@/utils/noteStorage'), import('@/utils/habitStorage'), import('@/utils/settingsStorage'),
+  ]);
+  const [notes, habits, folders] = await Promise.all([loadNotesMetadataFromDB(), loadHabits(), getSetting<Folder[]>('folders', [])]);
+  await bridge.updateCollections({ ...buildCollectionWidgetPayload(notes, folders, habits),
+    dark: document.documentElement.classList.contains('dark') });
+};
+
+const consumeHabitCheckIns = async () => {
+  const { events } = await bridge.consumeHabitCheckIns();
+  if (!events?.length) return;
+  const { loadHabits, saveHabit } = await import('@/utils/habitStorage');
+  const acknowledged: string[] = [];
+  for (const event of events) {
+    const habit = (await loadHabits()).find(h => h.id === event.id);
+    if (habit) await saveHabit(applyWidgetHabitCheckIn(habit, event));
+    acknowledged.push(event.eventId);
+  }
+  await bridge.acknowledgeHabitCheckIns({ ids: acknowledged });
+};
+
+export const signalCollectionWidgetChange = async () => {
+  if (!isAndroidNative()) return;
+  await pushCollectionsToWidgets();
+  await bridge.signalChange();
+};
 
 export const pushTasksToWidget = async (): Promise<void> => {
   const [{ loadTodoItems }, { getPriorities }, { getSetting }] = await Promise.all([
@@ -83,8 +116,14 @@ export const startWidgetBridge = (): void => {
     const { clearTasksCache } = await import('@/utils/taskStorage');
     clearTasksCache();
     await consumeWidgetCompletions();
+    await consumeHabitCheckIns();
+    const { clearNotesCache } = await import('@/utils/noteStorage');
+    clearNotesCache();
+    window.dispatchEvent(new Event('notesRestored'));
+    window.dispatchEvent(new Event('habitsRestored'));
     window.dispatchEvent(new Event('tasksRestored'));
     await pushTasksToWidget();
+    await pushCollectionsToWidgets();
   });
   // Trailing debounce: bursts of task events (e.g. adding several tasks in a
   // row) collapse into one native push instead of one IPC round-trip each.
@@ -102,10 +141,22 @@ export const startWidgetBridge = (): void => {
   window.addEventListener('foldersUpdated', schedulePush);
   window.addEventListener('sectionsUpdated', schedulePush);
   window.addEventListener('widgetSourceChanged', schedulePush);
+  let collectionTimer: ReturnType<typeof setTimeout> | undefined;
+  const scheduleCollections = () => {
+    clearTimeout(collectionTimer);
+    collectionTimer = setTimeout(() => { void serialize(pushCollectionsToWidgets); }, 200);
+  };
+  window.addEventListener('notesUpdated', scheduleCollections);
+  window.addEventListener('notesRestored', scheduleCollections);
+  window.addEventListener('habitsUpdated', scheduleCollections);
+  window.addEventListener('foldersUpdated', scheduleCollections);
   // Leaving the app: flush immediately so the launcher shows the latest list.
-  const flushNow = () => { clearTimeout(pushTimer); void serialize(pushTasksToWidget); };
+  const flushNow = () => {
+    clearTimeout(pushTimer); clearTimeout(collectionTimer);
+    void serialize(async () => { await pushTasksToWidget(); await pushCollectionsToWidgets(); });
+  };
   // Widget follows the app theme: re-push whenever the root class changes.
-  new MutationObserver(schedulePush).observe(document.documentElement, {
+  new MutationObserver(() => { schedulePush(); scheduleCollections(); }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['class'],
   });
