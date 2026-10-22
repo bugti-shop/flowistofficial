@@ -35,10 +35,10 @@ const isAndroidNative = () =>
 
 export const pushCollectionsToWidgets = async (): Promise<void> => {
   if (!isAndroidNative()) return;
-  const [{ loadNotesMetadataFromDB }, { loadHabits }, { getSetting }] = await Promise.all([
+  const [{ loadNotesFromDB }, { loadHabits }, { getSetting }] = await Promise.all([
     import('@/utils/noteStorage'), import('@/utils/habitStorage'), import('@/utils/settingsStorage'),
   ]);
-  const [notes, habits, folders] = await Promise.all([loadNotesMetadataFromDB(), loadHabits(), getSetting<Folder[]>('folders', [])]);
+  const [notes, habits, folders] = await Promise.all([loadNotesFromDB(), loadHabits(), getSetting<Folder[]>('folders', [])]);
   await bridge.updateCollections({ ...buildCollectionWidgetPayload(notes, folders, habits),
     dark: document.documentElement.classList.contains('dark') });
 };

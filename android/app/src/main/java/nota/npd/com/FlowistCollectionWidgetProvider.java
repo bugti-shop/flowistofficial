@@ -47,7 +47,7 @@ public abstract class FlowistCollectionWidgetProvider extends AppWidgetProvider 
         }
         v.setViewVisibility(R.id.widget_folder_toggle, habits ? View.GONE : View.VISIBLE);
         v.setTextViewText(R.id.widget_title, title);
-        v.setTextViewText(R.id.widget_empty, habits ? R.string.widget_no_habits : R.string.widget_no_notes);
+        v.setTextViewText(R.id.widget_empty, c.getString(habits ? R.string.widget_no_habits : R.string.widget_no_notes));
         v.setContentDescription(R.id.widget_add_button, c.getString(habits ? R.string.widget_add_habit : R.string.widget_add_note));
         Intent add = overlay(c, id, habits, null);
         v.setOnClickPendingIntent(R.id.widget_add_button, PendingIntent.getActivity(c, id, add,
