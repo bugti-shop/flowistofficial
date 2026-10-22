@@ -11,52 +11,96 @@ import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Serves task rows to the widget's scrollable ListView straight from the
  * local store, so the list renders and scrolls on the launcher with the app
- * fully closed. Rows are: open tasks of the selected folder, then a
- * "Completed" section header followed by that folder's completed tasks.
+ * fully closed. Rows for the selected folder: unsectioned open tasks, then
+ * each section header with its open tasks, then a collapsible "Completed"
+ * header (hidden by default) followed by that folder's completed tasks.
  */
 public class FlowistTasksWidgetService extends RemoteViewsService {
 
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        int widgetId = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+        return new Factory(getApplicationContext(), widgetId);
+    }
+
+    /** One list row: a task, a section header, or the Completed toggle header. */
+    static class Row {
+        static final int TASK = 0, SECTION = 1, COMPLETED = 2;
+        final int type;
+        final FlowistWidgetTaskStore.WidgetTask task;
+        final String label;
+        final String color;
+        Row(int type, FlowistWidgetTaskStore.WidgetTask task, String label, String color) {
+            this.type = type; this.task = task; this.label = label; this.color = color;
+        }
     }
 
     static class Factory implements RemoteViewsFactory {
-        private static final int TYPE_TASK = 0;
-        private static final int TYPE_SECTION = 1;
-
         private final Context context;
-        private final List<FlowistWidgetTaskStore.WidgetTask> rows = new ArrayList<>();
-        private final List<Boolean> sectionHeader = new ArrayList<>();
+        private final int widgetId;
+        private final List<Row> rows = new ArrayList<>();
         private boolean dark = true;
 
-        Factory(Context context) { this.context = context; }
+        Factory(Context context, int widgetId) { this.context = context; this.widgetId = widgetId; }
 
-        @Override public void onCreate() {}
+        @Override public void onCreate() {
+            // The launcher binds this service whenever the widget is shown, so
+            // the app process is alive: warm the WebView engine now so the
+            // first "+" tap doesn't pay Chromium start-up on the launcher.
+            QuickAddWarmup.warm(context);
+        }
 
         @Override
         public void onDataSetChanged() {
             dark = FlowistWidgetTaskStore.isDark(context);
-            String folder = FlowistWidgetTaskStore.getSelectedFolder(context);
-            List<FlowistWidgetTaskStore.WidgetTask> open = new ArrayList<>();
+            String folder = FlowistWidgetTaskStore.resolveSelectedFolder(context);
+            List<FlowistWidgetTaskStore.WidgetTask> unsectioned = new ArrayList<>();
             List<FlowistWidgetTaskStore.WidgetTask> done = new ArrayList<>();
+            Map<String, List<FlowistWidgetTaskStore.WidgetTask>> bySection = new HashMap<>();
+            List<FlowistWidgetTaskStore.WidgetSection> sections = new ArrayList<>();
+            for (FlowistWidgetTaskStore.WidgetSection sec : FlowistWidgetTaskStore.getSections(context)) {
+                if (sec.folderId.isEmpty() || sec.folderId.equals(folder)) sections.add(sec);
+            }
             for (FlowistWidgetTaskStore.WidgetTask t : FlowistWidgetTaskStore.getTasks(context)) {
                 // Inbox ("") shows tasks without a folder; a folder shows only its own.
                 if (!folder.equals(t.folderId == null ? "" : t.folderId)) continue;
-                (t.done ? done : open).add(t);
+                if (t.done) { done.add(t); continue; }
+                boolean placed = false;
+                if (t.sectionId != null && !t.sectionId.isEmpty()) {
+                    for (FlowistWidgetTaskStore.WidgetSection sec : sections) {
+                        if (sec.id.equals(t.sectionId)) {
+                            List<FlowistWidgetTaskStore.WidgetTask> l = bySection.get(sec.id);
+                            if (l == null) { l = new ArrayList<>(); bySection.put(sec.id, l); }
+                            l.add(t);
+                            placed = true;
+                            break;
+                        }
+                    }
+                }
+                if (!placed) unsectioned.add(t);
             }
             rows.clear();
-            sectionHeader.clear();
-            for (FlowistWidgetTaskStore.WidgetTask t : open) { rows.add(t); sectionHeader.add(false); }
+            // Unsectioned tasks first, without a synthetic header.
+            for (FlowistWidgetTaskStore.WidgetTask t : unsectioned) rows.add(new Row(Row.TASK, t, null, null));
+            for (FlowistWidgetTaskStore.WidgetSection sec : sections) {
+                List<FlowistWidgetTaskStore.WidgetTask> l = bySection.get(sec.id);
+                if (l == null || l.isEmpty()) continue;
+                rows.add(new Row(Row.SECTION, null, sec.name, sec.color));
+                for (FlowistWidgetTaskStore.WidgetTask t : l) rows.add(new Row(Row.TASK, t, null, null));
+            }
             if (!done.isEmpty()) {
-                rows.add(null);
-                sectionHeader.add(true);
-                for (FlowistWidgetTaskStore.WidgetTask t : done) { rows.add(t); sectionHeader.add(false); }
+                boolean open = FlowistWidgetTaskStore.isCompletedOpen(context, widgetId);
+                rows.add(new Row(Row.COMPLETED, null,
+                        context.getString(R.string.widget_completed) + " (" + done.size() + ")  " + (open ? "\u25BE" : "\u25B8"),
+                        null));
+                if (open) for (FlowistWidgetTaskStore.WidgetTask t : done) rows.add(new Row(Row.TASK, t, null, null));
             }
         }
 
@@ -69,14 +113,29 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
 
         @Override
         public RemoteViews getViewAt(int position) {
-            if (sectionHeader.get(position)) {
+            if (position < 0 || position >= rows.size()) {
+                return new RemoteViews(context.getPackageName(), R.layout.widget_section_row);
+            }
+            Row r = rows.get(position);
+            int muted = dark ? Color.parseColor("#99FFFFFF") : Color.parseColor("#6B7280");
+            if (r.type != Row.TASK) {
                 RemoteViews header = new RemoteViews(context.getPackageName(), R.layout.widget_section_row);
-                header.setTextViewText(R.id.widget_section_text, context.getString(R.string.widget_completed));
-                header.setTextColor(R.id.widget_section_text,
-                        dark ? Color.parseColor("#99FFFFFF") : Color.parseColor("#6B7280"));
+                header.setTextViewText(R.id.widget_section_text, r.label);
+                int color = muted;
+                if (r.type == Row.SECTION && r.color != null) {
+                    try { color = Color.parseColor(r.color); } catch (Exception ignored) {}
+                }
+                header.setTextColor(R.id.widget_section_text, color);
+                if (r.type == Row.COMPLETED) {
+                    Intent toggle = new Intent()
+                            .putExtra(FlowistTasksWidgetProvider.EXTRA_TARGET, FlowistTasksWidgetProvider.TARGET_TOGGLE_COMPLETED)
+                            .putExtra(FlowistTasksWidgetProvider.EXTRA_TASK_ID, "")
+                            .putExtra("widget_id", widgetId);
+                    header.setOnClickFillInIntent(R.id.widget_section_text, toggle);
+                }
                 return header;
             }
-            FlowistWidgetTaskStore.WidgetTask t = rows.get(position);
+            FlowistWidgetTaskStore.WidgetTask t = r.task;
             RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_task_row);
             row.setInt(R.id.widget_task_card_root, "setBackgroundResource",
                     dark ? R.drawable.widget_task_card : R.drawable.widget_task_card_light);
