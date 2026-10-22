@@ -66,8 +66,13 @@ export const signalWidgetTaskChange = async (): Promise<void> => {
 
 let started = false;
 let work: Promise<void> = Promise.resolve();
+// Each step is capped so one hung native call can't stall every later refresh.
+const capped = (action: () => Promise<void>) => () => Promise.race([
+  action(),
+  new Promise<void>((_, reject) => setTimeout(() => reject(new Error('widget step timed out')), 8000)),
+]);
 const serialize = (action: () => Promise<void>) => {
-  work = work.then(action).catch((error) => console.warn('[widget] refresh failed', error));
+  work = work.then(capped(action)).catch((error) => console.warn('[widget] refresh failed', error));
   return work;
 };
 
