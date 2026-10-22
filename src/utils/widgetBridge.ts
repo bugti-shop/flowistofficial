@@ -93,6 +93,12 @@ export const startWidgetBridge = (): void => {
   void refresh();
   window.addEventListener('tasksUpdated', schedulePush);
   window.addEventListener('prioritiesChanged', schedulePush);
+  // Folder / section edits change the widget's grouping too.
+  window.addEventListener('foldersUpdated', schedulePush);
+  window.addEventListener('sectionsUpdated', schedulePush);
+  window.addEventListener('widgetSourceChanged', schedulePush);
+  // Leaving the app: flush immediately so the launcher shows the latest list.
+  const flushNow = () => { clearTimeout(pushTimer); void serialize(pushTasksToWidget); };
   // Widget follows the app theme: re-push whenever the root class changes.
   new MutationObserver(schedulePush).observe(document.documentElement, {
     attributes: true,
@@ -100,9 +106,10 @@ export const startWidgetBridge = (): void => {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void refresh();
+    else flushNow();
   });
   window.addEventListener('focus', () => { void refresh(); });
   import('@capacitor/app').then(({ App }) =>
-    App.addListener('appStateChange', ({ isActive }) => { if (isActive) void refresh(); })
+    App.addListener('appStateChange', ({ isActive }) => { if (isActive) void refresh(); else flushNow(); })
   ).catch(() => {});
 };
