@@ -298,7 +298,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     const el = inputRef.current;
     if (!el) return;
     el.style.height = 'auto';
-    el.style.height = `${Math.max(el.scrollHeight, 60)}px`;
+    el.style.height = `${Math.max(el.scrollHeight, 54)}px`;
   }, [taskText, placeholderIsLong, isOpen]);
 
 
