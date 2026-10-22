@@ -13,12 +13,29 @@ import { clearTasksCache } from "@/utils/taskStorage";
 // Native bridge exposed by QuickAddOverlayActivity/QuickAddOverlayPlugin.
 // On web / iOS (no plugin registered) close() is a no-op — we fall back to
 // closing the sheet in-page.
+interface LaunchContext { taskId?: string; folderId?: string }
 interface QuickAddOverlayPlugin {
   close(): Promise<{ ok: boolean }>;
-  getLaunchContext(): Promise<{ taskId?: string }>;
+  getLaunchContext(): Promise<LaunchContext>;
   showKeyboard(): Promise<void>;
 }
 const QuickAddOverlay = registerPlugin<QuickAddOverlayPlugin>("QuickAddOverlay");
+
+const SAVE_TIMEOUT_MS = 6000;
+/** A hung storage call must never freeze the Send button until app restart. */
+const withTimeout = <T,>(work: Promise<T>, ms = SAVE_TIMEOUT_MS): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("save timed out")), ms);
+    work.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
+    );
+  });
+
+const readLaunchContext = (): Promise<LaunchContext> =>
+  Capacitor.getPlatform() === 'android'
+    ? withTimeout(QuickAddOverlay.getLaunchContext(), 1500).catch(() => ({}))
+    : Promise.resolve({});
 
 /**
  * Lightweight route rendered inside the translucent Android overlay Activity.
@@ -36,18 +53,22 @@ const QuickAdd = () => {
   const [isOpen, setIsOpen] = useState(true);
   const [ready, setReady] = useState(false);
   const [taskId, setTaskId] = useState<string>();
+  const [launchFolderId, setLaunchFolderId] = useState<string | null>(null);
+  // Bumped on every widget reopen: remounts the sheet so no stale "sending"
+  // state from a previous session can block the Send button.
+  const [sessionKey, setSessionKey] = useState(0);
   const [items, setItems] = useState<TodoItem[]>([]);
 
   useEffect(() => {
     let active = true;
     (async () => {
-      const context = Capacitor.getPlatform() === 'android'
-        ? await QuickAddOverlay.getLaunchContext().catch(() => ({} as { taskId?: string })) : {};
+      const context = await readLaunchContext();
       clearTasksCache();
-      const loaded = await loadTodoItems();
+      const loaded = await withTimeout(loadTodoItems()).catch(() => [] as TodoItem[]);
       if (!active) return;
       setItems(loaded);
       setTaskId(context.taskId);
+      setLaunchFolderId(context.folderId || null);
       setReady(true);
     })();
     return () => { active = false; };
@@ -57,7 +78,7 @@ const QuickAdd = () => {
     if (!ready || taskId || !isOpen || Capacitor.getPlatform() !== 'android') return;
     const timer = setTimeout(() => { QuickAddOverlay.showKeyboard().catch(() => {}); }, 200);
     return () => clearTimeout(timer);
-  }, [ready, taskId, isOpen]);
+  }, [ready, taskId, isOpen, sessionKey]);
 
   // The native overlay activity is parked (not finished) when the sheet
   // closes, so the next widget tap arrives here as 'quickAddReopen' on the
@@ -67,11 +88,16 @@ const QuickAdd = () => {
     const onReopen = (event: Event) => {
       const id = (event as CustomEvent<{ taskId?: string }>).detail?.taskId;
       setTaskId(id || undefined);
+      setSessionKey(key => key + 1);
       setIsOpen(true);
       void (async () => {
+        const context = await readLaunchContext();
+        setLaunchFolderId(context.folderId || null);
         clearTasksCache();
-        const loaded = await loadTodoItems();
-        setItems(loaded);
+        const loaded = await withTimeout(loadTodoItems()).catch(() => null);
+        if (loaded) setItems(loaded);
+        const f = await getSetting<Folder[]>("todoFolders", []).catch(() => null);
+        if (Array.isArray(f)) setFolders(f);
       })();
     };
     window.addEventListener('quickAddReopen', onReopen);
