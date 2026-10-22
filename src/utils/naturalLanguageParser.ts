@@ -6,6 +6,7 @@ export interface ParsedTask {
   dueDate?: Date;
   reminderTime?: Date;
   reminderOffset?: string; // 'exact', '5min', '10min', '15min', '30min', '1hour', '1day'
+  deadline?: Date; // Parsed from "deadline ..." — hard cutoff, kept separate from dueDate
   priority?: 'high' | 'medium' | 'low' | 'none';
   repeatType?: RepeatType;
   repeatDays?: number[]; // 0-6 for Sunday-Saturday
@@ -360,6 +361,36 @@ function parseFolderName(text: string): { folderName?: string; cleanedText: stri
 }
 
 // ─── Core parse functions ───────────────────────────────────────
+/**
+ * Parse an explicit "deadline ..." phrase (e.g. "deadline is 23 october",
+ * "deadline friday at 5pm") into a hard-cutoff date, kept separate from the
+ * due date. When no time is given the deadline falls at the end of that day.
+ */
+function parseDeadline(text: string): { date: Date; cleanedText: string } | null {
+  const keyword = /\bdeadline\b(?:[\s:]+(?:is|on|at|by|for))?[\s:]*/i;
+  const kwMatch = text.match(keyword);
+  if (!kwMatch || kwMatch.index === undefined) return null;
+
+  const after = text.slice(kwMatch.index + kwMatch[0].length);
+  const dateResult = parseDate(after);
+  if (!dateResult) return null;
+
+  let date = dateResult.date;
+  let remaining = after.replace(dateResult.matched, ' ');
+
+  const timeResult = parseTime(remaining);
+  if (timeResult) {
+    date = setHours(setMinutes(date, timeResult.minutes), timeResult.hours);
+    remaining = remaining.replace(timeResult.matched, ' ');
+  } else {
+    // No explicit time — the whole day is available before the hard cutoff.
+    date = setHours(setMinutes(startOfDay(date), 59), 23);
+  }
+
+  const cleanedText = (text.slice(0, kwMatch.index) + ' ' + remaining).replace(/\s+/g, ' ').trim();
+  return { date, cleanedText };
+}
+
 function parseReminderOffset(text: string): { offset: string; matched: string } | null {
   for (const { pattern, getOffset } of reminderPatterns) {
     const match = text.match(pattern);
