@@ -28,7 +28,10 @@ const HabitLauncherRoutes = ({ onClose, itemId }: { onClose: () => void; itemId?
   }, [itemId, navigate]);
   useHardwareBackButton({ onBack: () => navigate(-1), priority: 'navigation' });
   useEffect(() => {
-    const changed = () => { void signalCollectionWidgetChange().catch(() => {}); };
+    const changed = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail?.fromWidget) return;
+      void signalCollectionWidgetChange().catch(() => {});
+    };
     window.addEventListener('habitsUpdated', changed);
     return () => window.removeEventListener('habitsUpdated', changed);
   }, []);

@@ -120,7 +120,7 @@ export const startWidgetBridge = (): void => {
     const { clearNotesCache } = await import('@/utils/noteStorage');
     clearNotesCache();
     window.dispatchEvent(new Event('notesRestored'));
-    window.dispatchEvent(new Event('habitsUpdated'));
+    window.dispatchEvent(new CustomEvent('habitsUpdated', { detail: { fromWidget: true } }));
     window.dispatchEvent(new Event('tasksRestored'));
     await pushTasksToWidget();
     await pushCollectionsToWidgets();
