@@ -163,7 +163,7 @@ const QuickAdd = () => {
         const { persisted } = await withTimeout(saveTodoItem(newItem));
         if (!persisted) throw new Error("persist failed");
         failedAttemptRef.current = null;
-        setItems(previous => [newItem, ...previous.filter(item => item.id !== id)]);
+        setItems(previous => [...previous.filter(item => item.id !== id), newItem]);
         // Fire-and-forget: widget refresh must never hold the Send button.
         void notifyChange(newItem.id);
         const reminderTime = newItem.reminderTime;

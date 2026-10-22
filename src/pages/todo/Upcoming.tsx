@@ -153,7 +153,7 @@ const Upcoming = () => {
     if (!requireCapacity('tasksPerFolder', folderTasksCount)) return;
     if (!isPro && !softRequireCreate('tasks', allItems.length)) return;
     const newItem: TodoItem = { id: genId(), completed: false, ...task };
-    const updatedAllItems = [newItem, ...allItems];
+    const updatedAllItems = [...allItems, newItem];
     setAllItems(updatedAllItems);
     await saveTodoItems(updatedAllItems);
     loadItems();

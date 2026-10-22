@@ -515,7 +515,7 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
       reminderTime: (task.dueDate && !task.reminderTime) ? task.dueDate : task.reminderTime,
     };
     if (taskAddPosition === 'bottom') setItems(prev => [...prev, newItem]);
-    else setItems(prev => [newItem, ...prev]);
+    else setItems(prev => [...prev, newItem]);
     markSingleTaskPersisted(false);
     void saveTodoItem(newItem).then(({ persisted }) => {
       if (!persisted) toast.error(t('todayPage.storageFull'), { id: 'storage-full' });

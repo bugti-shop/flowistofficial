@@ -224,7 +224,8 @@ export const loadTasksFromDB = async (): Promise<TodoItem[]> => {
       
       request.onsuccess = () => {
         try {
-          const items = request.result.map(hydrateItem);
+          // Storage returns rows in random id order; tasks read oldest-first.
+          const items = sortOldestFirst(request.result.map(hydrateItem));
           // Automated UI/data check: strip any legacy "(Copy)" suffixes that
           // older versions of the app may have persisted. We re-save in the
           // background if anything actually changed.
