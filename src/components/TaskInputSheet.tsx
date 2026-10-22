@@ -1008,7 +1008,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                   handleSend();
                 }
               }}
-              className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 text-[24px] leading-8 task-composer-input shadow-none outline-none focus:outline-none focus-visible:ring-0 placeholder:text-muted-foreground/75 placeholder:font-medium"
+              className="flex-1 min-w-0 resize-none overflow-hidden border-0 bg-transparent p-0 text-[15px] leading-6 task-composer-input shadow-none outline-none focus:outline-none focus-visible:ring-0 placeholder:text-muted-foreground/75 placeholder:font-medium"
               autoFocus
             />
 
