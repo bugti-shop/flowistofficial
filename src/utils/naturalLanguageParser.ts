@@ -530,6 +530,8 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   let folderName: string | undefined;
   let description: string | undefined;
   let estimatedHours: number | undefined;
+  let deadline: Date | undefined;
+  
   
   // 1. Parse inline description first (// or -- at end)
   const descResult = parseInlineDescription(text);
@@ -556,6 +558,14 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   if (folderResult.folderName) {
     folderName = folderResult.folderName;
     text = folderResult.cleanedText;
+  }
+
+  // 3.5. Parse explicit deadline before any other date so "deadline is 23 october"
+  // never lands on the due date.
+  const deadlineResult = parseDeadline(text);
+  if (deadlineResult) {
+    deadline = deadlineResult.date;
+    text = deadlineResult.cleanedText;
   }
   
   // 4. Parse reminder offset
@@ -690,6 +700,7 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
     dueDate,
     reminderTime,
     reminderOffset,
+    deadline,
     priority,
     repeatType,
     repeatDays,
@@ -709,6 +720,9 @@ export function hasNaturalLanguagePatterns(input: string): boolean {
   
   // Remind / notify
   if (/\b(?:remind(?:\s+me)?|notify(?:\s+me)?)\b/i.test(input)) return true;
+
+  // Explicit deadline
+  if (/\bdeadline\b/i.test(input)) return true;
   
   // Effort estimation
   if (/(?:~|est(?:imate)?:|effort:)\s*\d/i.test(input)) return true;
