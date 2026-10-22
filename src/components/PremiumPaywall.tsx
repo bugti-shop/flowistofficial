@@ -156,23 +156,9 @@ function usePaywallLogic() {
           setTimeout(() => setAdminError(''), 4000);
         }
       } else {
-        // Web: Stripe checkout
-        const { data: { session } } = await supabase.auth.getSession();
-        const headers: Record<string, string> = {};
-        if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
-
-        const { data, error } = await supabase.functions.invoke('create-checkout', {
-          body: { planType },
-          headers,
-        });
-
-        if (error || !data?.url) {
-          console.error('Checkout error:', error || data?.error);
-          setAdminError(data?.error || 'Failed to create checkout session');
-          setTimeout(() => setAdminError(''), 5000);
-          return;
-        }
-        window.location.href = data.url;
+        // Web has no payment provider — subscriptions are sold in the mobile app only
+        setAdminError(t('onboarding.paywall.webPurchaseUnavailable', 'Subscriptions are available in the Flowist mobile app'));
+        setTimeout(() => setAdminError(''), 5000);
       }
     } catch (error: any) {
       if (error.code !== 'PURCHASE_CANCELLED' && !error.userCancelled) {
@@ -187,8 +173,6 @@ function usePaywallLogic() {
 
 
 
-  const [restoreEmail, setRestoreEmail] = useState('');
-  const [showRestoreEmail, setShowRestoreEmail] = useState(false);
 
   const handleRestore = async () => {
     setIsRestoring(true);
@@ -202,41 +186,9 @@ function usePaywallLogic() {
           setTimeout(() => setAdminError(''), 4000);
         }
       } else {
-        // Web: check Stripe subscription status
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        // If no auth session, ask for email
-        if (!session?.access_token && !restoreEmail.trim()) {
-          setShowRestoreEmail(true);
-          setAdminError('Enter the email you used to subscribe');
-          setTimeout(() => setAdminError(''), 5000);
-          setIsRestoring(false);
-          return;
-        }
-
-        const headers: Record<string, string> = {};
-        if (session?.access_token) {
-          headers['Authorization'] = `Bearer ${session.access_token}`;
-        }
-
-        const { data, error } = await supabase.functions.invoke('check-subscription', {
-          body: restoreEmail.trim() ? { email: restoreEmail.trim() } : undefined,
-          headers,
-        });
-
-        if (data?.subscribed) {
-          // Mark as subscribed locally
-          try { localStorage.setItem('flowist_stripe_subscribed', 'true'); } catch {}
-          try { localStorage.setItem('flowist_trial_used', 'true'); } catch {}
-          if (data.plan_type) {
-            (window as any).__stripePlanType = data.plan_type;
-          }
-          window.dispatchEvent(new Event('stripeSubscriptionRestored'));
-          closePaywall();
-        } else {
-          setAdminError(t('onboarding.paywall.noActivePurchases'));
-          setTimeout(() => setAdminError(''), 4000);
-        }
+        // Web has no payment provider — restore happens in the mobile app
+        setAdminError(t('onboarding.paywall.webRestoreUnavailable', 'Restore is available in the Flowist mobile app'));
+        setTimeout(() => setAdminError(''), 5000);
       }
     } catch (error: any) {
       console.error('Restore failed:', error);
@@ -363,7 +315,7 @@ function usePaywallLogic() {
     t, showPaywall, closePaywall, isNewFreeUser, isPro, selectedPlan, setSelectedPlan, isPurchasing, isRestoring,
     adminError,
     PLANS, currentPlan, handlePurchase, handleRestore,
-    restoreEmail, setRestoreEmail, showRestoreEmail, softLimitMessage,
+    softLimitMessage,
     usageBanner, trialExpiredMessage, capacityMessage: capacityMessage || softLimitMessage || trialExpiredMessage || proFeatureMessage,
   };
 }
@@ -371,20 +323,10 @@ function usePaywallLogic() {
 
 // Footer: Restore + legal links (shared across variants)
 function PaywallFooter({ logic }: { logic: ReturnType<typeof usePaywallLogic> }) {
-  const { t, isRestoring, handleRestore, adminError, restoreEmail, setRestoreEmail, showRestoreEmail } = logic;
+  const { t, isRestoring, handleRestore, adminError } = logic;
   return (
     <div className="flex flex-col items-center gap-2 mt-3">
       {adminError && <p className="text-xs" style={{ color: 'hsl(0 84.2% 60.2%)' }}>{adminError}</p>}
-      {showRestoreEmail && (
-        <div className="flex items-center gap-2 mt-1">
-          <input type="email" value={restoreEmail} onChange={(e) => setRestoreEmail(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleRestore()}
-            placeholder="Enter subscription email" autoComplete="email"
-            className="h-8 w-48 rounded-md px-2 text-sm" style={{ border: '1px solid hsl(0 0% 89.8%)', background: 'hsl(0 0% 100%)', color: 'hsl(0 0% 3.9%)' }} />
-          <button onClick={handleRestore} disabled={isRestoring} className="h-8 px-3 rounded-md bg-primary text-primary-foreground text-sm font-medium">
-            {isRestoring ? '...' : 'Check'}
-          </button>
-        </div>
-      )}
       <div className="flex items-center gap-3">
         <button onClick={handleRestore} disabled={isRestoring} className="text-xs underline disabled:opacity-50" style={{ color: 'hsl(0 0% 45.1%)' }}>
           {isRestoring ? t('onboarding.paywall.restoring') : t('onboarding.paywall.restorePurchase')}

@@ -39,19 +39,6 @@ export const getSubscriptionDetails = (plan: PlanType): SubscriptionProduct => {
   return BILLING_CONFIG[plan];
 };
 
-// Stripe Payment Links for web purchases
-export const STRIPE_PAYMENT_LINKS: Partial<Record<PlanType, string>> = {
-  monthly: 'https://buy.stripe.com/7sYfZh911cO302JaEjgfu01',
-  yearly: 'https://buy.stripe.com/fZuaEX5OP8xNdTz3bRgfu02',
-};
-
-// Stripe Price IDs
-export const STRIPE_PRICE_IDS: Partial<Record<PlanType, string>> = {
-  monthly: 'price_1TsvLsFAPtKh08jGYUjyPA4Y',
-  yearly: 'price_1TsvMoFAPtKh08jGgQg9cfM3',
-};
-
-
 // Pricing display (for UI only - actual pricing comes from RevenueCat/Store)
 export const PRICING_DISPLAY = {
   monthly: {
