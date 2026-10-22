@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add Android Notes and Habit Tracker launcher lists with matching dimensions, four Notes / three Habits visible, scrolling, Notes folders, and independent add/detail overlays.
+- [ ] Verify new widget payload rules and standalone Notes/Habits save/read-back; physical launcher verification requires an Android device.
+
 - [x] Configure shared-origin bundled overlay before first navigation; transparent host and keyboard bridge; await durable task saves and preserve input on failure.
 - [x] Add native task-change broadcasts, serialized refresh, completion acknowledgment after persistence, and existing Task Detail in independent launcher overlay.
 - [x] Square outer/task cards, compact five-row pages with navigation arrows, larger + tap area; browser add/readback verified and offline persistence regression tests added.
