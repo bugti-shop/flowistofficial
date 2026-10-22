@@ -1310,24 +1310,40 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
             {actionItems.filter(a => a.enabled).map((action) => {
               if (action.id === 'date') {
                 return (
-                  <button
-                    key={action.id}
-                    onClick={() => setShowDateTimePage(true)}
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      dueDate ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border bg-card hover:bg-muted"
-                    )}
-                  >
-                    {dueDate && <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-500 rounded-full" />}
-                    {dueDate ? (
-                      <CalendarCheck className="h-4 w-4 text-blue-500 flex-shrink-0" />
-                    ) : (
-                      <CalendarIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                    )}
-                    <span className={cn("text-sm whitespace-nowrap", dueDate ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground")}>
-                      {dueDate ? format(dueDate, 'MMM d') : t('taskInput.date')}
-                    </span>
-                  </button>
+                  <div key={action.id} className="relative">
+                    <button
+                      type="button"
+                      className={cn(
+                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                        dueDate ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30" : "border-border bg-card hover:bg-muted"
+                      )}
+                    >
+                      {dueDate && <span className="absolute -top-1 -right-1 w-2 h-2 bg-blue-500 rounded-full" />}
+                      {dueDate ? (
+                        <CalendarCheck className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                      ) : (
+                        <CalendarIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      )}
+                      <span className={cn("text-sm whitespace-nowrap", dueDate ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground")}>
+                        {dueDate ? format(dueDate, 'MMM d') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                      </span>
+                    </button>
+                    {/* Native device date+time picker (system sheet) */}
+                    <input
+                      type="datetime-local"
+                      aria-label={t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                      value={dueDate ? format(dueDate, "yyyy-MM-dd'T'HH:mm") : ''}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!v) return;
+                        const picked = new Date(v);
+                        if (isNaN(picked.getTime())) return;
+                        setDueDate(picked);
+                        setReminderTime(picked);
+                      }}
+                    />
+                  </div>
                 );
               }
 
