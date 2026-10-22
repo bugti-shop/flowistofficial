@@ -1,3 +1,4 @@
+import { sortOldestFirst } from '@/utils/taskOrder';
 import { accountDiffList, accountPut, accountDelete, taskSignature } from '@/utils/accountStore';
 // IndexedDB-based storage for task data
 // Ultra-optimized for 600k+ tasks without quota issues
@@ -225,7 +226,7 @@ export const loadTasksFromDB = async (): Promise<TodoItem[]> => {
       request.onsuccess = () => {
         try {
           // Storage returns rows in random id order; tasks read oldest-first.
-          const items = sortOldestFirst(request.result.map(hydrateItem));
+          const items = sortOldestFirst(request.result.map(hydrateItem) as TodoItem[]);
           // Automated UI/data check: strip any legacy "(Copy)" suffixes that
           // older versions of the app may have persisted. We re-save in the
           // background if anything actually changed.
