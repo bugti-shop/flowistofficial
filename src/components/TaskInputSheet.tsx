@@ -46,7 +46,7 @@ import {
   File,
   Trash2,
   Crown,
-  Bell,
+  Timer,
 
   Repeat,
 } from 'lucide-react';
