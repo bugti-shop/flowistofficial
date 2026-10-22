@@ -1865,7 +1865,7 @@ iframe.webclip-iframe {
   .task-composer-footer { gap: 10px; }
   .task-composer .task-composer-plus { width: 34px; height: 34px; }
   /* details pill removed */
-  .task-composer .task-composer-send { width: 64px; height: 64px; }
+  .task-composer .task-composer-send { width: 40px; height: 40px; }
 }
 
 /* Focus growing garden scene */
