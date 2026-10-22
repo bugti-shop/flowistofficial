@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Note card in the two-column grid, styled like the app's masonry note cards. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_collection_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="10dp" android:paddingBottom="10dp" android:background="@drawable/widget_task_card_light">
-<TextView android:id="@+id/widget_collection_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingEnd="10dp" android:textSize="15sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
-<TextView android:id="@+id/widget_collection_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:textSize="13sp" android:lineSpacingExtra="2dp" android:maxLines="4" android:ellipsize="end" />
+<!-- Note card in the two-column grid. The inner card has a fixed height so every
+     note is exactly the same size, whether it holds one line or thousands. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
+<LinearLayout android:id="@+id/widget_collection_card" android:layout_width="match_parent" android:layout_height="124dp" android:orientation="vertical" android:paddingTop="10dp" android:paddingBottom="10dp" android:background="@drawable/widget_task_card_light">
+<TextView android:id="@+id/widget_collection_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingEnd="10dp" android:textSize="15sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end" />
+<TextView android:id="@+id/widget_collection_preview" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:textSize="13sp" android:lineSpacingExtra="2dp" android:maxLines="4" android:ellipsize="end" android:gravity="top" />
 </LinearLayout>
+</FrameLayout>

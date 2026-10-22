@@ -206,11 +206,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
-
-        <receiver android:name=".FlowistComposerWidgetProvider" android:exported="false" android:label="@string/flowist_composer_widget_label">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_composer_widget_info" />
-        </receiver>
         <receiver android:name=".FlowistNotesWidgetProvider" android:exported="false" android:label="@string/flowist_notes_widget_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_notes_widget_info" />
