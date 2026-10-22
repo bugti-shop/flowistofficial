@@ -514,8 +514,7 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
       status: task.status || 'not_started',
       reminderTime: (task.dueDate && !task.reminderTime) ? task.dueDate : task.reminderTime,
     };
-    if (taskAddPosition === 'bottom') setItems(prev => [...prev, newItem]);
-    else setItems(prev => [...prev, newItem]);
+    setItems(prev => [...prev, newItem]);
     markSingleTaskPersisted(false);
     void saveTodoItem(newItem).then(({ persisted }) => {
       if (!persisted) toast.error(t('todayPage.storageFull'), { id: 'storage-full' });
@@ -556,7 +555,7 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
     // Additive insert: never rewrite the whole tasks store. With 100k+ existing
     // tasks, full-array saves blocked the main thread for seconds; bulk-put
     // streams new rows in batches and keeps the UI responsive.
-    setItems(prev => [...newItems, ...prev]);
+    setItems(prev => [...prev, ...newItems]);
     markSingleTaskPersisted(true);
     void import('@/utils/taskStorage').then(({ bulkPutTasksInWorker }) =>
       bulkPutTasksInWorker(newItems).then((persisted) => {
