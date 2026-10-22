@@ -48,6 +48,7 @@ import {
   Trash2,
   Crown,
   AlertTriangle,
+  Bell,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
 import { WaveformVisualizer } from './WaveformVisualizer';
@@ -212,6 +213,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const [assigneeId, setAssigneeId] = useState<string | undefined>();
   const [showDateTimePage, setShowDateTimePage] = useState(false);
   const [showDeadlinePage, setShowDeadlinePage] = useState(false);
+  const [showReminderPage, setShowReminderPage] = useState(false);
   const [showPriorityMenu, setShowPriorityMenu] = useState(false);
   const [showFolderDialog, setShowFolderDialog] = useState(false);
   const [showSectionPopover, setShowSectionPopover] = useState(false);
@@ -1326,15 +1328,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
           )}
 
           <div className="flex items-center gap-2 overflow-x-auto pb-0.5 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {/* Template button - always first */}
-            <button
-              onClick={() => setShowTemplateSheet(true)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-md border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all whitespace-nowrap"
-            >
-              <LayoutTemplate className="h-4 w-4 text-primary flex-shrink-0" />
-              <span className="text-sm text-primary font-medium">{t('taskInput.templates')}</span>
-            </button>
-            
             {/* Render action buttons in the order defined by actionItems */}
             {actionItems.filter(a => a.enabled).map((action) => {
               if (action.id === 'date') {
@@ -1420,9 +1413,29 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
                 );
               }
 
-              // Reminder and Repeat are now handled in the Date/Time page
-              if (action.id === 'reminder' || action.id === 'repeat') {
+              // Repeat is handled in the Date/Time page
+              if (action.id === 'repeat') {
                 return null;
+              }
+
+              // Reminder has its own date + clock picker
+              if (action.id === 'reminder') {
+                return (
+                  <button
+                    key={action.id}
+                    onClick={() => setShowReminderPage(true)}
+                    className={cn(
+                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                      liveReminderTime ? "border-orange-500 bg-orange-50 dark:bg-orange-950/30" : "border-border bg-card hover:bg-muted"
+                    )}
+                  >
+                    {liveReminderTime && <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-500 rounded-full" />}
+                    <Bell className={cn("h-4 w-4 flex-shrink-0", liveReminderTime ? "text-orange-500" : "text-muted-foreground")} />
+                    <span className={cn("text-sm whitespace-nowrap", liveReminderTime ? "text-orange-600 dark:text-orange-400" : "text-muted-foreground")}>
+                      {liveReminderTime ? format(liveReminderTime, 'MMM d, h:mm a') : t('taskInput.reminder', { defaultValue: 'Reminder' })}
+                    </span>
+                  </button>
+                );
               }
 
               if (action.id === 'tags') {
