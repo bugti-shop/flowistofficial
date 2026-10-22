@@ -46,8 +46,8 @@ import {
   File,
   Trash2,
   Crown,
-  AlertTriangle,
   Bell,
+
   Repeat,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
@@ -235,13 +235,13 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const { tags: globalTags, resolveTagIds, invalidateCache: refreshGlobalTags } = useGlobalTags();
   const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
   const [estimatedHours, setEstimatedHours] = useState<number | undefined>();
-  const [isUrgent, setIsUrgent] = useState(false);
   
   // Load saved actions, tags, and task settings from IndexedDB
   useEffect(() => {
     const loadSavedData = async () => {
       const savedActions = await getSetting<ActionItem[] | null>('taskInputActions', null);
-      if (savedActions) setActionItems(savedActions);
+      // 'reminder' and 'urgent' actions were removed; strip them from any saved layout
+      if (savedActions) setActionItems(savedActions.filter(a => a.id !== 'reminder' && a.id !== 'urgent'));
       const savedTasksSettings = await getSetting<TasksSettings | null>('tasksSettings', null);
       if (savedTasksSettings) setTasksSettings(savedTasksSettings);
     };
@@ -402,7 +402,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       setShowDescriptionInput(false);
       setAttachments([]);
       setVoiceRecording(undefined);
-      setIsUrgent(false);
       setIsRecording(false);
       setRecordingTime(0);
       recordingTimeRef.current = 0;
@@ -530,7 +529,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       location: finalLocation,
       subtasks: subtasks,
       // Removed: attachments, estimatedHours (Effort Estimation) — no longer saved on tasks.
-      isUrgent: isUrgent || undefined,
       assigneeId,
     };
 
@@ -586,7 +584,6 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       setAttachments([]);
       setEstimatedHours(undefined);
       setVoiceRecording(undefined);
-      setIsUrgent(false);
       focusTaskInput();
     }, 0);
   };
@@ -944,6 +941,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   const detectedTaskPreview = parsedTask;
   // Manual picks win; otherwise reflect what the text parser detected ("remind me ...", "deadline ...").
   const liveReminderTime = reminderTime || parsedTask?.reminderTime;
+
   const liveDeadline = deadline || parsedTask?.deadline;
 
   if (!isOpen) return null;
