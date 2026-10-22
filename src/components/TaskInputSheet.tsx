@@ -1453,20 +1453,37 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
               if (action.id === 'deadline') {
                 return (
-                  <button
-                    key={action.id}
-                    onClick={() => { if (!requireFeature('deadline')) return; setShowDeadlinePage(true); }}
-                    className={cn(
-                      "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
-                      liveDeadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
-                    )}
-                  >
-                    {liveDeadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
-                    <CalendarClock className={cn("h-4 w-4 flex-shrink-0", liveDeadline ? "text-rose-500" : "text-muted-foreground")} />
-                    <span className={cn("text-sm whitespace-nowrap", liveDeadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
-                      {liveDeadline ? format(liveDeadline, 'MMM d') : t('taskInput.deadline')}
-                    </span>
-                  </button>
+                  <div key={action.id} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => { requireFeature('deadline'); }}
+                      className={cn(
+                        "relative flex items-center gap-1.5 px-3 py-2 rounded-md border transition-all whitespace-nowrap",
+                        liveDeadline ? "border-rose-500 bg-rose-50 dark:bg-rose-950/30" : "border-border bg-card hover:bg-muted"
+                      )}
+                    >
+                      {liveDeadline && <span className="absolute -top-1 -right-1 w-2 h-2 bg-rose-500 rounded-full" />}
+                      <CalendarClock className={cn("h-4 w-4 flex-shrink-0", liveDeadline ? "text-rose-500" : "text-muted-foreground")} />
+                      <span className={cn("text-sm whitespace-nowrap", liveDeadline ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground")}>
+                        {liveDeadline ? format(liveDeadline, 'MMM d') : t('taskInput.deadline')}
+                      </span>
+                    </button>
+                    {/* Native device date+time picker (system sheet) */}
+                    <input
+                      type="datetime-local"
+                      aria-label={t('taskInput.deadline')}
+                      className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+                      value={liveDeadline ? format(liveDeadline, "yyyy-MM-dd'T'HH:mm") : ''}
+                      onClick={(e) => { if (!requireFeature('deadline')) e.preventDefault(); }}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        if (!v) return;
+                        const picked = new Date(v);
+                        if (isNaN(picked.getTime())) return;
+                        setDeadline(picked);
+                      }}
+                    />
+                  </div>
                 );
               }
 
