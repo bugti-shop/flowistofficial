@@ -33,6 +33,14 @@ describe('deadline natural-language parsing', () => {
   it('detects deadline as a natural-language pattern', () => {
     expect(hasNaturalLanguagePatterns('finish slides deadline monday')).toBe(true);
   });
+
+  it('binds to the deadline keyword that is followed by a date', () => {
+    const parsed = parseNaturalLanguageTask('Verify deadline task deadline is 23 october');
+    expect(parsed.deadline).toBeDefined();
+    expect(parsed.deadline!.getDate()).toBe(23);
+    expect(parsed.text.toLowerCase()).not.toContain('october');
+    expect(parsed.text.toLowerCase()).not.toContain('deadline is');
+  });
 });
 
 describe('reminder natural-language parsing', () => {
