@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@color/launch_background">
-<ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/flowist_logo_68" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Weekend plans" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/widget_text_light" android:maxLines="2" />
-<TextView android:layout_width="match_parent" android:layout_height="72dp" android:text="A little time outdoors" android:textSize="20sp" android:textColor="@color/widget_text_light" android:gravity="center_vertical" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_collection_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="14dp" android:paddingBottom="14dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:background="@color/widget_card_light">
+<TextView android:id="@+id/widget_collection_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/widget_text_light" android:textSize="15sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:text="Weekend plans" />
+<TextView android:id="@+id/widget_collection_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="@color/widget_text_light" android:textSize="13sp" android:lineSpacingExtra="4dp" android:maxLines="3" android:ellipsize="end" android:text="A little time outdoors" />
 </LinearLayout>
