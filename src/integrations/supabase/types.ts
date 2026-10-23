@@ -1475,6 +1475,57 @@ export type Database = {
           },
         ]
       }
+      task_history_entries: {
+        Row: {
+          completed: boolean
+          event_id: string
+          id: string
+          occurrence_at: string | null
+          performed_at: string | null
+          quantity: number
+          recorded_at: string
+          series_id: string
+          target: number | null
+          task_id: string
+          title: string
+          total: number
+          unit: string | null
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          event_id: string
+          id?: string
+          occurrence_at?: string | null
+          performed_at?: string | null
+          quantity?: number
+          recorded_at?: string
+          series_id: string
+          target?: number | null
+          task_id: string
+          title: string
+          total?: number
+          unit?: string | null
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          event_id?: string
+          id?: string
+          occurrence_at?: string | null
+          performed_at?: string | null
+          quantity?: number
+          recorded_at?: string
+          series_id?: string
+          target?: number | null
+          task_id?: string
+          title?: string
+          total?: number
+          unit?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           assignee_id: string | null
