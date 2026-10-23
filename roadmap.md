@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Replace Add Task/Notes artwork with the three selected designs and add matching Add Habits; share square sizing, clipped corners, plus geometry and theme-aware backgrounds. Validate resources/artwork; physical launcher verification requires Android toolchain/device.
+
 - [x] Add all requested goal metrics, plural/abbreviation aliases and currencies to both shared selectors and NLP; retain title spelling and custom units. Habit dial reduced to 40px within unchanged card tracks with inset quantity text. 152 focused tests pass; signed-in browser verifies Habit flashcards, Task ₨1,500, manual clinical/media unit selections and no page errors.
 
 - [x] Replace Habit creation and opening with compact task-style composer/detail sheets; five options, automatic emojis, anchored Daily/Weekly/Monthly/Yearly repeats and shared Goal form. Browser verifies plus menu, automatic meditation emoji and 10-minute goal detection. Existing Free capacity remains enforced.
