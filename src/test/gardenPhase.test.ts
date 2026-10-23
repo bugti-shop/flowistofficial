@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { videoTimeForProgress } from '@/components/focus/GrowingGardenScene';
+import { gardenPhase } from '@/components/focus/GrowingGardenScene';
 
-describe('focus growth video follows session time', () => {
-  it('starts at the first frame', () => expect(videoTimeForProgress(0, 10)).toBe(0));
-  it('is halfway through the video at half the session', () => expect(videoTimeForProgress(0.5, 10)).toBeCloseTo(4.975));
-  it('reaches the end at session end and never overshoots', () => expect(videoTimeForProgress(2, 10)).toBeCloseTo(9.95));
+describe('focus garden timeline', () => {
+  it('starts as a seedling with no rain or sun', () => { const p = gardenPhase(0); expect([p.tree, p.rain, p.sun]).toEqual([0, 0, 0]); });
+  it('rains mid-session', () => expect(gardenPhase(0.45).rain).toBe(1));
+  it('rain stops and sun is out near the end', () => { const p = gardenPhase(0.9); expect(p.rain).toBe(0); expect(p.sun).toBe(1); });
+  it('tree is fully grown at the end', () => expect(gardenPhase(1).tree).toBe(1));
 });
