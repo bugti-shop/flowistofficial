@@ -1,7 +1,8 @@
 # Roadmap
 
-- [ ] Add five standalone Android launcher widgets: selected Task, Habit, Note, illustrated Add Task and Add Note; configuration chooses the individual item before placement; reuse launcher editors, goal confirmation and durable check-ins.
-- [ ] Validate widget resources, selection/payload rules and launcher editor regressions; physical Android placement remains device-dependent.
+- [x] Add five standalone Android launcher widgets: selected Task, Habit, Note, illustrated Add Task and Add Note; configuration chooses the individual item before placement; reuse launcher editors, goal confirmation and durable check-ins.
+- [x] Validate widget resources, 19 Java files via syntax parsing, 26 payload/persistence/quantity regression tests and shared launcher task submission/note editing; preview build OK.
+- [ ] Compile/install and verify five new widgets, configuration cancellation/reselection, theme backgrounds, habit check-ins and launcher quantity/detail flows on Android; SDK/JDK/device unavailable here, so real launcher rendering and account read-back remain unverified.
 
 - [x] Add task-widget goal rings at the maximum 36dp existing row-content height with priority colors and current/target quantities, no row growth. Goal and completion taps reuse launcher quantity confirmation and task persistence. Eighteen focused tests pass; preview build OK.
 - [ ] Verify new task-widget goal rendering and ring-tap quantity flow on a rebuilt Android device; native toolchain/device unavailable here.
