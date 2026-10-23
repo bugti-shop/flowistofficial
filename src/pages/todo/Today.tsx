@@ -39,6 +39,8 @@ import { TodoOptionsDropdown } from '@/components/todo/TodoOptionsDropdown';
 import { TaskSectionHeader } from '@/components/todo/TaskSectionHeader';
 import { TaskSubtasksInline } from '@/components/todo/TaskSubtasksInline';
 import { TaskGoalRing } from '@/components/task/TaskGoalRing';
+import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
+import { validateTaskGoal } from '@/utils/taskGoal';
 import { filterAndSortTasks } from '@/utils/tasks/filterAndSortTasks';
 
 // Retry wrapper for lazy imports (handles stale chunk errors after deploys)
@@ -125,6 +127,8 @@ const FlatCompletionToggle = ({
   updateItem: (id: string, updates: Partial<TodoItem>) => void;
 }) => {
   const [localPending, setLocalPending] = useState(false);
+  const [quantityOpen, setQuantityOpen] = useState(false);
+  const quantityGoal = validateTaskGoal(item.goal);
   const timerRef = useRef<number | null>(null);
 
   const clearPending = useCallback(() => {
@@ -172,8 +176,13 @@ const FlatCompletionToggle = ({
   }, [clearPending, isPending, item.completed, item.id, updateItem]);
 
   return (
-    <button
+    <><button
       disabled={false}
+      onClickCapture={e => {
+        if (!quantityGoal || item.completed || isPending) return;
+        e.stopPropagation();
+        setQuantityOpen(true);
+      }}
       onTouchStart={(e) => e.stopPropagation()}
       onTouchMove={(e) => e.stopPropagation()}
       onTouchEnd={(e) => e.stopPropagation()}
@@ -198,6 +207,8 @@ const FlatCompletionToggle = ({
         />
       )}
     </button>
+    {quantityGoal && <TaskGoalQuantityDialog open={quantityOpen} onOpenChange={setQuantityOpen} goal={quantityGoal}
+      onConfirm={goal => updateItem(item.id, { goal, completed: goal.current >= goal.target })} />}</>
   );
 };
 
