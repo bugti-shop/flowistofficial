@@ -23,9 +23,10 @@ type Field = 'emoji' | 'date' | 'repeat' | 'reminder' | 'goal';
 const FIELDS = [{ id: 'emoji', label: 'Emojis', icon: Smile }, { id: 'date', label: 'Date', icon: CalendarIcon },
   { id: 'repeat', label: 'Repeat', icon: Repeat }, { id: 'reminder', label: 'Reminder', icon: Bell }, { id: 'goal', label: 'Goal', icon: Target }] as const;
 
-export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSave, onCheck, checkDisabled }: {
+export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSave, onCheck, checkDisabled, onDelete }: {
   habit?: Habit; detail?: boolean; prefill?: { name?: string; emoji?: string }; onClose: () => void;
   onSave: (habit: Habit) => Promise<boolean>; onCheck?: () => void; checkDisabled?: boolean;
+  onDelete?: () => void;
 }) {
   const [name, setName] = useState(habit?.name ?? prefill?.name ?? '');
   const [chosenEmoji, setChosenEmoji] = useState(habit?.emoji || prefill?.emoji);
@@ -96,6 +97,7 @@ export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSav
             </Button>)}
           </div>
           <Button className="w-full mt-4" disabled={saving || !name.trim()} onClick={save}>Save</Button>
+          {onDelete && <Button variant="ghost" className="w-full mt-2 text-destructive" disabled={saving} onClick={onDelete}>Delete habit</Button>}
         </div>
       </> : <div className="task-composer-body">
         <div className="flex items-start task-composer-title gap-2">
