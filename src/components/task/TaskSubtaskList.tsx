@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
 import { useGlobalTags } from '@/hooks/useGlobalTags';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ChevronDown, ChevronRight, GripVertical, Repeat, Tag } from 'lucide-react';
+import { ChevronDown, ChevronRight, GripVertical, Tag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { ResolvedTaskImage } from '@/components/ResolvedTaskImage';
