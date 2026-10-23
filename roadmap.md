@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Make widget header logos transparent; preserve quantity/unit text and expand common goal units; put both calendars' mode controls beside month-year; reduce safe native package payload and verify changes. Final AAB/IPA sizes require native release builds.
+
 - [x] Unify both dashboards' main headers, tighten Inbox/logo spacing, use month-year Calendar headers, remove main header back/settings/help icons, show numeric notebook count at right and accent-colored populated calendar dates. Signed-in checks verify all ten tabs: matching 56px rows, 40px logos and 18px titles; both Inbox titles start at x54/y16. Calendar month/date/today controls work, populated dates follow the chosen blue accent, desktop has no overflow, 19 regression tests pass and build OK.
 
 - [x] Put one enlarged, equal-size transparent theme logo on the left of app section headers, including both dashboard homes/calendars, Habits, Progress, Profile, Matrix, Settings and Notebooks; preserve opaque native launcher icons. Signed-in mobile/desktop checks confirm 40×40 logos on ten routes with no page errors; all 110 transparent variants validated and 15 theme tests pass.

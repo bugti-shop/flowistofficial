@@ -331,26 +331,24 @@ export const NotesCalendarDayWeekMonth = ({
   return (
     <div className={cn('w-full min-h-full', isTaskMode ? 'bg-tasks-bg' : 'bg-notes-bg')}>
       <header>
-        <SectionHeaderRow title={<Button variant="ghost" onClick={() => onDateSelect(new Date())} aria-label="Jump to today">{format(selectedDate, 'MMMM yyyy')}</Button>} />
-      </header>
-      <div className="px-4 pb-3 flex items-center justify-end">
-        <div className="inline-flex items-center rounded-full bg-muted/60 p-[3px] text-[13px] font-medium">
+        <SectionHeaderRow className="calendar-section-header" title={<Button variant="ghost" onClick={() => onDateSelect(new Date())} aria-label="Jump to today">{format(selectedDate, 'MMMM yyyy')}</Button>} actions={
+        <div className="inline-flex items-center rounded-full bg-muted/60 p-0.5 text-[11px] sm:text-[13px] font-medium">
           {(['day', 'week', 'month'] as Mode[]).map((m) => (
-            <button
+            <Button variant="ghost"
               key={m}
               onClick={() => setMode(m)}
               className={cn(
-                'px-3 py-1.5 rounded-full transition-colors capitalize',
+                'h-7 px-1.5 sm:px-3 rounded-full transition-colors capitalize text-inherit',
                 mode === m
                   ? 'bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)]'
                   : 'text-muted-foreground',
               )}
             >
               {m}
-            </button>
+            </Button>
           ))}
-        </div>
-      </div>
+        </div>} />
+      </header>
 
       {/* Body */}
       {mode === 'month' ? (
