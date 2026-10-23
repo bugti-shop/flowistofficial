@@ -3,14 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
 import { useGlobalTags } from '@/hooks/useGlobalTags';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ChevronDown, ChevronRight, Repeat, Tag, Link } from 'lucide-react';
+import { ChevronDown, ChevronRight, Tag, Link } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { triggerHaptic } from '@/utils/haptics';
 import { playCompletionSound } from '@/utils/taskSounds';
 import { recordNudgeCompletion } from '@/utils/smartNudges';
 import { getEncouragement } from '@/utils/encouragements';
 import { canCompleteTask } from './TaskDependencySheet';
-import { getRepeatLabel } from '@/utils/recurringTasks';
 import { ResolvedTaskImage } from './ResolvedTaskImage';
 import { TaskStatusBadge } from './TaskStatusBadge';
 import { usePriorities } from '@/hooks/usePriorities';
@@ -199,14 +198,8 @@ export const TaskItem = memo(({
               )}
 
               {/* Indicators */}
-              {((item.repeatType && item.repeatType !== 'none') || hasDependencies || (hasSubtasks && !isOpen)) && (
+              {(hasDependencies || (hasSubtasks && !isOpen)) && (
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
-                  {item.repeatType && item.repeatType !== 'none' && (
-                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-accent-purple/20 text-accent-purple">
-                      <Repeat className="h-2.5 w-2.5" />
-                      {getRepeatLabel(item.repeatType, item.repeatDays, item.advancedRepeat)}
-                    </span>
-                  )}
                   {hasDependencies && (
                     <span className={cn(
                       "inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full",

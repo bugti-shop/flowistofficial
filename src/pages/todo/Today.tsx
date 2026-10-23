@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useMemo, useEffect, startTransition, use
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { TodoItem, Priority, TaskSection, TaskStatus } from '@/types/note';
-import { Play, Pause, Repeat, Check, Trash2 as TrashIcon, Edit, Plus as PlusIcon, ArrowUpCircle, ArrowDownCircle, Move, History, TrendingUp, Flag, Pin } from 'lucide-react';
+import { Play, Pause, Check, Trash2 as TrashIcon, Edit, Plus as PlusIcon, ArrowUpCircle, ArrowDownCircle, Move, History, TrendingUp, Flag, Pin } from 'lucide-react';
 import { Plus, FolderIcon, ChevronRight, ChevronDown, MoreVertical, Copy, LayoutList, Trash2, Tag, Columns3, GitBranch, ListChecks, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -671,13 +671,11 @@ const Today = () => {
                     </div>
                   </button>
                   <button onClick={cycleVoicePlaybackSpeed} className="px-2 py-1 text-xs font-semibold rounded-md bg-muted hover:bg-muted/80 transition-colors min-w-[40px]">{voicePlaybackSpeed}x</button>
-                  {item.repeatType && item.repeatType !== 'none' && <Repeat className="h-3 w-3 text-accent-purple flex-shrink-0" />}
                 </div>
               ) : (
                 <div className="flex items-center gap-2 min-w-0">
                   {item.isPinned && <Pin className={cn(compactMode ? "h-3 w-3" : "h-3.5 w-3.5", "text-warning fill-warning flex-shrink-0")} />}
                   <span className={cn('task-title', compactMode && 'task-title-compact', "min-w-0 truncate transition-all duration-300", (item.completed || isVisuallyPending) && "text-muted-foreground line-through")}>{item.text}</span>
-                  {item.repeatType && item.repeatType !== 'none' && <Repeat className={cn(compactMode ? "h-2.5 w-2.5" : "h-3 w-3", "text-accent-purple flex-shrink-0")} />}
                 </div>
               )}
               {!compactMode && !hideDetailsOptions.hideDateTime && item.tagIds && item.tagIds.length > 0 && (

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
 import { useGlobalTags } from '@/hooks/useGlobalTags';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ChevronDown, ChevronRight, GripVertical, Repeat, Tag } from 'lucide-react';
+import { ChevronDown, ChevronRight, GripVertical, Tag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { ResolvedTaskImage } from '@/components/ResolvedTaskImage';
@@ -87,11 +87,6 @@ const SubtaskWithNested = ({ subtask, parentId, onUpdateSubtask, hasNestedSubtas
                   );
                 })}
               </div>
-            )}
-            {subtask.repeatType && subtask.repeatType !== 'none' && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-accent-purple/20 text-accent-purple">
-                <Repeat className="h-2.5 w-2.5" />
-              </span>
             )}
           </div>
         </div>
