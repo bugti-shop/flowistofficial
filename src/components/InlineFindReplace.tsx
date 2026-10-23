@@ -15,8 +15,8 @@ interface InlineFindReplaceProps {
 }
 
 // Highlight colors - blue theme as requested
-const HIGHLIGHT_TEXT_COLOR = '#FFFFFF';
-const HIGHLIGHT_BG_COLOR = '#db252d'; // Blue highlight for all matches
+const HIGHLIGHT_TEXT_COLOR = 'hsl(var(--primary-foreground))';
+const HIGHLIGHT_BG_COLOR = 'hsl(var(--primary))'; // Blue highlight for all matches
 const CURRENT_HIGHLIGHT_BG = '#1d4ed8'; // Darker blue for current match
 const CURRENT_HIGHLIGHT_TEXT = '#FFFFFF';
 

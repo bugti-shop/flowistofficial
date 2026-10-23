@@ -199,7 +199,7 @@ const Progress = () => {
           <button
             onClick={() => setShowStreakDetail(true)}
             className="relative w-full rounded-xl px-6 sm:px-8 py-8 sm:py-10 text-left overflow-hidden active:scale-[0.99] transition-transform min-h-[180px] sm:min-h-[220px]"
-            style={{ background: 'linear-gradient(135deg, #db252d 0%, #b51e25 100%)' }}
+            style={{ background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-dark)) 100%)' }}
           >
             <div className="relative z-10">
               <p className="text-7xl sm:text-8xl font-extrabold text-white leading-none tracking-tight">

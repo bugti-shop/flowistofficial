@@ -85,7 +85,7 @@ export const FlatView = ({
   );
   const flatIndex = useFlatTaskIndex(useFlatVirtualized ? virtualOrderedItems : undefined);
   const virtualHeaderSection = useMemo<TaskSection>(() => {
-    const base = sortedSections[0] ?? sections[0] ?? { id: 'default', name: t('grouping.tasks'), color: '#db252d', isCollapsed: false, order: 0 };
+    const base = sortedSections[0] ?? sections[0] ?? { id: 'default', name: t('grouping.tasks'), color: 'hsl(var(--primary))', isCollapsed: false, order: 0 };
     return { ...base, name: base.name || t('grouping.tasks'), order: base.order ?? 0 } as TaskSection;
   }, [sections, sortedSections, t]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);

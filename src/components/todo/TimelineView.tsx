@@ -61,7 +61,7 @@ export const TimelineView = ({
     };
     const days = Array.from({ length: 7 }, (_, i) => {
       const date = startOfZonedDay(i, now, tz);
-      return { id: `timeline-day-${zonedDayKey(date, tz)}`, label: zonedDayLabel(date, i, t as (k: string, f?: string) => string, tz), date, tasks: [] as TodoItem[], color: i === 0 ? '#db252d' : i === 1 ? '#f59e0b' : '#10b981' };
+      return { id: `timeline-day-${zonedDayKey(date, tz)}`, label: zonedDayLabel(date, i, t as (k: string, f?: string) => string, tz), date, tasks: [] as TodoItem[], color: i === 0 ? 'hsl(var(--primary))' : i === 1 ? '#f59e0b' : '#10b981' };
     });
     const byDay = new Map(days.map(day => [dayKey(day.date), day]));
     for (const item of uncompletedItems) {
