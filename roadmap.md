@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add maximum fixed-footprint task-widget goal rings, priority colors and current/target quantities; reuse launcher quantity confirmation. Native device rendering requires a rebuilt Android app.
+
 - [x] Bundle all 55 transparent widget header logos separately from opaque launcher/notification artwork; retain quantity/unit text and add common goal units; put both calendars' modes beside month-year. Signed-in 360px calendar controls and goal-title save/reload verified without page errors. Asset compression removes 10,515,428 bytes before 532,330 bytes of widget logos (net ~9.5 MiB), retaining all themes/offline assets; regression tests and preview build pass.
 - [ ] Measure final optimized AAB/IPA release sizes and verify native widget rendering; Android/iOS toolchains and physical devices unavailable here.
 

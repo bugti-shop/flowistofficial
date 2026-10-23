@@ -8,6 +8,16 @@ const folders = [
 const sections = [{ id: 'sec-a', name: 'Errands', color: '#f00', isCollapsed: false, order: 0 }];
 
 describe('widget payload', () => {
+  it('keeps goal quantities, units and priority for the launcher ring', () => {
+    const goal = { current: 5, target: 8, unit: 'Glass', period: 'daily' as const };
+    const p = buildWidgetPayload([{ id: 'goal', text: 'Drink 8 glasses', completed: false, priority: 'high', goal }], [{ id: 'high', color: '#ff3344' }], folders, []);
+    expect(p.tasks[0].goal).toEqual(goal);
+    expect(p.tasks[0].color).toBe('#ff3344');
+  });
+  it('omits invalid widget goals', () => {
+    const p = buildWidgetPayload([{ id: 'bad', text: 'A', completed: false, goal: { current: 2, target: 0 } }], [], folders, []);
+    expect(p.tasks[0].goal).toBeUndefined();
+  });
   it('shows tasks saved in the default Inbox folder under the widget Inbox', () => {
     const p = buildWidgetPayload([{ id: 't1', text: 'A', completed: false, folderId: 'inbox-1' }], [], folders, []);
     expect(p.tasks[0].folderId).toBe('');

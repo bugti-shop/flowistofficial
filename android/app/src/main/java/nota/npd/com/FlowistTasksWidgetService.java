@@ -153,6 +153,8 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
             }
             row.setTextColor(R.id.widget_task_text, textColor);
             row.setImageViewBitmap(R.id.widget_task_ring, ringBitmap(t.color, t.done));
+            row.setViewVisibility(R.id.widget_task_goal, t.hasGoal() ? android.view.View.VISIBLE : android.view.View.GONE);
+            if (t.hasGoal()) row.setImageViewBitmap(R.id.widget_task_goal, goalBitmap(t));
 
             Intent fill = new Intent();
             fill.putExtra(FlowistTasksWidgetProvider.EXTRA_TASK_ID, t.id);
@@ -162,7 +164,39 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
             Intent detail = new Intent(fill)
                     .putExtra(FlowistTasksWidgetProvider.EXTRA_TARGET, FlowistTasksWidgetProvider.TARGET_DETAIL);
             row.setOnClickFillInIntent(R.id.widget_task_text, detail);
+            row.setOnClickFillInIntent(R.id.widget_task_goal, new Intent(fill)
+                    .putExtra(FlowistTasksWidgetProvider.EXTRA_TARGET, "goal"));
             return row;
+        }
+
+        /** Largest dial within the existing 36dp content height; never grows the row. */
+        Bitmap goalBitmap(FlowistWidgetTaskStore.WidgetTask task) {
+            float d = context.getResources().getDisplayMetrics().density;
+            int size = Math.round(36 * d);
+            Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bmp);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            int color;
+            try { color = Color.parseColor(task.color); }
+            catch (Exception ignored) { color = Color.parseColor("#94a3b8"); }
+            float stroke = 2.5f * d, inset = stroke / 2;
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(stroke);
+            paint.setColor(Color.argb(45, Color.red(color), Color.green(color), Color.blue(color)));
+            canvas.drawCircle(size / 2f, size / 2f, (size - stroke) / 2, paint);
+            paint.setColor(color);
+            canvas.drawArc(inset, inset, size - inset, size - inset, -90,
+                    (float) Math.min(1, task.goalCurrent / task.goalTarget) * 360, false, paint);
+            String label = java.math.BigDecimal.valueOf(task.goalCurrent).stripTrailingZeros().toPlainString()
+                    + "/" + java.math.BigDecimal.valueOf(task.goalTarget).stripTrailingZeros().toPlainString();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
+            paint.setTextSize(11 * d);
+            float width = paint.measureText(label);
+            if (width > 29 * d) paint.setTextSize(paint.getTextSize() * 29 * d / width);
+            paint.setTextAlign(Paint.Align.CENTER);
+            canvas.drawText(label, size / 2f, size / 2f - (paint.ascent() + paint.descent()) / 2, paint);
+            return bmp;
         }
 
         /**

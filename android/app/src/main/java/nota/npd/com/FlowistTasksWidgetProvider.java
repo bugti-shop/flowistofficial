@@ -151,15 +151,20 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
                 }
                 String taskId = intent.getStringExtra(EXTRA_TASK_ID);
                 if (taskId == null || taskId.isEmpty()) return;
-                if (TARGET_COMPLETE.equals(intent.getStringExtra(EXTRA_TARGET))) {
+                boolean goalTap = "goal".equals(intent.getStringExtra(EXTRA_TARGET));
+                for (FlowistWidgetTaskStore.WidgetTask task : FlowistWidgetTaskStore.getTasks(context)) {
+                    if (task.id.equals(taskId) && task.hasGoal() && TARGET_COMPLETE.equals(intent.getStringExtra(EXTRA_TARGET))) goalTap = true;
+                }
+                if (TARGET_COMPLETE.equals(intent.getStringExtra(EXTRA_TARGET)) && !goalTap) {
                     FlowistWidgetTaskStore.markCompleted(context, taskId);
-                } else if (TARGET_DETAIL.equals(intent.getStringExtra(EXTRA_TARGET))) {
+                } else if (TARGET_DETAIL.equals(intent.getStringExtra(EXTRA_TARGET)) || goalTap) {
                     // Widget taps grant a short activity-start grace period, so
                     // the overlay can be launched straight from this receiver.
                     Intent detail = new Intent(context, QuickAddOverlayActivity.class)
                             .setAction("nota.npd.com.action.WIDGET_DETAIL")
                             .setData(Uri.parse("flowist-widget:detail/" + Uri.encode(taskId)))
                             .putExtra(EXTRA_TASK_ID, taskId)
+                            .putExtra("goal_quantity", goalTap)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
                                     | Intent.FLAG_ACTIVITY_NO_ANIMATION);
                     try {
