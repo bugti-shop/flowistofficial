@@ -380,6 +380,29 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_habits_widget_info" />
         </receiver>
         <service android:name=".FlowistCollectionWidgetService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <activity android:name=".WidgetItemPickerActivity" android:theme="@style/AppTheme.NoActionBar" android:exported="true" android:excludeFromRecents="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <receiver android:name=".FlowistSingleTaskWidgetProvider" android:exported="false" android:label="@string/widget_single_task_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_single_task_info" />
+        </receiver>
+        <receiver android:name=".FlowistSingleHabitWidgetProvider" android:exported="false" android:label="@string/widget_single_habit_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_single_habit_info" />
+        </receiver>
+        <receiver android:name=".FlowistSingleNoteWidgetProvider" android:exported="false" android:label="@string/widget_single_note_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_single_note_info" />
+        </receiver>
+        <receiver android:name=".FlowistAddTaskWidgetProvider" android:exported="false" android:label="@string/widget_single_add_task_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_single_add_task_info" />
+        </receiver>
+        <receiver android:name=".FlowistAddNoteWidgetProvider" android:exported="false" android:label="@string/widget_single_add_note_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/flowist_single_add_note_info" />
+        </receiver>
 
     </application>
 

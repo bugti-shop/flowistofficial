@@ -28,7 +28,7 @@ public class FlowistCollectionWidgetService extends RemoteViewsService {
             boolean portrait = c.getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE;
             int h = options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 290);
             int count = habits ? 3 : 2; // notes: 2 grid rows x 2 columns = 4 visible
-            height = Math.max(habits ? 64 : 96, (h - 8 - 56 - 4 - 4 * (count - 1) - 1) / count);
+            height = Math.max(habits ? 112 : 96, (h - 8 - 56 - 4 - 4 * (count - 1) - 1) / count);
             rows.clear();
             JSONArray data = FlowistCollectionWidgetStore.array(c, habits ? "habits" : "notes");
             String folder = FlowistCollectionWidgetStore.folder(c, widgetId);
@@ -48,7 +48,7 @@ public class FlowistCollectionWidgetService extends RemoteViewsService {
             JSONObject item = rows.get(position);
             float density = c.getResources().getDisplayMetrics().density;
             if (habits) {
-                int pad = Math.max(0, height - 64) / 2;
+                int pad = Math.max(0, height - 112) / 2;
                 v.setViewPadding(R.id.widget_collection_card, 0, Math.round(pad * density), 0, Math.round(pad * density));
             } else {
                 int p = Math.round(10 * density);
@@ -64,14 +64,21 @@ public class FlowistCollectionWidgetService extends RemoteViewsService {
                 v.setTextColor(R.id.widget_collection_preview, c.getColor(dark ? R.color.widget_muted : R.color.widget_muted_light));
                 v.setOnClickFillInIntent(R.id.widget_collection_preview, detail);
             } else {
+                JSONObject today = FlowistSingleWidgetProvider.today(item);
+                double target = item.optDouble("goalAmount", 1);
+                double current = today == null ? 0 : today.optDouble("amount", today.optBoolean("done") ? target : 0);
+                v.setImageViewBitmap(R.id.widget_habit_goal, WidgetGoalArtwork.dial(c, 48, current, target, item.optString("goalUnit"), WidgetBridgePlugin.accentColor(c)));
+                v.setTextViewText(R.id.widget_habit_emoji, item.optString("emoji"));
+                v.setOnClickFillInIntent(R.id.widget_habit_emoji, detail);
+                v.setOnClickFillInIntent(R.id.widget_habit_goal, today == null || today.optBoolean("disabled") ? detail : new Intent()
+                        .putExtra("item_id", item.optString("id")).putExtra("target", "check").putExtra("date", today.optString("date")));
                 int[] ids = {R.id.widget_day_0, R.id.widget_day_1, R.id.widget_day_2, R.id.widget_day_3, R.id.widget_day_4, R.id.widget_day_5, R.id.widget_day_6};
                 JSONArray days = item.optJSONArray("days");
                 for (int i = 0; i < ids.length; i++) {
                     JSONObject day = days == null ? null : days.optJSONObject(i);
                     if (day == null) continue;
-                    String ring = day.optBoolean("done") ? "✓" : day.optInt("amount") > 0 ? String.valueOf(day.optInt("amount")) : "○";
-                    v.setTextViewText(ids[i], ring + "\n" + day.optString("label"));
-                    v.setTextColor(ids[i], day.optBoolean("disabled") ? c.getColor(dark ? R.color.widget_muted : R.color.widget_muted_light) : WidgetBridgePlugin.accentColor(c));
+                    int color = day.optBoolean("disabled") ? c.getColor(dark ? R.color.widget_muted : R.color.widget_muted_light) : WidgetBridgePlugin.accentColor(c);
+                    v.setImageViewBitmap(ids[i], new FlowistTasksWidgetService.Factory(c, widgetId).ringBitmap(String.format("#%06X", 0xFFFFFF & color), day.optBoolean("done")));
                     v.setContentDescription(ids[i], item.optString("title") + ", " + day.optString("date") + ", " + (day.optBoolean("done") ? "Done" : "Not done"));
                     v.setOnClickFillInIntent(ids[i], new Intent().putExtra("item_id", item.optString("id"))
                             .putExtra("target", "check").putExtra("date", day.optString("date")));

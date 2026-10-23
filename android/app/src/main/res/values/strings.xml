@@ -25,4 +25,22 @@
     <string name="widget_no_habits">No habits</string>
     <string name="widget_add_note">Add note</string>
     <string name="widget_add_habit">Add habit</string>
+    <string name="widget_add_task_title">Add Task</string>
+    <string name="widget_add_note_title">Add Note</string>
+    <string name="widget_choose_task">Choose a task</string>
+    <string name="widget_choose_habit">Choose a habit</string>
+    <string name="widget_choose_note">Choose a note</string>
+    <string name="widget_change_item">Choose another item</string>
+    <string name="widget_goal_progress">Goal progress</string>
+    <string name="widget_no_selectable_items">No items available. Create one in Flowist first.</string>
+    <string name="widget_single_task_label">Individual Task</string>
+    <string name="widget_single_habit_label">Individual Habit</string>
+    <string name="widget_single_note_label">Individual Note</string>
+    <string name="widget_single_add_task_label">Add Task</string>
+    <string name="widget_single_add_note_label">Add Note</string>
+    <string name="widget_single_task_desc">Choose one task to view and complete</string>
+    <string name="widget_single_habit_desc">Choose one habit to track and complete</string>
+    <string name="widget_single_note_desc">Choose one note to open and edit</string>
+    <string name="widget_single_add_task_desc">Add tasks directly from your launcher</string>
+    <string name="widget_single_add_note_desc">Add notes directly from your launcher</string>
 </resources>
