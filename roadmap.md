@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Add Settings Theme with 32 exact light/dark accents and Default reset, persist and apply instantly across brand surfaces without changing priority/overdue; verify selection, mode changes and reload.
+- [x] Add Settings Theme with 32 exact light/dark accents and Default reset, persisted through existing settings and applied instantly to brand tokens/surfaces; priority and overdue untouched. Live account Settings verified Mocha selection, all 32 cards, reload persistence, exact light/dark RGB and Default reset; 20 focused tests pass. Native launcher controls receive resolved accent.
+- [ ] Verify accent-following launcher controls on a rebuilt Android app; Android SDK/device unavailable here.
 
 - [x] Enlarge goal rings/numbers while preserving their existing layout footprint; shared quantity confirmation now guards goal recording and task completion rings. All 23 focused tests pass and build OK.
 - [ ] Verify enlarged rings and quantity completion through signed-in account read-back; account Inbox remained empty after launcher-sheet saves in browser verification. Physical native device unavailable.
