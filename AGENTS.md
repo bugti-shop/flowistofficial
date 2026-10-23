@@ -1,6 +1,6 @@
 # Architecture rules
 
-- Store optional task quantity goals on TodoItem and render through TaskGoalRing using shared completion dimensions and priority colors; TaskGoalEditor uses the existing task update path to preserve account/offline persistence.
+- Store optional task quantity goals on TodoItem; taskGoal owns validation and quantity extraction before date parsing, TaskGoalForm is the shared composer form, and TaskGoalRing uses completion dimensions/priority colors. Preserve unit/period metadata on detail updates and use existing task persistence.
 
 - Shuffle paired hints on editor open, never while typing or in values.
 
