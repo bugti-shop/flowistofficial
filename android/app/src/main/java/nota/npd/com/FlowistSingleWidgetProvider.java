@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -80,65 +79,66 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
             mgr.updateAppWidget(widgetId, v); return;
         }
         boolean dark = FlowistCollectionWidgetStore.prefs(c).getBoolean("dark", FlowistWidgetTaskStore.isDark(c));
-        int text = c.getColor(dark ? R.color.widget_text : R.color.widget_text_light);
-        int muted = c.getColor(dark ? R.color.widget_muted : R.color.widget_muted_light);
-        String background = c.getSharedPreferences("flowist_widget_appearance", Context.MODE_PRIVATE).getString("background", null);
-        int bg = c.getColor(dark ? R.color.widget_background : R.color.launch_background);
-        try { if (background != null) bg = Color.parseColor(background); } catch (Exception ignored) {}
-        v.setInt(R.id.single_root, "setBackgroundColor", bg);
-        v.setTextColor(R.id.single_title, text);
-        v.setImageViewResource(R.id.single_logo, LauncherIconPlugin.widgetLogoResource(c));
         String selected = selection(c, widgetId);
         Intent choose = new Intent(c, WidgetItemPickerActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 .setData(Uri.parse("flowist-widget:select/" + widgetId)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        v.setOnClickPendingIntent(R.id.single_logo, activity(c, widgetId, choose));
-        v.setContentDescription(R.id.single_logo, c.getString(R.string.widget_change_item));
+        FlowistTasksWidgetService.Factory painter = new FlowistTasksWidgetService.Factory(c, widgetId);
         if ("tasks".equals(kind)) {
             FlowistWidgetTaskStore.WidgetTask task = null;
             for (FlowistWidgetTaskStore.WidgetTask t : FlowistWidgetTaskStore.getTasks(c)) if (selected.equals(t.id)) task = t;
-            v.setViewVisibility(R.id.single_ring, task == null ? View.GONE : View.VISIBLE);
-            v.setViewVisibility(R.id.single_goal, task != null && task.hasGoal() ? View.VISIBLE : View.GONE);
-            v.setTextViewText(R.id.single_title, task == null ? c.getString(R.string.widget_choose_task) : task.text);
+            v.setInt(R.id.widget_task_card_root, "setBackgroundResource", dark ? R.drawable.widget_task_card : R.drawable.widget_task_card_light);
+            v.setTextColor(R.id.widget_task_text, c.getColor(dark ? R.color.widget_text : R.color.widget_text_light));
+            v.setTextViewText(R.id.widget_task_text, task == null ? c.getString(R.string.widget_choose_task) : task.text);
+            v.setViewVisibility(R.id.widget_task_ring, task == null ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.widget_task_goal, task != null && task.hasGoal() ? View.VISIBLE : View.GONE);
+            PendingIntent detail = activity(c, widgetId, task == null ? choose : launch(c, widgetId, kind, task.id));
+            v.setOnClickPendingIntent(R.id.widget_task_card_root, detail);
+            v.setOnClickPendingIntent(R.id.widget_task_text, detail);
             if (task != null) {
-                FlowistTasksWidgetService.Factory painter = new FlowistTasksWidgetService.Factory(c, widgetId);
-                v.setImageViewBitmap(R.id.single_ring, painter.ringBitmap(task.color, task.done));
-                v.setContentDescription(R.id.single_ring, c.getString(R.string.widget_complete_task));
-                v.setOnClickPendingIntent(R.id.single_ring, task.done ? activity(c, widgetId, launch(c, widgetId, kind, task.id))
-                        : taskAction(c, widgetId, task.id, "complete"));
+                v.setImageViewBitmap(R.id.widget_task_ring, painter.ringBitmap(task.color, task.done));
+                v.setOnClickPendingIntent(R.id.widget_task_ring, task.done ? detail : taskAction(c, widgetId, task.id, "complete"));
                 if (task.hasGoal()) {
-                    int color = muted; try { color = Color.parseColor(task.color); } catch (Exception ignored) {}
-                    v.setImageViewBitmap(R.id.single_goal, WidgetGoalArtwork.dial(c, 56, task.goalCurrent, task.goalTarget, "", color));
-                    v.setContentDescription(R.id.single_goal, "Goal progress " + task.goalCurrent + "/" + task.goalTarget);
-                    v.setOnClickPendingIntent(R.id.single_goal, taskAction(c, widgetId, task.id, "goal"));
+                    v.setImageViewBitmap(R.id.widget_task_goal, painter.goalBitmap(task));
+                    v.setOnClickPendingIntent(R.id.widget_task_goal, taskAction(c, widgetId, task.id, "goal"));
                 }
-                v.setOnClickPendingIntent(R.id.single_title, activity(c, widgetId, launch(c, widgetId, kind, task.id)));
-            } else v.setOnClickPendingIntent(R.id.single_root, activity(c, widgetId, choose));
+            }
         } else {
             JSONObject item = item(c, kind, selected);
-            v.setTextViewText(R.id.single_title, item == null ? c.getString("habits".equals(kind) ? R.string.widget_choose_habit : R.string.widget_choose_note) : item.optString("title"));
-            if ("notes".equals(kind)) {
-                v.setTextColor(R.id.single_preview, muted);
-                v.setTextViewText(R.id.single_preview, item == null ? "" : item.optString("preview"));
-                v.setOnClickPendingIntent(R.id.single_root, activity(c, widgetId, item == null ? choose : launch(c, widgetId, kind, selected)));
+            PendingIntent detail = activity(c, widgetId, item == null ? choose : launch(c, widgetId, kind, selected));
+            if ("habits".equals(kind) && item != null) {
+                // Reuse the actual collection card renderer, not another individual design.
+                FlowistCollectionWidgetService.Factory card = new FlowistCollectionWidgetService.Factory(c, widgetId, true);
+                card.dark = dark; card.height = 112; card.rows.add(item);
+                v = card.getViewAt(0);
+                v.setOnClickPendingIntent(R.id.widget_habit_emoji, detail);
+                JSONObject day = today(item);
+                v.setOnClickPendingIntent(R.id.widget_habit_goal, habitAction(c, widgetId, item, day, -1, detail));
+                int[] ids = {R.id.widget_day_0, R.id.widget_day_1, R.id.widget_day_2, R.id.widget_day_3, R.id.widget_day_4, R.id.widget_day_5, R.id.widget_day_6};
+                JSONArray days = item.optJSONArray("days");
+                for (int i = 0; i < ids.length; i++) v.setOnClickPendingIntent(ids[i], habitAction(c, widgetId, item, days == null ? null : days.optJSONObject(i), i, detail));
             } else {
-                v.setViewVisibility(R.id.single_goal, item == null ? View.GONE : View.VISIBLE);
-                v.setTextViewText(R.id.single_emoji, item == null ? "" : item.optString("emoji"));
-                if (item != null) {
-                    JSONObject day = today(item);
-                    double target = item.optDouble("goalAmount", 1);
-                    double current = day == null ? 0 : day.optDouble("amount", day.optBoolean("done") ? target : 0);
-                    v.setImageViewBitmap(R.id.single_goal, WidgetGoalArtwork.dial(c, 72, current, target, item.optString("goalUnit"), WidgetBridgePlugin.accentColor(c)));
-                    Intent check = new Intent(c, FlowistSingleHabitWidgetProvider.class).setAction(ACTION)
-                            .setData(Uri.parse("flowist-widget:habit-check/" + widgetId)).putExtra("item_id", selected)
-                            .putExtra("date", day == null ? "" : day.optString("date"));
-                    v.setOnClickPendingIntent(R.id.single_goal, day == null || day.optBoolean("disabled")
-                            ? activity(c, widgetId, launch(c, widgetId, kind, selected)) : PendingIntent.getBroadcast(c, widgetId, check, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-                    v.setContentDescription(R.id.single_goal, item.optString("title") + ", " + current + "/" + target + " " + item.optString("goalUnit") + ", Check in");
-                    v.setOnClickPendingIntent(R.id.single_root, activity(c, widgetId, launch(c, widgetId, kind, selected)));
-                } else v.setOnClickPendingIntent(R.id.single_root, activity(c, widgetId, choose));
+                v.setInt(R.id.widget_collection_card, "setBackgroundResource", "notes".equals(kind)
+                        ? (dark ? R.drawable.widget_note_card_dark : R.drawable.widget_note_card_light)
+                        : (dark ? R.drawable.widget_task_card : R.drawable.widget_task_card_light));
+                v.setTextViewText(R.id.widget_collection_title, item == null ? c.getString("habits".equals(kind) ? R.string.widget_choose_habit : R.string.widget_choose_note) : item.optString("title"));
+                v.setTextColor(R.id.widget_collection_title, c.getColor(dark ? R.color.widget_text : R.color.widget_text_light));
+                if ("notes".equals(kind)) {
+                    v.setTextViewText(R.id.widget_collection_preview, item == null ? "" : item.optString("preview"));
+                    v.setTextColor(R.id.widget_collection_preview, c.getColor(dark ? R.color.widget_muted : R.color.widget_muted_light));
+                    v.setOnClickPendingIntent(R.id.widget_collection_preview, detail);
+                }
             }
+            v.setOnClickPendingIntent(R.id.widget_collection_card, detail);
+            v.setOnClickPendingIntent(R.id.widget_collection_title, detail);
         }
         mgr.updateAppWidget(widgetId, v);
+    }
+    static PendingIntent habitAction(Context c, int widgetId, JSONObject item, JSONObject day, int slot, PendingIntent detail) {
+        if (day == null || day.optBoolean("disabled")) return detail;
+        Intent check = new Intent(c, FlowistSingleHabitWidgetProvider.class).setAction(ACTION)
+                .setData(Uri.parse("flowist-widget:habit-check/" + widgetId + "/" + slot))
+                .putExtra("item_id", item.optString("id")).putExtra("date", day.optString("date"));
+        return PendingIntent.getBroadcast(c, widgetId, check, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
     static PendingIntent taskAction(Context c, int widgetId, String id, String target) {
         Intent intent = new Intent(c, FlowistTasksWidgetProvider.class).setAction(FlowistTasksWidgetProvider.ACTION_ITEM)

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@color/launch_background">
-<ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/flowist_logo_68" />
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Walk for 10 km" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/widget_text_light" android:maxLines="2" />
-<TextView android:layout_width="match_parent" android:layout_height="72dp" android:text="○                  2/10" android:textSize="20sp" android:textColor="@color/widget_text_light" android:gravity="center_vertical" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_task_card_root" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="4dp" android:paddingBottom="4dp" android:background="@color/widget_card_light">
+
+    <ImageView android:id="@+id/widget_task_ring" android:layout_width="40dp" android:layout_height="36dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:src="@drawable/widget_ring_placeholder" android:contentDescription="@string/widget_complete_task" />
+
+    <TextView android:id="@+id/widget_task_text" android:layout_width="0dp" android:layout_height="36dp" android:gravity="center_vertical" android:layout_weight="1" android:paddingStart="4dp" android:paddingEnd="8dp" android:textColor="@color/widget_text_light" android:textSize="16sp" android:singleLine="true" android:ellipsize="end" android:text="Walk for 10 km" />
+    <ImageView android:id="@+id/widget_task_goal" android:layout_width="44dp" android:layout_height="36dp" android:paddingEnd="8dp" android:visibility="gone" android:contentDescription="Goal progress" />
 </LinearLayout>
