@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Store optional task quantity goals on TodoItem and render through TaskGoalRing using shared completion dimensions and priority colors; TaskGoalEditor uses the existing task update path to preserve account/offline persistence.
+
 - Shuffle paired hints on editor open, never while typing or in values.
 
 - Initialize appearance centrally before React, never on page mounts.
