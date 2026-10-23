@@ -18,6 +18,7 @@ User hates device-to-device "sync": account cloud is single source of truth; nev
 - [Markdown always on](mem://preferences/markdown-shortcuts-always-on) — RichTextEditor markdown shortcuts must not depend on the settings toggle
 - [Slash shortcuts auto-run](mem://preferences/slash-shortcuts-auto-run) — RichTextEditor slash commands should not require extra Space/Enter when complete
 - [Flowist red brand system](mem://design-brand-refresh) — Red primary, pen-check logo, transparent placements, white native splash screens
+- [Task quantity goal rings](mem://design/task-goal-ring) — 42px max dial centered on the ring button; never enlarge the task card; label px multiplied by 24/dialSize in viewBox units
 - [Free Timeline and selected navigation](mem://features/free-timeline-navigation) — Timeline is free; Flat is default; active bottom tabs use a soft red pill
 - [Todoist task list reference](mem://design/task-list-reference) — Wide straight strips, compact header and rotating everyday task examples
 - [Apple Notes concept reference](mem://preferences/apple-notes-concept-reference) — For the ten screenshot concepts, improve the uploaded Apple Notes UI itself, not Flowist

@@ -24,12 +24,16 @@ export function TaskGoalRing({ goal, priorityColor, compact = false, onClick, on
         if (!onUpdate) { onClick(); return; }
         setOpen(true);
       }}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="task-goal-dial" style={{ position: 'absolute', width: compact ? 24 : 28, height: compact ? 24 : 28, maxWidth: 'none' }}>
-        <circle className="task-goal-track" cx="12" cy="12" r="10.75" fill="none" strokeWidth="2.5" />
-        <circle className="task-goal-arc" cx="12" cy="12" r="10.75" fill="none" strokeWidth="2.5" pathLength="100"
+      {/* Maximum dial size that fits the current task card height (52px):
+          centered on the ring button, ~6px clear of the card edges so the
+          card itself never grows. Compact rows use a proportionally smaller dial. */}
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="task-goal-dial" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: compact ? 30 : 42, height: compact ? 30 : 42, maxWidth: 'none' }}>
+        {/* Text/stroke use viewBox units: multiply the desired on-screen px by 24/dialSize. */}
+        <circle className="task-goal-track" cx="12" cy="12" r="10.75" fill="none" strokeWidth={compact ? 2 : 1.7} />
+        <circle className="task-goal-arc" cx="12" cy="12" r="10.75" fill="none" strokeWidth={compact ? 2 : 1.7} pathLength="100"
           strokeDasharray={`${taskGoalProgress(valid) * 100} 100`} transform="rotate(-90 12 12)" />
-        <text x="12" y="12" dy=".35em" textAnchor="middle" fontSize="8" fontWeight="600"
-          textLength={label.length > 4 ? 18 : undefined} lengthAdjust="spacingAndGlyphs">{label}</text>
+        <text x="12" y="12" dy=".35em" textAnchor="middle" fontSize={compact ? 7.2 : 6.9} fontWeight="600"
+          textLength={label.length > 4 ? (compact ? 16 : 15.5) : undefined} lengthAdjust="spacingAndGlyphs">{label}</text>
       </svg>
     </Button>
     <TaskGoalQuantityDialog open={open} onOpenChange={setOpen} goal={valid} onConfirm={next => onUpdate?.(next)} /></>
