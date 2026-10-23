@@ -6,7 +6,7 @@ import { ALL_JOURNEYS, startJourney } from '@/utils/virtualJourneyStorage';
 import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, Camera, User, Check, PenLine, CheckCircle2, CalendarDays, Target, Lightbulb, Bell, BarChart3, Star, Trophy, FlaskConical, Link, Monitor, Rocket, Heart, TrendingUp, Brain, Zap, Palette, Save, Trash2, BookOpen, Briefcase, Activity, Sparkles, MapPin, Plus, Folder as FolderIcon, Gift, Info, Unlock, Crown } from 'lucide-react';
-import appLogo from '@/assets/app-logo.webp';
+import { useThemedLogo } from '@/components/AppLogo';
 
 import { MemoryRouter, Link as RouterLink } from 'react-router-dom';
 
@@ -597,6 +597,7 @@ const OnboardingBatchTaskForm = ({ sections, folders, onAddTasks, onCancel }: {
 const TodayPage = lazy(() => import('@/pages/todo/Today'));
 
 export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
+  const appLogo = useThemedLogo();
   const { t } = useTranslation();
   const [step, setStep] = useState(-3); // -3 = language selection
   const [selectedGoal, setSelectedGoal] = useState<Set<string>>(new Set());
@@ -1220,7 +1221,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         >
           <div className="flex items-center gap-2.5">
             <motion.img
-              src="/favicon.webp?v=3"
+              src={appLogo}
               alt="Flowist"
               className="w-8 h-8"
               initial={{ scale: 0 }}
@@ -1345,7 +1346,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         >
           <div className="flex items-center gap-2.5">
             <motion.img
-              src="/favicon.webp?v=3"
+              src={appLogo}
               alt="Flowist"
               className="w-9 h-9"
               initial={{ scale: 0 }}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
+import { AppLogo } from '@/components/AppLogo';
 
 /**
  * Handles the redirect from Supabase confirmation / recovery emails.
@@ -50,7 +51,7 @@ export default function AuthCallback() {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-background text-foreground px-6 text-center">
-      <img src="/favicon.webp?v=3" alt="Flowist" className="w-12 h-12" />
+      <AppLogo className="w-12 h-12" />
       <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       <p className="text-sm text-muted-foreground">{message}</p>
     </div>

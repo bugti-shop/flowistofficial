@@ -6,7 +6,7 @@ import { playRingtone, stopRingtone, RingtoneType } from '@/utils/urgentRingtone
 import { getSetting } from '@/utils/settingsStorage';
 import { loadTodoItems, saveTodoItems } from '@/utils/todoItemsStorage';
 import { Button } from '@/components/ui/button';
-import appLogo from '@/assets/app-logo.webp';
+import { AppLogo } from '@/components/AppLogo';
 import alarmSound from '@/assets/flowist_alarm.wav';
 import { Capacitor } from '@capacitor/core';
 
@@ -152,7 +152,7 @@ export const UrgentReminderOverlay = () => {
             <div className="alarm-ghost alarm-ghost-back absolute inset-x-10 top-0 h-24" aria-hidden="true" />
             <div className="alarm-ghost alarm-ghost-front absolute inset-x-5 top-5 h-24" aria-hidden="true" />
             <div className="alarm-card relative flex flex-col items-center px-7 pb-9 pt-11">
-              <img src={appLogo} alt="" className="h-[76px] w-[76px] object-contain" />
+              <AppLogo className="h-[76px] w-[76px] object-contain" />
               <p className="mt-1 text-[23px] font-semibold leading-tight">Flowist</p>
               <h2 className="alarm-title mt-10 w-full break-words font-bold leading-tight">{reminder.taskName}</h2>
               <p className="alarm-muted mt-6 max-w-full text-base leading-snug">{scheduledLabel}</p>

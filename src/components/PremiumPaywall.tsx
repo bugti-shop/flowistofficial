@@ -11,8 +11,9 @@ function useSafeNavigate() {
     else { try { window.location.assign(to); } catch {} }
   };
 }
-import appLogo from '@/assets/app-logo.webp';
-import heroCrown from '@/assets/paywall-hero-original-logo-crown.webp';
+import { useAccentTheme } from '@/hooks/useAccentTheme';
+import { useDarkMode } from '@/hooks/useDarkMode';
+import { themeCrownUrl } from '@/utils/themeLogo';
 import { useTranslation } from 'react-i18next';
 import { Crown, Unlock, Bell, Gift, Check, X, Lock, CalendarDays, Clock, LayoutGrid, Blocks, Timer, BookOpen } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -443,7 +444,7 @@ function ComparisonTable({ rows, title, onRowClick }: { rows: { label: string; f
 
 // Hero — single Premium Crown image (carousel disabled per design).
 const HERO_SLIDES = [
-  { img: heroCrown, title: 'Upgrade to Flowist Master Plan', subtitle: 'Unlock premium features across all platforms' },
+  { title: 'Upgrade to Flowist Master Plan', subtitle: 'Unlock premium features across all platforms' },
 ];
 
 const USER_COMMENTS: { tag: string; title: string; body: string }[] = [
@@ -508,6 +509,9 @@ function UserComments() {
 
 
 function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> }) {
+  const { accentTheme } = useAccentTheme();
+  const { isDarkMode } = useDarkMode();
+  const heroCrown = themeCrownUrl(accentTheme, isDarkMode);
   const { t, selectedPlan, setSelectedPlan, isPurchasing, PLANS, currentPlan, handlePurchase, closePaywall, handleRestore, isRestoring, adminError, capacityMessage } = logic;
 
   const current = HERO_SLIDES[0];
@@ -571,7 +575,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           className="relative w-full overflow-hidden select-none"
           style={{ aspectRatio: '16 / 10', background: '#05060c' }}
         >
-          <img src={current.img} alt="" draggable={false} decoding="async" fetchPriority="high" loading="eager" width={800} height={500} className="w-full h-full object-contain pointer-events-none" style={{ padding: '8px 0 4px', contentVisibility: 'auto' }} />
+          <img src={heroCrown} alt="" draggable={false} decoding="async" fetchPriority="high" loading="eager" width={800} height={500} className="w-full h-full object-contain pointer-events-none" style={{ padding: '8px 0 4px', contentVisibility: 'auto' }} />
           <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.95) 100%)' }} />
 
           <button onClick={closePaywall} aria-label="Close"

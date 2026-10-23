@@ -1,14 +1,24 @@
-import { memo } from 'react';
-import appLogo from '@/assets/app-logo.webp';
+import { memo, type CSSProperties } from 'react';
+import { useAccentTheme } from '@/hooks/useAccentTheme';
+import { useDarkMode } from '@/hooks/useDarkMode';
+import { themeLogoUrl } from '@/utils/themeLogo';
+
+export const useThemedLogo = () => {
+  const { accentTheme } = useAccentTheme();
+  const { isDarkMode } = useDarkMode();
+  return themeLogoUrl(accentTheme, isDarkMode);
+};
 
 interface AppLogoProps {
   className?: string;
   size?: 'sm' | 'md' | 'lg';
+  style?: CSSProperties;
 }
 
 // Centralized, memoized logo component with proper HTML attribute casing
 // Uses native img attributes to avoid React fetchPriority warnings
-const AppLogoInner = ({ className, size = 'md' }: AppLogoProps) => {
+const AppLogoInner = ({ className, size = 'md', style }: AppLogoProps) => {
+  const appLogo = useThemedLogo();
   const sizeClass = size === 'sm' 
     ? 'h-6 w-6 sm:h-7 sm:w-7' 
     : size === 'lg' 
@@ -18,6 +28,7 @@ const AppLogoInner = ({ className, size = 'md' }: AppLogoProps) => {
   return (
     <img
       src={appLogo}
+      style={style}
       alt="Flowist app logo"
       className={className || `${sizeClass} flex-shrink-0`}
       loading="eager"

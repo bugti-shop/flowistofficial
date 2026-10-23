@@ -17,6 +17,7 @@
 		F10A1A010000000000000004 /* flowist_alarm.caf in Resources */ = {isa = PBXBuildFile; fileRef = F10A1A010000000000000003 /* flowist_alarm.caf */; };
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		F10A1A010000000000000001 /* FlowistAlarmKitPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10A1A010000000000000002 /* FlowistAlarmKitPlugin.swift */; };
+		F10A1A020000000000000001 /* LauncherIconPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10A1A020000000000000002 /* LauncherIconPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -35,6 +36,7 @@
 		AF51FD2D460BCFE21FA515B2 /* Pods-App.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.release.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.release.xcconfig"; sourceTree = "<group>"; };
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
 		F10A1A010000000000000002 /* FlowistAlarmKitPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowistAlarmKitPlugin.swift; sourceTree = "<group>"; };
+		F10A1A020000000000000002 /* LauncherIconPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherIconPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -85,6 +87,7 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				F10A1A010000000000000002 /* FlowistAlarmKitPlugin.swift */,
+				F10A1A020000000000000002 /* LauncherIconPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				F10A1A010000000000000003 /* flowist_alarm.caf */,
@@ -221,6 +224,7 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				F10A1A010000000000000001 /* FlowistAlarmKitPlugin.swift in Sources */,
+				F10A1A020000000000000001 /* LauncherIconPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -364,6 +368,8 @@
 			baseConfigurationReference = FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Flowist_mocha Flowist_cinnamon Flowist_terracotta Flowist_sandstone Flowist_espresso Flowist_walnut Flowist_hazelnut Flowist_sienna Flowist_cashmere Flowist_nordic Flowist_cobalt Flowist_pacific Flowist_teal Flowist_oxford Flowist_indigo Flowist_sage Flowist_emerald Flowist_olive Flowist_pine Flowist_matcha Flowist_eucalyptus Flowist_amber Flowist_persimmon Flowist_honey Flowist_lavender Flowist_plum Flowist_mulberry Flowist_rosewood Flowist_khaki Flowist_storm Flowist_monochrome Flowist_scarlet Flowist_golden_wheat Flowist_pebble Flowist_brick Flowist_cocoa Flowist_pistachio Flowist_coral_pink Flowist_denim_slate Flowist_poppy Flowist_lime_leaf Flowist_mushroom Flowist_lichen Flowist_lemon Flowist_stone Flowist_antique_gold Flowist_spring_lime Flowist_cornflower Flowist_bronze_olive Flowist_blue_smoke Flowist_vermilion Flowist_pear Flowist_burgundy Flowist_lake_blue";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -387,6 +393,8 @@
 			baseConfigurationReference = AF51FD2D460BCFE21FA515B2 /* Pods-App.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "Flowist_mocha Flowist_cinnamon Flowist_terracotta Flowist_sandstone Flowist_espresso Flowist_walnut Flowist_hazelnut Flowist_sienna Flowist_cashmere Flowist_nordic Flowist_cobalt Flowist_pacific Flowist_teal Flowist_oxford Flowist_indigo Flowist_sage Flowist_emerald Flowist_olive Flowist_pine Flowist_matcha Flowist_eucalyptus Flowist_amber Flowist_persimmon Flowist_honey Flowist_lavender Flowist_plum Flowist_mulberry Flowist_rosewood Flowist_khaki Flowist_storm Flowist_monochrome Flowist_scarlet Flowist_golden_wheat Flowist_pebble Flowist_brick Flowist_cocoa Flowist_pistachio Flowist_coral_pink Flowist_denim_slate Flowist_poppy Flowist_lime_leaf Flowist_mushroom Flowist_lichen Flowist_lemon Flowist_stone Flowist_antique_gold Flowist_spring_lime Flowist_cornflower Flowist_bronze_olive Flowist_blue_smoke Flowist_vermilion Flowist_pear Flowist_burgundy Flowist_lake_blue";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;

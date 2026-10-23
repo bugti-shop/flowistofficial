@@ -3,6 +3,8 @@
  * Uses the browser Notification API (works in PWA and browser)
  */
 
+import { currentThemeLogoUrl } from '@/utils/themeLogo';
+
 export const isNotificationSupported = (): boolean => {
   return 'Notification' in window;
 };
@@ -47,7 +49,7 @@ export const sendWebNotification = (
   try {
     const notification = new Notification(title, {
       body: options.body,
-      icon: options.icon || '/flowist-notification-logo-2028.png',
+      icon: options.icon || currentThemeLogoUrl(),
       badge: options.badge || '/flowist-notification-badge-2028.png',
       tag: options.tag,
       requireInteraction: options.requireInteraction ?? false,
@@ -68,7 +70,7 @@ export const sendWebNotification = (
       navigator.serviceWorker.ready.then((registration) => {
         registration.showNotification(title, {
           body: options.body,
-          icon: options.icon || '/flowist-notification-logo-2028.png',
+          icon: options.icon || currentThemeLogoUrl(),
           badge: options.badge || '/flowist-notification-badge-2028.png',
           tag: options.tag,
         });

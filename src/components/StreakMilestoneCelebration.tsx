@@ -10,7 +10,7 @@ import { Share2, X, Instagram, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { triggerHaptic, triggerNotificationHaptic } from '@/utils/haptics';
 import { LazyConfetti as Confetti } from '@/components/LazyConfetti';
-import appLogo from '@/assets/npd-reminder-logo.webp';
+import { useThemedLogo } from '@/components/AppLogo';
 import { lazyHtml2canvas } from '@/utils/lazyHtml2canvas';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { CardBrandingFooterLarge } from '@/components/CardBranding';
@@ -68,6 +68,7 @@ const MILESTONE_CONFIG: Record<number, { emoji: string; title: string; subtitle:
 };
 
 export const StreakMilestoneCelebration = () => {
+  const appLogo = useThemedLogo();
   const [milestone, setMilestone] = useState<number | null>(null);
   const [windowSize, setWindowSize] = useState({ width: window.innerWidth, height: window.innerHeight });
   const [isSharing, setIsSharing] = useState(false);
@@ -307,7 +308,7 @@ export const StreakMilestoneCelebration = () => {
         {/* Hidden shareable card for html2canvas */}
         <div className="fixed -left-[9999px] top-0">
           <div ref={shareCardRef}>
-            <ShareCard milestone={milestone} config={config} userName={profile.name} userAvatar={profile.avatarUrl} />
+            <ShareCard milestone={milestone} config={config} userName={profile.name} userAvatar={profile.avatarUrl} appLogo={appLogo} />
           </div>
         </div>
       </motion.div>
@@ -324,11 +325,13 @@ const ShareCard = ({
   config,
   userName,
   userAvatar,
+  appLogo,
 }: {
   milestone: number;
   config: typeof MILESTONE_CONFIG[number];
   userName?: string;
   userAvatar?: string;
+  appLogo: string;
 }) => (
   <div
     className="w-[1080px] h-[1920px] relative overflow-hidden flex flex-col items-center justify-center"

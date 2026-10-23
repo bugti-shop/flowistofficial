@@ -4,12 +4,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ACCENT_THEMES, DEFAULT_ACCENT } from '@/utils/accentThemes';
 import { useAccentTheme } from '@/hooks/useAccentTheme';
 import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
 
 export function AccentThemeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { accentTheme, setAccentTheme } = useAccentTheme();
+  const [iconError, setIconError] = useState('');
+  useEffect(() => {
+    const failed = (event: Event) => setIconError((event as CustomEvent<string>).detail);
+    window.addEventListener('launcherIconError', failed);
+    return () => window.removeEventListener('launcherIconError', failed);
+  }, []);
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-w-xl max-h-[85dvh] flex flex-col gap-4 overflow-hidden">
       <DialogHeader className="shrink-0"><DialogTitle>Theme</DialogTitle></DialogHeader>
+      {iconError && <p role="alert" className="text-sm text-destructive">{iconError}</p>}
       <Button variant="outline" className="shrink-0 justify-between" onClick={() => setAccentTheme(DEFAULT_ACCENT)}>
         <span className="flex items-center gap-2"><RotateCcw />Default · Crimson Red</span>
         {accentTheme === DEFAULT_ACCENT && <Check />}

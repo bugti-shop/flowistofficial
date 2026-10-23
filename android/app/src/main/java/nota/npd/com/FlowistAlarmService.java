@@ -49,7 +49,7 @@ public class FlowistAlarmService extends Service {
         PendingIntent dismiss = PendingIntent.getBroadcast(this, key.hashCode(), stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification notification = new NotificationCompat.Builder(this, FlowistAlarm.CHANNEL)
             .setSmallIcon(R.drawable.flowist_notification_2028)
-            .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.flowist_notification_logo_2028))
+            .setLargeIcon(BitmapFactory.decodeResource(getResources(), LauncherIconPlugin.logoResource(this)))
             .setContentTitle(title).setContentText("Priority: " + priority)
             .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(true).setContentIntent(full)

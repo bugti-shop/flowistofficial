@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, KeyRound, Loader2, Mail, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { AppLogo } from '@/components/AppLogo';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -164,7 +165,7 @@ export function ChangeEmailSheet({ open, currentEmail, onClose, onEmailChanged }
               </button>
             )}
             <div className="flex items-center gap-2">
-              <img src="/favicon.webp?v=3" alt="Flowist" className="w-6 h-6" />
+              <AppLogo className="w-6 h-6" />
               <h2 className="text-[18px] font-black text-[#1a1a1a] font-['Nunito']">
                 {step === 'enter'
                   ? t('changeEmail.title', 'Change your email')
