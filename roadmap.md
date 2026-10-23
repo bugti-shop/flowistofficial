@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add five standalone Android launcher widgets: selected Task, Habit, Note, illustrated Add Task and Add Note; configuration chooses the individual item before placement; reuse launcher editors, goal confirmation and durable check-ins.
+- [ ] Validate widget resources, selection/payload rules and launcher editor regressions; physical Android placement remains device-dependent.
+
 - [x] Add task-widget goal rings at the maximum 36dp existing row-content height with priority colors and current/target quantities, no row growth. Goal and completion taps reuse launcher quantity confirmation and task persistence. Eighteen focused tests pass; preview build OK.
 - [ ] Verify new task-widget goal rendering and ring-tap quantity flow on a rebuilt Android device; native toolchain/device unavailable here.
 
