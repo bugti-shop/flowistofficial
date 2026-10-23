@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Keep premium dismissal on the originating screen.
+- [ ] Prevent saving untouched new notes and blank sketches.
+- [ ] Match Calendar task goal rings to Inbox and retain per-task quantity/completion history with exact timestamps without year limits.
+
 - [ ] Add protected read-only MCP tools, consent/login return flow and browser-local navigation; validate catalog, privacy and consent states.
 - [ ] Republish to activate new MCP revision; requires user publishing.
 
