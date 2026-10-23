@@ -50,7 +50,9 @@ export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSav
   const detectedRepeat: HabitFrequencyType = /\b(yearly|every year|annually)\b/i.test(name) ? 'yearly'
     : /\b(monthly|every month)\b/i.test(name) ? 'monthly' : /\b(weekly|every week)\b/i.test(name) ? 'weekly' : 'daily';
   const liveRepeat = repeatPicked ? frequency : detectedRepeat;
-  useHardwareBackButton({ priority: 'sheet', onBack: () => { if (field) setField(undefined); else if (menu) setMenu(false); else onClose(); } });
+  // This sheet already owns a route; a synthetic sheet history entry would
+  // erase React Router's index and can navigate away during StrictMode cleanup.
+  useHardwareBackButton({ priority: 'navigation', onBack: () => { if (field) setField(undefined); else if (menu) setMenu(false); else onClose(); } });
   useEffect(() => { if (!detail) input.current?.focus(); }, [detail]);
   useEffect(() => { if (input.current) { input.current.style.height = 'auto'; input.current.style.height = `${Math.min(84, input.current.scrollHeight)}px`; } }, [name]);
 
