@@ -23,6 +23,7 @@
 - Share Notes date grouping, typography, ink and strip geometry across dashboards/notebooks.
 
 - Android launcher layers: opaque white, logo inside the adaptive mask.
+- Widget headers use separate transparent bundled logo resources; notification large icons and launcher icons keep their opaque artwork. Optimize native splash images losslessly and size bundled crown previews to their display needs; keep all theme variants offline.
 - Generate theme logo pixels deterministically from the canonical supplied source via scripts/generate-theme-logos.py; bundle native variants. AppLogo/themeLogo own rendered branding; explicit theme selections call FlowistLauncherIcon (Android aliases, iOS alternate icons). Never prompt iOS during hydration or dark-mode reapplication, suppress its confirmation, or restart Android to force icon refresh.
 - Inline generated compact lossless transparent web logo variants through themeLogo so changing accents does not wait on image requests; keep full-resolution masters and native icon assets opaque and untouched. All app section headers use AppLogo's shared header size so branding stays identical across routes and breakpoints.
 - Main navigation headers use SectionHeaderRow/shared section-header classes for identical geometry and typography; the shared calendar owns its month-year header to avoid duplicate titles.

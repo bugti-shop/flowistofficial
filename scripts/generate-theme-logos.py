@@ -66,10 +66,13 @@ def main(source_path):
             colored, _ = recolor(crop, color)
             crown_variant = crown.copy()
             crown_variant.paste(colored, (600, 290))
-            crown_variant.save(web/f'crown-{theme}-{mode}.webp', quality=90)
+            crown_variant.thumbnail((800, 800), Image.Resampling.LANCZOS)
+            crown_variant.save(web/f'crown-{theme}-{mode}.webp', quality=85, method=6)
         if runtime_only:
             continue
         image, _ = recolor(source, light)
+        widget = ROOT/'android/app/src/main/res/drawable-nodpi'/f'flowist_widget_logo_{theme.replace("-", "_")}.webp'
+        widget.write_bytes((web/'runtime'/f'{theme}-light.webp').read_bytes())
         resource = 'flowist_theme_' + theme.replace('-', '_')
         for density, size, foreground in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
             folder = ROOT/f'android/app/src/main/res/mipmap-{density}'

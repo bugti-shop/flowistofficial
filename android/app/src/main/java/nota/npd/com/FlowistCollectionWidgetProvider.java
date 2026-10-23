@@ -26,7 +26,7 @@ public abstract class FlowistCollectionWidgetProvider extends AppWidgetProvider 
     static void updateWidget(Context c, AppWidgetManager mgr, int id, boolean habits) {
         boolean dark = FlowistCollectionWidgetStore.prefs(c).getBoolean("dark", false);
         RemoteViews v = new RemoteViews(c.getPackageName(), habits ? R.layout.widget_tasks : R.layout.widget_notes);
-        v.setImageViewResource(R.id.widget_logo, LauncherIconPlugin.logoResource(c));
+        v.setImageViewResource(R.id.widget_logo, LauncherIconPlugin.widgetLogoResource(c));
         v.setInt(R.id.widget_root, "setBackgroundResource", dark ? R.drawable.widget_tasks_bg : R.drawable.widget_tasks_bg_light);
         v.setInt(R.id.widget_header, "setBackgroundResource", dark ? R.drawable.widget_header_bg_dark : R.drawable.widget_header_bg_light);
         v.setTextColor(R.id.widget_title, c.getColor(dark ? R.color.widget_text : R.color.widget_text_light));

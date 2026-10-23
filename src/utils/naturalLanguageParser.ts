@@ -557,7 +557,8 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   
   // 2. Parse estimated effort (~2h, ~30m, est:1h)
   const goalResult = parseTaskGoal(text);
-  if (goalResult) text = goalResult.text;
+  // Protect quantity words from time/date parsing while retaining their exact title spelling.
+  if (goalResult) text = goalResult.text.replace(goalResult.quantity, '\uE000');
   const effortResult = parseEstimatedEffort(text);
   if (effortResult) {
     estimatedHours = effortResult.hours;
@@ -713,7 +714,7 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
     .trim();
   
   return {
-    text: text || input.trim(),
+    text: (goalResult ? text.replace('\uE000', goalResult.quantity) : text) || input.trim(),
     goal: goalResult?.goal,
     dueDate,
     reminderTime,

@@ -61,6 +61,13 @@ public class LauncherIconPlugin extends Plugin {
         });
     }
 
+    static int widgetLogoResource(Context context) {
+        String theme = context.getSharedPreferences("flowist_widget_appearance", Context.MODE_PRIVATE).getString("logoTheme", "crimson");
+        if (theme == null || !theme.matches("[a-z]+(?:-[a-z]+)*")) theme = "crimson";
+        int resource = context.getResources().getIdentifier("flowist_widget_logo_" + theme.replace('-', '_'), "drawable", context.getPackageName());
+        return resource != 0 ? resource : R.drawable.flowist_widget_logo_crimson;
+    }
+
     static int logoResource(Context context) {
         String theme = context.getSharedPreferences("flowist_widget_appearance", Context.MODE_PRIVATE).getString("logoTheme", "crimson");
         if (theme == null || !theme.matches("[a-z]+(?:-[a-z]+)*")) theme = "crimson";

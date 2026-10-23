@@ -7,7 +7,7 @@ export const taskGoalSchema = z.object({
   checking: z.enum(['auto', 'manual', 'complete']).optional(), increment: z.number().finite().positive().optional(),
 });
 
-export const TASK_GOAL_UNITS = ['Count', 'Cup', 'Milliliter', 'Minute', 'Hour', 'Kilometer', 'Page'];
+export const TASK_GOAL_UNITS = ['Count', 'Cup', 'Glass', 'Liter', 'Milliliter', 'Minute', 'Hour', 'Kilometer', 'Meter', 'Mile', 'Step', 'Page', 'Book', 'Rep', 'Push-up', 'Lap'];
 
 export function validateTaskGoal(goal: unknown): TodoItem['goal'] {
   const result = taskGoalSchema.safeParse(goal);
@@ -20,8 +20,8 @@ export function normalizeTaskGoal(current: number, target: number): TodoItem['go
 }
 
 /** Only explicit known units or goal/custom-unit syntax count; relative reminders are left untouched. */
-export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal']>; text: string } | undefined {
-  const units = 'dafa|times?|counts?|cups?|ml|milliliters?|millilitres?|minutes?|mins?|hours?|hrs?|km|kilometers?|kilometres?|pages?';
+export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal']>; text: string; quantity: string } | undefined {
+  const units = 'dafa|times?|counts?|cups?|glass(?:es)?|liters?|litres?|ml|milliliters?|millilitres?|minutes?|mins?|hours?|hrs?|kms?|kilometers?|kilometres?|meters?|metres?|miles?|steps?|pages?|books?|reps?|push[ -]?ups?|laps?';
   const amount = '(\\d+(?:\\.\\d+)?)';
   const daily = '(?:daily|every\\s+day|per\\s+day)';
   const patterns = [
@@ -38,15 +38,22 @@ export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal
     if (/(?:\bin|\bafter|~|effort:|est:)\s*$/i.test(before)) continue;
     const rawUnit = match[2].trim();
     const unit = /^(dafa|times?|counts?)$/i.test(rawUnit) ? 'Count'
-      : /^cups?$/i.test(rawUnit) ? 'Cup' : /^(ml|millilit)/i.test(rawUnit) ? 'Milliliter'
+      : /^cups?$/i.test(rawUnit) ? 'Cup' : /^glass/i.test(rawUnit) ? 'Glass' : /^lit/i.test(rawUnit) ? 'Liter'
+      : /^(ml|millilit)/i.test(rawUnit) ? 'Milliliter'
       : /^min/i.test(rawUnit) ? 'Minute' : /^(hour|hr)/i.test(rawUnit) ? 'Hour'
-      : /^(km|kilomet)/i.test(rawUnit) ? 'Kilometer' : /^pages?$/i.test(rawUnit) ? 'Page' : rawUnit;
+      : /^(km|kilomet)/i.test(rawUnit) ? 'Kilometer' : /^met/i.test(rawUnit) ? 'Meter'
+      : /^mile/i.test(rawUnit) ? 'Mile' : /^step/i.test(rawUnit) ? 'Step'
+      : /^page/i.test(rawUnit) ? 'Page' : /^book/i.test(rawUnit) ? 'Book'
+      : /^rep/i.test(rawUnit) ? 'Rep' : /^push/i.test(rawUnit) ? 'Push-up' : /^lap/i.test(rawUnit) ? 'Lap' : rawUnit;
     const goal = validateTaskGoal({ current: 0, target: Number(match[1]), unit, checking: 'auto', increment: 1,
       ...(/\b(?:daily|every\s+day|per\s+day)\b/i.test(input) ? { period: 'daily' } : {}) });
     if (!goal) return undefined;
     // Keep recurrence words for the existing repeat parser.
     const recurrence = match[0].match(/\b(?:daily|every\s+day|per\s+day)\b/i)?.[0];
-    return { goal, text: input.replace(match[0], recurrence === 'per day' ? 'daily' : recurrence ?? '').replace(/\s+/g, ' ').trim() };
+    const quantity = patterns.indexOf(pattern) < 3
+      ? match[0].slice(match[0].indexOf(match[1]), match[0].indexOf(rawUnit) + rawUnit.length)
+      : `${match[1]} ${rawUnit}`;
+    return { goal, quantity, text: input.replace(match[0], `${recurrence === 'per day' ? 'daily' : recurrence ?? ''} ${quantity}`).replace(/\s+/g, ' ').trim() };
   }
   return undefined;
 }
