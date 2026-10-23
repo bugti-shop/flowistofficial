@@ -43,9 +43,12 @@ import {
   setActiveFocus, clearActiveFocus, cleanupStaleFocusKeys,
 } from '@/utils/focusSession';
 import { habitFocusMinutes, isCounterHabit } from '@/utils/habitRoutine';
+import { HabitSheetPage } from '@/components/habits/HabitSheetPage';
+import { HabitQuantityDialog } from '@/components/habits/HabitQuantityDialog';
+import { useSearchParams } from 'react-router-dom';
 
 
-const HabitDetail = () => {
+const LegacyHabitDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [habit, setHabit] = useState<Habit | null>(null);
@@ -63,6 +66,7 @@ const HabitDetail = () => {
   const [pauseDays, setPauseDays] = useState(7);
   const [pauseReason, setPauseReason] = useState<HabitPauseReason>('vacation');
   const [pauseNote, setPauseNote] = useState('');
+  const [quantityOpen, setQuantityOpen] = useState(false);
   // Sweep finished/stale focus entries from prior sessions once per mount.
   useEffect(() => { cleanupStaleFocusKeys(); }, []);
 
@@ -123,7 +127,7 @@ const HabitDetail = () => {
           date: key,
           completed: true,
           status: 'done',
-          amount: isCounterHabit(h) ? Math.max(rec?.amount ?? 0, h.goalAmount!) : rec?.amount,
+          amount: isCounterHabit(h) ? Math.max(rec?.amount ?? 0, h.goalAmount ?? 1) : rec?.amount,
           note: rec?.note,
         },
       ],
@@ -252,6 +256,7 @@ const HabitDetail = () => {
   };
 
   const toggleToday = async () => {
+    if (isAmount) { setQuantityOpen(true); return; }
     if (saving) return;
     triggerHaptic('medium').catch(() => {});
     const others = habit.completions.filter((c) => c.date !== todayKey);
@@ -541,7 +546,7 @@ const HabitDetail = () => {
             goalAmount={habit.goalAmount ?? 1}
             goalUnit={habit.goalUnit}
             color={headerColor}
-            onChange={setTodayAmount}
+            onChange={() => setQuantityOpen(true)}
           />
         ) : (
           <AnimatePresence mode="wait" initial={false}>
@@ -862,6 +867,7 @@ const HabitDetail = () => {
           }
         }}
       />
+      {quantityOpen && <HabitQuantityDialog habit={habit} date={new Date()} onClose={() => setQuantityOpen(false)} onConfirm={amount => { void setTodayAmount(amount); }} />}
     </div>
   );
 };
@@ -881,4 +887,9 @@ const StatCard = ({ icon, label, value, unit }: { icon: React.ReactNode; label: 
   </div>
 );
 
+const HabitDetail = () => {
+  const { id } = useParams();
+  const [params] = useSearchParams();
+  return params.get('focus') === '1' || (id && readFocus(id)) ? <LegacyHabitDetail /> : <HabitSheetPage detail />;
+};
 export default HabitDetail;

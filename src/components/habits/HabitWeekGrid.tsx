@@ -8,6 +8,8 @@ import { isHabitPausedOn } from '@/utils/habitPause';
 import { TASK_CIRCLE, TASK_CHECK_ICON } from '@/utils/taskItemStyles';
 import { habitPresentation } from '@/utils/habitPresentation';
 import { HabitMissionIcon } from '@/components/HabitMissionIcon';
+import { HabitGoalRing } from './HabitGoalRing';
+import { habitQuantityGoal } from '@/utils/habitGoal';
 
 interface Props {
   habits: Habit[];
@@ -18,13 +20,13 @@ interface Props {
   onOpen: (habit: Habit, focus?: boolean) => void;
 }
 
-export const HabitWeekGrid = ({ habits, days, onToggle, onOpen }: Props) => (
+export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen }: Props) => (
   <div className="habit-week-grid" role="table" aria-label="Weekly habit checklist">
     {habits.map(habit => {
       const focus = habitFocusMinutes(habit);
       const { title, goal } = habitPresentation(habit);
       return (
-        <div className="habit-week-row" role="row" key={habit.id}>
+        <div className={cn('habit-week-row', habitQuantityGoal(habit, selectedDate) && 'habit-week-row--goal')} role="row" key={habit.id}>
           <Button variant="ghost" onClick={() => onOpen(habit)} aria-label={`Open ${habit.name}`} className="habit-emoji-tile">
             {habit.emoji?.startsWith('icon:') ? <HabitMissionIcon className="h-7 w-7" /> : <span aria-hidden="true">{habit.emoji || '✨'}</span>}
           </Button>
@@ -35,6 +37,7 @@ export const HabitWeekGrid = ({ habits, days, onToggle, onOpen }: Props) => (
             </Button>
             {focus && <Button variant="ghost" size="icon" className="absolute right-0 top-0 h-6 w-6 text-muted-foreground" aria-label={`Start focus for ${habit.name}`} onClick={() => onOpen(habit, true)}><Play className="h-3 w-3" /></Button>}
           </div>
+          <HabitGoalRing habit={habit} date={selectedDate} onClick={() => onToggle(habit, selectedDate)} />
           <div className="habit-week-days" role="presentation">
           {days.map(day => {
             const key = format(day, 'yyyy-MM-dd');

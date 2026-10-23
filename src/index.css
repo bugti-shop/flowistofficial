@@ -208,6 +208,11 @@ body:has(.todo-dashboard-shell) #root { background: hsl(var(--tasks-page-bg)); }
 .habit-week-row:nth-child(4n + 3) .habit-emoji-tile { background: hsl(var(--habit-tile-read)); }
 .habit-week-row:nth-child(4n + 4) .habit-emoji-tile { background: hsl(var(--habit-tile-calm)); }
 .habit-week-title { min-width: 0; align-self: start; }
+.habit-week-row--goal { grid-template-columns: 38px minmax(0, 1fr) 44px; }
+.habit-week-row--goal .habit-week-days { grid-column: 2 / 4; }
+.habit-goal-ring { width: 44px; height: 38px; padding: 0; align-self: start; color: hsl(var(--primary)); }
+.habit-goal-ring svg { width: 44px; height: 44px; max-width: none; }
+.habit-goal-track { stroke: hsl(var(--primary) / .18); }
 .habit-title-button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; white-space: normal; width: 100%; height: auto; padding: 0; gap: 1px; }
 .habit-title-button:hover { background: transparent; }
 .habit-card-name { font-size: 16px; line-height: 20px; font-weight: 750; overflow-wrap: anywhere; }
@@ -227,6 +232,7 @@ body:has(.todo-dashboard-shell) #root { background: hsl(var(--tasks-page-bg)); }
 @media (min-width: 640px) {
   .habit-week-row { grid-template-columns: 44px minmax(0, 1fr); padding: 12px 16px 9px; column-gap: 12px; border-radius: 17px; }
   .habit-emoji-tile { width: 44px; height: 44px; font-size: 28px; }
+  .habit-week-row--goal { grid-template-columns: 44px minmax(0, 1fr) 44px; }
   .habit-card-name { font-size: 17px; line-height: 21px; }
   .habit-card-goal { font-size: 12px; line-height: 16px; }
 }
@@ -1879,6 +1885,8 @@ iframe.webclip-iframe {
 .task-composer, .task-composer *, .task-composer-aux *, .task-composer-flat, .task-composer-flat *, body:has(.task-composer) [role="dialog"], body:has(.task-composer) [role="dialog"] *, body:has(.task-composer) [data-radix-popper-content-wrapper] * { animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
 .task-composer button:active, .task-composer-flat button:active { transform: none; translate: none; filter: none; }
 .task-composer-flat { background: hsl(var(--popover)); border-color: hsl(var(--border)); }
+.habit-input-sheet { position: fixed; left: 12px; right: 12px; bottom: max(var(--safe-bottom, 0px), 12px); z-index: 70; border-radius: 24px; background: hsl(var(--card)); color: hsl(var(--foreground)); max-height: 80vh; overflow-y: auto; }
+@media (min-width: 1024px) { .habit-input-sheet { left: 50%; right: auto; width: min(720px, 92vw); bottom: auto; top: 50%; transform: translate(-50%, -50%); } }
 @media (min-width: 600px) {
   .task-composer-body { padding: 9px 20px 12px; }
   .task-composer-title { min-height: 33px; margin-bottom: 6px; }

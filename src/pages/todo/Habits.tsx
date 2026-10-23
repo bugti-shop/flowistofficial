@@ -23,6 +23,8 @@ import { applyStreakFreezes } from '@/utils/habitFreezes';
 import { HabitWeekGrid } from '@/components/habits/HabitWeekGrid';
 import { habitWeekDates, toggleHabitWeekDay } from '@/utils/habitWeek';
 import { HabitCalendarStrip } from '@/components/habits/HabitCalendarStrip';
+import { HabitQuantityDialog } from '@/components/habits/HabitQuantityDialog';
+import { habitQuantityGoal, setHabitQuantity } from '@/utils/habitGoal';
 
 const Habits = () => {
   const navigate = useNavigate();
@@ -32,6 +34,7 @@ const Habits = () => {
   const [sections, setSections] = useState(() => loadHabitSections());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [quantityTarget, setQuantityTarget] = useState<{ habit: Habit; date: Date }>();
 
   const load = useCallback(async () => {
     const loaded = await loadHabits();
@@ -120,6 +123,7 @@ const Habits = () => {
 
   /** Apply a specific status (done|skipped) from a widget action. Idempotent. */
   const setHabitStatusFromWidget = async (habit: Habit, status: HabitDayStatus) => {
+    if (status === 'done' && habitQuantityGoal(habit, new Date())) { setQuantityTarget({ habit, date: new Date() }); return; }
     const todayKey = format(new Date(), 'yyyy-MM-dd');
     const rec = habit.completions.find((c) => c.date === todayKey);
     if (rec?.status === status) {
@@ -195,6 +199,7 @@ const Habits = () => {
 
 
   const cycleStatus = async (habit: Habit, delta = 1) => {
+    if (habitQuantityGoal(habit, selectedDate)) { setQuantityTarget({ habit, date: selectedDate }); return; }
     triggerHaptic('medium').catch(() => {});
     const isAmount = habit.goalType === 'amount' && (habit.goalAmount ?? 0) > 0;
     const rec = habit.completions.find((c) => c.date === dateKey);
@@ -285,8 +290,11 @@ const Habits = () => {
     };
   }, [visibleHabits, sections]);
 
-  const toggleDay = async (habit: Habit, day: Date) => {
-    const updated = toggleHabitWeekDay(habit, day);
+  const toggleDay = async (habit: Habit, day: Date, confirmedAmount?: number) => {
+    if (confirmedAmount === undefined && habitQuantityGoal(habit, day)) { setQuantityTarget({ habit, date: day }); return; }
+    const fresh = (await loadHabits()).find(h => h.id === habit.id) ?? habit;
+    const updated = confirmedAmount === undefined ? toggleHabitWeekDay(fresh, day) : setHabitQuantity(fresh, day, confirmedAmount);
+    if (!updated) return;
     const withMilestones = fireMilestoneToasts(habit, updated);
     setHabits(current => current.map(h => h.id === habit.id ? withMilestones : h));
     try {
@@ -371,12 +379,14 @@ const Habits = () => {
       </div>
 
       <FloatingAddButton
-        onClick={() => { if (!requireCapacity('habits', habits.length)) return; navigate('/todo/habits/gallery'); }}
+        onClick={() => { if (!requireCapacity('habits', habits.length)) return; navigate('/todo/habits/new'); }}
         aria-label="Add habit"
         title="Add habit"
       />
 
       <TodoBottomNavigation />
+      {quantityTarget && <HabitQuantityDialog habit={habits.find(h => h.id === quantityTarget.habit.id) ?? quantityTarget.habit} date={quantityTarget.date}
+        onClose={() => setQuantityTarget(undefined)} onConfirm={amount => { void toggleDay(quantityTarget.habit, quantityTarget.date, amount); }} />}
 
     </div>
   );
