@@ -1271,7 +1271,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                 }}
                 className="w-full text-left px-4 py-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-between"
                 style={{
-                  backgroundColor: currentLang === lang.code ? `${ONBOARDING_COLOR}20` : '#ffffff',
+                  backgroundColor: currentLang === lang.code ? 'hsl(var(--primary) / .13)' : '#ffffff',
                   border: `2px solid ${currentLang === lang.code ? ONBOARDING_COLOR : '#eee'}`,
                   boxShadow: currentLang === lang.code ? `0 3px 0 0 ${ONBOARDING_COLOR}` : '0 3px 0 0 #e8e8e8',
                 }}
@@ -1951,7 +1951,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                 onClick={() => { triggerHaptic(); setSelectedJourneyId(selectedJourneyId === journey.id ? null : journey.id); }}
                 className="w-full text-left p-4 rounded-2xl transition-all cursor-pointer"
                 style={{
-                  backgroundColor: selectedJourneyId === journey.id ? `${ONBOARDING_COLOR}20` : '#ffffff',
+                  backgroundColor: selectedJourneyId === journey.id ? 'hsl(var(--primary) / .13)' : '#ffffff',
                   border: `2px solid ${selectedJourneyId === journey.id ? ONBOARDING_COLOR : '#e8e8e8'}`,
                   boxShadow: selectedJourneyId === journey.id ? `0 4px 0 0 ${ONBOARDING_COLOR}` : '0 4px 0 0 #e4e8ea',
                 }}
@@ -2192,7 +2192,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
             onClick={() => onSelect(option)}
             className="relative w-full text-left rounded-2xl px-5 py-4 text-[15px] font-medium font-['Nunito_Sans'] transition-all duration-150 cursor-pointer active:brightness-95"
             style={{
-              backgroundColor: isSelected ? `${ONBOARDING_COLOR}40` : '#ffffff',
+              backgroundColor: isSelected ? 'hsl(var(--primary) / .25)' : '#ffffff',
               border: `2px solid ${isSelected ? ONBOARDING_COLOR : '#e8e8e8'}`,
               color: '#1a1a1a',
               boxShadow: isSelected ? `0 4px 0 0 ${ONBOARDING_COLOR}` : '0 4px 0 0 #e4e8ea',
@@ -2224,7 +2224,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
             onClick={() => onToggle(option)}
             className="relative w-full text-left rounded-2xl px-5 py-4 text-[15px] font-medium font-['Nunito_Sans'] transition-all duration-150 flex items-center justify-between cursor-pointer active:brightness-95"
             style={{
-              backgroundColor: isSelected ? `${ONBOARDING_COLOR}40` : '#ffffff',
+              backgroundColor: isSelected ? 'hsl(var(--primary) / .25)' : '#ffffff',
               border: `2px solid ${isSelected ? ONBOARDING_COLOR : '#e8e8e8'}`,
               color: '#1a1a1a',
               boxShadow: isSelected ? `0 4px 0 0 ${ONBOARDING_COLOR}` : '0 4px 0 0 #e4e8ea',

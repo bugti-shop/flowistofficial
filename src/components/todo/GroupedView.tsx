@@ -4,6 +4,7 @@ import { Columns3, Flag, Flame, ChevronRight, ChevronDown, AlertCircle, Sun, Cal
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { brandColor } from '@/utils/accentThemes';
 import { isToday, isTomorrow, isThisWeek, isBefore, startOfDay, subDays } from 'date-fns';
 import { applyTaskOrder, updateSectionOrder } from '@/utils/taskOrderStorage';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -50,7 +51,7 @@ export const GroupedView = ({
 
   let groups: { id: string; label: string; color: string; icon: React.ReactNode; tasks: TodoItem[] }[] = [];
   if (groupByOption === 'section') {
-    groups = sortedSections.map(section => ({ id: section.id, label: section.name, color: section.color, icon: <Columns3 className="h-4 w-4" style={{ color: section.color }} />, tasks: uncompletedItems.filter(item => item.sectionId === section.id || (!item.sectionId && section.id === sections[0]?.id)) }));
+    groups = sortedSections.map(section => ({ id: section.id, label: section.name, color: brandColor(section.color), icon: <Columns3 className="h-4 w-4" style={{ color: brandColor(section.color) }} />, tasks: uncompletedItems.filter(item => item.sectionId === section.id || (!item.sectionId && section.id === sections[0]?.id)) }));
   } else if (groupByOption === 'priority') {
     groups = [
       { id: 'high', label: t('grouping.highPriority'), color: getPriorityColor('high'), icon: <Flame className="h-4 w-4" style={{ color: getPriorityColor('high') }} />, tasks: uncompletedItems.filter(i => i.priority === 'high') },
