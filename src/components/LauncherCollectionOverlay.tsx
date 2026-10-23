@@ -18,14 +18,15 @@ const CloseLauncher = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => { onClose(); }, [onClose]);
   return null;
 };
-const HabitLauncherRoutes = ({ onClose, itemId }: { onClose: () => void; itemId?: string }) => {
+const HabitLauncherRoutes = ({ onClose, itemId, goalQuantity, habitDate }: { onClose: () => void; itemId?: string; goalQuantity?: boolean; habitDate?: string }) => {
   const navigate = useNavigate();
   const [initialized, setInitialized] = useState(false);
   useEffect(() => {
     navigate('/launcher-close', { replace: true });
-    navigate(itemId ? `/todo/habits/${encodeURIComponent(itemId)}` : '/todo/habits/new');
+    const query = goalQuantity ? `?quantity=1&date=${encodeURIComponent(habitDate || '')}` : '';
+    navigate(itemId ? `/todo/habits/${encodeURIComponent(itemId)}${query}` : '/todo/habits/new');
     setInitialized(true);
-  }, [itemId, navigate]);
+  }, [itemId, goalQuantity, habitDate, navigate]);
   useHardwareBackButton({ onBack: () => navigate(-1), priority: 'navigation' });
   useEffect(() => {
     const changed = (event: Event) => {
@@ -44,8 +45,8 @@ const HabitLauncherRoutes = ({ onClose, itemId }: { onClose: () => void; itemId?
   </Routes>;
 };
 
-export const LauncherCollectionOverlay = ({ kind, itemId, folderId, onClose }: {
-  kind: 'notes' | 'habits'; itemId?: string; folderId?: string; onClose: () => void;
+export const LauncherCollectionOverlay = ({ kind, itemId, folderId, goalQuantity, habitDate, onClose }: {
+  kind: 'notes' | 'habits'; itemId?: string; folderId?: string; goalQuantity?: boolean; habitDate?: string; onClose: () => void;
 }) => {
   const [note, setNote] = useState<Note | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -91,7 +92,7 @@ export const LauncherCollectionOverlay = ({ kind, itemId, folderId, onClose }: {
       defaultType="regular" defaultFolderId={targetFolder} allNotes={notes} skipHistory />
       : <div className="fixed inset-0 overflow-y-auto bg-background text-foreground">
         <LazyMotion features={domAnimation}>
-          <HabitLauncherRoutes onClose={onClose} itemId={itemId} />
+          <HabitLauncherRoutes onClose={onClose} itemId={itemId} goalQuantity={goalQuantity} habitDate={habitDate} />
         </LazyMotion>
       </div>}
   </Suspense>;

@@ -9,6 +9,7 @@ import { scheduleHabitReminder } from '@/utils/habitReminders';
 import { habitQuantityGoal, setHabitQuantity } from '@/utils/habitGoal';
 import { toggleHabitWeekDay } from '@/utils/habitWeek';
 import { useSubscription } from '@/contexts/SubscriptionContext';
+import { isValid, parseISO } from 'date-fns';
 
 export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
   const { id } = useParams();
@@ -19,7 +20,9 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
   const { requireCapacity } = useSubscription();
   const [habit, setHabit] = useState<Habit>();
   const [ready, setReady] = useState(!editId);
-  const [quantity, setQuantity] = useState(false);
+  const [quantity, setQuantity] = useState(params.get('quantity') === '1');
+  const parsedDate = parseISO(params.get('date') || '');
+  const checkDate = isValid(parsedDate) ? parsedDate : new Date();
   const [busy, setBusy] = useState(false);
   const close = () => navigate(-1);
   useEffect(() => {
@@ -53,7 +56,7 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
     try {
       const fresh = (await loadHabits()).find(h => h.id === habit.id);
       if (!fresh) return;
-      const updated = amount === undefined ? toggleHabitWeekDay(fresh, new Date()) : setHabitQuantity(fresh, new Date(), amount);
+      const updated = amount === undefined ? toggleHabitWeekDay(fresh, checkDate) : setHabitQuantity(fresh, checkDate, amount);
       if (!updated) return;
       await saveHabit(updated); setHabit(updated);
     } catch { toast.error('Could not save check-in. Please try again.'); } finally { setBusy(false); }
@@ -62,6 +65,6 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
   return <>
     <HabitInputSheet key={habit?.id ?? 'new'} habit={habit} detail={detail} prefill={location.state as { name?: string; emoji?: string } | undefined}
       onClose={close} onSave={save} checkDisabled={busy} onCheck={habit ? () => { if (habitQuantityGoal(habit, new Date())) setQuantity(true); else void record(); } : undefined} />
-    {habit && quantity && <HabitQuantityDialog habit={habit} date={new Date()} onClose={() => setQuantity(false)} onConfirm={amount => { void record(amount); }} />}
+    {habit && quantity && <HabitQuantityDialog habit={habit} date={checkDate} onClose={() => setQuantity(false)} onConfirm={amount => { void record(amount); }} />}
   </>;
 }

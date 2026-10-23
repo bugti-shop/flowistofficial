@@ -78,7 +78,11 @@ public abstract class FlowistCollectionWidgetProvider extends AppWidgetProvider 
         String id = intent.getStringExtra("item_id");
         if (id == null) return;
         if (habits() && "check".equals(intent.getStringExtra("target"))) {
-            FlowistCollectionWidgetStore.checkIn(c, id, intent.getStringExtra("date"));
+            JSONObject habit = FlowistSingleWidgetProvider.item(c, "habits", id);
+            if (habit != null && "amount".equals(habit.optString("goalType"))) {
+                try { c.startActivity(overlay(c, intent.getIntExtra("widget_id", -1), true, id)
+                        .putExtra("goal_quantity", true).putExtra("habit_date", intent.getStringExtra("date"))); } catch (Exception ignored) {}
+            } else FlowistCollectionWidgetStore.checkIn(c, id, intent.getStringExtra("date"));
         } else {
             try { c.startActivity(overlay(c, intent.getIntExtra("widget_id", -1), habits(), id)); } catch (Exception ignored) {}
         }

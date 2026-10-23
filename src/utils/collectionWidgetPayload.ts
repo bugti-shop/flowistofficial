@@ -32,6 +32,7 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
       id: h.id, title: habitPresentation(h).title,
       emoji: h.emoji?.startsWith('icon:') ? '🎯' : (h.emoji || '✨'),
       goalUnit: h.goalType === 'amount' ? (h.goalUnit || 'times') : '',
+      goalType: h.goalType ?? 'all',
       today: format(today, 'yyyy-MM-dd'),
       goalAmount: h.goalType === 'amount' ? Math.max(1, h.goalAmount ?? 1) : 1,
       days: days.map(day => {
