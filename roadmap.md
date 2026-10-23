@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Unify both dashboards' main headers, tighten Inbox/logo spacing, use month-year Calendar headers, remove main header back/settings/help icons, show numeric notebook count at right and accent-colored populated calendar dates; verify all ten tabs.
+
 - [x] Put one enlarged, equal-size transparent theme logo on the left of app section headers, including both dashboard homes/calendars, Habits, Progress, Profile, Matrix, Settings and Notebooks; preserve opaque native launcher icons. Signed-in mobile/desktop checks confirm 40×40 logos on ten routes with no page errors; all 110 transparent variants validated and 15 theme tests pass.
 
 - [x] Speed up theme-change logos with compact lossless embedded variants; full-resolution/native assets untouched. All 110 light/dark variants covered by 15 passing tests. Signed-in Settings verifies Mocha, Cobalt, Cornflower and Default with zero logo requests and no page errors; native launcher refresh timing remains device-controlled.
