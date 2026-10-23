@@ -543,7 +543,7 @@ const VirtualNotebookGrid = ({
             >
               {rowItems.map((f) => {
                 const count = counts.get(f.id) ?? 0;
-                const color = f.color || '#db252d';
+                const color = !f.color || f.color.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : f.color;
                 return (
                   <button
                     key={f.id}
@@ -581,7 +581,7 @@ const VirtualNotebookGrid = ({
                           className="relative w-full h-full rounded-r-lg rounded-l-[4px] overflow-hidden shadow-[0_2px_4px_rgba(0,0,0,0.18)]"
                           style={{
                             backgroundColor: color,
-                            backgroundImage: `linear-gradient(135deg, ${color} 0%, ${color}dd 55%, ${color}99 100%)`,
+                            backgroundImage: `linear-gradient(135deg, ${color} 0%, color-mix(in srgb, ${color} 87%, transparent) 55%, color-mix(in srgb, ${color} 60%, transparent) 100%)`,
                           }}
                         >
                           <div

@@ -126,7 +126,7 @@ const NotebookDetail = () => {
     setIsEditorOpen(true);
   };
 
-  const accent = folder?.color || '#db252d';
+  const accent = !folder?.color || folder.color.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : folder.color;
 
   return (
     <div className="min-h-screen bg-notes-bg pb-24">
@@ -147,7 +147,7 @@ const NotebookDetail = () => {
           </Button>
           <span
             className="flex h-9 w-9 items-center justify-center rounded-lg"
-            style={{ backgroundColor: accent + '1a', color: accent }}
+            style={{ backgroundColor: `color-mix(in srgb, ${accent} 10%, transparent)`, color: accent }}
           >
             {folder?.isDefault ? <BookOpen className="h-5 w-5" /> : <Book className="h-5 w-5" />}
           </span>

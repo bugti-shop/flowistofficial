@@ -474,12 +474,12 @@ function NotebookCard({
             'rounded-lg overflow-hidden flex items-center justify-center',
             isGrid ? 'h-24 mb-2' : 'h-12 w-12 flex-shrink-0'
           )}
-          style={{ backgroundColor: `${notebook.color || '#db252d'}10` }}
+          style={{ backgroundColor: `color-mix(in srgb, ${!notebook.color || notebook.color.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : notebook.color} 6%, transparent)` }}
         >
           {notebook.coverThumbnail ? (
             <img src={notebook.coverThumbnail} alt="" className="w-full h-full object-cover" />
           ) : (
-            <BookOpen className={cn(isGrid ? 'h-8 w-8' : 'h-5 w-5')} style={{ color: notebook.color || '#db252d' }} />
+            <BookOpen className={cn(isGrid ? 'h-8 w-8' : 'h-5 w-5')} style={{ color: !notebook.color || notebook.color.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : notebook.color }} />
           )}
         </div>
 

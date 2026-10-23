@@ -38,6 +38,12 @@ export const DEFAULT_ACCENT: AccentThemeId = 'crimson';
 export const normalizeAccent = (id: unknown): AccentThemeId =>
   ACCENT_THEMES.find(theme => theme[0] === id)?.[0] ?? DEFAULT_ACCENT;
 
+// Resolve legacy brand-red folder/section colors at display time, never rewrite saved colors or ink.
+export const brandColor = (color?: string): string =>
+  !color || color.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : color;
+export const brandTint = (color: string | undefined, opacity = 0.1): string =>
+  `color-mix(in srgb, ${brandColor(color)} ${opacity * 100}%, transparent)`;
+
 // Only brand roles are mapped; priority, destructive and warning tokens are untouched.
 export const applyAccent = (id: AccentThemeId) => {
   const root = document.documentElement;
