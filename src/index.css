@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Main navigation headers share fixed geometry and typography in every view. */
+.section-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 1400px; min-height: 56px; margin-inline: auto; padding: 8px 12px; }
+.section-header-identity { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; }
+.section-header-row .section-header-title, .section-header-title { margin: 0; min-width: 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; line-height: 24px; letter-spacing: 0; color: hsl(var(--foreground)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section-header-actions { display: flex; align-items: center; flex-shrink: 0; }
+.section-header-title > button { font: inherit; color: inherit; padding: 0; height: auto; justify-content: flex-start; }
+
 :root { --focus-screen: 0 0% 0%; --focus-ink: 0 0% 83%; --focus-panel: 0 0% 8%; --focus-colon: 0 0% 42%; }
 .focus-screen { background: hsl(var(--focus-screen)); color: hsl(var(--focus-ink)); }
 .focus-fullscreen-backdrop { background: hsl(var(--focus-screen)); }

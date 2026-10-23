@@ -9,7 +9,7 @@ import { FeatureGuideButton } from '@/components/tours/FeatureGuideModal';
 import { TodoBottomNavigation } from '@/components/TodoBottomNavigation';
 import { DashboardGlassActions } from '@/components/DashboardGlassActions';
 
-import { AppLogo } from '@/components/AppLogo';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import { triggerHaptic } from '@/utils/haptics';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -38,12 +38,8 @@ export const TodoLayout = ({ children, title, searchValue, onSearchChange, inbox
           paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)',
         }}
       >
-        <div className={inboxDashboard ? 'container mx-auto px-2 xs:px-3 sm:px-4 pt-1 pb-0' : 'w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 pt-1.5 pb-1'}>
-          <div className={`flex items-center justify-between gap-2 ${inboxDashboard ? 'mb-0' : 'mb-1.5 sm:mb-2'}`}>
-            <div className="flex items-center gap-2 min-w-0">
-              <AppLogo size="header" />
-              <h1 className={inboxDashboard ? 'h-10 flex items-center px-1 text-xl font-bold truncate' : 'text-lg sm:text-xl lg:text-2xl font-bold truncate'}>{inboxDashboard && title === 'Inbox' ? t('folders.inbox', 'Inbox') : title}</h1>
-            </div>
+        <div>
+          <SectionHeaderRow title={inboxDashboard && title === 'Inbox' ? t('folders.inbox', 'Inbox') : title} actions={
             <div className="flex items-center flex-shrink-0">
               <FeatureGuideButton className="hidden" />
               <DashboardGlassActions targetId="todo-header-options">
@@ -71,9 +67,9 @@ export const TodoLayout = ({ children, title, searchValue, onSearchChange, inbox
               </Button>
               </DashboardGlassActions>
             </div>
-          </div>
+          } />
 
-          {!inboxDashboard && <div className="relative" data-tour="todo-search-bar">
+          {!inboxDashboard && <div className="relative mx-3 mb-1" data-tour="todo-search-bar">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={t('tasks.searchTasks', 'Search tasks')}

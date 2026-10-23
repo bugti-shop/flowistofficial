@@ -7,7 +7,7 @@ import {
 import { ChevronDown, ChevronUp, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FloatingAddButton } from '@/components/FloatingAddButton';
-import { AppLogo } from '@/components/AppLogo';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import { TodoBottomNavigation } from '@/components/TodoBottomNavigation';
 import { Habit, HabitDayStatus, HabitSection } from '@/types/habit';
 import { loadHabits, saveHabit } from '@/utils/habitStorage';
@@ -351,13 +351,12 @@ const Habits = () => {
   return (
     <div className="habits-page min-h-screen pb-32">
       <header className="habits-header">
-        <div className="habits-header-inner">
-          <div className="flex items-center gap-2 min-w-0"><AppLogo size="header" /><div className="min-w-0"><h1>Habit Tracker</h1><p>Small steps. Big changes.</p></div></div>
+        <SectionHeaderRow title="Habit Tracker" actions={
           <div className="habit-streak" aria-label={`${Math.max(0, ...habits.map(h => h.currentStreak))} day streak`}>
             <Flame className="h-6 w-6 text-primary" />
             <div><strong>{Math.max(0, ...habits.map(h => h.currentStreak))}</strong><span>day streak</span></div>
           </div>
-        </div>
+        } />
       </header>
       {/* Sections (with nested children) */}
       <div className="habits-content space-y-4">

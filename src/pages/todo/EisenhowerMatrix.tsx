@@ -12,6 +12,7 @@ import { TodoItem, Priority, Folder } from '@/types/note';
 import { TodoBottomNavigation } from '@/components/TodoBottomNavigation';
 import { TaskInputSheet } from '@/components/TaskInputSheet';
 import { AppLogo } from '@/components/AppLogo';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import { cn } from '@/lib/utils';
 import { triggerHaptic } from '@/utils/haptics';
 import { toast } from 'sonner';
@@ -395,18 +396,7 @@ const EisenhowerMatrix = () => {
   return (
     <div className="matrix-page">
       <header className="matrix-header sticky top-0 z-20">
-        <div className="matrix-header-inner">
-          <div className="matrix-heading"><AppLogo size="header" /><h1>Eisenhower Matrix</h1></div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="matrix-options" aria-label="View options"><Settings2 /></Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuCheckboxItem checked={showDetails} onCheckedChange={setShowDetails}>Show details</DropdownMenuCheckboxItem>
-              <DropdownMenuCheckboxItem checked={showCompleted} onCheckedChange={setShowCompleted}>Show completed</DropdownMenuCheckboxItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <SectionHeaderRow title="Eisenhower Matrix" />
       </header>
       <main className="matrix-main">
         <div className="matrix-grid">

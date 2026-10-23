@@ -1109,9 +1109,9 @@ const Index = () => {
           paddingTop: 'var(--safe-top, 0px)',
         }}
       >
-        <div className="container mx-auto px-2 xs:px-3 sm:px-4 pt-1 pb-0">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
+        <div>
+          <div className="section-header-row">
+            <div className="section-header-identity">
               <AppLogo size="header" />
         <FolderManager
           plainHeader

@@ -7,7 +7,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
 import { BottomNavigation } from '@/components/BottomNavigation';
-import { AppLogo } from '@/components/AppLogo';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import { TodoBottomNavigation } from '@/components/TodoBottomNavigation';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { useGoogleAuth } from '@/contexts/GoogleAuthContext';
@@ -291,20 +291,7 @@ export default function Profile() {
     <div className="min-h-screen bg-background pb-14">
       {/* Header bar */}
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-sm" style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}>
-        <div className="flex items-center justify-between px-4 h-12">
-          <div className="flex items-center gap-2 min-w-0">
-          <AppLogo size="header" />
-          <h1 className="text-base font-bold text-foreground">{t('profile.title', 'Profile')}</h1>
-          </div>
-          <div className="flex items-center gap-2">
-          <Link to={lastDashboard === 'todo' ? '/todo/today' : '/'} aria-label="Back" className="p-2 hover:bg-muted/50 rounded-lg">
-            <ArrowLeft className="h-5 w-5 text-foreground" />
-          </Link>
-          <Link to="/settings" className="p-2 -mr-2 hover:bg-muted/50 rounded-lg">
-            <Settings className="h-5 w-5 text-muted-foreground" />
-          </Link>
-          </div>
-        </div>
+        <SectionHeaderRow title={t('profile.title', 'Profile')} />
       </header>
 
       {/* Cover Image Area */}

@@ -46,7 +46,7 @@ import {
 
 
 import { Capacitor } from '@capacitor/core';
-import { AppLogo } from '@/components/AppLogo';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import {
   Dialog,
   DialogContent,
@@ -462,12 +462,7 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
   return (
     <div className="min-h-screen min-h-screen-dynamic bg-[#F2F2F7] dark:bg-[#000000] pb-20">
       <div className="bg-white dark:bg-[#000000]" style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}>
-        <div className="px-5 pt-4 pb-3 flex items-center gap-2.5">
-          <AppLogo size="header" />
-          <h1 className="text-[18px] leading-none font-bold tracking-tight text-black dark:text-white">
-            {t('settings.taskSettings', 'Task Settings')}
-          </h1>
-        </div>
+        <SectionHeaderRow title={t('settings.taskSettings', 'Task Settings')} />
         <div className="px-4 pb-1">
           <div className="flex items-center gap-2 bg-[#f1f4f9] dark:bg-[#1C1C1E] rounded-[10px] px-3 h-9">
             <Search className="h-[18px] w-[18px] text-[#8E8E93]" />
