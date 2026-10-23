@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Speed up theme-change logos without changing artwork or native launcher behavior; verify rapid light/dark selections.
+- [x] Speed up theme-change logos with compact lossless embedded variants; full-resolution/native assets untouched. All 110 light/dark variants covered by 15 passing tests. Signed-in Settings verifies Mocha, Cobalt, Cornflower and Default with zero logo requests and no page errors; native launcher refresh timing remains device-controlled.
 
 - [x] Connect original logo to all 55 themes throughout app and Android/iOS launcher icons, without user downloads; preserve geometry and platform safeguards. Fifteen tests pass; account Settings verifies logo/favicon selection, reload, dark tone and Default. Native declarations/resources validated; actual phone verification remains below.
 - [ ] Verify alternate launcher icons on rebuilt Android/iOS devices; native devices/toolchains unavailable here.
