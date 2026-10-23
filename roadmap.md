@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Enlarge goal rings/numbers without changing task card dimensions and ask for quantity before goal recording or ring completion; verify interactions and tests.
+- [x] Enlarge goal rings/numbers while preserving their existing layout footprint; shared quantity confirmation now guards goal recording and task completion rings. All 23 focused tests pass and build OK.
+- [ ] Verify enlarged rings and quantity completion through signed-in account read-back; account Inbox remained empty after launcher-sheet saves in browser verification. Physical native device unavailable.
 
 - [x] Add composer Goal form with units, Auto/Manual/Complete recording, daily quantity NLP and client/server validation. Browser verified daily 5km, manual 10km override, saved detail read-back and ring increment to 1/10; 58 focused tests passed and build OK.
 
