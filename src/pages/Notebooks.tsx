@@ -9,6 +9,7 @@ import { useSubscription } from '@/contexts/SubscriptionContext';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { Button } from '@/components/ui/button';
 import { FloatingAddButton } from '@/components/FloatingAddButton';
+import { AppLogo } from '@/components/AppLogo';
 import { Input } from '@/components/ui/input';
 import { genId } from '@/utils/genId';
 import { notebooksRuntimeCache, setNotebooksCache } from '@/utils/notebooksRuntimeCache';
@@ -215,6 +216,7 @@ const Notebooks = () => {
         style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}
       >
         <div className="flex items-center gap-2 px-4 py-2">
+          <AppLogo size="header" />
           <Button
             variant="ghost"
             size="icon"

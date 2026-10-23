@@ -11,7 +11,7 @@ export const useThemedLogo = () => {
 
 interface AppLogoProps {
   className?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'header';
   style?: CSSProperties;
 }
 
@@ -19,7 +19,9 @@ interface AppLogoProps {
 // Uses native img attributes to avoid React fetchPriority warnings
 const AppLogoInner = ({ className, size = 'md', style }: AppLogoProps) => {
   const appLogo = useThemedLogo();
-  const sizeClass = size === 'sm' 
+  const sizeClass = size === 'header'
+    ? 'h-10 w-10 min-h-10 min-w-10 object-contain'
+    : size === 'sm' 
     ? 'h-6 w-6 sm:h-7 sm:w-7' 
     : size === 'lg' 
       ? 'h-8 w-8 sm:h-9 sm:w-9'

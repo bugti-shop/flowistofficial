@@ -305,7 +305,7 @@ const NotesCalendar = () => {
         {/* Header with App Logo + layout switcher */}
         <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1 flex-shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <AppLogo />
+            <AppLogo size="header" />
             <h1 className="text-lg font-bold text-foreground truncate">{t('nav.calendar', 'Calendar')}</h1>
           </div>
         </div>

@@ -10,6 +10,7 @@ import { Plus, ListTodo, CalendarDays, Clock, MapPin, Repeat, Trash2, Edit, More
 import { useSubscription, FREE_LIMITS } from '@/contexts/SubscriptionContext';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { Button } from '@/components/ui/button';
+import { AppLogo } from '@/components/AppLogo';
 import { TaskInputSheet } from '@/components/TaskInputSheet';
 import { TodoItem, Folder, CalendarEvent, Priority, TaskSection, TaskStatus } from '@/types/note';
 import { TaskItem } from '@/components/TaskItem';
@@ -1189,6 +1190,10 @@ const TodoCalendar = () => {
   return (
     <div className="todo-dashboard-shell min-h-screen bg-tasks-bg pb-14">
       <div style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}>
+        <header className="flex items-center gap-2 px-4 pt-3 pb-1">
+          <AppLogo size="header" />
+          <h1 className="text-lg font-bold text-foreground truncate">{t('nav.calendar', 'Calendar')}</h1>
+        </header>
         {/* Selection mode actions */}
         {isSelectionMode && (
           <div className="flex items-center justify-between gap-2 p-2 mx-4 mt-2 bg-muted rounded-lg">

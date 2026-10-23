@@ -40,13 +40,9 @@ export const TodoLayout = ({ children, title, searchValue, onSearchChange, inbox
       >
         <div className={inboxDashboard ? 'container mx-auto px-2 xs:px-3 sm:px-4 pt-1 pb-0' : 'w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 lg:px-8 pt-1.5 pb-1'}>
           <div className={`flex items-center justify-between gap-2 ${inboxDashboard ? 'mb-0' : 'mb-1.5 sm:mb-2'}`}>
-            <div className="flex items-center gap-2 min-w-0 flex-shrink-0">
-              {!inboxDashboard && (
-                <div className="md:hidden flex items-center gap-2">
-                  <AppLogo />
-                </div>
-              )}
-              <h1 className={inboxDashboard ? 'h-10 flex items-center px-1 text-xl font-bold truncate' : 'text-lg sm:text-xl lg:text-2xl font-bold truncate md:hidden'}>{inboxDashboard && title === 'Inbox' ? t('folders.inbox', 'Inbox') : title}</h1>
+            <div className="flex items-center gap-2 min-w-0">
+              <AppLogo size="header" />
+              <h1 className={inboxDashboard ? 'h-10 flex items-center px-1 text-xl font-bold truncate' : 'text-lg sm:text-xl lg:text-2xl font-bold truncate'}>{inboxDashboard && title === 'Inbox' ? t('folders.inbox', 'Inbox') : title}</h1>
             </div>
             <div className="flex items-center flex-shrink-0">
               <FeatureGuideButton className="hidden" />

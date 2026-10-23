@@ -230,6 +230,7 @@ const EisenhowerMatrix = () => {
         <header className="sticky top-0 bg-muted/30 backdrop-blur z-20" style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}>
           <div className="flex items-center justify-between px-3 py-3">
             <div className="flex items-center gap-2 min-w-0">
+              <AppLogo size="header" />
               <button
                 onClick={() => setParams({})}
                 className="p-2 -ml-2 rounded-full hover:bg-muted active:bg-muted/70"
@@ -395,7 +396,7 @@ const EisenhowerMatrix = () => {
     <div className="matrix-page">
       <header className="matrix-header sticky top-0 z-20">
         <div className="matrix-header-inner">
-          <div className="matrix-heading"><AppLogo size="sm" /><h1>Eisenhower Matrix</h1></div>
+          <div className="matrix-heading"><AppLogo size="header" /><h1>Eisenhower Matrix</h1></div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="matrix-options" aria-label="View options"><Settings2 /></Button>

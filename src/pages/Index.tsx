@@ -10,6 +10,7 @@ import { NoteCard } from '@/components/NoteCard';
 import { logPerfEvent } from '@/utils/perfLogger';
 import { NoteEditor } from '@/components/NoteEditor';
 import { BottomNavigation } from '@/components/BottomNavigation';
+import { AppLogo } from '@/components/AppLogo';
 
 
 import { FolderManager } from '@/components/FolderManager';
@@ -1110,6 +1111,8 @@ const Index = () => {
       >
         <div className="container mx-auto px-2 xs:px-3 sm:px-4 pt-1 pb-0">
           <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <AppLogo size="header" />
         <FolderManager
           plainHeader
           data-tour="folders-section"
@@ -1153,6 +1156,7 @@ const Index = () => {
           onToggleGridView={handleToggleGridView}
           onOpenManageFolders={() => setIsFolderManageOpen(true)}
         />
+            </div>
             <div className="flex items-center flex-shrink-0">
               <FeatureGuideButton className="hidden" />
               <DashboardGlassActions targetId="notes-header-options">
