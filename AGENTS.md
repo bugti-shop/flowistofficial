@@ -5,7 +5,7 @@
 - Shuffle paired hints on editor open, never while typing or in values.
 
 - Initialize appearance centrally before React, never on page mounts.
-- Keep accent selection independent of appearance in useAccentTheme, initialize alongside appearance, and map only brand tokens through accentThemes/global CSS; priority and overdue tokens never inherit accents. Use existing settings persistence and settingsUpdated hydration to preserve account choices.
+- Keep accent selection independent of appearance in useAccentTheme, initialize alongside appearance, and map only brand tokens through accentThemes/global CSS; priority and overdue tokens never inherit accents. Use existing settings persistence and settingsUpdated hydration to preserve account choices. Send the resolved accent through widgetBridge and cache native appearance separately from task priorities so launcher controls follow the same selection.
 - Notes previews use real opening content. Dashboard and Notes Calendar masonry cards use NotesMasonryGrid and NoteRichPreview with visible-only hydration for checklist/image fidelity and matching layouts; preserve the shared list-view renderer.
 - Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
 - HabitWeekGrid owns cards/date cells; HabitCalendarStrip owns week selection; habitPresentation separates display-only goals without mutating titles or rules; habitWeek owns saves to prevent stale quotas.
