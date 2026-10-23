@@ -24,6 +24,10 @@ public class WidgetItemPickerActivity extends Activity {
         android.appwidget.AppWidgetProviderInfo info = mgr.getAppWidgetInfo(widgetId);
         if (info == null) { finish(); return; }
         String name = info.provider.getClassName();
+        if (!info.provider.getPackageName().equals(getPackageName()) ||
+                !(name.equals(FlowistSingleTaskWidgetProvider.class.getName()) ||
+                  name.equals(FlowistSingleHabitWidgetProvider.class.getName()) ||
+                  name.equals(FlowistSingleNoteWidgetProvider.class.getName()))) { finish(); return; }
         kind = name.endsWith("SingleHabitWidgetProvider") ? "habits" : name.endsWith("SingleNoteWidgetProvider") ? "notes" : "tasks";
         boolean dark = FlowistCollectionWidgetStore.prefs(this).getBoolean("dark", FlowistWidgetTaskStore.isDark(this));
         int text = getColor(dark ? R.color.widget_text : R.color.widget_text_light);

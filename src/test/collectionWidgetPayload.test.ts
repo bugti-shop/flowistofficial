@@ -25,6 +25,10 @@ describe('launcher collection widget rules', () => {
     expect(result.goalUnit).toBe('');
     expect(result.goalAmount).toBe(1);
   });
+  it('keeps fractional habit amounts through an absolute widget check-in', () => {
+    const result = applyWidgetHabitCheckIn(habit, { id: 'water', eventId: 'fraction', date: '2026-10-22', done: false, amount: 1.5 });
+    expect(result.completions[0].amount).toBe(1.5);
+  });
   it('allocates four visible Notes and three Habits without limiting scrolling data', () => {
     expect(COLLECTION_VISIBLE_ROWS).toEqual({ notes: 4, habits: 3 });
     const payload = buildCollectionWidgetPayload(Array.from({ length: 12 }, (_, i) => note(String(i))), [],
