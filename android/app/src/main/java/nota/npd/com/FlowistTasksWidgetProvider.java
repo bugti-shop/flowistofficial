@@ -80,7 +80,7 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
         int mutedColor = dark ? Color.parseColor("#99FFFFFF") : Color.parseColor("#6B7280");
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_tasks);
-        views.setInt(R.id.widget_add_button, "setColorFilter", WidgetBridgePlugin.accentColor(context));
+        views.setImageViewBitmap(R.id.widget_add_button, WidgetBridgePlugin.addIcon(context));
         views.setInt(R.id.widget_root, "setBackgroundResource",
                 dark ? R.drawable.widget_tasks_bg : R.drawable.widget_tasks_bg_light);
         views.setInt(R.id.widget_header, "setBackgroundResource",

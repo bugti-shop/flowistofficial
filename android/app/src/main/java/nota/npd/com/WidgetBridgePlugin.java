@@ -109,4 +109,18 @@ public class WidgetBridgePlugin extends Plugin {
         try { return android.graphics.Color.parseColor(accent); }
         catch (Exception ignored) { return context.getColor(R.color.colorPrimary); }
     }
+
+    static android.graphics.Bitmap addIcon(android.content.Context context) {
+        int size = Math.round(48 * context.getResources().getDisplayMetrics().density);
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(accentColor(context));
+        canvas.drawCircle(size / 2f, size / 2f, size * 10f / 24f, paint);
+        paint.setColor(android.graphics.Color.WHITE);
+        paint.setStrokeWidth(size * 2f / 24f);
+        canvas.drawLine(size * 7f / 24f, size / 2f, size * 17f / 24f, size / 2f, paint);
+        canvas.drawLine(size / 2f, size * 7f / 24f, size / 2f, size * 17f / 24f, paint);
+        return bitmap;
+    }
 }
