@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import type { Habit } from '@/types/habit';
 import { HabitInputSheet } from './HabitInputSheet';
 import { HabitQuantityDialog } from './HabitQuantityDialog';
-import { loadHabits, saveHabit } from '@/utils/habitStorage';
+import { loadHabits, saveHabit, deleteHabit } from '@/utils/habitStorage';
 import { scheduleHabitReminder } from '@/utils/habitReminders';
 import { habitQuantityGoal, setHabitQuantity } from '@/utils/habitGoal';
 import { toggleHabitWeekDay } from '@/utils/habitWeek';
