@@ -4,23 +4,27 @@ import { memo } from 'react';
 export const gardenPhase = (p: number) => {
   const progress = Math.min(1, Math.max(0, p || 0));
   const ramp = (a: number, b: number) => Math.min(1, Math.max(0, (progress - a) / (b - a)));
-  const rainIn = ramp(0.25, 0.32);
-  const rainOut = ramp(0.55, 0.62);
+  const rainIn = ramp(0.64, 0.7);
+  const rainOut = ramp(0.8, 0.85);
   return {
     progress,
     tree: ramp(0, 1),
-    sprout: 1 - ramp(0.12, 0.22),
+    sprout: 1 - ramp(0.12, 0.2),
+    // Extra stage: a pine grows, stands in sunshine with clouds, then gives way to the full tree.
+    pineGrow: ramp(0.12, 0.3),
+    pine: ramp(0.12, 0.18) * (1 - ramp(0.58, 0.66)),
+    broad: ramp(0.6, 1),
+    daylight: ramp(0.28, 0.34) * (1 - ramp(0.56, 0.62)),
     grass: ramp(0.05, 0.45),
-    bushes: ramp(0.3, 0.8),
-    flowers: ramp(0.65, 0.95),
+    flowers: ramp(0.85, 0.97),
     rain: rainIn * (1 - rainOut),
-    sun: ramp(0.6, 0.75),
+    sun: ramp(0.84, 0.92),
   };
 };
 
 // Island glade centre (viewBox 400x800)
 const GX = 200;
-const GY = 560;
+const GY = 480;
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const grow = (p: number, a: number, b: number) => Math.max(0.0001, clamp((p - a) / (b - a)));
 
@@ -51,7 +55,10 @@ const DROPS = Array.from({ length: 36 }, (_, i) => ({ x: (i * 53) % 400, d: (i %
  */
 export const GrowingGardenScene = memo(({ progress, running }: { progress: number; running: boolean }) => {
   const ph = gardenPhase(progress);
-  const p = ph.progress;
+  // The broad tree replays its growth timeline inside its own stage.
+  const p = 0.1 + ph.broad * 0.9;
+  const pg = Math.max(0.0001, ph.pineGrow);
+  const sunny = Math.max(ph.daylight, ph.sun);
   const play = running ? 'running' : 'paused';
 
   // Trunk grows from 0 to 190 tall
@@ -80,6 +87,7 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
         </defs>
 
         <rect width="400" height="800" fill="url(#g-sky)" />
+        <g className="garden-breathe" style={{ animationPlayState: play, transformOrigin: `${GX}px ${GY}px` }}>
         {/* Soft out-of-focus forest shapes */}
         <g filter="url(#g-blur)" className="garden-clouds" style={{ animationPlayState: play }}>
           <ellipse cx="260" cy="230" rx="190" ry="60" fill="var(--g-shade)" opacity="0.5" />
@@ -89,7 +97,33 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
           <ellipse cx="200" cy="760" rx="260" ry="80" fill="var(--g-shade)" opacity="0.5" />
         </g>
         <rect width="400" height="800" fill="var(--g-storm)" opacity={ph.rain * 0.35} style={{ transition: 'opacity 2s' }} />
-        <circle cx="330" cy={200 - ph.sun * 60} r="90" fill="var(--g-sun)" opacity={ph.sun * 0.35} filter="url(#g-blur)" style={{ transition: 'all 2s' }} />
+        {/* Sunshine: glow + slowly turning rays */}
+        <circle cx="320" cy="120" r="110" fill="var(--g-sun)" opacity={sunny * 0.45} filter="url(#g-blur)" style={{ transition: 'opacity 2s' }} />
+        <g opacity={sunny * 0.5} style={{ transition: 'opacity 2s' }}>
+          <g className="garden-rays" style={{ transformOrigin: '320px 120px', animationPlayState: play }}>
+            {Array.from({ length: 10 }, (_, i) => (
+              <path key={i} d="M320 120 L312 -260 L328 -260 Z" fill="var(--g-sun)" opacity="0.35" transform={`rotate(${i * 36} 320 120)`} />
+            ))}
+          </g>
+          <circle cx="320" cy="120" r="30" fill="var(--g-sun)" />
+        </g>
+        {/* Sky clouds while the sun is out */}
+        <g opacity={sunny * 0.9} style={{ transition: 'opacity 2s' }}>
+          <g className="garden-cloud-float" style={{ animationPlayState: play }}>
+            {[[90, 150, 1], [250, 210, 0.8], [150, 90, 0.6]].map(([x, y, k], i) => (
+              <g key={i} transform={`translate(${x} ${y}) scale(${k})`} filter="url(#g-soft)">
+                <ellipse rx="52" ry="18" fill="var(--g-cloud)" />
+                <circle cx="-18" cy="-12" r="20" fill="var(--g-cloud)" />
+                <circle cx="14" cy="-18" r="24" fill="var(--g-cloud)" />
+              </g>
+            ))}
+          </g>
+        </g>
+        {/* Cloud shadows drifting across the ground */}
+        <g className="garden-cloud-shadow" style={{ animationPlayState: play }} filter="url(#g-blur)">
+          <ellipse cx="0" cy="420" rx="150" ry="50" fill="var(--g-shadow)" opacity="0.22" />
+          <ellipse cx="-260" cy="600" rx="170" ry="60" fill="var(--g-shadow)" opacity="0.18" />
+        </g>
 
         {/* Glowing glade */}
         <ellipse cx={GX} cy={GY + 10} rx="190" ry="95" fill="url(#g-glade)" filter="url(#g-soft)" />
@@ -117,8 +151,27 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
           <path d="M0 -20 C14 -34 24 -22 20 -12 C12 -12 4 -16 0 -20Z" fill="var(--g-leaf)" />
         </g>
 
+        {/* Pine tree stage */}
+        <g opacity={ph.pine} className="garden-sway" style={{ animationPlayState: play, transformOrigin: `${GX}px ${GY}px`, transition: 'opacity 1.2s' }}>
+          <g transform={`translate(${GX} ${GY}) scale(${0.25 + 0.75 * pg})`} style={{ transition: 'transform 1.2s ease-out' }}>
+            <ellipse cy="3" rx="62" ry="10" fill="var(--g-shadow)" opacity="0.35" />
+            <path d="M-11 4 L-8 -38 L8 -38 L11 4 Z" fill="var(--g-trunk)" />
+            {[0, 1, 2, 3, 4].map(i => {
+              const w = 78 - i * 13, y = -26 - i * 34, h = 62;
+              const show = grow(pg, i * 0.16, i * 0.16 + 0.3);
+              return (
+                <g key={i} transform={`translate(0 ${y}) scale(${show})`} style={{ transition: 'transform 1s ease-out' }}>
+                  <path d={`M0 ${-h} C${w * 0.3} ${-h * 0.5} ${w * 0.6} ${-h * 0.15} ${w} 0 Q${w * 0.6} -8 ${w * 0.4} 2 Q${w * 0.15} -6 0 2 Q${-w * 0.15} -6 ${-w * 0.4} 2 Q${-w * 0.6} -8 ${-w} 0 C${-w * 0.6} ${-h * 0.15} ${-w * 0.3} ${-h * 0.5} 0 ${-h}Z`}
+                    fill={i % 2 ? 'var(--g-leaf-light)' : 'var(--g-leaf)'} />
+                  <path d={`M0 ${-h} C${-w * 0.25} ${-h * 0.5} ${-w * 0.55} ${-h * 0.15} ${-w} 0 Q${-w * 0.6} -8 ${-w * 0.4} 2 Q${-w * 0.2} -4 0 -2Z`} fill="var(--g-leaf-glow)" opacity="0.22" />
+                </g>
+              );
+            })}
+          </g>
+        </g>
+
         {/* Full tree */}
-        <g opacity={clamp((p - 0.1) / 0.08)} className="garden-sway" style={{ animationPlayState: play, transformOrigin: `${GX}px ${GY}px`, transition: 'opacity 1s' }}>
+        <g opacity={clamp(ph.broad / 0.12)} className="garden-sway" style={{ animationPlayState: play, transformOrigin: `${GX}px ${GY}px`, transition: 'opacity 1s' }}>
           {/* Trunk with root flare */}
           <path
             d={`M${GX - trunkW / 2} ${GY} Q${GX - trunkW * 0.9} ${GY + 2} ${GX - trunkW} ${GY + 3} L${GX + trunkW} ${GY + 3} Q${GX + trunkW * 0.9} ${GY + 2} ${GX + trunkW / 2} ${GY}
@@ -158,6 +211,7 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
             <line key={i} x1={d.x} y1="0" x2={d.x - 4} y2={d.h} stroke="var(--g-rain)" strokeWidth="2" strokeLinecap="round"
               className="garden-drop" style={{ animationDelay: `${d.d}s`, animationPlayState: ph.rain > 0 ? play : 'paused' }} />
           ))}
+        </g>
         </g>
       </svg>
     </div>

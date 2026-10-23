@@ -1,5 +1,5 @@
 import { ReactNode, startTransition } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -92,11 +92,6 @@ export const TodoLayout = ({ children, title, searchValue, onSearchChange, inbox
       <main className="pb-14 md:pb-4">
         <div className={`w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1400px] mx-auto ${inboxDashboard ? 'px-2' : 'px-3 sm:px-4 md:px-6 lg:px-8'}`}>
           {children}
-        </div>
-        <div className="text-center py-2">
-          <Link to="/privacy-policy" className="text-[10px] text-background hover:text-muted-foreground transition-colors">Privacy Policy</Link>
-          <span className="text-[10px] text-background mx-1">·</span>
-          <Link to="/terms-and-conditions" className="text-[10px] text-background hover:text-muted-foreground transition-colors">Terms</Link>
         </div>
       </main>
       <div className="md:hidden">
