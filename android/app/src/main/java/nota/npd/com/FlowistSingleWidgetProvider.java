@@ -27,12 +27,13 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
         if (type == FlowistSingleHabitWidgetProvider.class) return "habits";
         if (type == FlowistSingleNoteWidgetProvider.class) return "notes";
         if (type == FlowistAddNoteWidgetProvider.class) return "add_notes";
+        if (type == FlowistAddHabitWidgetProvider.class) return "add_habits";
         return "add_tasks";
     }
     static void refreshAll(Context c) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(c);
         for (Class<?> type : new Class<?>[]{FlowistSingleTaskWidgetProvider.class, FlowistSingleHabitWidgetProvider.class,
-                FlowistSingleNoteWidgetProvider.class, FlowistAddTaskWidgetProvider.class, FlowistAddNoteWidgetProvider.class}) {
+                FlowistSingleNoteWidgetProvider.class, FlowistAddTaskWidgetProvider.class, FlowistAddNoteWidgetProvider.class, FlowistAddHabitWidgetProvider.class}) {
             for (int id : mgr.getAppWidgetIds(new ComponentName(c, type))) update(c, mgr, id, kindFor(type));
         }
     }
@@ -69,6 +70,15 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), add ? R.layout.widget_single_add
                 : "tasks".equals(kind) ? R.layout.widget_single_task
                 : "habits".equals(kind) ? R.layout.widget_single_habit : R.layout.widget_single_note);
+        if (add) {
+            v.setImageViewBitmap(R.id.single_artwork, WidgetAddArtwork.render(c, kind));
+            int title = "add_notes".equals(kind) ? R.string.widget_add_note_title
+                    : "add_habits".equals(kind) ? R.string.widget_add_habit_title : R.string.widget_add_task_title;
+            v.setContentDescription(R.id.single_artwork, c.getString(title));
+            String target = "add_notes".equals(kind) ? "notes" : "add_habits".equals(kind) ? "habits" : "tasks";
+            v.setOnClickPendingIntent(R.id.single_artwork, activity(c, widgetId, launch(c, widgetId, target, null)));
+            mgr.updateAppWidget(widgetId, v); return;
+        }
         boolean dark = FlowistCollectionWidgetStore.prefs(c).getBoolean("dark", FlowistWidgetTaskStore.isDark(c));
         int text = c.getColor(dark ? R.color.widget_text : R.color.widget_text_light);
         int muted = c.getColor(dark ? R.color.widget_muted : R.color.widget_muted_light);
@@ -78,13 +88,6 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
         v.setInt(R.id.single_root, "setBackgroundColor", bg);
         v.setTextColor(R.id.single_title, text);
         v.setImageViewResource(R.id.single_logo, LauncherIconPlugin.widgetLogoResource(c));
-        if (add) {
-            v.setTextViewText(R.id.single_title, c.getString("add_notes".equals(kind) ? R.string.widget_add_note_title : R.string.widget_add_task_title));
-            v.setImageViewResource(R.id.single_artwork, R.drawable.widget_sprout);
-            Intent intent = launch(c, widgetId, "add_notes".equals(kind) ? "notes" : "tasks", null);
-            v.setOnClickPendingIntent(R.id.single_root, activity(c, widgetId, intent));
-            mgr.updateAppWidget(widgetId, v); return;
-        }
         String selected = selection(c, widgetId);
         Intent choose = new Intent(c, WidgetItemPickerActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
                 .setData(Uri.parse("flowist-widget:select/" + widgetId)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

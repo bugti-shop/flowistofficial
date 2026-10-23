@@ -27,6 +27,9 @@
     <string name="widget_add_habit">Add habit</string>
     <string name="widget_add_task_title">Add Task</string>
     <string name="widget_add_note_title">Add Note</string>
+    <string name="widget_add_habit_title">Add Habits</string>
+    <string name="widget_single_add_habit_label">Add Habits</string>
+    <string name="widget_single_add_habit_desc">Add habits directly from your launcher</string>
     <string name="widget_choose_task">Choose a task</string>
     <string name="widget_choose_habit">Choose a habit</string>
     <string name="widget_choose_note">Choose a note</string>
