@@ -29,6 +29,13 @@
       "when": 1792773813050,
       "tag": "0003_task_lifetime_history",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792774366311,
+      "tag": "0004_task_history_outbox_acknowledgement",
+      "breakpoints": true
     }
   ]
 }
