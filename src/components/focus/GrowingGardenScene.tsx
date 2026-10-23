@@ -26,23 +26,41 @@ const grow = (p: number, a: number, b: number) => Math.max(0.0001, clamp((p - a)
 
 // Leaf clusters of the full tree: position relative to trunk top, appear order.
 const CLUSTERS = [
-  { x: -62, y: 30, r: 36, at: 0.3, c: 'dark' },
-  { x: 62, y: 26, r: 38, at: 0.34, c: 'dark' },
-  { x: -36, y: -6, r: 42, at: 0.4, c: 'mid' },
-  { x: 40, y: -10, r: 44, at: 0.46, c: 'mid' },
-  { x: 0, y: -40, r: 48, at: 0.52, c: 'mid' },
-  { x: -78, y: -14, r: 30, at: 0.6, c: 'mid' },
-  { x: 80, y: -20, r: 30, at: 0.64, c: 'mid' },
-  { x: -30, y: -66, r: 34, at: 0.7, c: 'light' },
-  { x: 34, y: -64, r: 34, at: 0.74, c: 'light' },
-  { x: 0, y: -92, r: 30, at: 0.8, c: 'light' },
-  { x: -52, y: -42, r: 24, at: 0.86, c: 'light' },
-  { x: 56, y: -44, r: 24, at: 0.9, c: 'light' },
+  { x: -62, y: 30, r: 36, at: 0.2, c: 'dark' },
+  { x: 62, y: 26, r: 38, at: 0.23, c: 'dark' },
+  { x: -36, y: -6, r: 42, at: 0.275, c: 'mid' },
+  { x: 40, y: -10, r: 44, at: 0.32, c: 'mid' },
+  { x: 0, y: -40, r: 48, at: 0.365, c: 'mid' },
+  { x: -78, y: -14, r: 30, at: 0.425, c: 'mid' },
+  { x: 80, y: -20, r: 30, at: 0.455, c: 'mid' },
+  { x: -30, y: -66, r: 34, at: 0.5, c: 'light' },
+  { x: 34, y: -64, r: 34, at: 0.53, c: 'light' },
+  { x: 0, y: -92, r: 30, at: 0.575, c: 'light' },
+  { x: -52, y: -42, r: 24, at: 0.62, c: 'light' },
+  { x: 56, y: -44, r: 24, at: 0.65, c: 'light' },
 ];
 const FILL: Record<string, string> = { dark: 'var(--g-leaf-dark)', mid: 'var(--g-leaf)', light: 'var(--g-leaf-light)' };
 const BLADES = Array.from({ length: 26 }, (_, i) => ({ a: (i / 26) * Math.PI * 2, h: 6 + ((i * 7) % 7) }));
 const FLOWERS = [[-120, 18], [-70, 44], [95, 36], [130, 8], [30, 52], [-140, -4]];
 const DROPS = Array.from({ length: 36 }, (_, i) => ({ x: (i * 53) % 400, d: (i % 6) * 0.17, h: 14 + (i % 3) * 6 }));
+
+const ENV = [
+  { x: 40, y: 500, s: 0.5, at: 0.15 }, { x: 360, y: 505, s: 0.55, at: 0.25 },
+  { x: 95, y: 470, s: 0.38, at: 0.35 }, { x: 310, y: 465, s: 0.4, at: 0.45 },
+  { x: 15, y: 640, s: 0.7, at: 0.55 }, { x: 385, y: 650, s: 0.75, at: 0.65 },
+  { x: 140, y: 445, s: 0.3, at: 0.75 }, { x: 265, y: 440, s: 0.32, at: 0.85 },
+];
+const BUSHES = [{ x: 85, y: 590, at: 0.2 }, { x: 320, y: 595, at: 0.3 }, { x: 130, y: 625, at: 0.5 }, { x: 275, y: 628, at: 0.6 }, { x: 60, y: 545, at: 0.7 }, { x: 345, y: 548, at: 0.8 }];
+const MiniTree = ({ x, y, s, g }: { x: number; y: number; s: number; g: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s * g})`} style={{ transition: 'transform 1.4s ease-out' }}>
+    <ellipse cx="0" cy="2" rx="34" ry="8" fill="var(--g-shadow)" opacity="0.3" />
+    <path d="M-5 0 L-3 -70 L3 -70 L5 0Z" fill="var(--g-trunk)" />
+    <path d="M0 -40 l-18 -16 M0 -50 l16 -14" stroke="var(--g-trunk)" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="-22" cy="-70" r="24" fill="var(--g-leaf-dark)" /><circle cx="22" cy="-72" r="24" fill="var(--g-leaf-dark)" />
+    <circle cx="0" cy="-92" r="30" fill="var(--g-leaf)" /><circle cx="-14" cy="-108" r="18" fill="var(--g-leaf-light)" />
+    <circle cx="14" cy="-104" r="18" fill="var(--g-leaf-light)" /><circle cx="-8" cy="-112" r="8" fill="var(--g-leaf-glow)" opacity="0.4" />
+  </g>
+);
 
 /**
  * Forest-style focus scene: soft blurred green world with a glowing glade.
@@ -56,10 +74,10 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
 
   // Trunk grows from 0 to 190 tall
   const t = grow(p, 0.08, 0.85);
-  const trunkH = 14 + t * 176;
-  const trunkW = 4 + t * 18;
+  const trunkH = 14 + t * 236;
+  const trunkW = 4 + t * 22;
   const topY = GY - trunkH;
-  const crownScale = 0.55 + 0.45 * t;
+  const crownScale = 0.6 + 0.95 * clamp((p - 0.2) / 0.8);
   const branch = grow(p, 0.25, 0.6);
 
   return (
@@ -91,6 +109,7 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
         <rect width="400" height="800" fill="var(--g-storm)" opacity={ph.rain * 0.35} style={{ transition: 'opacity 2s' }} />
         <circle cx="330" cy={200 - ph.sun * 60} r="90" fill="var(--g-sun)" opacity={ph.sun * 0.35} filter="url(#g-blur)" style={{ transition: 'all 2s' }} />
 
+        {ENV.filter(e => e.y < GY).map((e, i) => <MiniTree key={i} {...e} g={grow(p, e.at, e.at + 0.12)} />)}
         {/* Glowing glade */}
         <ellipse cx={GX} cy={GY + 10} rx="190" ry="95" fill="url(#g-glade)" filter="url(#g-soft)" />
         <ellipse cx={GX} cy={GY + 2} rx={26 + t * 50} ry={6 + t * 9} fill="var(--g-shadow)" opacity="0.35" style={{ transition: 'all 1s' }} />
@@ -110,6 +129,11 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
           </g>
         ))}
 
+        {BUSHES.map((b, i) => (
+          <g key={i} transform={`translate(${b.x} ${b.y}) scale(${grow(p, b.at, b.at + 0.1)})`} style={{ transition: 'transform 1s' }}>
+            <circle cx="-12" cy="-8" r="14" fill="var(--g-leaf)" /><circle cx="10" cy="-10" r="16" fill="var(--g-leaf-dark)" /><circle cx="-2" cy="-18" r="11" fill="var(--g-leaf-light)" />
+          </g>
+        ))}
         {/* Seed sprout (fades as the trunk takes over) */}
         <g opacity={ph.sprout} transform={`translate(${GX} ${GY})`} style={{ transition: 'opacity 1s' }}>
           <path d="M0 0 V-22" stroke="var(--g-leaf)" strokeWidth="3" strokeLinecap="round" />
@@ -133,7 +157,7 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
             <path d={`M${GX} ${GY - trunkH * 0.88} q${16 * branch} ${-16 * branch} ${32 * branch} ${-40 * branch}`} strokeWidth={trunkW * 0.3} />
           </g>
           {/* Sapling leaves before the crown fills in */}
-          <g opacity={1 - grow(p, 0.3, 0.45)} transform={`translate(${GX} ${topY})`} style={{ transition: 'opacity 1s' }}>
+          <g opacity={1 - grow(p, 0.22, 0.32)} transform={`translate(${GX} ${topY})`} style={{ transition: 'opacity 1s' }}>
             <ellipse cx="-12" cy="-4" rx="16" ry="8" fill="var(--g-leaf)" transform="rotate(-25)" />
             <ellipse cx="12" cy="-6" rx="16" ry="8" fill="var(--g-leaf-light)" transform="rotate(25)" />
             <ellipse cx="0" cy="-14" rx="9" ry="14" fill="var(--g-leaf-dark)" />
@@ -141,7 +165,7 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
           {/* Layered crown */}
           <g transform={`translate(${GX} ${topY - 20}) scale(${crownScale})`}>
             {CLUSTERS.map((c, i) => {
-              const s = grow(p, c.at, c.at + 0.12);
+              const s = grow(p, c.at, c.at + 0.1);
               return (
                 <g key={i} transform={`translate(${c.x} ${c.y}) scale(${s})`} style={{ transition: 'transform 1.2s ease-out' }}>
                   <circle r={c.r} fill={FILL[c.c]} />
@@ -152,6 +176,7 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
           </g>
         </g>
 
+        {ENV.filter(e => e.y >= GY).map((e, i) => <MiniTree key={i} {...e} g={grow(p, e.at, e.at + 0.12)} />)}
         {/* Rain */}
         <g opacity={ph.rain} style={{ transition: 'opacity 2s' }}>
           {DROPS.map((d, i) => (
