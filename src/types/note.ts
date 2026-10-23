@@ -151,6 +151,8 @@ export interface TaskComment {
 }
 
 export interface TodoItem {
+  seriesId?: string;
+  historyPending?: import("@/utils/taskHistory").TaskHistoryEntry[];
   id: string;
   text: string;
   completed: boolean;

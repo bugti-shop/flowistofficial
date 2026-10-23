@@ -1,3 +1,6 @@
+import { TaskGoalRing } from '@/components/task/TaskGoalRing';
+import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
+import { validateTaskGoal } from '@/utils/taskGoal';
 import { useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import {
   format,
@@ -39,6 +42,7 @@ interface Props {
   // Task rendering (optional). When provided, tasks display below the calendar
   // instead of notes, using a checklist row with a priority-colored ring.
   tasks?: TodoItem[];
+  onTaskUpdate?: (task: TodoItem, updates: Partial<TodoItem>, parent?: TodoItem) => void;
   onTaskToggle?: (task: TodoItem) => void;
   onTaskClick?: (task: TodoItem) => void;
   onSubtaskToggle?: (parent: TodoItem, subtask: TodoItem) => void;
@@ -69,11 +73,13 @@ export const NotesCalendarDayWeekMonth = ({
   itemLabel = 'Notes',
   tasks,
   onTaskToggle,
+  onTaskUpdate,
   onTaskClick,
   onSubtaskToggle,
   onSubtaskClick,
   getPriorityColor,
 }: Props) => {
+  const [quantityTask, setQuantityTask] = useState<{ task: TodoItem; parent?: TodoItem } | null>(null);
   const [mode, setMode] = useState<Mode>('day');
   const [expandedTaskIds, setExpandedTaskIds] = useState<Set<string>>(new Set());
 
@@ -176,6 +182,7 @@ export const NotesCalendarDayWeekMonth = ({
 
     const handleToggle = (e: MouseEvent<HTMLButtonElement>) => {
       e.stopPropagation();
+      if (!task.completed && validateTaskGoal(task.goal) && onTaskUpdate) { setQuantityTask({ task, parent }); return; }
       if (parent) onSubtaskToggle?.(parent, task);
       else onTaskToggle?.(task);
     };
@@ -232,6 +239,8 @@ export const NotesCalendarDayWeekMonth = ({
               )}
             </div>
 
+            <TaskGoalRing goal={task.goal} priorityColor={priorityColor} onClick={handleOpen} onUpdate={onTaskUpdate ? goal => onTaskUpdate(task, { goal }, parent) : undefined} />
+
             {hasSubtasks && (
               <Button
                 variant="ghost"
@@ -262,6 +271,8 @@ export const NotesCalendarDayWeekMonth = ({
       </div>
     );
   };
+
+  const quantityDialog = quantityTask?.task.goal ? <TaskGoalQuantityDialog open onOpenChange={open => { if (!open) setQuantityTask(null); }} goal={quantityTask.task.goal} onConfirm={goal => { onTaskUpdate?.(quantityTask.task, { goal, completed: goal.current >= goal.target, completedAt: goal.current >= goal.target ? new Date() : undefined }, quantityTask.parent); setQuantityTask(null); }} /> : null;
 
   const goPrev = () => {
     if (mode === 'month') onDateSelect(subMonths(selectedDate, 1));
@@ -449,6 +460,7 @@ export const NotesCalendarDayWeekMonth = ({
           />
         )}
       </div>
+      {quantityDialog}
     </div>
   );
 };
