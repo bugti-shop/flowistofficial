@@ -1897,6 +1897,7 @@ iframe.webclip-iframe {
   --g-sun: hsl(45 100% 62%);
   --g-grass: hsl(110 45% 48%); --g-trunk: hsl(25 45% 30%);
   --g-leaf-dark: hsl(140 55% 26%); --g-leaf: hsl(125 50% 36%); --g-leaf-light: hsl(110 55% 46%); --g-leaf-glow: hsl(90 70% 70%);
+  --g-cloud: hsl(0 0% 100% / 0.85);
   --g-flower-a: hsl(350 85% 75%); --g-flower-b: hsl(0 0% 100%); --g-rain: hsl(200 80% 85% / 0.8);
 }
 .garden-drop { animation: garden-drop 0.9s linear infinite; }
@@ -1909,7 +1910,12 @@ iframe.webclip-iframe {
 .garden-sway-soft { animation: garden-sway-soft 3s ease-in-out infinite alternate; }
 @keyframes garden-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 @keyframes garden-sway-soft { to { transform: translateX(1.5px); } }
-@media (prefers-reduced-motion: reduce) { .garden-drop, .garden-rays, .garden-clouds, .garden-sway, .garden-sway-soft { animation: none; } }
+.garden-breathe { animation: garden-breathe 6s ease-in-out infinite alternate; }
+@keyframes garden-breathe { from { transform: scale(1); } to { transform: scale(1.025) translateY(-3px); } }
+.garden-cloud-shadow { animation: garden-shadow-pass 26s linear infinite; }
+@keyframes garden-shadow-pass { from { transform: translateX(-100px); } to { transform: translateX(760px); } }
+.garden-cloud-float { animation: garden-drift 14s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .garden-breathe, .garden-cloud-shadow, .garden-cloud-float, .garden-drop, .garden-rays, .garden-clouds, .garden-sway, .garden-sway-soft { animation: none; } }
 
 /* Brand accent palettes: independent of priority/status colors. */
 :root, html[data-accent="crimson"] { --brand-primary: 357.363 71.654% 50.196%; --brand-primary-dark: 357.363 71.654% 40.196%; --brand-primary-darker: 357.363 71.654% 34.196%; --brand-primary-foreground: 0 0% 100%; }
