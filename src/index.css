@@ -8,6 +8,9 @@
 .section-header-row .section-header-title, .section-header-title { margin: 0; min-width: 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: 700; line-height: 24px; letter-spacing: 0; color: hsl(var(--foreground)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .section-header-actions { display: flex; align-items: center; flex-shrink: 0; }
 .section-header-title > button { font: inherit; color: inherit; padding: 0; height: auto; justify-content: flex-start; }
+.calendar-section-header { gap: 4px; }
+.calendar-section-header .section-header-identity { flex: 0 1 auto; }
+.calendar-section-header .section-header-title { overflow: visible; text-overflow: clip; }
 
 :root { --focus-screen: 0 0% 0%; --focus-ink: 0 0% 83%; --focus-panel: 0 0% 8%; --focus-colon: 0 0% 42%; }
 .focus-screen { background: hsl(var(--focus-screen)); color: hsl(var(--focus-ink)); }
