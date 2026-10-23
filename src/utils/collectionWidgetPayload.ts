@@ -2,6 +2,7 @@ import { format, isAfter, startOfDay } from 'date-fns';
 import type { Note, Folder } from '@/types/note';
 import type { Habit } from '@/types/habit';
 import { habitWeekDates } from '@/utils/habitWeek';
+import { habitQuantityGoal } from '@/utils/habitGoal';
 import { habitPresentation } from '@/utils/habitPresentation';
 import { isHabitPausedOn } from '@/utils/habitPause';
 import { compareOldestFirst } from '@/utils/taskOrder';

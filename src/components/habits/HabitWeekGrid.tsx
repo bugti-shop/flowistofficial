@@ -27,9 +27,6 @@ export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen }: 
       const { title, goal } = habitPresentation(habit);
       return (
         <div className={cn('habit-week-row', habitQuantityGoal(habit, selectedDate) && 'habit-week-row--goal')} role="row" key={habit.id}>
-          <Button variant="ghost" onClick={() => onOpen(habit)} aria-label={`Open ${habit.name}`} className="habit-emoji-tile">
-            {habit.emoji?.startsWith('icon:') ? <HabitMissionIcon className="h-7 w-7" /> : <span aria-hidden="true">{habit.emoji || '✨'}</span>}
-          </Button>
           <div className={cn('habit-week-title relative', focus && 'pr-7')} role="rowheader">
             <Button variant="ghost" onClick={() => onOpen(habit)} className="habit-title-button">
               <span className="habit-card-name">{title}</span>
@@ -38,6 +35,9 @@ export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen }: 
             {focus && <Button variant="ghost" size="icon" className="absolute right-0 top-0 h-6 w-6 text-muted-foreground" aria-label={`Start focus for ${habit.name}`} onClick={() => onOpen(habit, true)}><Play className="h-3 w-3" /></Button>}
           </div>
           <HabitGoalRing habit={habit} date={selectedDate} onClick={() => onToggle(habit, selectedDate)} />
+          <Button variant="ghost" onClick={() => onOpen(habit)} aria-label={`Open ${habit.name}`} className="habit-emoji-tile">
+            {habit.emoji?.startsWith('icon:') ? <HabitMissionIcon className="h-7 w-7" /> : <span aria-hidden="true">{habit.emoji || '✨'}</span>}
+          </Button>
           <div className="habit-week-days" role="presentation">
           {days.map(day => {
             const key = format(day, 'yyyy-MM-dd');
