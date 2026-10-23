@@ -94,9 +94,6 @@ export const TodoLayout = ({ children, title, searchValue, onSearchChange, inbox
           {children}
         </div>
         <div className="text-center py-2">
-          <Link to="/privacy-policy" className="text-[10px] text-background hover:text-muted-foreground transition-colors">Privacy Policy</Link>
-          <span className="text-[10px] text-background mx-1">·</span>
-          <Link to="/terms-and-conditions" className="text-[10px] text-background hover:text-muted-foreground transition-colors">Terms</Link>
         </div>
       </main>
       <div className="md:hidden">

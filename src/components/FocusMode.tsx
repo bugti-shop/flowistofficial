@@ -734,7 +734,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
           </div>
         )}
 
-        <div className={cn("flex-1 flex flex-col items-center justify-center select-none", prefs.fullScreen && "focus-clock-stage")}>
+        <div className={cn("flex-1 flex flex-col items-center justify-end pb-6 select-none", prefs.fullScreen && "focus-clock-stage")}>
           {prefs.fullScreen ? (
             <Button variant="ghost"
               onClick={() => { if (controlsHidden) revealControls(); else if (!running) setShowDurations(true); }}
