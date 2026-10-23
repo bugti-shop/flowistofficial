@@ -18,7 +18,7 @@ for source, (kind, box) in zip(sys.argv[1:], regions):
     image = Image.open(source).convert('RGB').crop(box)
     pixels = np.asarray(image).astype(float)
     r, g, b = pixels[:, :, 0], pixels[:, :, 1], pixels[:, :, 2]
-    background = (r > g * 1.3) & (r > b * 1.18) & ((r - g) > 45)
+    background = (r > g * 1.3) & (r > b * 1.18) & ((r - g) > 45) & (b > g * .8)
     foreground = binary_fill_holes(~background)
     components, count = label(foreground)
     sizes = np.bincount(components.ravel()); sizes[0] = 0
