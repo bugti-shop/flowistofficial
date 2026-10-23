@@ -1,7 +1,8 @@
 # Roadmap
 
-- [ ] Replace individual Note/Task/Habit widget chrome with original item cards; preserve collection and Add widgets and item selection/actions.
-- [ ] Check individual widget resources and interactions; physical launcher verification requires Android toolchain/device.
+- [x] Remove individual Note/Task/Habit headers, logos and outer surfaces. Tasks copy the native row and reuse ring painters; Habits reuse the original collection card renderer including all seven checkmarks; Notes match masonry corners, padding and type. Collection and Add widgets unchanged; chooser/detail/quantity actions retained.
+- [x] Validate 106 Android XML resources, Java syntax of the provider/renderers and 30 widget/goal regression tests; preview build OK.
+- [ ] Verify individual cards and tap actions on a rebuilt Android launcher; Android SDK/JDK/device unavailable here.
 
 - [x] Keep premium dismissal on the originating screen; account browser verified Task History remains open after dismissing Premium.
 - [x] Prevent saving untouched new notes and blank sketches; browser verified both leave note count at 10, including saving an empty attached sketch.
