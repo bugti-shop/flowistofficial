@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Replace Habit creation and opening with compact task-style composer/detail sheets; five options, automatic emojis, real calendar repeats and shared Goal form.
+- [ ] Add unchanged-height right-side habit goal rings and quantity confirmation for completion; test rules and verify create/edit/check-in/read-back.
+
 - [x] Add five standalone Android launcher widgets: selected Task, Habit, Note, illustrated Add Task and Add Note; configuration chooses the individual item before placement; reuse launcher editors, goal confirmation and durable check-ins.
 - [x] Validate widget resources, 19 Java files via syntax parsing, 26 payload/persistence/quantity regression tests and shared launcher task submission/note editing; preview build OK.
 - [ ] Compile/install and verify five new widgets, configuration cancellation/reselection, theme backgrounds, habit check-ins and launcher quantity/detail flows on Android; SDK/JDK/device unavailable here, so real launcher rendering and account read-back remain unverified.
