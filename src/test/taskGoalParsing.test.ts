@@ -25,6 +25,7 @@ describe('quantity goals from task input', () => {
     ['Meditation for 10 minutes daily', 'Meditation for 10 minutes', 10, 'Minute'],
     ['Drink 8 Glasses of Water daily', 'Drink 8 Glasses of Water', 8, 'Glass'],
     ['Drink 2 liters daily', 'Drink 2 liters', 2, 'Liter'],
+    ['Drink 1 glass daily', 'Drink 1 glass', 1, 'Glass'],
     ['Walk 10000 steps daily', 'Walk 10000 steps', 10000, 'Step'],
     ['Read 1 book daily', 'Read 1 book', 1, 'Book'],
     ['Swim 5 laps daily', 'Swim 5 laps', 5, 'Lap'],

@@ -21,7 +21,7 @@ export function normalizeTaskGoal(current: number, target: number): TodoItem['go
 
 /** Only explicit known units or goal/custom-unit syntax count; relative reminders are left untouched. */
 export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal']>; text: string; quantity: string } | undefined {
-  const units = 'dafa|times?|counts?|cups?|glasses?|liters?|litres?|ml|milliliters?|millilitres?|minutes?|mins?|hours?|hrs?|kms?|kilometers?|kilometres?|meters?|metres?|miles?|steps?|pages?|books?|reps?|push[ -]?ups?|laps?';
+  const units = 'dafa|times?|counts?|cups?|glass(?:es)?|liters?|litres?|ml|milliliters?|millilitres?|minutes?|mins?|hours?|hrs?|kms?|kilometers?|kilometres?|meters?|metres?|miles?|steps?|pages?|books?|reps?|push[ -]?ups?|laps?';
   const amount = '(\\d+(?:\\.\\d+)?)';
   const daily = '(?:daily|every\\s+day|per\\s+day)';
   const patterns = [

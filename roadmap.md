@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Make widget header logos transparent; preserve quantity/unit text and expand common goal units; put both calendars' mode controls beside month-year; reduce safe native package payload and verify changes. Final AAB/IPA sizes require native release builds.
+- [x] Bundle all 55 transparent widget header logos separately from opaque launcher/notification artwork; retain quantity/unit text and add common goal units; put both calendars' modes beside month-year. Signed-in 360px calendar controls and goal-title save/reload verified without page errors. Asset compression removes 10,515,428 bytes before 532,330 bytes of widget logos (net ~9.5 MiB), retaining all themes/offline assets; regression tests and preview build pass.
+- [ ] Measure final optimized AAB/IPA release sizes and verify native widget rendering; Android/iOS toolchains and physical devices unavailable here.
 
 - [x] Unify both dashboards' main headers, tighten Inbox/logo spacing, use month-year Calendar headers, remove main header back/settings/help icons, show numeric notebook count at right and accent-colored populated calendar dates. Signed-in checks verify all ten tabs: matching 56px rows, 40px logos and 18px titles; both Inbox titles start at x54/y16. Calendar month/date/today controls work, populated dates follow the chosen blue accent, desktop has no overflow, 19 regression tests pass and build OK.
 
