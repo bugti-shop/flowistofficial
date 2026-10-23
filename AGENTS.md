@@ -24,6 +24,7 @@
 
 - Android launcher layers: opaque white, logo inside the adaptive mask.
 - Generate theme logo pixels deterministically from the canonical supplied source via scripts/generate-theme-logos.py; bundle native variants. AppLogo/themeLogo own rendered branding; explicit theme selections call FlowistLauncherIcon (Android aliases, iOS alternate icons). Never prompt iOS during hydration or dark-mode reapplication, suppress its confirmation, or restart Android to force icon refresh.
+- Inline generated compact lossless web logo variants through themeLogo so changing accents does not wait on image requests; keep full-resolution masters and native icon assets untouched.
 - Notes/To-Do tabs navigate on pointer-down (keyboard via click), guarded by pending path.
 - Source native subscription totals from the matching store product or offering and disable purchase until a localized price arrives; never substitute a USD estimate in the iOS paywall.
 - Use Capacitor SystemBars' measured Android bottom inset with the WebView safe-area inset for `--safe-bottom`; navigation modes and WebView versions need device-reported spacing, not fixed heights.

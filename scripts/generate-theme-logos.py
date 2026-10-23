@@ -3,12 +3,27 @@
 Native icons must be bundled, not downloaded at runtime. Geometry and all
 non-red source pixels stay unchanged. Palette comes from accentThemes.ts.
 """
-import sys, re, json
+import sys, re, json, base64
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def save_runtime_logo(image, destination):
+    # Header artwork never needs the 1024px native master. Keep it lossless,
+    # with enough pixels for high-density app headers, and inline at runtime.
+    compact = image.copy()
+    compact.thumbnail((192, 192), Image.Resampling.LANCZOS)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    compact.save(destination, lossless=True, method=6)
+
+def write_runtime_module(web):
+    logos = {path.stem: 'data:image/webp;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+             for path in sorted((web/'runtime').glob('*.webp'))}
+    (web/'runtimeLogos.ts').write_text(
+        '// Generated compact lossless logos. Regenerate with scripts/generate-theme-logos.py.\n'
+        'export const runtimeLogos: Record<string, string> = ' + json.dumps(logos, separators=(',', ':')) + ';\n')
 
 def recolor(source, color):
     pixels = np.asarray(source.convert('RGB')).copy()
@@ -34,6 +49,7 @@ def main(source_path):
             assert image.size == source.size
             assert np.array_equal(np.asarray(image)[~mask], np.asarray(source)[~mask])
             image.save(web/f'{theme}-{mode}.webp', lossless=True)
+            save_runtime_logo(image, web/'runtime'/f'{theme}-{mode}.webp')
             # Only the logo printed on the crown artwork, never the red throne/gems.
             crop = crown.crop((600, 290, 815, 465))
             colored, _ = recolor(crop, color)
@@ -56,6 +72,7 @@ def main(source_path):
         catalog = ROOT/'ios/App/App/Assets.xcassets'/f'{name}.appiconset'; catalog.mkdir(exist_ok=True)
         image.resize((1024,1024),Image.Resampling.LANCZOS).save(catalog/'theme-icon.png')
         (catalog/'Contents.json').write_text(json.dumps({'images':[{'filename':'theme-icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}},indent=2))
+    write_runtime_module(web)
     source.resize((64,64),Image.Resampling.LANCZOS).save(ROOT/'public/favicon.png')
     print('Verified 55 light + 55 dark logos: identical dimensions and untouched non-red pixels; native icons bundled.')
 
