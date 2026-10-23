@@ -1,0 +1,29 @@
+import { Check, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ACCENT_THEMES, DEFAULT_ACCENT } from '@/utils/accentThemes';
+import { useAccentTheme } from '@/hooks/useAccentTheme';
+import { cn } from '@/lib/utils';
+
+export function AccentThemeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { accentTheme, setAccentTheme } = useAccentTheme();
+  return <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-w-xl max-h-[85dvh] flex flex-col gap-4 overflow-hidden">
+      <DialogHeader className="shrink-0"><DialogTitle>Theme</DialogTitle></DialogHeader>
+      <Button variant="outline" className="shrink-0 justify-between" onClick={() => setAccentTheme(DEFAULT_ACCENT)}>
+        <span className="flex items-center gap-2"><RotateCcw />Default · Crimson Red</span>
+        {accentTheme === DEFAULT_ACCENT && <Check />}
+      </Button>
+      <div className="overflow-y-auto min-h-0 grid grid-cols-2 sm:grid-cols-3 gap-2 p-1" aria-label="Theme colors">
+        {ACCENT_THEMES.map(([id, name]) => <Button key={id} variant="outline"
+          aria-label={name} aria-pressed={accentTheme === id} onClick={() => setAccentTheme(id)}
+          className={cn('theme-color-card h-auto min-h-28 flex-col gap-3 whitespace-normal p-3 rounded-lg text-center', accentTheme === id && 'border-primary ring-2 ring-primary/20')}>
+          <span className={`accent-swatch accent-swatch-${id} relative block h-10 w-10 shrink-0 rounded-full`}>
+            {accentTheme === id && <Check className="absolute inset-0 m-auto text-primary-foreground" />}
+          </span>
+          <span className="text-xs font-medium leading-4 break-words">{name}{id === DEFAULT_ACCENT && <span className="block text-muted-foreground text-[11px]">Default</span>}</span>
+        </Button>)}
+      </div>
+    </DialogContent>
+  </Dialog>;
+}

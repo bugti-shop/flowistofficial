@@ -1,4 +1,5 @@
 import { getSetting, setSetting } from './settingsStorage';
+import { applyAccent, normalizeAccent } from './accentThemes';
 
 export interface CustomTheme {
   id: string;
@@ -78,6 +79,7 @@ export const applyCustomTheme = (theme: CustomTheme) => {
   root.style.setProperty('--accent-foreground', c.accentForeground);
   root.style.setProperty('--border', c.border);
   root.style.setProperty('--input', c.input);
+  applyAccent(normalizeAccent(root.dataset.accent));
 };
 
 export const clearCustomThemeStyles = () => {

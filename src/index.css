@@ -1184,11 +1184,11 @@ body[data-tour-active="true"] [aria-busy="true"][role="status"] {
 
 /* Duolingo-style button */
 .btn-duo {
-  background-color: #db252d;
-  color: white;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   font-weight: 700;
   border-radius: 0.875rem;
-  border-bottom: 4px solid #b51e25;
+  border-bottom: 4px solid hsl(var(--primary-dark));
   transition: all 0.1s ease;
   padding: 0.875rem 1.5rem;
   font-size: 1rem;
