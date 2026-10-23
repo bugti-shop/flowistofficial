@@ -11,7 +11,8 @@ export const TASK_GOAL_UNITS = ['Count', 'Cup', 'Milliliter', 'Minute', 'Hour', 
 
 export function validateTaskGoal(goal: unknown): TodoItem['goal'] {
   const result = taskGoalSchema.safeParse(goal);
-  return result.success ? result.data : undefined;
+  if (!result.success || typeof result.data.current !== 'number' || typeof result.data.target !== 'number') return undefined;
+  return { ...result.data, current: result.data.current, target: result.data.target };
 }
 
 export function normalizeTaskGoal(current: number, target: number): TodoItem['goal'] {
