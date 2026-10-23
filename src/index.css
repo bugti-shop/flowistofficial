@@ -152,6 +152,10 @@ body:has(.todo-dashboard-shell) #root { background: hsl(var(--tasks-page-bg)); }
 .todo-dashboard-shell [data-row-last] .task-row, .todo-dashboard-shell .task-row:last-child { padding-bottom: 0; }
 .task-ring { border-width: 2.5px !important; }
 .task-ring { background: color-mix(in srgb, var(--task-priority-color) 9%, transparent); }
+.task-goal-ring .task-goal-dial { width: 100% !important; height: 100% !important; }
+.task-goal-track { stroke: hsl(var(--muted-foreground) / 0.18); }
+.task-goal-arc { stroke: var(--task-priority-color); }
+.task-goal-dial text { fill: hsl(var(--foreground)); letter-spacing: 0; }
 :root {
   --habit-page: 240 20% 97%;
   --habit-ring-empty: 358 70% 87%;

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add editable optional task quantity goals and same-size right-side priority-colored progress rings; browser confirms 2/3 saved and displayed, both rings 24px with matching priority color, unchanged 52px row, ten focused tests passed; actual row screenshot provided.
+- [ ] Verify quantity-goal account reload and native durability; authenticated account loading could not be consistently established during this check.
+
 - [x] Apply the selected flat Task Input Sheet across app and launcher with no shadows or animations; preserved options under plus, verified browser launcher creation/details/local read-back, mobile/desktop geometry and no runtime errors; 39 focused tests passed.
 - [ ] Verify the selected Task Input Sheet in a rebuilt Android/iOS app and physical launcher; native devices unavailable here.
 

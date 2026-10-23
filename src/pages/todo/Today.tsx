@@ -38,6 +38,7 @@ import { useTaskSwipe } from '@/hooks/useTaskSwipe';
 import { TodoOptionsDropdown } from '@/components/todo/TodoOptionsDropdown';
 import { TaskSectionHeader } from '@/components/todo/TaskSectionHeader';
 import { TaskSubtasksInline } from '@/components/todo/TaskSubtasksInline';
+import { TaskGoalRing } from '@/components/task/TaskGoalRing';
 import { filterAndSortTasks } from '@/utils/tasks/filterAndSortTasks';
 
 // Retry wrapper for lazy imports (handles stale chunk errors after deploys)
@@ -701,6 +702,7 @@ const Today = () => {
                 </Badge>
               )}
             </div>
+            <TaskGoalRing goal={item.goal} priorityColor={getPriorityColor(item.priority || 'none')} compact={compactMode} onClick={() => setSelectedTask(item)} />
             {item.imageUrl && (
               <div className={cn("rounded-full overflow-hidden border-2 border-border flex-shrink-0 cursor-pointer hover:border-primary transition-colors", compactMode ? "w-7 h-7" : "w-10 h-10")} onClick={(e) => { e.stopPropagation(); setSelectedImage(item.imageUrl!); }}>
                 <ResolvedTaskImage srcRef={item.imageUrl} alt="Task attachment" className="w-full h-full object-cover" />
