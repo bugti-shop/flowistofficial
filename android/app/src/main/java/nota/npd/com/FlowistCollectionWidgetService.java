@@ -71,7 +71,7 @@ public class FlowistCollectionWidgetService extends RemoteViewsService {
                     if (day == null) continue;
                     String ring = day.optBoolean("done") ? "✓" : day.optInt("amount") > 0 ? String.valueOf(day.optInt("amount")) : "○";
                     v.setTextViewText(ids[i], ring + "\n" + day.optString("label"));
-                    v.setTextColor(ids[i], c.getColor(day.optBoolean("disabled") ? (dark ? R.color.widget_muted : R.color.widget_muted_light) : R.color.colorPrimary));
+                    v.setTextColor(ids[i], day.optBoolean("disabled") ? c.getColor(dark ? R.color.widget_muted : R.color.widget_muted_light) : WidgetBridgePlugin.accentColor(c));
                     v.setContentDescription(ids[i], item.optString("title") + ", " + day.optString("date") + ", " + (day.optBoolean("done") ? "Done" : "Not done"));
                     v.setOnClickFillInIntent(ids[i], new Intent().putExtra("item_id", item.optString("id"))
                             .putExtra("target", "check").putExtra("date", day.optString("date")));

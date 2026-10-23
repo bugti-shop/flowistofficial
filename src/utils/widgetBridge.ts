@@ -16,12 +16,19 @@ import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core
 import type { Folder, TaskSection } from '@/types/note';
 import { buildWidgetPayload, type WidgetPayload } from '@/utils/widgetPayload';
 import { buildCollectionWidgetPayload, applyWidgetHabitCheckIn, type WidgetHabitCheckIn } from '@/utils/collectionWidgetPayload';
+import { ACCENT_THEMES } from '@/utils/accentThemes';
+import { getAccentTheme } from '@/hooks/useAccentTheme';
+
+const widgetAccent = () => {
+  const theme = ACCENT_THEMES.find(t => t[0] === getAccentTheme()) ?? ACCENT_THEMES[0];
+  return theme[document.documentElement.classList.contains('dark') ? 3 : 2];
+};
 
 interface FlowistWidgetBridgePlugin {
-  updateCollections(options: ReturnType<typeof buildCollectionWidgetPayload> & { dark: boolean }): Promise<void>;
+  updateCollections(options: ReturnType<typeof buildCollectionWidgetPayload> & { dark: boolean; accent: string }): Promise<void>;
   consumeHabitCheckIns(): Promise<{ events: WidgetHabitCheckIn[] }>;
   acknowledgeHabitCheckIns(options: { ids: string[] }): Promise<void>;
-  updateTasks(options: WidgetPayload & { dark: boolean }): Promise<void>;
+  updateTasks(options: WidgetPayload & { dark: boolean; accent: string }): Promise<void>;
   consumeCompletions(): Promise<{ ids: string[] }>;
   acknowledgeCompletions(options: { ids: string[] }): Promise<void>;
   signalChange(): Promise<void>;
@@ -40,7 +47,7 @@ export const pushCollectionsToWidgets = async (): Promise<void> => {
   ]);
   const [notes, habits, folders] = await Promise.all([loadNotesFromDB(), loadHabits(), getSetting<Folder[]>('folders', [])]);
   await bridge.updateCollections({ ...buildCollectionWidgetPayload(notes, folders, habits),
-    dark: document.documentElement.classList.contains('dark') });
+    dark: document.documentElement.classList.contains('dark'), accent: widgetAccent() });
 };
 
 const consumeHabitCheckIns = async () => {
@@ -77,7 +84,7 @@ export const pushTasksToWidget = async (): Promise<void> => {
   ]);
   const payload = buildWidgetPayload(items, priorities, folders || [], sections || []);
   const dark = document.documentElement.classList.contains('dark');
-  await bridge.updateTasks({ ...payload, dark });
+  await bridge.updateTasks({ ...payload, dark, accent: widgetAccent() });
 };
 
 const consumeWidgetCompletions = async (): Promise<void> => {
@@ -158,7 +165,7 @@ export const startWidgetBridge = (): void => {
   // Widget follows the app theme: re-push whenever the root class changes.
   new MutationObserver(() => { schedulePush(); scheduleCollections(); }).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['class'],
+    attributeFilter: ['class', 'data-accent'],
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void refresh();

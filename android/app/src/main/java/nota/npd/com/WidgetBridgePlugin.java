@@ -45,6 +45,7 @@ public class WidgetBridgePlugin extends Plugin {
 
     @PluginMethod public void updateCollections(PluginCall call) {
         try {
+            saveAccent(call);
             FlowistCollectionWidgetStore.update(getContext(), call.getArray("notes", new JSArray()),
                     call.getArray("folders", new JSArray()), call.getArray("habits", new JSArray()), call.getBoolean("dark", false));
             call.resolve();
@@ -68,6 +69,7 @@ public class WidgetBridgePlugin extends Plugin {
     @PluginMethod
     public void updateTasks(PluginCall call) {
         try {
+            saveAccent(call);
             JSArray tasks = call.getArray("tasks", new JSArray());
             JSArray folders = call.getArray("folders", new JSArray());
             JSArray sections = call.getArray("sections", new JSArray());
@@ -92,5 +94,19 @@ public class WidgetBridgePlugin extends Plugin {
         }
         ret.put("ids", idArray);
         call.resolve(ret);
+    }
+
+    private void saveAccent(PluginCall call) {
+        String accent = call.getString("accent", "#DB252D");
+        if (accent == null || !accent.matches("#[0-9a-fA-F]{6}")) return;
+        getContext().getSharedPreferences("flowist_widget_appearance", android.content.Context.MODE_PRIVATE)
+                .edit().putString("accent", accent).apply();
+    }
+
+    static int accentColor(android.content.Context context) {
+        String accent = context.getSharedPreferences("flowist_widget_appearance", android.content.Context.MODE_PRIVATE)
+                .getString("accent", "#DB252D");
+        try { return android.graphics.Color.parseColor(accent); }
+        catch (Exception ignored) { return context.getColor(R.color.colorPrimary); }
     }
 }
