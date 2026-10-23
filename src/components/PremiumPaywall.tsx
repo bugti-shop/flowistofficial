@@ -549,7 +549,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
   }, []);
 
   return createPortal((
-    <div className="premium-paywall fixed inset-0 z-[99999] flex flex-col overflow-hidden"
+    <div data-flowist-paywall="open" className="premium-paywall fixed inset-0 z-[99999] flex flex-col overflow-hidden"
       style={{
         background: '#000',
         color: '#fff',
