@@ -97,6 +97,10 @@ public class WidgetBridgePlugin extends Plugin {
     }
 
     private void saveAccent(PluginCall call) {
+        String background = call.getString("background");
+        if (background != null && background.matches("#[0-9a-fA-F]{6}"))
+            getContext().getSharedPreferences("flowist_widget_appearance", android.content.Context.MODE_PRIVATE)
+                    .edit().putString("background", background).apply();
         String accent = call.getString("accent", "#DB252D");
         if (accent == null || !accent.matches("#[0-9a-fA-F]{6}")) return;
         getContext().getSharedPreferences("flowist_widget_appearance", android.content.Context.MODE_PRIVATE)

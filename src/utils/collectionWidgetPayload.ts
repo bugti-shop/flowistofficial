@@ -30,6 +30,9 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
     folders: realFolders.map(f => ({ id: f.id, name: f.name })),
     habits: habits.filter(h => !h.isArchived).sort(compareOldestFirst).map(h => ({
       id: h.id, title: habitPresentation(h).title,
+      emoji: h.emoji?.startsWith('icon:') ? '🎯' : (h.emoji || '✨'),
+      goalUnit: h.goalType === 'amount' ? (h.goalUnit || 'times') : '',
+      today: format(today, 'yyyy-MM-dd'),
       goalAmount: h.goalType === 'amount' ? Math.max(1, h.goalAmount ?? 1) : 1,
       days: days.map(day => {
         const date = format(day, 'yyyy-MM-dd');

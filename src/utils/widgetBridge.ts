@@ -24,11 +24,22 @@ const widgetAccent = () => {
   return theme[document.documentElement.classList.contains('dark') ? 3 : 2];
 };
 
+// Resolve the real background token, including custom dark appearance themes.
+const widgetBackground = () => {
+  const probe = document.createElement('span');
+  probe.style.color = 'hsl(var(--background))';
+  probe.style.display = 'none';
+  document.body.append(probe);
+  const channels = getComputedStyle(probe).color.match(/[\d.]+/g)?.slice(0, 3);
+  probe.remove();
+  return channels?.length === 3 ? `#${channels.map(v => Math.round(Number(v)).toString(16).padStart(2, '0')).join('')}` : undefined;
+};
+
 interface FlowistWidgetBridgePlugin {
-  updateCollections(options: ReturnType<typeof buildCollectionWidgetPayload> & { dark: boolean; accent: string }): Promise<void>;
+  updateCollections(options: ReturnType<typeof buildCollectionWidgetPayload> & { dark: boolean; accent: string; background?: string }): Promise<void>;
   consumeHabitCheckIns(): Promise<{ events: WidgetHabitCheckIn[] }>;
   acknowledgeHabitCheckIns(options: { ids: string[] }): Promise<void>;
-  updateTasks(options: WidgetPayload & { dark: boolean; accent: string }): Promise<void>;
+  updateTasks(options: WidgetPayload & { dark: boolean; accent: string; background?: string }): Promise<void>;
   consumeCompletions(): Promise<{ ids: string[] }>;
   acknowledgeCompletions(options: { ids: string[] }): Promise<void>;
   signalChange(): Promise<void>;
@@ -47,7 +58,7 @@ export const pushCollectionsToWidgets = async (): Promise<void> => {
   ]);
   const [notes, habits, folders] = await Promise.all([loadNotesFromDB(), loadHabits(), getSetting<Folder[]>('folders', [])]);
   await bridge.updateCollections({ ...buildCollectionWidgetPayload(notes, folders, habits),
-    dark: document.documentElement.classList.contains('dark'), accent: widgetAccent() });
+    dark: document.documentElement.classList.contains('dark'), accent: widgetAccent(), background: widgetBackground() });
 };
 
 const consumeHabitCheckIns = async () => {
@@ -84,7 +95,7 @@ export const pushTasksToWidget = async (): Promise<void> => {
   ]);
   const payload = buildWidgetPayload(items, priorities, folders || [], sections || []);
   const dark = document.documentElement.classList.contains('dark');
-  await bridge.updateTasks({ ...payload, dark, accent: widgetAccent() });
+  await bridge.updateTasks({ ...payload, dark, accent: widgetAccent(), background: widgetBackground() });
 };
 
 const consumeWidgetCompletions = async (): Promise<void> => {

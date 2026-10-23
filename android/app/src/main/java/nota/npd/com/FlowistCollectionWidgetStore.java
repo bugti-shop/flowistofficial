@@ -28,7 +28,7 @@ final class FlowistCollectionWidgetStore {
                     JSONObject d = days.getJSONObject(k);
                     if (d.optString("date").equals(event.optString("date"))) {
                         d.put("done", event.optBoolean("done"));
-                        d.put("amount", event.optInt("amount"));
+                        d.put("amount", event.optDouble("amount"));
                     }
                 }
             }
@@ -58,8 +58,8 @@ final class FlowistCollectionWidgetStore {
                     JSONObject day = days.getJSONObject(j);
                     if (!day.optString("date").equals(date) || day.optBoolean("disabled")) continue;
                     boolean wasDone = day.optBoolean("done");
-                    int amount = wasDone ? 0 : day.optInt("amount") + 1;
-                    boolean done = !wasDone && amount >= h.optInt("goalAmount", 1);
+                    double amount = wasDone ? 0 : day.optDouble("amount") + 1;
+                    boolean done = !wasDone && amount >= h.optDouble("goalAmount", 1);
                     day.put("done", done).put("amount", amount);
                     event = new JSONObject().put("id", id).put("date", date).put("done", done)
                             .put("amount", amount).put("eventId", java.util.UUID.randomUUID().toString());
@@ -94,5 +94,6 @@ final class FlowistCollectionWidgetStore {
             for (int id : mgr.getAppWidgetIds(new ComponentName(c, type)))
                 FlowistCollectionWidgetProvider.updateWidget(c, mgr, id, type == FlowistHabitsWidgetProvider.class);
         }
+        FlowistSingleWidgetProvider.refreshAll(c);
     }
 }
