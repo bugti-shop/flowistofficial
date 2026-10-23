@@ -21,6 +21,7 @@
  */
 import { Habit } from '@/types/habit';
 import { isHabitPausedOn } from '@/utils/habitPause';
+import { calendarHabitDate, nextCalendarHabitDate } from './habitCalendarRepeat';
 import { addDays, differenceInCalendarDays, format, parseISO, startOfDay, subDays } from 'date-fns';
 
 const toKey = (d: Date) => format(d, 'yyyy-MM-dd');
@@ -48,6 +49,7 @@ export const getNextDueDate = (habit: Habit, ref: Date = new Date()): Date => {
   const today = startOfDay(ref);
 
   if (habit.frequency === 'daily') return today;
+  if (habit.frequency === 'monthly' || habit.frequency === 'yearly') return nextCalendarHabitDate(habit, today);
 
   if (habit.frequency === 'weekly') {
     if (habit.weeklyDays?.length) {
@@ -86,6 +88,7 @@ export const isHabitDueOnDate = (habit: Habit, d: Date): boolean => {
 
   // Paused / vacation / sick day → not due (streak stays intact).
   if (isHabitPausedOn(habit, day)) return false;
+  if (habit.frequency === 'monthly' || habit.frequency === 'yearly') return toKey(calendarHabitDate(habit, day)) === toKey(day);
 
   if (habit.frequency === 'daily') return true;
 

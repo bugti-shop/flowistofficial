@@ -15,7 +15,7 @@ import { validateTaskGoal } from '@/utils/taskGoal';
 // Native bridge exposed by QuickAddOverlayActivity/QuickAddOverlayPlugin.
 // On web / iOS (no plugin registered) close() is a no-op — we fall back to
 // closing the sheet in-page.
-interface LaunchContext { taskId?: string; goalQuantity?: boolean; folderId?: string; kind?: 'tasks' | 'notes' | 'habits'; itemId?: string }
+interface LaunchContext { taskId?: string; goalQuantity?: boolean; habitDate?: string; folderId?: string; kind?: 'tasks' | 'notes' | 'habits'; itemId?: string }
 interface QuickAddOverlayPlugin {
   close(): Promise<{ ok: boolean }>;
   getLaunchContext(): Promise<LaunchContext>;
@@ -315,7 +315,7 @@ const LauncherHost = () => {
   }, [context?.kind]);
   if (!context || !open) return null;
   if (context.kind === 'notes' || context.kind === 'habits') return <Suspense fallback={null}>
-    <CollectionOverlay key={session} kind={context.kind} itemId={context.itemId} folderId={context.folderId} onClose={close} />
+    <CollectionOverlay key={session} kind={context.kind} itemId={context.itemId} folderId={context.folderId} goalQuantity={context.goalQuantity} habitDate={context.habitDate} onClose={close} />
   </Suspense>;
   return <QuickAdd key={`task-${session}`} />;
 };

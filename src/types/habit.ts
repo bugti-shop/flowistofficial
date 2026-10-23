@@ -1,4 +1,4 @@
-export type HabitFrequencyType = 'daily' | 'weekly' | 'interval';
+export type HabitFrequencyType = 'daily' | 'weekly' | 'monthly' | 'yearly' | 'interval';
 
 export type HabitGoalType = 'all' | 'amount';
 
@@ -69,6 +69,8 @@ export interface Habit {
   goalType?: HabitGoalType;
   goalAmount?: number;
   goalUnit?: string;
+  /** Shared quantity form preferences; completion always requires confirmation. */
+  goalSettings?: { period?: 'daily'; checking?: 'auto' | 'manual' | 'complete'; increment?: number };
 
   /** Routine bucket; unset = anytime. */
   timeOfDay?: HabitTimeOfDay;

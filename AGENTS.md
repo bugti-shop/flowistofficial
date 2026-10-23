@@ -9,6 +9,7 @@
 - Notes previews use real opening content. Dashboard and Notes Calendar masonry cards use NotesMasonryGrid and NoteRichPreview with visible-only hydration for checklist/image fidelity and matching layouts; preserve the shared list-view renderer.
 - Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
 - HabitWeekGrid owns cards/date cells; HabitCalendarStrip owns week selection; habitPresentation separates display-only goals without mutating titles or rules; habitWeek owns saves to prevent stale quotas.
+- HabitInputSheet/HabitSheetPage own app and launcher habit creation/details using task-composer styles and TaskGoalForm; habitGoal validates per-date quantities and HabitQuantityDialog guards every amount check-in. Calendar repeats use anchored calendar arithmetic, not fixed-day month/year estimates, so dates survive short months and leap years.
 - Inbox and task Calendar use TASK_FLAT_STYLE for strip geometry and explicit stack boundaries to prevent geometry drift.
 - Mark stack boundaries on row wrappers, not descendant position selectors.
 - Save task titles from the shared natural-language parser and use its metadata for inline scheduling; rotate composer examples through a shared non-repeating selector on open and send.

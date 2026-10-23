@@ -25,6 +25,7 @@ public class QuickAddOverlayPlugin extends Plugin {
         if ("notes".equals(kind)) folderId = FlowistCollectionWidgetStore.folder(getContext(), intent.getIntExtra("widget_id", -1));
         call.resolve(new JSObject().put("taskId", id).put("folderId", folderId).put("kind", kind == null ? "tasks" : kind)
                 .put("goalQuantity", intent != null && intent.getBooleanExtra("goal_quantity", false))
+                .put("habitDate", intent == null ? null : intent.getStringExtra("habit_date"))
                 .put("itemId", intent == null ? null : intent.getStringExtra("item_id")));
     }
 
