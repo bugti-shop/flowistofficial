@@ -1,3 +1,4 @@
+import { TaskHistoryTimeline } from '@/components/task/TaskHistoryTimeline';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { genId } from '@/utils/genId';
 import { saveTaskMedia, makeTaskMediaRef, deleteTaskMedia, parseTaskMediaRef } from '@/utils/taskMediaStorage';
@@ -1207,6 +1208,7 @@ export const TaskDetailPage = ({
                 </div>
               )}
             </div>
+            <TaskHistoryTimeline task={task} />
             {!isPro && (
               <button
                 onClick={() => requireFeature('time_tracking')}
