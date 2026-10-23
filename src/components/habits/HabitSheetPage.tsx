@@ -63,10 +63,21 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
       await saveHabit(updated); setHabit(updated);
     } catch { toast.error('Could not save check-in. Please try again.'); } finally { setBusy(false); }
   };
+  const remove = async () => {
+    if (!habit || busy) return;
+    if (!window.confirm('Delete this habit?')) return;
+    setBusy(true);
+    try {
+      await deleteHabit(habit.id);
+      toast.success(`${habit.emoji || '✨'} ${habit.name} — deleted`);
+      close();
+    } catch { toast.error('Could not delete habit. Please try again.'); setBusy(false); }
+  };
   if (!ready) return null;
   return <>
     <HabitInputSheet key={habit?.id ?? 'new'} habit={habit} detail={detail} prefill={location.state as { name?: string; emoji?: string } | undefined}
-      onClose={close} onSave={save} checkDisabled={busy} onCheck={habit ? () => { if (habitQuantityGoal(habit, new Date())) setQuantity(true); else void record(); } : undefined} />
+      onClose={close} onSave={save} checkDisabled={busy} onDelete={habit ? () => { void remove(); } : undefined}
+      onCheck={habit ? () => { if (habitQuantityGoal(habit, new Date())) setQuantity(true); else void record(); } : undefined} />
     {habit && quantity && <HabitQuantityDialog habit={habit} date={checkDate} onClose={() => setQuantity(false)} onConfirm={amount => { void record(amount); }} />}
   </>;
 }
