@@ -59,3 +59,9 @@ export function recordTaskGoal(goal: NonNullable<TodoItem['goal']>, amount?: num
   const current = goal.checking === 'complete' ? goal.target : goal.current + (amount ?? goal.increment ?? 1);
   return validateTaskGoal({ ...goal, current });
 }
+
+/** Explicit user-entered quantities always win over automatic checking modes. */
+export function recordTaskGoalQuantity(goal: NonNullable<TodoItem['goal']>, amount: number): TodoItem['goal'] {
+  if (!Number.isFinite(amount) || amount <= 0) return undefined;
+  return validateTaskGoal({ ...goal, current: goal.current + amount });
+}
