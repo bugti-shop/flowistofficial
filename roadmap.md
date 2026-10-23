@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Replace individual Note/Task/Habit widget chrome with original item cards; preserve collection and Add widgets and item selection/actions.
+- [ ] Check individual widget resources and interactions; physical launcher verification requires Android toolchain/device.
+
 - [x] Keep premium dismissal on the originating screen; account browser verified Task History remains open after dismissing Premium.
 - [x] Prevent saving untouched new notes and blank sketches; browser verified both leave note count at 10, including saving an empty attached sketch.
 - [x] Match Calendar task goal rings to Inbox and capture quantity/completion history without year limits; account browser verified 3/10 persists after reload and reads back as a dated history entry. Repeats retain series identity, history is owner-only and event retries are idempotent; 40 regression tests passed.
