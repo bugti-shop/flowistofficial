@@ -1107,6 +1107,8 @@ const Index = () => {
           WebkitTransform: 'translateZ(0)',
           transform: 'translateZ(0)',
           paddingTop: 'var(--safe-top, 0px)',
+          paddingLeft: 'var(--safe-left, 0px)',
+          paddingRight: 'var(--safe-right, 0px)',
         }}
       >
         <div>

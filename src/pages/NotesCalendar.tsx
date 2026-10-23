@@ -5,7 +5,6 @@ import { genId } from '@/utils/genId';
 import { useTranslation } from 'react-i18next';
 import { NotesCalendarDayWeekMonth } from '@/components/notes/NotesCalendarDayWeekMonth';
 
-import { AppLogo } from '@/components/AppLogo';
 import { Plus, StickyNote, FileText, FileEdit, Pen, FileCode, Mic, Image, MoreHorizontal, Search, Image as ImageIcon } from 'lucide-react';
 
 import { isToday as isTodayFn } from 'date-fns';

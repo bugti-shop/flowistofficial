@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Book, BookOpen, ChevronRight, Plus, Search, ArrowLeft, Check, Pencil, Palette, Trash2 } from 'lucide-react';
+import { Book, BookOpen, ChevronRight, Plus, Search, Check, Pencil, Palette, Trash2 } from 'lucide-react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { Folder as FolderType } from '@/types/note';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
@@ -34,7 +34,6 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useFirstVisitTour } from '@/features/tours/useFeatureTour';
-import { FeatureGuideButton } from '@/components/tours/FeatureGuideModal';
 import { getAdaptiveOverscan } from '@/utils/virtualizationSettings';
 
 import { FOLDER_COLOR_PALETTE as NOTEBOOK_COLORS } from '@/utils/folderColorPalette';

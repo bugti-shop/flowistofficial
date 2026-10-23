@@ -10,7 +10,6 @@ import { Plus, ListTodo, CalendarDays, Clock, MapPin, Repeat, Trash2, Edit, More
 import { useSubscription, FREE_LIMITS } from '@/contexts/SubscriptionContext';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { Button } from '@/components/ui/button';
-import { AppLogo } from '@/components/AppLogo';
 import { TaskInputSheet } from '@/components/TaskInputSheet';
 import { TodoItem, Folder, CalendarEvent, Priority, TaskSection, TaskStatus } from '@/types/note';
 import { TaskItem } from '@/components/TaskItem';

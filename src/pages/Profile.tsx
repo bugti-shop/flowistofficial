@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { RefreshCw, CloudDownload } from 'lucide-react';
 import { useGoogleDriveSync } from '@/hooks/useGoogleDriveSync';
 import { useRevenueCat } from '@/contexts/RevenueCatContext';
-import { ArrowLeft, Settings, Loader2, Camera, LogOut } from 'lucide-react';
+import { Loader2, Camera, LogOut } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
