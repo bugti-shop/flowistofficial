@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add protected read-only MCP tools, consent/login return flow and browser-local navigation; validate catalog, privacy and consent states.
+- [ ] Republish to activate new MCP revision; requires user publishing.
+
 - [x] Replace Add Task/Notes artwork with the selected notebook/target and add matching Add Habits sprout; shared 2×2 square sizing, transparent clipped corners, identical plus geometry and resolved accent backgrounds. Crimson/teal artwork inspected; all resource XML parses and 21 widget regression tests pass; preview build OK.
 - [ ] Verify the three replacement Add widgets on a rebuilt Android launcher; Android SDK/JDK/device unavailable here.
 

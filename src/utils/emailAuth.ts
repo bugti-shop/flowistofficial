@@ -43,6 +43,7 @@ export const startEmailSignup = async (
   email: string,
   password: string,
   name?: string,
+  emailRedirectTo?: string,
 ): Promise<void> => {
   // We always redirect to https://flowist.me/auth/callback so the same link
   // works on desktop web AND opens the installed Flowist app via
@@ -54,7 +55,7 @@ export const startEmailSignup = async (
     password,
     options: {
       data: name ? { full_name: name, name } : undefined,
-      emailRedirectTo: 'https://flowist.me/auth/callback',
+      emailRedirectTo: emailRedirectTo ?? 'https://flowist.me/auth/callback',
     },
   });
   if (error) throw error;
