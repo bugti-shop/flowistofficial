@@ -203,6 +203,7 @@ export const createNextRecurringTask = (completedTask: TodoItem): TodoItem | nul
     ...completedTask,
     id: recurringId,
     completed: false,
+    goal: completedTask.goal ? { ...completedTask.goal, current: 0 } : undefined,
     dueDate: nextDate,
     reminderTime: newReminderTime,
     recurringStats: updatedStats,

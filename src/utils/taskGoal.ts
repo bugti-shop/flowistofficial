@@ -54,3 +54,8 @@ export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal
 export function taskGoalProgress(goal: NonNullable<TodoItem['goal']>): number {
   return Math.min(1, Math.max(0, goal.current / goal.target));
 }
+
+export function recordTaskGoal(goal: NonNullable<TodoItem['goal']>, amount?: number): TodoItem['goal'] {
+  const current = goal.checking === 'complete' ? goal.target : goal.current + (amount ?? goal.increment ?? 1);
+  return validateTaskGoal({ ...goal, current });
+}

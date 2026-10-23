@@ -217,7 +217,7 @@ export const TaskItem = memo(({
               )}
             </div>
 
-            <TaskGoalRing goal={item.goal} priorityColor={getPriorityColor(item.priority || 'none')} onClick={() => onTaskClick(item)} />
+            <TaskGoalRing goal={item.goal} priorityColor={getPriorityColor(item.priority || 'none')} onClick={() => onTaskClick(item)} onUpdate={goal => onUpdate(item.id, { goal })} />
             {item.imageUrl && (
               <div
                 className="w-14 h-14 rounded-full overflow-hidden border-2 border-border flex-shrink-0 ml-1 cursor-pointer hover:border-primary transition-colors"

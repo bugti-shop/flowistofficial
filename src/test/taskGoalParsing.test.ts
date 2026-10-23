@@ -1,8 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { parseNaturalLanguageTask } from '@/utils/naturalLanguageParser';
-import { validateTaskGoal } from '@/utils/taskGoal';
+import { validateTaskGoal, recordTaskGoal } from '@/utils/taskGoal';
 
 describe('quantity goals from task input', () => {
+  it('records auto increments, manual quantities and complete targets', () => {
+    expect(recordTaskGoal({ current: 0, target: 10, checking: 'auto', increment: 2 })?.current).toBe(2);
+    expect(recordTaskGoal({ current: 2, target: 10, checking: 'manual' }, 3)?.current).toBe(5);
+    expect(recordTaskGoal({ current: 2, target: 10, checking: 'complete' })?.current).toBe(10);
+  });
   it.each([1, 2, 3, 10])('detects daily %i dafa', n => {
     const parsed = parseNaturalLanguageTask(`Exercise daily ${n} dafa`);
     expect(parsed.goal).toMatchObject({ current: 0, target: n, unit: 'Count', period: 'daily' });
