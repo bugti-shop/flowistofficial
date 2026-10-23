@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add Settings Theme with 32 exact light/dark accents and Default reset, persist and apply instantly across brand surfaces without changing priority/overdue; verify selection, mode changes and reload.
+
 - [x] Enlarge goal rings/numbers while preserving their existing layout footprint; shared quantity confirmation now guards goal recording and task completion rings. All 23 focused tests pass and build OK.
 - [ ] Verify enlarged rings and quantity completion through signed-in account read-back; account Inbox remained empty after launcher-sheet saves in browser verification. Physical native device unavailable.
 
