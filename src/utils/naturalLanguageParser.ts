@@ -1,8 +1,11 @@
 import { addDays, addWeeks, addMonths, addHours, addMinutes, setHours, setMinutes, startOfDay, nextMonday, nextTuesday, nextWednesday, nextThursday, nextFriday, nextSaturday, nextSunday, isMonday, isTuesday, isWednesday, isThursday, isFriday, isSaturday, isSunday, getDay, setDate, lastDayOfMonth, getDate } from 'date-fns';
 import { RepeatType, AdvancedRepeatPattern, ColoredTag } from '@/types/note';
+import type { TodoItem } from '@/types/note';
+import { parseTaskGoal } from '@/utils/taskGoal';
 
 export interface ParsedTask {
   text: string;
+  goal?: TodoItem['goal'];
   dueDate?: Date;
   reminderTime?: Date;
   reminderOffset?: string; // 'exact', '5min', '10min', '15min', '30min', '1hour', '1day'
@@ -553,6 +556,8 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   }
   
   // 2. Parse estimated effort (~2h, ~30m, est:1h)
+  const goalResult = parseTaskGoal(text);
+  if (goalResult) text = goalResult.text;
   const effortResult = parseEstimatedEffort(text);
   if (effortResult) {
     estimatedHours = effortResult.hours;
@@ -709,6 +714,7 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   
   return {
     text: text || input.trim(),
+    goal: goalResult?.goal,
     dueDate,
     reminderTime,
     reminderOffset,
@@ -727,6 +733,7 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
 
 // ─── Detection helper ───────────────────────────────────────────
 export function hasNaturalLanguagePatterns(input: string): boolean {
+  if (parseTaskGoal(input)) return true;
   // Quick add syntax
   if (/#\w+/.test(input) || /#"[^"]+"/.test(input) || /@\w+/.test(input) || /!(?:high|med|low)\b/i.test(input) || /\bp[1-4]\b/i.test(input)) return true;
   

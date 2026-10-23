@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add composer Goal form, daily quantity/unit NLP detection and shared goal validation; verify saves and tests.
+
 - [x] Add editable optional task quantity goals and same-size right-side priority-colored progress rings; browser confirms 2/3 saved and displayed, both rings 24px with matching priority color, unchanged 52px row, ten focused tests passed; actual row screenshot provided.
 - [ ] Verify quantity-goal account reload and native durability; authenticated account loading could not be consistently established during this check.
 
