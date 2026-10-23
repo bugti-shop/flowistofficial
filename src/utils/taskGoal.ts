@@ -5,7 +5,7 @@ export { TASK_GOAL_UNITS } from './goalUnits';
 
 export const taskGoalSchema = z.object({
   current: z.number().finite().nonnegative(), target: z.number().finite().positive(),
-  unit: z.string().trim().min(1).max(40).optional(), period: z.literal('daily').optional(),
+  unit: z.string().trim().min(1).max(40).optional(), period: z.enum(['daily', 'total']).optional(),
   checking: z.enum(['auto', 'manual', 'complete']).optional(), increment: z.number().finite().positive().optional(),
 });
 

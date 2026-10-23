@@ -1,13 +1,35 @@
-import { format } from 'date-fns';
+import { format, startOfWeek, startOfMonth, startOfYear, subDays } from 'date-fns';
 import type { Habit } from '@/types/habit';
 import type { TodoItem } from '@/types/note';
 import { validateTaskGoal } from './taskGoal';
 
+const recordedAmount = (habit: Habit, dateKey: string): number => {
+  const record = habit.completions.find(c => c.date === dateKey);
+  return record?.amount ?? (record?.completed ? habit.goalAmount ?? 0 : 0);
+};
+
+/** Ring progress follows the goal period first, then the habit's repeat frequency. */
+const periodStart = (habit: Habit, date: Date): Date | undefined => {
+  const period = habit.goalSettings?.period;
+  if (period === 'daily') return date;
+  if (period === 'total') return undefined; // all-time cumulative
+  switch (habit.frequency) {
+    case 'weekly': return startOfWeek(date, { weekStartsOn: 1 });
+    case 'monthly': return startOfMonth(date);
+    case 'yearly': return startOfYear(date);
+    case 'interval': return subDays(date, Math.max(1, habit.intervalDays ?? 2) - 1);
+    default: return date; // legacy daily habits stay per-day
+  }
+};
+
 export function habitQuantityGoal(habit: Habit, date: Date): TodoItem['goal'] {
   if (habit.goalType !== 'amount') return undefined;
-  const record = habit.completions.find(c => c.date === format(date, 'yyyy-MM-dd'));
-  return validateTaskGoal({ current: record?.amount ?? (record?.completed ? habit.goalAmount : 0), target: habit.goalAmount,
-    unit: habit.goalUnit || 'Count', ...habit.goalSettings });
+  const dateKey = format(date, 'yyyy-MM-dd');
+  const start = periodStart(habit, date);
+  const current = start
+    ? habit.completions.reduce((sum, c) => (c.date >= format(start, 'yyyy-MM-dd') && c.date <= dateKey ? sum + recordedAmount(habit, c.date) : sum), 0)
+    : habit.completions.reduce((sum, c) => sum + recordedAmount(habit, c.date), 0);
+  return validateTaskGoal({ current, target: habit.goalAmount, unit: habit.goalUnit || 'Count', ...habit.goalSettings });
 }
 
 /** Confirmed absolute quantity replaces only this date, never another day's progress. */

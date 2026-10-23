@@ -18,7 +18,7 @@ export function TaskGoalForm({ open, onOpenChange, goal, onSave }: {
   const [checking, setChecking] = useState<'auto' | 'manual' | 'complete'>(goal?.checking ?? 'auto');
   const [increment, setIncrement] = useState(String(goal?.increment ?? 1));
   const valid = target.trim() ? validateTaskGoal({ ...goal, current: goal?.current ?? 0, target: Number(target), unit: unit === 'Custom Unit' ? custom : unit,
-    period: daily ? 'daily' : undefined, checking, increment: Number(increment) }) : undefined;
+    period: daily ? 'daily' : 'total', checking, increment: Number(increment) }) : undefined;
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="task-composer-flat max-w-[calc(100%-32px)] sm:max-w-sm z-[100]">
       <DialogTitle className="flex items-center gap-2"><Target className="h-5 w-5 text-primary" />Goal</DialogTitle>
