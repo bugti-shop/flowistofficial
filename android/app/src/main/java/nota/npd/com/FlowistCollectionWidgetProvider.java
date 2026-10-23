@@ -49,6 +49,7 @@ public abstract class FlowistCollectionWidgetProvider extends AppWidgetProvider 
         v.setTextViewText(R.id.widget_title, title);
         v.setTextViewText(R.id.widget_empty, c.getString(habits ? R.string.widget_no_habits : R.string.widget_no_notes));
         v.setContentDescription(R.id.widget_add_button, c.getString(habits ? R.string.widget_add_habit : R.string.widget_add_note));
+        v.setImageViewBitmap(R.id.widget_add_button, WidgetBridgePlugin.addIcon(c));
         Intent add = overlay(c, id, habits, null);
         v.setOnClickPendingIntent(R.id.widget_add_button, PendingIntent.getActivity(c, id, add,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));

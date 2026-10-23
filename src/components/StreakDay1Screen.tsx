@@ -7,7 +7,7 @@ import { StreakSocietyBadge } from '@/components/StreakSocietyBadge';
 import { triggerTripleHeavyHaptic } from '@/utils/haptics';
 import { useTranslation } from 'react-i18next';
 
-const ONBOARDING_COLOR = '#db252d';
+const ONBOARDING_COLOR = 'hsl(var(--primary))';
 
 interface StreakDay1ScreenProps {
   userName: string;
@@ -191,7 +191,7 @@ export const StreakDay1Screen = ({ userName, onContinue }: StreakDay1ScreenProps
           transition={{ delay: 1 }}
           onClick={onContinue}
           className="w-full py-4 rounded-2xl text-[17px] font-bold text-white cursor-pointer active:brightness-95 flex items-center justify-center gap-2"
-          style={{ background: ONBOARDING_COLOR, boxShadow: `0 8px 0 0 #2a5cc0` }}
+          style={{ background: ONBOARDING_COLOR, boxShadow: '0 8px 0 0 hsl(var(--primary-dark))' }}
         >
           {t('streak.letsGo', "Let's Go")}
           <ArrowRight className="h-5 w-5" />

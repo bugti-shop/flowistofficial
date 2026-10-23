@@ -1184,11 +1184,11 @@ body[data-tour-active="true"] [aria-busy="true"][role="status"] {
 
 /* Duolingo-style button */
 .btn-duo {
-  background-color: #db252d;
-  color: white;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   font-weight: 700;
   border-radius: 0.875rem;
-  border-bottom: 4px solid #b51e25;
+  border-bottom: 4px solid hsl(var(--primary-dark));
   transition: all 0.1s ease;
   padding: 0.875rem 1.5rem;
   font-size: 1rem;
@@ -1900,3 +1900,137 @@ iframe.webclip-iframe {
 @keyframes garden-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
 @keyframes garden-sway-soft { to { transform: translateX(1.5px); } }
 @media (prefers-reduced-motion: reduce) { .garden-drop, .garden-rays, .garden-clouds, .garden-sway, .garden-sway-soft { animation: none; } }
+
+/* Brand accent palettes: independent of priority/status colors. */
+:root, html[data-accent="crimson"] { --brand-primary: 357.363 71.654% 50.196%; --brand-primary-dark: 357.363 71.654% 40.196%; --brand-primary-darker: 357.363 71.654% 34.196%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="crimson"].dark { --brand-primary: 0.000 90.604% 70.784%; --brand-primary-dark: 0.000 90.604% 60.784%; --brand-primary-darker: 0.000 90.604% 54.784%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-crimson { --swatch-color: 357.363 71.654% 50.196%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-crimson { --swatch-color: 0.000 90.604% 70.784%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="mocha"] { --brand-primary: 15.918 25.389% 37.843%; --brand-primary-dark: 15.918 25.389% 27.843%; --brand-primary-darker: 15.918 25.389% 21.843%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="mocha"].dark { --brand-primary: 15.882 15.315% 56.471%; --brand-primary-dark: 15.882 15.315% 46.471%; --brand-primary-darker: 15.882 15.315% 40.471%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-mocha { --swatch-color: 15.918 25.389% 37.843%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-mocha { --swatch-color: 15.882 15.315% 56.471%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="cinnamon"] { --brand-primary: 13.846 29.954% 42.549%; --brand-primary-dark: 13.846 29.954% 32.549%; --brand-primary-darker: 13.846 29.954% 26.549%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="cinnamon"].dark { --brand-primary: 15.000 15.190% 69.020%; --brand-primary-dark: 15.000 15.190% 59.020%; --brand-primary-darker: 15.000 15.190% 53.020%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-cinnamon { --swatch-color: 13.846 29.954% 42.549%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-cinnamon { --swatch-color: 15.000 15.190% 69.020%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="terracotta"] { --brand-primary: 16.000 60.000% 49.020%; --brand-primary-dark: 16.000 60.000% 39.020%; --brand-primary-darker: 16.000 60.000% 33.020%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="terracotta"].dark { --brand-primary: 12.558 67.539% 62.549%; --brand-primary-dark: 12.558 67.539% 52.549%; --brand-primary-darker: 12.558 67.539% 46.549%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-terracotta { --swatch-color: 16.000 60.000% 49.020%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-terracotta { --swatch-color: 12.558 67.539% 62.549%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="sandstone"] { --brand-primary: 27.273 13.360% 48.431%; --brand-primary-dark: 27.273 13.360% 38.431%; --brand-primary-darker: 27.273 13.360% 32.431%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="sandstone"].dark { --brand-primary: 26.897 18.471% 69.216%; --brand-primary-dark: 26.897 18.471% 59.216%; --brand-primary-darker: 26.897 18.471% 53.216%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-sandstone { --swatch-color: 27.273 13.360% 48.431%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-sandstone { --swatch-color: 26.897 18.471% 69.216%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="espresso"] { --brand-primary: 25.946 33.333% 21.765%; --brand-primary-dark: 25.946 33.333% 11.765%; --brand-primary-darker: 25.946 33.333% 5.765%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="espresso"].dark { --brand-primary: 28.163 19.838% 51.569%; --brand-primary-dark: 28.163 19.838% 41.569%; --brand-primary-darker: 28.163 19.838% 35.569%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-espresso { --swatch-color: 25.946 33.333% 21.765%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-espresso { --swatch-color: 28.163 19.838% 51.569%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="walnut"] { --brand-primary: 19.024 28.671% 28.039%; --brand-primary-dark: 19.024 28.671% 18.039%; --brand-primary-darker: 19.024 28.671% 12.039%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="walnut"].dark { --brand-primary: 22.979 21.267% 56.667%; --brand-primary-dark: 22.979 21.267% 46.667%; --brand-primary-darker: 22.979 21.267% 40.667%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-walnut { --swatch-color: 19.024 28.671% 28.039%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-walnut { --swatch-color: 22.979 21.267% 56.667%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="hazelnut"] { --brand-primary: 25.075 28.755% 45.686%; --brand-primary-dark: 25.075 28.755% 35.686%; --brand-primary-darker: 25.075 28.755% 29.686%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="hazelnut"].dark { --brand-primary: 30.909 35.870% 63.922%; --brand-primary-dark: 30.909 35.870% 53.922%; --brand-primary-darker: 30.909 35.870% 47.922%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-hazelnut { --swatch-color: 25.075 28.755% 45.686%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-hazelnut { --swatch-color: 30.909 35.870% 63.922%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="sienna"] { --brand-primary: 19.304 56.098% 40.196%; --brand-primary-dark: 19.304 56.098% 30.196%; --brand-primary-darker: 19.304 56.098% 24.196%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="sienna"].dark { --brand-primary: 29.577 58.678% 52.549%; --brand-primary-dark: 29.577 58.678% 42.549%; --brand-primary-darker: 29.577 58.678% 36.549%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-sienna { --swatch-color: 19.304 56.098% 40.196%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-sienna { --swatch-color: 29.577 58.678% 52.549%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="cashmere"] { --brand-primary: 21.818 14.163% 45.686%; --brand-primary-dark: 21.818 14.163% 35.686%; --brand-primary-darker: 21.818 14.163% 29.686%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="cashmere"].dark { --brand-primary: 21.429 16.471% 66.667%; --brand-primary-dark: 21.429 16.471% 56.667%; --brand-primary-darker: 21.429 16.471% 50.667%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-cashmere { --swatch-color: 21.818 14.163% 45.686%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-cashmere { --swatch-color: 21.429 16.471% 66.667%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="nordic"] { --brand-primary: 216.145 49.112% 33.137%; --brand-primary-dark: 216.145 49.112% 23.137%; --brand-primary-darker: 216.145 49.112% 17.137%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="nordic"].dark { --brand-primary: 208.315 42.995% 59.412%; --brand-primary-dark: 208.315 42.995% 49.412%; --brand-primary-darker: 208.315 42.995% 43.412%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-nordic { --swatch-color: 216.145 49.112% 33.137%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-nordic { --swatch-color: 208.315 42.995% 59.412%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="cobalt"] { --brand-primary: 221.212 83.193% 53.333%; --brand-primary-dark: 221.212 83.193% 43.333%; --brand-primary-darker: 221.212 83.193% 37.333%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="cobalt"].dark { --brand-primary: 213.117 93.902% 67.843%; --brand-primary-dark: 213.117 93.902% 57.843%; --brand-primary-darker: 213.117 93.902% 51.843%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-cobalt { --swatch-color: 221.212 83.193% 53.333%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-cobalt { --swatch-color: 213.117 93.902% 67.843%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="pacific"] { --brand-primary: 198.630 88.664% 48.431%; --brand-primary-dark: 198.630 88.664% 38.431%; --brand-primary-darker: 198.630 88.664% 32.431%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="pacific"].dark { --brand-primary: 198.438 93.204% 59.608%; --brand-primary-dark: 198.438 93.204% 49.608%; --brand-primary-darker: 198.438 93.204% 43.608%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-pacific { --swatch-color: 198.630 88.664% 48.431%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-pacific { --swatch-color: 198.438 93.204% 59.608%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="teal"] { --brand-primary: 175.429 80.153% 25.686%; --brand-primary-dark: 175.429 80.153% 15.686%; --brand-primary-darker: 175.429 80.153% 9.686%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="teal"].dark { --brand-primary: 172.455 66.008% 50.392%; --brand-primary-dark: 172.455 66.008% 40.392%; --brand-primary-darker: 172.455 66.008% 34.392%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-teal { --swatch-color: 175.429 80.153% 25.686%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-teal { --swatch-color: 172.455 66.008% 50.392%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="oxford"] { --brand-primary: 224.444 64.286% 32.941%; --brand-primary-dark: 224.444 64.286% 22.941%; --brand-primary-darker: 224.444 64.286% 16.941%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="oxford"].dark { --brand-primary: 211.698 96.364% 78.431%; --brand-primary-dark: 211.698 96.364% 68.431%; --brand-primary-darker: 211.698 96.364% 62.431%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-oxford { --swatch-color: 224.444 64.286% 32.941%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-oxford { --swatch-color: 211.698 96.364% 78.431%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="indigo"] { --brand-primary: 243.652 54.502% 41.373%; --brand-primary-dark: 243.652 54.502% 31.373%; --brand-primary-darker: 243.652 54.502% 25.373%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="indigo"].dark { --brand-primary: 229.655 93.548% 81.765%; --brand-primary-dark: 229.655 93.548% 71.765%; --brand-primary-darker: 229.655 93.548% 65.765%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-indigo { --swatch-color: 243.652 54.502% 41.373%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-indigo { --swatch-color: 229.655 93.548% 81.765%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="sage"] { --brand-primary: 154.737 16.667% 44.706%; --brand-primary-dark: 154.737 16.667% 34.706%; --brand-primary-darker: 154.737 16.667% 28.706%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="sage"].dark { --brand-primary: 154.884 22.513% 62.549%; --brand-primary-dark: 154.884 22.513% 52.549%; --brand-primary-darker: 154.884 22.513% 46.549%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-sage { --swatch-color: 154.737 16.667% 44.706%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-sage { --swatch-color: 154.884 22.513% 62.549%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="emerald"] { --brand-primary: 142.430 71.812% 29.216%; --brand-primary-dark: 142.430 71.812% 19.216%; --brand-primary-darker: 142.430 71.812% 13.216%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="emerald"].dark { --brand-primary: 141.892 69.159% 58.039%; --brand-primary-dark: 141.892 69.159% 48.039%; --brand-primary-darker: 141.892 69.159% 42.039%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-emerald { --swatch-color: 142.430 71.812% 29.216%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-emerald { --swatch-color: 141.892 69.159% 58.039%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="olive"] { --brand-primary: 73.846 31.707% 32.157%; --brand-primary-dark: 73.846 31.707% 22.157%; --brand-primary-darker: 73.846 31.707% 16.157%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="olive"].dark { --brand-primary: 81.538 20.000% 61.765%; --brand-primary-dark: 81.538 20.000% 51.765%; --brand-primary-darker: 81.538 20.000% 45.765%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-olive { --swatch-color: 73.846 31.707% 32.157%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-olive { --swatch-color: 81.538 20.000% 61.765%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="pine"] { --brand-primary: 164.167 85.714% 16.471%; --brand-primary-dark: 164.167 85.714% 6.471%; --brand-primary-darker: 164.167 85.714% 0.471%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="pine"].dark { --brand-primary: 156.198 71.598% 66.863%; --brand-primary-dark: 156.198 71.598% 56.863%; --brand-primary-darker: 156.198 71.598% 50.863%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-pine { --swatch-color: 164.167 85.714% 16.471%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-pine { --swatch-color: 156.198 71.598% 66.863%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="matcha"] { --brand-primary: 98.298 21.860% 42.157%; --brand-primary-dark: 98.298 21.860% 32.157%; --brand-primary-darker: 98.298 21.860% 26.157%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="matcha"].dark { --brand-primary: 97.377 32.973% 63.725%; --brand-primary-dark: 97.377 32.973% 53.725%; --brand-primary-darker: 97.377 32.973% 47.725%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-matcha { --swatch-color: 98.298 21.860% 42.157%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-matcha { --swatch-color: 97.377 32.973% 63.725%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="eucalyptus"] { --brand-primary: 170.649 46.108% 32.745%; --brand-primary-dark: 170.649 46.108% 22.745%; --brand-primary-darker: 170.649 46.108% 16.745%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="eucalyptus"].dark { --brand-primary: 170.571 76.923% 64.314%; --brand-primary-dark: 170.571 76.923% 54.314%; --brand-primary-darker: 170.571 76.923% 48.314%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-eucalyptus { --swatch-color: 170.649 46.108% 32.745%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-eucalyptus { --swatch-color: 170.571 76.923% 64.314%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="amber"] { --brand-primary: 32.133 94.619% 43.725%; --brand-primary-dark: 32.133 94.619% 33.725%; --brand-primary-darker: 32.133 94.619% 27.725%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="amber"].dark { --brand-primary: 43.256 96.413% 56.275%; --brand-primary-dark: 43.256 96.413% 46.275%; --brand-primary-darker: 43.256 96.413% 40.275%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-amber { --swatch-color: 32.133 94.619% 43.725%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-amber { --swatch-color: 43.256 96.413% 56.275%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="persimmon"] { --brand-primary: 20.541 90.244% 48.235%; --brand-primary-dark: 20.541 90.244% 38.235%; --brand-primary-darker: 20.541 90.244% 32.235%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="persimmon"].dark { --brand-primary: 27.016 95.980% 60.980%; --brand-primary-dark: 27.016 95.980% 50.980%; --brand-primary-darker: 27.016 95.980% 44.980%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-persimmon { --swatch-color: 20.541 90.244% 48.235%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-persimmon { --swatch-color: 27.016 95.980% 60.980%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="honey"] { --brand-primary: 23.108 61.667% 47.059%; --brand-primary-dark: 23.108 61.667% 37.059%; --brand-primary-darker: 23.108 61.667% 31.059%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="honey"].dark { --brand-primary: 30.657 97.163% 72.353%; --brand-primary-dark: 30.657 97.163% 62.353%; --brand-primary-darker: 30.657 97.163% 56.353%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-honey { --swatch-color: 23.108 61.667% 47.059%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-honey { --swatch-color: 30.657 97.163% 72.353%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="lavender"] { --brand-primary: 253.636 29.204% 55.686%; --brand-primary-dark: 253.636 29.204% 45.686%; --brand-primary-darker: 253.636 29.204% 39.686%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="lavender"].dark { --brand-primary: 251.507 55.725% 74.314%; --brand-primary-dark: 251.507 55.725% 64.314%; --brand-primary-darker: 251.507 55.725% 58.314%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-lavender { --swatch-color: 253.636 29.204% 55.686%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-lavender { --swatch-color: 251.507 55.725% 74.314%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="plum"] { --brand-primary: 273.645 65.644% 31.961%; --brand-primary-dark: 273.645 65.644% 21.961%; --brand-primary-darker: 273.645 65.644% 15.961%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="plum"].dark { --brand-primary: 270.000 95.238% 75.294%; --brand-primary-dark: 270.000 95.238% 65.294%; --brand-primary-darker: 270.000 95.238% 59.294%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-plum { --swatch-color: 273.645 65.644% 31.961%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-plum { --swatch-color: 270.000 95.238% 75.294%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="mulberry"] { --brand-primary: 272.093 71.667% 47.059%; --brand-primary-dark: 272.093 71.667% 37.059%; --brand-primary-darker: 272.093 71.667% 31.059%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="mulberry"].dark { --brand-primary: 269.189 97.368% 85.098%; --brand-primary-dark: 269.189 97.368% 75.098%; --brand-primary-darker: 269.189 97.368% 69.098%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-mulberry { --swatch-color: 272.093 71.667% 47.059%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-mulberry { --swatch-color: 269.189 97.368% 85.098%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="rosewood"] { --brand-primary: 354.118 20.816% 51.961%; --brand-primary-dark: 354.118 20.816% 41.961%; --brand-primary-darker: 354.118 20.816% 35.961%; --brand-primary-foreground: 0 0% 8%; }
+html[data-accent="rosewood"].dark { --brand-primary: 352.340 32.867% 71.961%; --brand-primary-dark: 352.340 32.867% 61.961%; --brand-primary-darker: 352.340 32.867% 55.961%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-rosewood { --swatch-color: 354.118 20.816% 51.961%; --swatch-foreground: 0 0% 8%; }
+.dark .accent-swatch-rosewood { --swatch-color: 352.340 32.867% 71.961%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="khaki"] { --brand-primary: 51.176 16.190% 41.176%; --brand-primary-dark: 51.176 16.190% 31.176%; --brand-primary-darker: 51.176 16.190% 25.176%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="khaki"].dark { --brand-primary: 51.429 21.000% 60.784%; --brand-primary-dark: 51.429 21.000% 50.784%; --brand-primary-darker: 51.429 21.000% 44.784%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-khaki { --swatch-color: 51.176 16.190% 41.176%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-khaki { --swatch-color: 51.429 21.000% 60.784%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="storm"] { --brand-primary: 215.294 19.318% 34.510%; --brand-primary-dark: 215.294 19.318% 24.510%; --brand-primary-darker: 215.294 19.318% 18.510%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="storm"].dark { --brand-primary: 215.000 20.225% 65.098%; --brand-primary-dark: 215.000 20.225% 55.098%; --brand-primary-darker: 215.000 20.225% 49.098%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-storm { --swatch-color: 215.294 19.318% 34.510%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-storm { --swatch-color: 215.000 20.225% 65.098%; --swatch-foreground: 0 0% 8%; }
+html[data-accent="monochrome"] { --brand-primary: 215.000 13.793% 34.118%; --brand-primary-dark: 215.000 13.793% 24.118%; --brand-primary-darker: 215.000 13.793% 18.118%; --brand-primary-foreground: 0 0% 100%; }
+html[data-accent="monochrome"].dark { --brand-primary: 217.895 10.615% 64.902%; --brand-primary-dark: 217.895 10.615% 54.902%; --brand-primary-darker: 217.895 10.615% 48.902%; --brand-primary-foreground: 0 0% 8%; }
+.accent-swatch-monochrome { --swatch-color: 215.000 13.793% 34.118%; --swatch-foreground: 0 0% 100%; }
+.dark .accent-swatch-monochrome { --swatch-color: 217.895 10.615% 64.902%; --swatch-foreground: 0 0% 8%; }
+.accent-swatch { background: hsl(var(--swatch-color)); }
+.accent-swatch svg { color: hsl(var(--swatch-foreground)); }
+html[data-accent] { --habit-ring-empty: var(--brand-primary); }
+.note-link { color: hsl(var(--primary)) !important; background: hsl(var(--primary) / .1) !important; }

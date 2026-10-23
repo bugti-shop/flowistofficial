@@ -17,8 +17,8 @@ interface FindReplacePageProps {
   editorRef: React.RefObject<HTMLDivElement>;
 }
 
-const HIGHLIGHT_COLOR = '#db252d';
-const HIGHLIGHT_BG_COLOR = 'rgba(60, 120, 240, 0.3)';
+const HIGHLIGHT_COLOR = 'hsl(var(--primary))';
+const HIGHLIGHT_BG_COLOR = 'hsl(var(--primary) / .3)';
 
 export const FindReplacePage = ({
   isOpen,

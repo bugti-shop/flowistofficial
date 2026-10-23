@@ -6,6 +6,7 @@ import {
   Search,
   Settings as SettingsIcon,
   Brush,
+  Palette,
   Globe,
   Eye,
   StickyNote,
@@ -35,6 +36,7 @@ const IS_IOS_APP = Capacitor.getPlatform() === 'ios';
 import { AlarmClock } from 'lucide-react';
 import TodoSettings from './todo/TodoSettings';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { AccentThemeDialog } from '@/components/settings/AccentThemeDialog';
 
 type IconRow = {
   label: string;
@@ -56,12 +58,14 @@ const Settings = () => {
   const [showFeatureGuide, setShowFeatureGuide] = useState(false);
   const [query, setQuery] = useState('');
   const [showTodoSettings, setShowTodoSettings] = useState(false);
+  const [showAccentTheme, setShowAccentTheme] = useState(false);
 
   const groups: { rows: IconRow[] }[] = useMemo(() => [
     {
       rows: [
         { label: 'General', icon: SettingsIcon, color: '#8E8E93', onClick: () => setShowHeaderOffsetSheet(true), keywords: ['header', 'offset', 'layout'] },
         { label: 'Appearance', icon: Brush, color: '#AF52DE', onClick: () => state.setShowThemeDialog(true), keywords: ['theme', 'dark', 'light', 'color', 'colour', 'mode'] },
+        { label: 'Theme', icon: Palette, color: 'hsl(var(--primary))', onClick: () => setShowAccentTheme(true), keywords: ['accent', 'colors', 'colours', 'default', 'brown', 'red'] },
         { label: 'Language', icon: Globe, color: '#007AFF', onClick: () => state.setShowLanguageDialog(true), keywords: ['locale', 'translate', 'region'] },
         { label: 'Note Type Visibility', icon: Eye, color: '#5AC8CE', dataTour: 'settings-note-type-visibility', onClick: () => { if (requireFeature('notes_type_visibility')) state.setShowNoteTypeVisibilitySheet(true); }, keywords: ['notes', 'show', 'hide', 'sticky', 'sketch', 'voice'] },
         { label: 'Notes Settings', icon: StickyNote, color: '#FF9500', onClick: () => { if (requireFeature('notes_settings')) state.setShowNotesSettingsSheet(true); }, keywords: ['editor', 'font'] },
@@ -174,8 +178,8 @@ const Settings = () => {
                       style={{
                         width: 29,
                         height: 29,
-                        background: `linear-gradient(180deg, ${row.color} 0%, ${row.color}E6 100%)`,
-                        boxShadow: `0 1px 2px ${row.color}40, inset 0 1px 0 rgba(255,255,255,0.25)`,
+                        background: row.label === 'Theme' ? row.color : `linear-gradient(180deg, ${row.color} 0%, ${row.color}E6 100%)`,
+                        boxShadow: row.label === 'Theme' ? undefined : `0 1px 2px ${row.color}40, inset 0 1px 0 rgba(255,255,255,0.25)`,
                       }}
                     >
                       <Icon className="h-[16px] w-[16px] text-white drop-shadow-[0_0.5px_0_rgba(0,0,0,0.1)]" />
@@ -198,6 +202,7 @@ const Settings = () => {
       </main>
 
       <BottomNavigation />
+      <AccentThemeDialog open={showAccentTheme} onOpenChange={setShowAccentTheme} />
       <Dialog open={showTodoSettings} onOpenChange={setShowTodoSettings}>
         <DialogContent className="w-full max-w-lg h-[90dvh] p-0 overflow-y-auto">
           <DialogTitle className="sr-only">To-do Settings</DialogTitle>

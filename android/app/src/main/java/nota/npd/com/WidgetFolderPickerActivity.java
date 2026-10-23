@@ -38,7 +38,7 @@ public class WidgetFolderPickerActivity extends Activity {
         int surface = dark ? Color.parseColor("#2B2C33") : Color.parseColor("#FBFAF8");
         int text = dark ? Color.parseColor("#F5F5F5") : Color.parseColor("#1F2937");
         int muted = dark ? Color.parseColor("#99FFFFFF") : Color.parseColor("#6B7280");
-        int accent = Color.parseColor("#DB252D");
+        int accent = WidgetBridgePlugin.accentColor(this);
         String selected = notes ? FlowistCollectionWidgetStore.folder(this, widgetId) : FlowistWidgetTaskStore.resolveSelectedFolder(this);
 
         FrameLayout scrim = new FrameLayout(this);

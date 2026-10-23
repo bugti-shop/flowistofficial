@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { brandColor } from '@/utils/accentThemes';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -225,7 +226,7 @@ export const TodoOptionsDropdown = ({
               </DropdownMenuItem>
               {folders.filter((f) => !f.isDefault).map((folder) => (
                 <DropdownMenuItem key={folder.id} onClick={() => setSelectedFolderId(folder.id)} className={cn("cursor-pointer", selectedFolderId === folder.id && "bg-accent")}>
-                  <span className="h-3 w-3 rounded-full mr-2.5 ml-0.5 bg-muted-foreground" style={folder.color ? { backgroundColor: folder.color } : undefined} />
+                  <span className="h-3 w-3 rounded-full mr-2.5 ml-0.5 bg-muted-foreground" style={folder.color ? { backgroundColor: brandColor(folder.color) } : undefined} />
                   <span className="truncate">{folder.name}</span>
                 </DropdownMenuItem>
               ))}

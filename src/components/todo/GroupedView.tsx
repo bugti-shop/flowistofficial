@@ -4,6 +4,7 @@ import { Columns3, Flag, Flame, ChevronRight, ChevronDown, AlertCircle, Sun, Cal
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { brandColor } from '@/utils/accentThemes';
 import { isToday, isTomorrow, isThisWeek, isBefore, startOfDay, subDays } from 'date-fns';
 import { applyTaskOrder, updateSectionOrder } from '@/utils/taskOrderStorage';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -50,7 +51,7 @@ export const GroupedView = ({
 
   let groups: { id: string; label: string; color: string; icon: React.ReactNode; tasks: TodoItem[] }[] = [];
   if (groupByOption === 'section') {
-    groups = sortedSections.map(section => ({ id: section.id, label: section.name, color: section.color, icon: <Columns3 className="h-4 w-4" style={{ color: section.color }} />, tasks: uncompletedItems.filter(item => item.sectionId === section.id || (!item.sectionId && section.id === sections[0]?.id)) }));
+    groups = sortedSections.map(section => ({ id: section.id, label: section.name, color: brandColor(section.color), icon: <Columns3 className="h-4 w-4" style={{ color: brandColor(section.color) }} />, tasks: uncompletedItems.filter(item => item.sectionId === section.id || (!item.sectionId && section.id === sections[0]?.id)) }));
   } else if (groupByOption === 'priority') {
     groups = [
       { id: 'high', label: t('grouping.highPriority'), color: getPriorityColor('high'), icon: <Flame className="h-4 w-4" style={{ color: getPriorityColor('high') }} />, tasks: uncompletedItems.filter(i => i.priority === 'high') },
@@ -62,7 +63,7 @@ export const GroupedView = ({
     const today = startOfDay(new Date());
     groups = [
       { id: 'overdue', label: t('grouping.overdue'), color: '#ef4444', icon: <AlertCircle className="h-4 w-4 text-destructive" />, tasks: uncompletedItems.filter(i => i.dueDate && isBefore(new Date(i.dueDate), today)) },
-      { id: 'today', label: t('grouping.today'), color: '#db252d', icon: <Sun className="h-4 w-4 text-info" />, tasks: uncompletedItems.filter(i => i.dueDate && isToday(new Date(i.dueDate))) },
+      { id: 'today', label: t('grouping.today'), color: 'hsl(var(--primary))', icon: <Sun className="h-4 w-4 text-info" />, tasks: uncompletedItems.filter(i => i.dueDate && isToday(new Date(i.dueDate))) },
       { id: 'tomorrow', label: t('grouping.tomorrow'), color: '#f59e0b', icon: <CalendarIcon2 className="h-4 w-4 text-warning" />, tasks: uncompletedItems.filter(i => i.dueDate && isTomorrow(new Date(i.dueDate))) },
       { id: 'this-week', label: t('grouping.thisWeek'), color: '#10b981', icon: <CalendarIcon2 className="h-4 w-4 text-success" />, tasks: uncompletedItems.filter(i => i.dueDate && isThisWeek(new Date(i.dueDate)) && !isToday(new Date(i.dueDate)) && !isTomorrow(new Date(i.dueDate))) },
       { id: 'later', label: t('grouping.later'), color: '#8b5cf6', icon: <Clock className="h-4 w-4 text-accent-purple" />, tasks: uncompletedItems.filter(i => i.dueDate && !isBefore(new Date(i.dueDate), today) && !isThisWeek(new Date(i.dueDate))) },

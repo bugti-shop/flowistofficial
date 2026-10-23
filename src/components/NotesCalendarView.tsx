@@ -321,12 +321,12 @@ export const NotesCalendarView = ({
                   <span
                     className={cn(
                       "min-w-[22px] h-[22px] px-1 flex items-center justify-center rounded-full text-[12px] font-semibold leading-none",
-                      isToday && "text-white",
+                      isToday && "text-primary-foreground",
                       !isToday && !isCurrentMonth && (useLightText ? "text-white/40" : "text-muted-foreground/50"),
                       !isToday && isCurrentMonth && (useLightText ? "text-white" : "text-foreground")
                     )}
                     style={{
-                      backgroundColor: isToday ? '#db252d' : undefined,
+                      backgroundColor: isToday ? 'hsl(var(--primary))' : undefined,
                     }}
                   >
                     {format(day, "d")}
@@ -385,18 +385,18 @@ export const NotesCalendarView = ({
                   !isCurrentMonth && (useLightText ? "text-white/30" : "text-muted-foreground/40"),
                   isCurrentMonth && !isToday && !isSelected && !hasAnyIndicator && (useLightText ? "text-white" : "text-foreground"),
                   isCurrentMonth && !isToday && !isSelected && hasAnyIndicator && "text-white",
-                  isToday && "text-white font-normal",
+                  isToday && "text-primary-foreground font-normal",
                   isSelected && !isToday && !hasAnyIndicator && (useLightText
                     ? "text-white font-normal ring-2 ring-white/30"
                     : "text-white font-normal ring-2 ring-white/30")
                 )}
                 style={{
                   backgroundColor: isToday
-                    ? '#db252d'
+                    ? 'hsl(var(--primary))'
                     : (isSelected && !isToday)
-                      ? '#db252d'
+                      ? 'hsl(var(--primary))'
                       : (hasAnyIndicator && isCurrentMonth && !isToday)
-                        ? '#db252d'
+                        ? 'hsl(var(--primary))'
                         : undefined,
                 }}
               >

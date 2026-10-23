@@ -1802,7 +1802,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                   >
                     <span 
                       className="h-3 w-3 rounded-full mr-2 flex-shrink-0" 
-                      style={{ backgroundColor: folder.color || '#db252d' }} 
+                      style={{ backgroundColor: !folder.color || folder.color.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : folder.color }} 
                     />
                     {folder.name}
                   </DropdownMenuItem>

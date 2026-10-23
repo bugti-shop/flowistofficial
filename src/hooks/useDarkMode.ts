@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { updateStatusBarStyle } from '@/utils/statusBar';
 import { clearCustomThemeStyles, setActiveCustomThemeId } from '@/utils/customThemeStorage';
+import { initializeAccentTheme, reapplyAccentTheme } from '@/hooks/useAccentTheme';
 export type ThemeId = 'light' | 'dark' | 'ocean' | 'forest' | 'sunset' | 'rose' | 'midnight' | 'minimal' | 'nebula' | 'obsidian' | 'graphite' | 'onyx' | 'charcoal' | 'custom';
 type ThemePreference = ThemeId | 'system';
 
@@ -39,6 +40,7 @@ const applyAppearance = () => {
   if (current !== 'custom') clearCustomThemeStyles();
   if (current !== 'light') document.documentElement.classList.add('dark', current);
   document.documentElement.style.colorScheme = current === 'light' ? 'light' : 'dark';
+  reapplyAccentTheme();
   updateStatusBarStyle(current !== 'light', current);
   listeners.forEach(listener => listener());
 };
@@ -51,7 +53,7 @@ applyAppearance();
 export const initializeTheme = (): Promise<void> => {
   if (initialization) return initialization;
   initialization = (async () => {
-    const saved = await getSetting<string>('theme', 'system');
+    const [saved] = await Promise.all([getSetting<string>('theme', 'system'), initializeAccentTheme()]);
     selectedTheme = saved === 'system' || allThemeClasses.includes(saved as ThemeId)
       ? normalizeTheme(saved as ThemePreference) : 'system';
     applyAppearance();

@@ -28,7 +28,7 @@ import { StreakDay1Screen } from '@/components/StreakDay1Screen';
 import { StreakConsistencyCertificate } from '@/components/StreakConsistencyCertificate';
 
 
-const ONBOARDING_COLOR = '#db252d';
+const ONBOARDING_COLOR = 'hsl(var(--primary))';
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -204,7 +204,7 @@ const OnboardingFolderCreation = ({ type, folders, setFolders, progressPercent, 
         <div className="flex-1 flex flex-col gap-0.5">
           <span className="text-[11px] font-semibold text-[#999] text-right">{stepLabel}</span>
           <div className="h-[17px] rounded-[6px] bg-[#e5e5e5] overflow-hidden">
-            <motion.div className="h-full rounded-[6px]" style={{ backgroundColor: '#db252d' }} initial={{ width: '0%' }} animate={{ width: progressPercent }} transition={{ duration: 0.5, ease: 'easeOut' }} />
+            <motion.div className="h-full rounded-[6px]" style={{ backgroundColor: 'hsl(var(--primary))' }} initial={{ width: '0%' }} animate={{ width: progressPercent }} transition={{ duration: 0.5, ease: 'easeOut' }} />
           </div>
         </div>
       </div>
@@ -246,7 +246,7 @@ const OnboardingFolderCreation = ({ type, folders, setFolders, progressPercent, 
             value={folderName}
             onChange={(e) => setFolderName(e.target.value)}
             placeholder={t('onboarding.folderName')}
-            className="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-white text-[15px] text-[#1a1a1a] placeholder-[#bbb] outline-none focus:border-[#db252d] focus:ring-2 focus:ring-[#db252d]/10 transition-all duration-200 mb-3"
+            className="w-full px-4 py-3 rounded-xl border border-[#e0e0e0] bg-white text-[15px] text-[#1a1a1a] placeholder-[#bbb] outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all duration-200 mb-3"
             onKeyDown={(e) => { if (e.key === 'Enter') handleCreate(); }}
             autoFocus
           />
@@ -491,9 +491,9 @@ const OnboardingBatchTaskForm = ({ sections, folders, onAddTasks, onCancel }: {
                 onClick={() => { triggerHaptic(); setSelectedFolder(selectedFolder === f.id ? '' : f.id); }}
                 className="px-3 py-1.5 rounded-xl text-[13px] font-medium cursor-pointer"
                 style={{
-                  backgroundColor: selectedFolder === f.id ? '#db252d10' : '#f3f4f6',
-                  border: `1.5px solid ${selectedFolder === f.id ? '#db252d' : '#e5e7eb'}`,
-                  color: selectedFolder === f.id ? '#db252d' : '#6b7280',
+                  backgroundColor: selectedFolder === f.id ? 'hsl(var(--primary) / .063)' : '#f3f4f6',
+                  border: `1.5px solid ${selectedFolder === f.id ? 'hsl(var(--primary))' : '#e5e7eb'}`,
+                  color: selectedFolder === f.id ? 'hsl(var(--primary))' : '#6b7280',
                 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -539,9 +539,9 @@ const OnboardingBatchTaskForm = ({ sections, folders, onAddTasks, onCancel }: {
               <button
                 className="w-full py-2.5 px-3 rounded-xl text-[13px] font-medium text-left flex items-center gap-2 cursor-pointer"
                 style={{
-                  backgroundColor: selectedDate ? '#db252d10' : '#f3f4f6',
-                  border: `1.5px solid ${selectedDate ? '#db252d' : '#e5e7eb'}`,
-                  color: selectedDate ? '#db252d' : '#6b7280',
+                  backgroundColor: selectedDate ? 'hsl(var(--primary) / .063)' : '#f3f4f6',
+                  border: `1.5px solid ${selectedDate ? 'hsl(var(--primary))' : '#e5e7eb'}`,
+                  color: selectedDate ? 'hsl(var(--primary))' : '#6b7280',
                 }}
               >
                 <CalendarDays className="h-4 w-4" />
@@ -1271,7 +1271,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                 }}
                 className="w-full text-left px-4 py-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-between"
                 style={{
-                  backgroundColor: currentLang === lang.code ? `${ONBOARDING_COLOR}20` : '#ffffff',
+                  backgroundColor: currentLang === lang.code ? 'hsl(var(--primary) / .13)' : '#ffffff',
                   border: `2px solid ${currentLang === lang.code ? ONBOARDING_COLOR : '#eee'}`,
                   boxShadow: currentLang === lang.code ? `0 3px 0 0 ${ONBOARDING_COLOR}` : '0 3px 0 0 #e8e8e8',
                 }}
@@ -1951,7 +1951,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                 onClick={() => { triggerHaptic(); setSelectedJourneyId(selectedJourneyId === journey.id ? null : journey.id); }}
                 className="w-full text-left p-4 rounded-2xl transition-all cursor-pointer"
                 style={{
-                  backgroundColor: selectedJourneyId === journey.id ? `${ONBOARDING_COLOR}20` : '#ffffff',
+                  backgroundColor: selectedJourneyId === journey.id ? 'hsl(var(--primary) / .13)' : '#ffffff',
                   border: `2px solid ${selectedJourneyId === journey.id ? ONBOARDING_COLOR : '#e8e8e8'}`,
                   boxShadow: selectedJourneyId === journey.id ? `0 4px 0 0 ${ONBOARDING_COLOR}` : '0 4px 0 0 #e4e8ea',
                 }}
@@ -2192,7 +2192,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
             onClick={() => onSelect(option)}
             className="relative w-full text-left rounded-2xl px-5 py-4 text-[15px] font-medium font-['Nunito_Sans'] transition-all duration-150 cursor-pointer active:brightness-95"
             style={{
-              backgroundColor: isSelected ? `${ONBOARDING_COLOR}40` : '#ffffff',
+              backgroundColor: isSelected ? 'hsl(var(--primary) / .25)' : '#ffffff',
               border: `2px solid ${isSelected ? ONBOARDING_COLOR : '#e8e8e8'}`,
               color: '#1a1a1a',
               boxShadow: isSelected ? `0 4px 0 0 ${ONBOARDING_COLOR}` : '0 4px 0 0 #e4e8ea',
@@ -2224,7 +2224,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
             onClick={() => onToggle(option)}
             className="relative w-full text-left rounded-2xl px-5 py-4 text-[15px] font-medium font-['Nunito_Sans'] transition-all duration-150 flex items-center justify-between cursor-pointer active:brightness-95"
             style={{
-              backgroundColor: isSelected ? `${ONBOARDING_COLOR}40` : '#ffffff',
+              backgroundColor: isSelected ? 'hsl(var(--primary) / .25)' : '#ffffff',
               border: `2px solid ${isSelected ? ONBOARDING_COLOR : '#e8e8e8'}`,
               color: '#1a1a1a',
               boxShadow: isSelected ? `0 4px 0 0 ${ONBOARDING_COLOR}` : '0 4px 0 0 #e4e8ea',

@@ -609,7 +609,7 @@ export const FolderManager = ({
                   ? cn('h-10 rounded-none bg-transparent px-1 gap-2 whitespace-nowrap hover:bg-transparent text-foreground', selectedFolderId === folder.id ? 'text-xl font-bold' : 'text-base font-normal text-muted-foreground')
                   : 'flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap text-primary-foreground'}
                 style={plainHeader ? undefined : {
-                  backgroundColor: folder.color,
+                  backgroundColor: folder.color?.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : folder.color,
                 }}
               >
                 {!plainHeader && <FolderIcon className="w-4 h-4" />}

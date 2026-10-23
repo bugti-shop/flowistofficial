@@ -354,9 +354,9 @@ function PaywallFooter({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
 }
 
 /* ═══════════════════════════════════════════
-   Paywall — Black & Flowist Red (#db252d)
+   Paywall — Black & Flowist Red (hsl(var(--primary)))
    ═══════════════════════════════════════════ */
-const PRO_BLUE = '#db252d';
+const PRO_BLUE = 'hsl(var(--primary))';
 
 const FEATURE_ROWS: { label: string; free: string | 'x' | 'check'; pro: string | 'check' }[] = [
   { label: 'Eisenhower Matrix', free: 'x', pro: 'check' },
@@ -491,7 +491,7 @@ function UserComments() {
         {USER_COMMENTS.map((c) => (
           <div key={c.title} className="rounded-xl px-3.5 py-3" style={{ background: '#161616', border: '1px solid #262626' }}>
             <span className="inline-block text-[10.5px] font-semibold px-2 py-[2px] rounded-full mb-2"
-              style={{ background: `${PRO_BLUE}22`, color: PRO_BLUE }}>
+              style={{ background: 'hsl(var(--primary) / .133)', color: PRO_BLUE }}>
               {c.tag}
             </span>
             <div className="flex items-start justify-between gap-3 mb-1.5">
@@ -598,7 +598,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           </h2>
           {capacityMessage && (
             <div className="mb-3 rounded-xl px-3.5 py-2.5 flex items-start gap-2"
-              style={{ background: `${PRO_BLUE}1f`, border: `1px solid ${PRO_BLUE}66` }}>
+              style={{ background: 'hsl(var(--primary) / .122)', border: `1px solid ${PRO_BLUE}66` }}>
               <Crown size={16} color={PRO_BLUE} className="mt-0.5 flex-shrink-0" />
               <p className="text-[13px] font-semibold leading-snug" style={{ color: '#fff' }}>{capacityMessage}</p>
             </div>
@@ -626,7 +626,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
                   onClick={() => { triggerTripleHeavyHaptic(); setSelectedPlan(plan.id); }}
                    className="relative h-auto rounded-md px-2 py-3 flex flex-col items-center justify-center text-center transition-all active:scale-[0.97] min-h-[76px] whitespace-normal"
                   style={{
-                    background: active ? `${PRO_BLUE}18` : '#141414',
+                    background: active ? 'hsl(var(--primary) / .094)' : '#141414',
                     border: `1.5px solid ${active ? PRO_BLUE : '#262626'}`,
                   }}>
                   {active && (

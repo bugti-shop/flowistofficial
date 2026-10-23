@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Edit, Plus as PlusIcon, ArrowUpCircle, ArrowDownCircle, Move, MoreVertical, Copy, Trash2, ChevronRight, ChevronDown, LayoutList, LayoutGrid, Columns3, GitBranch, Flag, ListChecks } from 'lucide-react';
 import { TrendingUp, History } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { brandColor } from '@/utils/accentThemes';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface TaskSectionHeaderProps {
@@ -50,9 +51,9 @@ export const TaskSectionHeader = ({
   };
 
   return (
-    <div data-tour="task-section" className={cn("flex items-center", isDragging && "opacity-90 scale-[1.02] shadow-xl bg-card rounded-t-xl")} style={{ borderLeft: `4px solid ${section.color}` }}>
+    <div data-tour="task-section" className={cn("flex items-center", isDragging && "opacity-90 scale-[1.02] shadow-xl bg-card rounded-t-xl")} style={{ borderLeft: `4px solid ${brandColor(section.color)}` }}>
       <div className="flex-1 flex items-center gap-3 px-3 py-2.5 bg-muted/30">
-        <span className="text-muted-foreground" style={{ color: section.color }}>{getViewModeIcon()}</span>
+        <span className="text-muted-foreground" style={{ color: brandColor(section.color) }}>{getViewModeIcon()}</span>
         <span className="text-sm font-semibold">{section.name}</span>
         <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{sectionTasksCount}</span>
       </div>

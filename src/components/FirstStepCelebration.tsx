@@ -3,7 +3,7 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { LazyConfetti } from '@/components/LazyConfetti';
 import { triggerHaptic } from '@/utils/haptics';
 
-const ONBOARDING_COLOR = '#db252d';
+const ONBOARDING_COLOR = 'hsl(var(--primary))';
 
 interface FirstStepCelebrationProps {
   userName: string;
@@ -93,13 +93,13 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
             {/* Pulse ring */}
             <motion.div
               className="absolute inset-0 rounded-full"
-              style={{ boxShadow: `0 0 50px 15px ${ONBOARDING_COLOR}30, 0 0 100px 30px ${ONBOARDING_COLOR}15` }}
+              style={{ boxShadow: '0 0 50px 15px hsl(var(--primary) / .19), 0 0 100px 30px hsl(var(--primary) / .08)' }}
               animate={{ scale: [1, 1.15, 1], opacity: [0.4, 1, 0.4] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
             />
             <div
               className="w-24 h-24 rounded-full flex items-center justify-center relative z-10"
-              style={{ background: `${ONBOARDING_COLOR}12`, border: `3px solid ${ONBOARDING_COLOR}35` }}
+              style={{ background: 'hsl(var(--primary) / .07)', border: '3px solid hsl(var(--primary) / .21)' }}
             >
               <motion.span
                 animate={{ y: [0, -5, 0], rotate: [0, -5, 5, 0] }}
@@ -159,7 +159,7 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
               >
                 <div
                   className="w-14 h-14 rounded-2xl flex items-center justify-center"
-                  style={{ background: `${ONBOARDING_COLOR}08`, border: `1.5px solid ${ONBOARDING_COLOR}20` }}
+                  style={{ background: 'hsl(var(--primary) / .03)', border: '1.5px solid hsl(var(--primary) / .13)' }}
                 >
                   <span className="text-2xl">{item.emoji}</span>
                 </div>
@@ -174,7 +174,7 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.95 }}
             className="w-full rounded-2xl overflow-hidden mb-8"
-            style={{ border: `1.5px solid ${ONBOARDING_COLOR}25`, background: `${ONBOARDING_COLOR}05` }}
+            style={{ border: '1.5px solid hsl(var(--primary) / .15)', background: 'hsl(var(--primary) / .02)' }}
           >
             <div className="p-4 text-center">
               <div className="h-0.5 w-12 mx-auto rounded-full mb-2.5" style={{ background: ONBOARDING_COLOR }} />
