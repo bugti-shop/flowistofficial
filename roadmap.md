@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Replace Add Task/Notes artwork with the three selected designs and add matching Add Habits; share square sizing, clipped corners, plus geometry and theme-aware backgrounds. Validate resources/artwork; physical launcher verification requires Android toolchain/device.
+- [x] Replace Add Task/Notes artwork with the selected notebook/target and add matching Add Habits sprout; shared 2×2 square sizing, transparent clipped corners, identical plus geometry and resolved accent backgrounds. Crimson/teal artwork inspected; all resource XML parses and 21 widget regression tests pass; preview build OK.
+- [ ] Verify the three replacement Add widgets on a rebuilt Android launcher; Android SDK/JDK/device unavailable here.
 
 - [x] Add all requested goal metrics, plural/abbreviation aliases and currencies to both shared selectors and NLP; retain title spelling and custom units. Habit dial reduced to 40px within unchanged card tracks with inset quantity text. 152 focused tests pass; signed-in browser verifies Habit flashcards, Task ₨1,500, manual clinical/media unit selections and no page errors.
 
