@@ -175,7 +175,12 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
             }
             case ACTION_COMPLETE: {
                 String id = intent.getStringExtra(EXTRA_TASK_ID);
-                if (id != null) FlowistWidgetTaskStore.markCompleted(context, id);
+                if (id != null) {
+                    Intent complete = new Intent(context, FlowistTasksWidgetProvider.class)
+                            .setAction(ACTION_ITEM).putExtra(EXTRA_TASK_ID, id)
+                            .putExtra(EXTRA_TARGET, TARGET_COMPLETE);
+                    onReceive(context, complete);
+                }
                 return;
             }
             default:

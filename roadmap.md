@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Add maximum fixed-footprint task-widget goal rings, priority colors and current/target quantities; reuse launcher quantity confirmation. Native device rendering requires a rebuilt Android app.
+- [x] Add task-widget goal rings at the maximum 36dp existing row-content height with priority colors and current/target quantities, no row growth. Goal and completion taps reuse launcher quantity confirmation and task persistence. Eighteen focused tests pass; preview build OK.
+- [ ] Verify new task-widget goal rendering and ring-tap quantity flow on a rebuilt Android device; native toolchain/device unavailable here.
 
 - [x] Bundle all 55 transparent widget header logos separately from opaque launcher/notification artwork; retain quantity/unit text and add common goal units; put both calendars' modes beside month-year. Signed-in 360px calendar controls and goal-title save/reload verified without page errors. Asset compression removes 10,515,428 bytes before 532,330 bytes of widget logos (net ~9.5 MiB), retaining all themes/offline assets; regression tests and preview build pass.
 - [ ] Measure final optimized AAB/IPA release sizes and verify native widget rendering; Android/iOS toolchains and physical devices unavailable here.
