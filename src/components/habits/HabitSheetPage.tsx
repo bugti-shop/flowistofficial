@@ -21,8 +21,10 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
   const [habit, setHabit] = useState<Habit>();
   const [ready, setReady] = useState(!editId);
   const [quantity, setQuantity] = useState(params.get('quantity') === '1');
-  const parsedDate = parseISO(params.get('date') || '');
-  const checkDate = isValid(parsedDate) ? parsedDate : new Date();
+  const [checkDate] = useState(() => {
+    const parsedDate = parseISO(params.get('date') || '');
+    return isValid(parsedDate) ? parsedDate : new Date();
+  });
   const [busy, setBusy] = useState(false);
   const close = () => navigate(-1);
   useEffect(() => {
