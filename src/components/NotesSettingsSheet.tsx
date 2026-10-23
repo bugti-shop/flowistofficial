@@ -158,13 +158,7 @@ export const NotesSettingsSheet = ({ isOpen, onClose }: NotesSettingsSheetProps)
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    const closeForPaywall = () => {
-      if (isOpen) onClose();
-    };
-    window.addEventListener('flowist:paywall-opening', closeForPaywall);
-    return () => window.removeEventListener('flowist:paywall-opening', closeForPaywall);
-  }, [isOpen, onClose]);
+  // Preserve the open settings page beneath premium dialogs.
 
   const loadSettings = async () => {
     setIsLoading(true);
