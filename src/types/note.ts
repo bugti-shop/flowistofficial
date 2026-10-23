@@ -156,7 +156,7 @@ export interface TodoItem {
   id: string;
   text: string;
   completed: boolean;
-  goal?: { current: number; target: number; unit?: string; period?: 'daily'; checking?: 'auto' | 'manual' | 'complete'; increment?: number };
+  goal?: { current: number; target: number; unit?: string; period?: 'daily' | 'total'; checking?: 'auto' | 'manual' | 'complete'; increment?: number };
   priority?: Priority;
   status?: TaskStatus; // Task status (not started, in progress, almost done, completed)
   isPinned?: boolean; // Pin task to top
