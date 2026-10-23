@@ -1892,10 +1892,10 @@ iframe.webclip-iframe {
 
 /* Focus growing garden scene */
 .focus-garden {
-  --g-sky-top: hsl(168 45% 38%); --g-sky-bottom: hsl(140 45% 70%); --g-storm: hsl(210 25% 22%);
-  --g-sun: hsl(45 100% 62%); --g-cloud: hsl(0 0% 100% / 0.85); --g-cloud-rain: hsl(210 15% 55%);
-  --g-hill-far: hsl(150 35% 45%); --g-hill: hsl(130 40% 40%); --g-ground: hsl(110 45% 36%);
-  --g-grass: hsl(100 55% 48%); --g-trunk: hsl(25 45% 30%);
+  --g-sky-top: hsl(152 52% 44%); --g-sky-bottom: hsl(160 70% 26%); --g-storm: hsl(210 25% 22%);
+  --g-shade: hsl(158 60% 22%); --g-haze: hsl(110 55% 68%); --g-glade: hsl(100 48% 66%); --g-shadow: hsl(140 50% 18%);
+  --g-sun: hsl(45 100% 62%);
+  --g-grass: hsl(110 45% 48%); --g-trunk: hsl(25 45% 30%);
   --g-leaf-dark: hsl(140 55% 26%); --g-leaf: hsl(125 50% 36%); --g-leaf-light: hsl(110 55% 46%); --g-leaf-glow: hsl(90 70% 70%);
   --g-flower-a: hsl(350 85% 75%); --g-flower-b: hsl(0 0% 100%); --g-rain: hsl(200 80% 85% / 0.8);
 }
