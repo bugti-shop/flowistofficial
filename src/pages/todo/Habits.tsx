@@ -100,7 +100,7 @@ const Habits = () => {
       const target = habits.find((h) => h.id === checkId);
       if (target) {
         cycleStatus(target);
-        toast.success(`${target.emoji || '✨'} ${target.name} — checked in`);
+        if (!habitQuantityGoal(target, selectedDate)) toast.success(`${target.emoji || '✨'} ${target.name} — checked in`);
       }
       consumed = true;
     } else if (action && actionId && (action === 'done' || action === 'skip')) {

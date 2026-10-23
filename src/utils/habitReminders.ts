@@ -140,16 +140,24 @@ export const scheduleHabitReminder = async (habit: Habit): Promise<void> => {
       reminders.forEach((r, i) => scheduleCalendarWebReminder(habit, r, i));
       return;
     }
-    // Calendar notifications recur by day/month; exact native alarms use the
-    // next true occurrence and are re-armed through the existing startup restore.
-    await LocalNotifications.schedule({ notifications: reminders.map((r, idx) => {
-      const next = nextHabitReminder(habit, r.time);
-      return { id: hashStringToId(`habit-${habit.id}-${idx}-0`), title: `${habit.emoji || '✅'} Habit Reminder`, body: habit.name,
+    // Queue exact anchored dates so short months and leap years never drift.
+    // Twelve occurrences per reminder fit the platform's pending-notification limit.
+    const occurrences = reminders.flatMap((r, idx) => {
+      let from = new Date();
+      return Array.from({ length: 12 }, (_, occurrence) => {
+        const next = nextHabitReminder(habit, r.time, from);
+        from = new Date(next.getTime() + 60_000);
+        const key = `habit-${habit.id}-calendar-${idx}-${occurrence}`;
+        return { next, key, id: hashStringToId(key) };
+      });
+    });
+    await LocalNotifications.schedule({ notifications: occurrences.map(({ next, id }) => {
+      return { id, title: `${habit.emoji || '✅'} Habit Reminder`, body: habit.name,
         smallIcon: 'flowist_notification_2028', largeIcon: 'flowist_notification_logo_2028', channelId: 'task-reminders',
-        schedule: { on: { day: next.getDate(), ...(habit.frequency === 'yearly' ? { month: next.getMonth() + 1 } : {}), hour: next.getHours(), minute: next.getMinutes() }, repeats: true, allowWhileIdle: true },
+        schedule: { at: next, allowWhileIdle: true },
         extra: { type: 'habit', habitId: habit.id } };
     }) });
-    await Promise.all(reminders.map((r, idx) => scheduleNativeAlarm(`habit-${habit.id}-${idx}-0`, habit.name, nextHabitReminder(habit, r.time), 'None', 0, hashStringToId(`habit-${habit.id}-${idx}-0`))));
+    await Promise.all(occurrences.map(({ next, key, id }) => scheduleNativeAlarm(key, habit.name, next, 'None', 0, id)));
     return;
   }
 
@@ -205,6 +213,11 @@ export const cancelHabitReminder = async (habitId: string): Promise<void> => {
     const ids: { id: number }[] = [];
     const alarmKeys: string[] = [];
     for (let idx = 0; idx < 10; idx++) {
+      for (let occurrence = 0; occurrence < 12; occurrence++) {
+        const key = `habit-${habitId}-calendar-${idx}-${occurrence}`;
+        ids.push({ id: hashStringToId(key) });
+        alarmKeys.push(key);
+      }
       for (let d = 0; d < 7; d++) {
         ids.push({ id: hashStringToId(`habit-${habitId}-${idx}-${d}`) });
         alarmKeys.push(`habit-${habitId}-${idx}-${d}`);

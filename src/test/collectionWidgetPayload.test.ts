@@ -18,6 +18,7 @@ describe('launcher collection widget rules', () => {
     expect(result.emoji).toBe('💧');
     expect(result.goalUnit).toBe('glasses');
     expect(result.goalAmount).toBe(8);
+    expect(result.goalType).toBe('amount');
     expect(result.days.find(d => d.date === result.today)?.amount).toBe(3);
   });
   it('keeps a non-quantity habit unit empty rather than labeling the dial Days', () => {
