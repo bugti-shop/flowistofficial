@@ -1208,15 +1208,7 @@ export const TaskDetailPage = ({
                 </div>
               )}
             </div>
-            {isPro && <TaskHistoryTimeline task={task} />}
-            {!isPro && (
-              <button
-                onClick={() => requireFeature('time_tracking')}
-                className="w-full text-[12px] text-primary font-medium py-2"
-              >
-                Unlock full history with Premium
-              </button>
-            )}
+            <TaskHistoryTimeline task={task} />
           </div>
         </div>
       )}
