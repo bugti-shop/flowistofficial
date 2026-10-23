@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Connect original logo to all 55 themes throughout app and Android/iOS launcher icons, without user downloads; preserve geometry and platform safeguards.
+- [x] Connect original logo to all 55 themes throughout app and Android/iOS launcher icons, without user downloads; preserve geometry and platform safeguards. Fifteen tests pass; account Settings verifies logo/favicon selection, reload, dark tone and Default. Native declarations/resources validated; actual phone verification remains below.
 - [ ] Verify alternate launcher icons on rebuilt Android/iOS devices; native devices/toolchains unavailable here.
 
 - [x] Add 23 distinct screenshot accents (55 total), skipping repeated/near-identical reds, white/off-white and near-black additions. Twelve tests pass; live account Settings verifies 55 cards, Cornflower Blue exact light/dark tones, selection and Default reset without page errors.

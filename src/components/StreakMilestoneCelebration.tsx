@@ -10,7 +10,7 @@ import { Share2, X, Instagram, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { triggerHaptic, triggerNotificationHaptic } from '@/utils/haptics';
 import { LazyConfetti as Confetti } from '@/components/LazyConfetti';
-import appLogo from '@/assets/npd-reminder-logo.webp';
+import { useThemedLogo } from '@/components/AppLogo';
 import { lazyHtml2canvas } from '@/utils/lazyHtml2canvas';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { CardBrandingFooterLarge } from '@/components/CardBranding';
@@ -68,6 +68,7 @@ const MILESTONE_CONFIG: Record<number, { emoji: string; title: string; subtitle:
 };
 
 export const StreakMilestoneCelebration = () => {
+  const appLogo = useThemedLogo();
   const [milestone, setMilestone] = useState<number | null>(null);
   const [windowSize, setWindowSize] = useState({ width: window.innerWidth, height: window.innerHeight });
   const [isSharing, setIsSharing] = useState(false);
