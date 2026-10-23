@@ -231,6 +231,7 @@ export const flush = async (): Promise<void> => {
   flushing = true;
   setStatus('saving');
   const conflicts: AccountRow[] = [];
+  const acknowledgedHistory = new Map<string, Set<string>>();
   try {
     while (uid && pending.size > 0) {
       const batch = takeBatch();
@@ -239,6 +240,11 @@ export const flush = async (): Promise<void> => {
         const r = results[i] || {};
         const key = k(sent.kind, sent.client_id);
         if (typeof r.version === 'number') versions.set(key, r.version);
+        if (sent.kind === 'task' && ['created', 'updated', 'ok'].includes(r.status) && Array.isArray(sent.payload?.historyPending)) {
+          const ids = acknowledgedHistory.get(sent.client_id) ?? new Set<string>();
+          sent.payload.historyPending.forEach((event: { id: string }) => ids.add(event.id));
+          acknowledgedHistory.set(sent.client_id, ids);
+        }
         if (pending.get(key) === sent) pending.delete(key);
         if (r.status === 'conflict') {
           conflicts.push({ kind: sent.kind, client_id: sent.client_id, payload: r.payload,
@@ -249,6 +255,13 @@ export const flush = async (): Promise<void> => {
       });
       persistVersions();
       persistQueue();
+    }
+    if (acknowledgedHistory.size) {
+      const storage = await import("@/utils/taskStorage");
+      for (const task of await storage.loadTasksFromDB()) {
+        const ids = acknowledgedHistory.get(task.id);
+        if (ids && task.historyPending?.length) await storage.putTaskInDB({ ...task, historyPending: task.historyPending.filter(event => !ids.has(event.id)) }, true);
+      }
     }
     if (conflicts.length) await applyRows(conflicts);
     setStatus(pending.size ? 'saving' : 'saved');
