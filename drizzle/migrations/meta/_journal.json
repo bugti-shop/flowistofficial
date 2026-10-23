@@ -15,6 +15,13 @@
       "when": 1792575902227,
       "tag": "0001_account_files_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792722707891,
+      "tag": "0002_validate_task_quantity_goals",
+      "breakpoints": true
     }
   ]
 }
