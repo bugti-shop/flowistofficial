@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Speed up theme-change logos without changing artwork or native launcher behavior; verify rapid light/dark selections.
+
 - [x] Connect original logo to all 55 themes throughout app and Android/iOS launcher icons, without user downloads; preserve geometry and platform safeguards. Fifteen tests pass; account Settings verifies logo/favicon selection, reload, dark tone and Default. Native declarations/resources validated; actual phone verification remains below.
 - [ ] Verify alternate launcher icons on rebuilt Android/iOS devices; native devices/toolchains unavailable here.
 

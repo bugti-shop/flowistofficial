@@ -10,6 +10,14 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def save_runtime_logo(image, destination):
+    # Header artwork never needs the 1024px native master. Keep it lossless,
+    # with enough pixels for high-density app headers, and inline at runtime.
+    compact = image.copy()
+    compact.thumbnail((192, 192), Image.Resampling.LANCZOS)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    compact.save(destination, lossless=True, method=6)
+
 def recolor(source, color):
     pixels = np.asarray(source.convert('RGB')).copy()
     values = pixels.astype(float)
@@ -34,6 +42,7 @@ def main(source_path):
             assert image.size == source.size
             assert np.array_equal(np.asarray(image)[~mask], np.asarray(source)[~mask])
             image.save(web/f'{theme}-{mode}.webp', lossless=True)
+            save_runtime_logo(image, web/'runtime'/f'{theme}-{mode}.webp')
             # Only the logo printed on the crown artwork, never the red throne/gems.
             crop = crown.crop((600, 290, 815, 465))
             colored, _ = recolor(crop, color)

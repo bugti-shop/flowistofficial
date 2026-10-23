@@ -12,8 +12,9 @@ describe('theme-linked original logo', () => {
   it('bundles all 55 themes in both appearances', () => {
     expect(ACCENT_THEMES).toHaveLength(55);
     for (const [id] of ACCENT_THEMES) {
-      expect(themeLogoUrl(id)).toContain(`${id}-light.webp`);
-      expect(themeLogoUrl(id, true)).toContain(`${id}-dark.webp`);
+      expect(themeLogoUrl(id)).toMatch(/^data:image\/webp;base64,/);
+      expect(themeLogoUrl(id, true)).toMatch(/^data:image\/webp;base64,/);
+      expect(themeLogoUrl(id)).not.toBe(themeLogoUrl(id, true));
     }
   });
   it('maps Default to the primary iPhone icon and stable theme IDs to alternates', () => {
