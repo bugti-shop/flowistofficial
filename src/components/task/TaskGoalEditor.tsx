@@ -5,20 +5,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Target, ChevronRight } from 'lucide-react';
-import { normalizeTaskGoal } from '@/utils/taskGoal';
+import { validateTaskGoal } from '@/utils/taskGoal';
 
 export function TaskGoalEditor({ task, onUpdate }: { task: TodoItem; onUpdate: (task: TodoItem) => void }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('0');
   const [target, setTarget] = useState('');
-  const valid = target.trim() !== '' && current.trim() !== '' ? normalizeTaskGoal(Number(current), Number(target)) : undefined;
+  const valid = target.trim() !== '' && current.trim() !== '' ? validateTaskGoal({ ...task.goal, current: Number(current), target: Number(target) }) : undefined;
   return <>
     <Button variant="ghost" className="w-full h-auto justify-start rounded-none gap-3 px-4 py-3.5 font-normal" onClick={() => {
       setCurrent(String(task.goal?.current ?? 0)); setTarget(task.goal ? String(task.goal.target) : ''); setOpen(true);
     }}>
       <Target className="h-3.5 w-3.5" />
       <span className="flex-1 text-left text-[13.5px]">Goal</span>
-      <span className="text-[12.5px] text-muted-foreground">{task.goal ? `${task.goal.current}/${task.goal.target}` : 'No goal'}</span>
+      <span className="text-[12.5px] text-muted-foreground">{task.goal ? `${task.goal.current}/${task.goal.target} ${task.goal.unit ?? ''}` : 'No goal'}</span>
       <ChevronRight className="h-3 w-3 text-muted-foreground" />
     </Button>
     <Dialog open={open} onOpenChange={setOpen}>

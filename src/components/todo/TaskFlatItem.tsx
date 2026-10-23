@@ -270,7 +270,7 @@ export const TaskFlatItem = memo(({
               </Badge>
             )}
           </div>
-          <TaskGoalRing goal={item.goal} priorityColor={getPriorityColor(item.priority || 'none')} compact={compactMode} onClick={() => onTaskClick(item)} />
+          <TaskGoalRing goal={item.goal} priorityColor={getPriorityColor(item.priority || 'none')} compact={compactMode} onClick={() => onTaskClick(item)} onUpdate={goal => updateItem(item.id, { goal })} />
           {item.imageUrl && (
             <div className={cn("rounded-full overflow-hidden border-2 border-border flex-shrink-0 cursor-pointer hover:border-primary transition-colors", compactMode ? "w-7 h-7" : "w-10 h-10")} onClick={(e) => { e.stopPropagation(); onImageClick(item.imageUrl!); }}>
               <ResolvedTaskImage srcRef={item.imageUrl} alt="Task attachment" className="w-full h-full object-cover" />

@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { genId } from '@/utils/genId';
 import { randomTaskPlaceholder, formatTaskPlaceholder, placeholderNeedsExtraLine } from '@/utils/randomTaskPlaceholder';
+import { TaskGoalForm } from '@/components/task/TaskGoalForm';
+import { validateTaskGoal } from '@/utils/taskGoal';
 import { FOLDER_COLOR_PALETTE } from '@/utils/folderColorPalette';
 import { useTranslation } from 'react-i18next';
 import { TodoItem, Priority, RepeatType, Folder, VoiceRecording, LocationReminder, TaskAttachment } from '@/types/note';
@@ -50,6 +52,7 @@ import {
   Trash2,
   Crown,
   Repeat,
+  Target,
 } from 'lucide-react';
 import { EditActionsSheet, ActionItem, defaultActions } from './EditActionsSheet';
 import { WaveformVisualizer } from './WaveformVisualizer';
@@ -200,6 +203,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   // (Android/iOS native RevenueCat trial).
   const hasUnlimitedAi = isPaidPro || isAdminBypass || isPaidTrial;
   const [taskText, setTaskText] = useState('');
+  const [goal, setGoal] = useState<TodoItem['goal']>();
+  const [goalOverridden, setGoalOverridden] = useState(false);
+  const [showGoalForm, setShowGoalForm] = useState(false);
   const [priority, setPriority] = useState<Priority>('none');
   const [dueDate, setDueDate] = useState<Date | undefined>();
   const [reminderTime, setReminderTime] = useState<Date | undefined>();
@@ -384,6 +390,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
       // if the user closed the sheet mid-request.
       releaseAllAiLocks();
       setTaskText('');
+      setGoal(undefined);
+      setGoalOverridden(false);
+      setShowGoalForm(false);
       setPriority('none');
       setDueDate(undefined);
       setReminderTime(undefined);
@@ -512,6 +521,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
     const mainTask: Omit<TodoItem, 'id' | 'completed'> = {
       text: finalText,
+      goal: validateTaskGoal(goalOverridden ? goal : parsed?.goal),
       priority: finalPriority,
       dueDate: finalDueDate,
       scheduledDate,
@@ -553,6 +563,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     // Reset fields using setTimeout for native batching (prevents jerk/flicker)
     setTimeout(() => {
       setTaskText('');
+      setGoal(undefined);
+      setGoalOverridden(false);
+      setShowGoalForm(false);
       setRandomPlaceholder(previous => randomTaskPlaceholder(previous));
       setPriority(tasksSettings?.defaultPriority || 'none');
       // Preserve calendar-selected date across multiple adds so users can
@@ -944,6 +957,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
   // (reminder action removed — reminder time is set via the Reminder date action)
 
   const liveDeadline = deadline || parsedTask?.deadline;
+  const liveGoal = goalOverridden ? goal : parsedTask?.goal;
   const liveReminder = reminderTime || parsedTask?.reminderTime || dueDate || parsedTask?.dueDate;
   const livePriority = parsedTask?.priority ?? priority;
   const liveRepeat = repeatSettings?.frequency || (repeatType !== 'none' ? repeatType : parsedTask?.repeatType);
@@ -957,6 +971,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
 
   return (
     <>
+      {showGoalForm && <TaskGoalForm open={showGoalForm} onOpenChange={setShowGoalForm} goal={liveGoal} onSave={value => { setGoal(value); setGoalOverridden(true); }} />}
       <div
         className="fixed inset-0 bg-foreground/20 lg:bg-foreground/40 z-[60] task-sheet-backdrop"
         onClick={preventBackdropClose ? undefined : onClose}
@@ -1019,6 +1034,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
             if (p?.repeatType && p.repeatType !== 'none') items.push(`🔁 ${p.repeatType}`);
             if (p?.folderName) items.push(`📁 ${p.folderName}`);
             if (p?.location) items.push(`📍 ${p.location}`);
+            if (liveGoal) items.push(`🎯 ${liveGoal.period === 'daily' ? 'Daily ' : ''}${liveGoal.target} ${liveGoal.unit ?? 'Count'}`);
             return <div className="task-composer-detected" aria-live="polite">
               {items.length ? items.map(i => <span key={i}>{i}</span>) : <span className="is-none">{t('taskInput.nothingDetected', 'Nothing detected')}</span>}
             </div>;
@@ -1191,6 +1207,9 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
           {/* Urgent indicator removed — urgent action no longer exists */}
 
           <div className="task-composer-more" hidden={!showMoreActions}>
+            <Button variant="outline" className="task-composer-chip" aria-label="Goal" onClick={() => { setShowMoreActions(false); setShowGoalForm(true); }}>
+              <Target /><span>{liveGoal ? `${liveGoal.target} ${liveGoal.unit ?? 'Count'}` : 'Goal'}</span>
+            </Button>
             <div className="relative min-w-0">
               <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">
                 <Bell /><span>{liveReminder ? formatComposerDate(liveReminder) : t('taskInput.reminder', 'Reminder')}</span>
