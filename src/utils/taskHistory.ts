@@ -12,7 +12,7 @@ export function captureTaskHistory(previous: TodoItem | undefined, next: TodoIte
   const completed = next.completed && !previous?.completed;
   const quantity = Math.max(0, after - before);
   if (quantity > 0 || completed) {
-    const performedAt = iso(next.completedAt ?? next.modifiedAt) ?? now.toISOString();
+    const performedAt = (completed ? iso(next.completedAt) : undefined) ?? iso(next.modifiedAt) ?? now.toISOString();
     const signature = `${next.id}:${iso(next.dueDate) ?? 'once'}:${performedAt}:${after}:${completed}`;
     if (![...pending.values()].some(e => e.id === signature)) pending.set(signature, { id: signature, taskId: next.id, seriesId: next.seriesId ?? previous?.seriesId ?? next.id, title: next.text, occurrenceAt: iso(next.dueDate), performedAt, quantity: next.goal ? quantity : 1, total: next.goal ? after : 1, target: next.goal?.target, unit: next.goal?.unit, completed });
   }

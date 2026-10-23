@@ -307,7 +307,7 @@ const applyRows = async (rows: AccountRow[], opts?: { replaceAll?: boolean }) =>
     if (deadNotes.length) await noteStorage.bulkDeleteNotesFromDB(deadNotes, true);
 
     // Tasks
-    const liveTasks = tasks.filter((r) => !r.is_deleted).map((r) => ({ ...r.payload, id: r.client_id }));
+    const liveTasks = tasks.filter((r) => !r.is_deleted).map((r) => ({ ...r.payload, id: r.client_id, historyPending: [] }));
     if (opts?.replaceAll) {
       await taskStorage.clearAllTasksFromDB();
       if (liveTasks.length) await taskStorage.bulkPutTasksInDB(liveTasks as any, true);

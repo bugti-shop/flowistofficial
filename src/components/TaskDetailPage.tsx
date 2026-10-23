@@ -1208,7 +1208,7 @@ export const TaskDetailPage = ({
                 </div>
               )}
             </div>
-            <TaskHistoryTimeline task={task} />
+            {isPro && <TaskHistoryTimeline task={task} />}
             {!isPro && (
               <button
                 onClick={() => requireFeature('time_tracking')}
