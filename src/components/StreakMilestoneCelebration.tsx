@@ -308,7 +308,7 @@ export const StreakMilestoneCelebration = () => {
         {/* Hidden shareable card for html2canvas */}
         <div className="fixed -left-[9999px] top-0">
           <div ref={shareCardRef}>
-            <ShareCard milestone={milestone} config={config} userName={profile.name} userAvatar={profile.avatarUrl} />
+            <ShareCard milestone={milestone} config={config} userName={profile.name} userAvatar={profile.avatarUrl} appLogo={appLogo} />
           </div>
         </div>
       </motion.div>
@@ -325,11 +325,13 @@ const ShareCard = ({
   config,
   userName,
   userAvatar,
+  appLogo,
 }: {
   milestone: number;
   config: typeof MILESTONE_CONFIG[number];
   userName?: string;
   userAvatar?: string;
+  appLogo: string;
 }) => (
   <div
     className="w-[1080px] h-[1920px] relative overflow-hidden flex flex-col items-center justify-center"
