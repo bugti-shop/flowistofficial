@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeTaskGoal, taskGoalProgress } from '@/utils/taskGoal';
+import { normalizeTaskGoal, taskGoalProgress, recordTaskGoalQuantity } from '@/utils/taskGoal';
 
 describe('task quantity goals', () => {
+  it('records only the entered quantity even for complete checking mode', () => {
+    expect(recordTaskGoalQuantity({ current: 2, target: 10, unit: 'Kilometer', period: 'daily', checking: 'complete' }, 3))
+      .toEqual({ current: 5, target: 10, unit: 'Kilometer', period: 'daily', checking: 'complete' });
+  });
+  it('rejects empty, negative and nonfinite quantity updates', () => {
+    for (const amount of [0, -1, NaN, Infinity]) expect(recordTaskGoalQuantity({ current: 2, target: 10 }, amount)).toBeUndefined();
+  });
   it('retains the user-set 2/3 amount and corresponding progress', () => {
     const goal = normalizeTaskGoal(2, 3);
     expect(goal).toEqual({ current: 2, target: 3 });

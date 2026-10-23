@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Enlarge goal rings/numbers while preserving their existing layout footprint; shared quantity confirmation now guards goal recording and task completion rings. All 23 focused tests pass and build OK.
+- [ ] Verify enlarged rings and quantity completion through signed-in account read-back; account Inbox remained empty after launcher-sheet saves in browser verification. Physical native device unavailable.
+
 - [x] Add composer Goal form with units, Auto/Manual/Complete recording, daily quantity NLP and client/server validation. Browser verified daily 5km, manual 10km override, saved detail read-back and ring increment to 1/10; 58 focused tests passed and build OK.
 
 - [x] Add editable optional task quantity goals and same-size right-side priority-colored progress rings; browser confirms 2/3 saved and displayed, both rings 24px with matching priority color, unchanged 52px row, ten focused tests passed; actual row screenshot provided.

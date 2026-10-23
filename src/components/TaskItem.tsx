@@ -19,6 +19,8 @@ import { TaskVoicePlayer } from './task/TaskVoicePlayer';
 import { TaskCompletionCircle } from './task/TaskCompletionCircle';
 import { TaskSubtaskList } from './task/TaskSubtaskList';
 import { TaskGoalRing } from './task/TaskGoalRing';
+import { TaskGoalQuantityDialog } from './task/TaskGoalQuantityDialog';
+import { validateTaskGoal } from '@/utils/taskGoal';
 import {
   Collapsible,
   CollapsibleContent,
@@ -71,6 +73,8 @@ export const TaskItem = memo(({
   const { getPriorityColor } = usePriorities();
   const { tags: globalTags } = useGlobalTags();
   const [localIsOpen, setLocalIsOpen] = useState(false);
+  const [quantityOpen, setQuantityOpen] = useState(false);
+  const quantityGoal = validateTaskGoal(item.goal);
   const isOpen = expandedTasks ? expandedTasks.has(item.id) : localIsOpen;
   const setIsOpen = (open: boolean) => {
     if (onToggleSubtasks) {
@@ -87,6 +91,7 @@ export const TaskItem = memo(({
   const isBlocked = hasDependencies && !canComplete;
 
   const handleComplete = () => {
+    if (quantityGoal) { setQuantityOpen(true); return; }
     triggerHaptic('light');
     playCompletionSound();
     getEncouragement(); // fires encouragement + milestone events
@@ -140,6 +145,7 @@ export const TaskItem = memo(({
               blockedByNames={blockedBy.map(task => task.text)}
               onComplete={handleComplete}
               onUncomplete={() => onUpdate(item.id, { completed: false })}
+              onRequestComplete={quantityGoal ? () => setQuantityOpen(true) : undefined}
             />
 
             <div className="flex-1 min-w-0 overflow-hidden">
@@ -250,6 +256,8 @@ export const TaskItem = memo(({
           )}
         </CollapsibleContent>
       </Collapsible>
+      {quantityGoal && <TaskGoalQuantityDialog open={quantityOpen} onOpenChange={setQuantityOpen} goal={quantityGoal}
+        onConfirm={goal => onUpdate(item.id, { goal, completed: goal.current >= goal.target })} />}
     </div>
   );
 });

@@ -15,6 +15,8 @@ import { TASK_CIRCLE, TASK_CHECK_ICON } from '@/utils/taskItemStyles';
 import { getRingFillMs } from '@/utils/ringFillDuration';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { TaskGoalRing } from '@/components/task/TaskGoalRing';
+import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
+import { validateTaskGoal } from '@/utils/taskGoal';
 
 interface TaskFlatItemProps {
   item: TodoItem;
@@ -73,6 +75,8 @@ export const TaskFlatItem = memo(({
   setPendingCompleteId, pendingCompleteTimer, updateItem, requireFeature,
 }: TaskFlatItemProps) => {
   const { t } = useTranslation();
+  const [quantityOpen, setQuantityOpen] = useState(false);
+  const quantityGoal = validateTaskGoal(item.goal);
   const hasSubtasks = item.subtasks && item.subtasks.length > 0;
   const currentSwipe = currentSwipeState?.id === item.id ? currentSwipeState : null;
   const isExpanded = expandedTasks.has(item.id);
@@ -162,6 +166,10 @@ export const TaskFlatItem = memo(({
 
           <button
             disabled={false}
+            onClickCapture={e => {
+              if (!quantityGoal || item.completed || pendingCompleteId === item.id) return;
+              e.stopPropagation(); setQuantityOpen(true);
+            }}
             onTouchStart={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
             onTouchEnd={(e) => e.stopPropagation()}
@@ -283,6 +291,8 @@ export const TaskFlatItem = memo(({
           )}
         </div>
       </div>
+      {quantityGoal && <TaskGoalQuantityDialog open={quantityOpen} onOpenChange={setQuantityOpen} goal={quantityGoal}
+        onConfirm={goal => updateItem(item.id, { goal, completed: goal.current >= goal.target })} />}
     </div>
   );
 });

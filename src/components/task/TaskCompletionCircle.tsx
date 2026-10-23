@@ -21,6 +21,7 @@ interface TaskCompletionCircleProps {
   blockedByNames: string[];
   onComplete: () => void;
   onUncomplete: () => void;
+  onRequestComplete?: () => void;
 }
 
 export const TaskCompletionCircle = ({
@@ -30,6 +31,7 @@ export const TaskCompletionCircle = ({
   blockedByNames,
   onComplete,
   onUncomplete,
+  onRequestComplete,
 }: TaskCompletionCircleProps) => {
   const { t } = useTranslation();
   const [pendingComplete, setPendingComplete] = useState(false);
@@ -52,6 +54,8 @@ export const TaskCompletionCircle = ({
       if (completed) onUncomplete();
       return;
     }
+
+    if (onRequestComplete) { onRequestComplete(); return; }
 
     // Determine burst intensity based on combo state
     const combo = getCurrentCombo();
