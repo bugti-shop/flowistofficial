@@ -202,14 +202,13 @@ body:has(.todo-dashboard-shell) #root { background: hsl(var(--tasks-page-bg)); }
 .habit-calendar-selected .habit-calendar-weekday, .habit-calendar-selected .habit-calendar-number { color: hsl(var(--primary)); }
 .habit-calendar-selected .habit-calendar-dot { background: hsl(var(--primary)); }
 .habit-week-grid { display: flex; flex-direction: column; gap: 14px; }
-.habit-week-row { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; padding: 10px 12px 7px; background: hsl(var(--card)); border-radius: 15px; box-shadow: 0 6px 24px hsl(var(--habit-shadow)); }
+.habit-week-row { display: grid; grid-template-columns: minmax(0, 1fr) 38px; column-gap: 10px; row-gap: 2px; padding: 10px 12px 7px; background: hsl(var(--card)); border-radius: 15px; box-shadow: 0 6px 24px hsl(var(--habit-shadow)); }
 .habit-emoji-tile { width: 38px; height: 38px; padding: 0; border-radius: 11px; background: hsl(var(--habit-tile-water)); font-size: 25px; align-self: start; }
 .habit-week-row:nth-child(4n + 2) .habit-emoji-tile { background: hsl(var(--habit-tile-move)); }
 .habit-week-row:nth-child(4n + 3) .habit-emoji-tile { background: hsl(var(--habit-tile-read)); }
 .habit-week-row:nth-child(4n + 4) .habit-emoji-tile { background: hsl(var(--habit-tile-calm)); }
 .habit-week-title { min-width: 0; align-self: start; }
-.habit-week-row--goal { grid-template-columns: 38px minmax(0, 1fr) 44px; }
-.habit-week-row--goal .habit-week-days { grid-column: 2 / 4; }
+.habit-week-row--goal { grid-template-columns: minmax(0, 1fr) 44px 38px; }
 .habit-goal-ring { width: 44px; height: 38px; padding: 0; align-self: start; color: hsl(var(--primary)); }
 .habit-goal-ring svg { width: 40px !important; height: 40px !important; max-width: none; }
 .habit-goal-track { stroke: hsl(var(--primary) / .18); }
@@ -217,7 +216,7 @@ body:has(.todo-dashboard-shell) #root { background: hsl(var(--tasks-page-bg)); }
 .habit-title-button:hover { background: transparent; }
 .habit-card-name { font-size: 16px; line-height: 20px; font-weight: 750; overflow-wrap: anywhere; }
 .habit-card-goal { font-size: 11px; line-height: 15px; color: hsl(var(--muted-foreground)); font-weight: 400; overflow-wrap: anywhere; }
-.habit-week-days { display: grid; grid-column: 2; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; }
+.habit-week-days { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; }
 .habit-day-cell { display: flex; align-items: center; justify-content: center; min-width: 0; }
 .habit-day-button { display: flex; flex-direction: column; gap: 2px; width: 100%; height: auto; border-radius: 0; padding: 0; }
 .habit-day-button:hover { background: transparent; }
@@ -230,9 +229,9 @@ body:has(.todo-dashboard-shell) #root { background: hsl(var(--tasks-page-bg)); }
 .habit-week-grid .habit-day-ring > svg { width: 12px; height: 12px; }
 .habit-mission-icon { display: inline-block; background: currentColor; mask-size: contain; mask-position: center; mask-repeat: no-repeat; -webkit-mask-size: contain; -webkit-mask-position: center; -webkit-mask-repeat: no-repeat; }
 @media (min-width: 640px) {
-  .habit-week-row { grid-template-columns: 44px minmax(0, 1fr); padding: 12px 16px 9px; column-gap: 12px; border-radius: 17px; }
+  .habit-week-row { grid-template-columns: minmax(0, 1fr) 44px; padding: 12px 16px 9px; column-gap: 12px; border-radius: 17px; }
   .habit-emoji-tile { width: 44px; height: 44px; font-size: 28px; }
-  .habit-week-row--goal { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .habit-week-row--goal { grid-template-columns: minmax(0, 1fr) 44px 44px; }
   .habit-card-name { font-size: 17px; line-height: 21px; }
   .habit-card-goal { font-size: 12px; line-height: 16px; }
 }
