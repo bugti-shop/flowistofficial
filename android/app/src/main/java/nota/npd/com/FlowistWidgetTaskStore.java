@@ -244,6 +244,7 @@ public final class FlowistWidgetTaskStore {
             AppWidgetManager mgr = AppWidgetManager.getInstance(app);
             int[] ids = mgr.getAppWidgetIds(new ComponentName(app, FlowistTasksWidgetProvider.class));
             for (int id : ids) FlowistTasksWidgetProvider.updateWidget(app, mgr, id);
+            FlowistSingleWidgetProvider.refreshAll(app);
         };
         handler.postDelayed(pendingNotify, NOTIFY_DEBOUNCE_MS);
     }

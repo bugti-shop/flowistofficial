@@ -94,5 +94,6 @@ final class FlowistCollectionWidgetStore {
             for (int id : mgr.getAppWidgetIds(new ComponentName(c, type)))
                 FlowistCollectionWidgetProvider.updateWidget(c, mgr, id, type == FlowistHabitsWidgetProvider.class);
         }
+        FlowistSingleWidgetProvider.refreshAll(c);
     }
 }

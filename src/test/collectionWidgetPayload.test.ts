@@ -12,6 +12,19 @@ const folders: Folder[] = [{ id: 'inbox', name: 'Inbox', isDefault: true, color:
   { id: 'work', name: 'Work', isDefault: false, color: '', createdAt: today }];
 
 describe('launcher collection widget rules', () => {
+  it('provides the selected habit emoji and unit with today’s partial quantity', () => {
+    const result = buildCollectionWidgetPayload([], [], [{ ...habit, goalType: 'amount', goalAmount: 8,
+      goalUnit: 'glasses', completions: [{ date: '2026-10-22', completed: false, amount: 3 }] }], today).habits[0];
+    expect(result.emoji).toBe('💧');
+    expect(result.goalUnit).toBe('glasses');
+    expect(result.goalAmount).toBe(8);
+    expect(result.days.find(d => d.date === result.today)?.amount).toBe(3);
+  });
+  it('keeps a non-quantity habit unit empty rather than labeling the dial Days', () => {
+    const result = buildCollectionWidgetPayload([], [], [habit], today).habits[0];
+    expect(result.goalUnit).toBe('');
+    expect(result.goalAmount).toBe(1);
+  });
   it('allocates four visible Notes and three Habits without limiting scrolling data', () => {
     expect(COLLECTION_VISIBLE_ROWS).toEqual({ notes: 4, habits: 3 });
     const payload = buildCollectionWidgetPayload(Array.from({ length: 12 }, (_, i) => note(String(i))), [],
