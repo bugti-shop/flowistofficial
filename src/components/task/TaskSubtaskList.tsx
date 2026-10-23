@@ -88,11 +88,6 @@ const SubtaskWithNested = ({ subtask, parentId, onUpdateSubtask, hasNestedSubtas
                 })}
               </div>
             )}
-            {subtask.repeatType && subtask.repeatType !== 'none' && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-accent-purple/20 text-accent-purple">
-                <Repeat className="h-2.5 w-2.5" />
-              </span>
-            )}
           </div>
         </div>
         {subtask.imageUrl && (

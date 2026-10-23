@@ -199,14 +199,8 @@ export const TaskItem = memo(({
               )}
 
               {/* Indicators */}
-              {((item.repeatType && item.repeatType !== 'none') || hasDependencies || (hasSubtasks && !isOpen)) && (
+              {(hasDependencies || (hasSubtasks && !isOpen)) && (
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
-                  {item.repeatType && item.repeatType !== 'none' && (
-                    <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-accent-purple/20 text-accent-purple">
-                      <Repeat className="h-2.5 w-2.5" />
-                      {getRepeatLabel(item.repeatType, item.repeatDays, item.advancedRepeat)}
-                    </span>
-                  )}
                   {hasDependencies && (
                     <span className={cn(
                       "inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full",
