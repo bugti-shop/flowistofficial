@@ -1,10 +1,12 @@
 # Roadmap
 
-- [ ] Keep premium dismissal on the originating screen.
-- [ ] Prevent saving untouched new notes and blank sketches.
-- [ ] Match Calendar task goal rings to Inbox and retain per-task quantity/completion history with exact timestamps without year limits.
+- [x] Keep premium dismissal on the originating screen; account browser verified Task History remains open after dismissing Premium.
+- [x] Prevent saving untouched new notes and blank sketches; browser verified both leave note count at 10, including saving an empty attached sketch.
+- [x] Match Calendar task goal rings to Inbox and capture quantity/completion history without year limits; account browser verified 3/10 persists after reload and reads back as a dated history entry. Repeats retain series identity, history is owner-only and event retries are idempotent; 40 regression tests passed.
+- [ ] Verify the Premium history timeline with a genuinely entitled account; current verification account is free, so recording/read-back is verified but paid display is not.
 
-- [ ] Add protected read-only MCP tools, consent/login return flow and browser-local navigation; validate catalog, privacy and consent states.
+- [x] Add protected read-only MCP tools, consent/login return flow and browser-local navigation; catalog extraction and 12 privacy tests passed, preview build OK.
+- [ ] Verify a real assistant client's approve/deny flow after publication; new MCP revision is not published yet.
 - [ ] Republish to activate new MCP revision; requires user publishing.
 
 - [x] Replace Add Task/Notes artwork with the selected notebook/target and add matching Add Habits sprout; shared 2×2 square sizing, transparent clipped corners, identical plus geometry and resolved accent backgrounds. Crimson/teal artwork inspected; all resource XML parses and 21 widget regression tests pass; preview build OK.
