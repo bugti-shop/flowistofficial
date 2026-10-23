@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { BottomNavigation } from '@/components/BottomNavigation';
-import { AppLogo } from '@/components/AppLogo';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import {
   ChevronRight,
   Search,
@@ -118,12 +118,7 @@ const Settings = () => {
           paddingRight: 'var(--safe-right, 0px)',
         }}
       >
-        <div className="px-5 pt-4 pb-3 flex items-center gap-2.5">
-          <AppLogo size="header" />
-          <h1 className="text-[18px] leading-none font-bold tracking-tight text-black dark:text-white">
-            Settings
-          </h1>
-        </div>
+        <SectionHeaderRow title="Settings" />
 
         <div className="px-4 pb-1">
           <div className="flex items-center gap-2 bg-[#f1f4f9] dark:bg-[#1C1C1E] rounded-[10px] px-3 h-9">

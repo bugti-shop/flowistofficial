@@ -606,7 +606,7 @@ export const FolderManager = ({
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, folder.id)}
                 className={plainHeader
-                  ? cn('h-10 rounded-none bg-transparent px-1 gap-2 whitespace-nowrap hover:bg-transparent text-foreground', selectedFolderId === folder.id ? 'text-xl font-bold' : 'text-base font-normal text-muted-foreground')
+                  ? 'section-header-title h-10 rounded-none bg-transparent px-0 gap-2 whitespace-nowrap hover:bg-transparent text-foreground'
                   : 'flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap text-primary-foreground'}
                 style={plainHeader ? undefined : {
                   backgroundColor: folder.color?.toLowerCase() === '#db252d' ? 'hsl(var(--primary))' : folder.color,

@@ -5,7 +5,6 @@ import { genId } from '@/utils/genId';
 import { useTranslation } from 'react-i18next';
 import { NotesCalendarDayWeekMonth } from '@/components/notes/NotesCalendarDayWeekMonth';
 
-import { AppLogo } from '@/components/AppLogo';
 import { Plus, StickyNote, FileText, FileEdit, Pen, FileCode, Mic, Image, MoreHorizontal, Search, Image as ImageIcon } from 'lucide-react';
 
 import { isToday as isTodayFn } from 'date-fns';
@@ -302,14 +301,6 @@ const NotesCalendar = () => {
   return (
     <div className="notes-page-shell min-h-screen min-h-screen-dynamic bg-notes-bg pb-14 flex flex-col">
       <div style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }} className="flex-1 flex flex-col min-h-0">
-        {/* Header with App Logo + layout switcher */}
-        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1 flex-shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <AppLogo size="header" />
-            <h1 className="text-lg font-bold text-foreground truncate">{t('nav.calendar', 'Calendar')}</h1>
-          </div>
-        </div>
-
         {/* Scrollable area */}
         <div className="flex-1 min-h-0 overflow-y-auto bg-notes-bg">
           <ErrorBoundary fallback={<CalendarPanelFallback />}>

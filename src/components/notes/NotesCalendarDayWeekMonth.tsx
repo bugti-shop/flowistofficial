@@ -20,6 +20,7 @@ import { NoteCard } from '@/components/NoteCard';
 import { NotesMasonryGrid } from '@/components/notes/NotesMasonryGrid';
 import { TASK_CHECK_ICON, TASK_CIRCLE, TASK_FLAT_STYLE } from '@/utils/taskItemStyles';
 import { Button } from '@/components/ui/button';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 
 interface Props {
   selectedDate: Date;
@@ -296,7 +297,7 @@ export const NotesCalendarDayWeekMonth = ({
               : dim
                 ? 'text-muted-foreground/35'
                 : has
-                  ? 'text-[#b51e25]'
+                  ? 'text-primary'
                   : 'text-foreground',
           )}
         >
@@ -317,8 +318,8 @@ export const NotesCalendarDayWeekMonth = ({
             'mt-1 h-[3px] w-[3px] rounded-full',
             has
               ? selected
-                ? 'bg-white/85'
-                : 'bg-[#b51e25]'
+                ? 'bg-primary-foreground/85'
+                : 'bg-primary'
               : 'bg-transparent',
           )}
         />
@@ -329,17 +330,10 @@ export const NotesCalendarDayWeekMonth = ({
 
   return (
     <div className={cn('w-full min-h-full', isTaskMode ? 'bg-tasks-bg' : 'bg-notes-bg')}>
-      {/* Header: Title + segmented control */}
-      <div className="px-4 pt-3 pb-3 flex items-center justify-between gap-3">
-        <button
-          onClick={() => onDateSelect(new Date())}
-          className="text-left"
-          aria-label="Jump to today"
-        >
-          <h2 className="text-[22px] font-bold text-foreground tracking-tight leading-tight">
-            {format(selectedDate, 'MMMM yyyy')}
-          </h2>
-        </button>
+      <header>
+        <SectionHeaderRow title={<Button variant="ghost" onClick={() => onDateSelect(new Date())} aria-label="Jump to today">{format(selectedDate, 'MMMM yyyy')}</Button>} />
+      </header>
+      <div className="px-4 pb-3 flex items-center justify-end">
         <div className="inline-flex items-center rounded-full bg-muted/60 p-[3px] text-[13px] font-medium">
           {(['day', 'week', 'month'] as Mode[]).map((m) => (
             <button

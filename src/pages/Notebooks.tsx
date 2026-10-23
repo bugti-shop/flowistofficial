@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Book, BookOpen, ChevronRight, Plus, Search, ArrowLeft, Check, Pencil, Palette, Trash2 } from 'lucide-react';
+import { Book, BookOpen, ChevronRight, Plus, Search, Check, Pencil, Palette, Trash2 } from 'lucide-react';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import { Folder as FolderType } from '@/types/note';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
@@ -9,7 +9,7 @@ import { useSubscription } from '@/contexts/SubscriptionContext';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { Button } from '@/components/ui/button';
 import { FloatingAddButton } from '@/components/FloatingAddButton';
-import { AppLogo } from '@/components/AppLogo';
+import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import { Input } from '@/components/ui/input';
 import { genId } from '@/utils/genId';
 import { notebooksRuntimeCache, setNotebooksCache } from '@/utils/notebooksRuntimeCache';
@@ -34,7 +34,6 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useFirstVisitTour } from '@/features/tours/useFeatureTour';
-import { FeatureGuideButton } from '@/components/tours/FeatureGuideModal';
 import { getAdaptiveOverscan } from '@/utils/virtualizationSettings';
 
 import { FOLDER_COLOR_PALETTE as NOTEBOOK_COLORS } from '@/utils/folderColorPalette';
@@ -215,23 +214,7 @@ const Notebooks = () => {
         className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b"
         style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}
       >
-        <div className="flex items-center gap-2 px-4 py-2">
-          <AppLogo size="header" />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 md:hidden"
-            onClick={() => navigate('/notesdashboard')}
-            aria-label="Back"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <h1 className="text-xl font-semibold flex-1">Notebooks</h1>
-          <span className="text-xs uppercase tracking-wide text-muted-foreground">
-            {folders.length} {folders.length === 1 ? 'notebook' : 'notebooks'}
-          </span>
-          <FeatureGuideButton />
-        </div>
+        <SectionHeaderRow title="Notebooks" actions={<span className="text-sm tabular-nums text-muted-foreground" aria-label="Notebook count">{folders.length}</span>} />
         <div className="px-4 pb-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
