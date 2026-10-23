@@ -23,14 +23,14 @@ export function TaskGoalForm({ open, onOpenChange, goal, onSave }: {
     <DialogContent className="task-composer-flat max-w-[calc(100%-32px)] sm:max-w-sm z-[100]">
       <DialogTitle className="flex items-center gap-2"><Target className="h-5 w-5 text-primary" />Goal</DialogTitle>
       <DialogDescription>Reach a certain amount</DialogDescription>
-      <div className="grid grid-cols-[80px_60px_minmax(0,1fr)] items-center gap-2">
+      <div className="grid grid-cols-[80px_minmax(0,1fr)] items-center gap-2">
         <Select value={daily ? 'daily' : 'total'} onValueChange={v => setDaily(v === 'daily')}>
           <SelectTrigger aria-label="Goal period"><SelectValue /></SelectTrigger>
           <SelectContent className="z-[110]"><SelectItem value="total">Total</SelectItem><SelectItem value="daily">Daily</SelectItem></SelectContent>
         </Select>
         <Input aria-label="Goal amount" type="number" min="0" step="any" inputMode="decimal" value={target} onChange={e => setTarget(e.target.value)} />
         <Select value={unit} onValueChange={setUnit}>
-          <SelectTrigger aria-label="Goal unit"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Goal unit" className="col-span-2"><SelectValue /></SelectTrigger>
           <SelectContent className="z-[110]">{[...TASK_GOAL_UNITS, 'Custom Unit'].map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
         </Select>
       </div>
