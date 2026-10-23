@@ -8,6 +8,8 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { Habit, HabitReminder, normalizeHabit } from '@/types/habit';
 import { loadHabits } from '@/utils/habitStorage';
 import { scheduleNativeAlarm, cancelNativeAlarm } from '@/utils/nativeAlarm';
+import { nextCalendarHabitDate } from './habitCalendarRepeat';
+import { addDays } from 'date-fns';
 
 const hashStringToId = (str: string): number => {
   let hash = 0;
@@ -101,10 +103,55 @@ const scheduleWebReminder = (habit: Habit, r: HabitReminder, idx: number) => {
   fire(nextOccurrenceOnDays(r.time, r.days));
 };
 
+export function nextHabitReminder(habit: Habit, time: string, from = new Date()): Date {
+  const [hour, minute] = time.split(':').map(Number);
+  let next = nextCalendarHabitDate(habit, from);
+  next.setHours(hour || 0, minute || 0, 0, 0);
+  if (next <= from) {
+    next = nextCalendarHabitDate(habit, addDays(from, 1));
+    next.setHours(hour || 0, minute || 0, 0, 0);
+  }
+  return next;
+}
+
+const scheduleCalendarWebReminder = (habit: Habit, r: HabitReminder, idx: number) => {
+  const when = nextHabitReminder(habit, r.time);
+  const key = timerKey(habit.id, idx, 0);
+  const arm = () => {
+    const remaining = when.getTime() - Date.now();
+    // Long calendar waits exceed browser timer range; recheck in bounded chunks.
+    webTimers.set(key, setTimeout(async () => {
+      if (when.getTime() > Date.now()) { arm(); return; }
+      webTimers.delete(key);
+      await fireHabitWebNotification(habit, when);
+      scheduleCalendarWebReminder(habit, r, idx);
+    }, Math.max(1, Math.min(remaining, 86_400_000))));
+  };
+  arm();
+};
+
 export const scheduleHabitReminder = async (habit: Habit): Promise<void> => {
   await cancelHabitReminder(habit.id);
   const reminders = getReminders(habit);
   if (reminders.length === 0) return;
+
+  if (habit.frequency === 'monthly' || habit.frequency === 'yearly') {
+    if (!Capacitor.isNativePlatform()) {
+      reminders.forEach((r, i) => scheduleCalendarWebReminder(habit, r, i));
+      return;
+    }
+    // Calendar notifications recur by day/month; exact native alarms use the
+    // next true occurrence and are re-armed through the existing startup restore.
+    await LocalNotifications.schedule({ notifications: reminders.map((r, idx) => {
+      const next = nextHabitReminder(habit, r.time);
+      return { id: hashStringToId(`habit-${habit.id}-${idx}-0`), title: `${habit.emoji || '✅'} Habit Reminder`, body: habit.name,
+        smallIcon: 'flowist_notification_2028', largeIcon: 'flowist_notification_logo_2028', channelId: 'task-reminders',
+        schedule: { on: { day: next.getDate(), ...(habit.frequency === 'yearly' ? { month: next.getMonth() + 1 } : {}), hour: next.getHours(), minute: next.getMinutes() }, repeats: true, allowWhileIdle: true },
+        extra: { type: 'habit', habitId: habit.id } };
+    }) });
+    await Promise.all(reminders.map((r, idx) => scheduleNativeAlarm(`habit-${habit.id}-${idx}-0`, habit.name, nextHabitReminder(habit, r.time), 'None', 0, hashStringToId(`habit-${habit.id}-${idx}-0`))));
+    return;
+  }
 
   if (!Capacitor.isNativePlatform()) {
     reminders.forEach((r, i) => scheduleWebReminder(habit, r, i));
