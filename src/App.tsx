@@ -593,6 +593,8 @@ const AppContent = () => {
     // caused the tooltip to never appear on some devices.
     const TOUR_COOLDOWN_KEY = 'flowist_tour_cooldown_until_v1';
     const releaseTourAfterPaywall = () => {
+      // Ordinary feature paywalls must never restart navigation tutorials.
+      if (sessionStorage.getItem(ONBOARDING_PAYWALL_PENDING_KEY) !== 'true') return;
       try { sessionStorage.removeItem(ONBOARDING_PAYWALL_PENDING_KEY); } catch {}
       try { sessionStorage.removeItem(TOUR_COOLDOWN_KEY); } catch {}
       try { window.dispatchEvent(new CustomEvent('flowist-onboarding-slides:complete')); } catch {}

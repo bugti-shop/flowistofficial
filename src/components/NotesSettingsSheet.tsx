@@ -126,7 +126,7 @@ interface NotesSettingsSheetProps {
 
 export const NotesSettingsSheet = ({ isOpen, onClose }: NotesSettingsSheetProps) => {
   const { t } = useTranslation();
-  const { isPro, requireProFeature } = useSubscription();
+  const { isPro, requireProFeature, showPaywall } = useSubscription();
   const [settings, setSettings] = useState<NotesSettings>(DEFAULT_NOTES_SETTINGS);
   const [currentPage, setCurrentPage] = useState<SubPage>('main');
   const [isLoading, setIsLoading] = useState(true);
@@ -134,6 +134,7 @@ export const NotesSettingsSheet = ({ isOpen, onClose }: NotesSettingsSheetProps)
 
   useHardwareBackButton({
     onBack: () => {
+      if (showPaywall) return;
       if (currentPage !== 'main') {
         setCurrentPage('main');
       } else {
@@ -158,13 +159,7 @@ export const NotesSettingsSheet = ({ isOpen, onClose }: NotesSettingsSheetProps)
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    const closeForPaywall = () => {
-      if (isOpen) onClose();
-    };
-    window.addEventListener('flowist:paywall-opening', closeForPaywall);
-    return () => window.removeEventListener('flowist:paywall-opening', closeForPaywall);
-  }, [isOpen, onClose]);
+  // Preserve the open settings page beneath premium dialogs.
 
   const loadSettings = async () => {
     setIsLoading(true);
@@ -685,8 +680,8 @@ export const NotesSettingsSheet = ({ isOpen, onClose }: NotesSettingsSheetProps)
 
   return (
     <>
-      <Sheet open={isOpen} onOpenChange={onClose}>
-        <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl p-0 flex flex-col">
+      <Sheet open={isOpen} onOpenChange={open => { if (!open && !showPaywall) onClose(); }}>
+        <SheetContent onInteractOutside={event => { if (showPaywall) event.preventDefault(); }} onEscapeKeyDown={event => { if (showPaywall) event.preventDefault(); }} side="bottom" className="h-[85vh] rounded-t-2xl p-0 flex flex-col">
           {currentPage === 'main' && renderMainPage()}
           {currentPage === 'defaultFont' && renderDefaultFontPage()}
           {currentPage === 'advancedEditing' && renderAdvancedEditingPage()}

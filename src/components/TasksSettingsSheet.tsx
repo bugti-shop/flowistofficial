@@ -116,7 +116,7 @@ interface TasksSettingsSheetProps {
 
 export const TasksSettingsSheet = ({ isOpen, onClose }: TasksSettingsSheetProps) => {
   const { t } = useTranslation();
-  const { isPro, requireProFeature } = useSubscription();
+  const { isPro, requireProFeature, showPaywall } = useSubscription();
   const [settings, setSettings] = useState<TasksSettings>(DEFAULT_TASKS_SETTINGS);
   const [currentPage, setCurrentPage] = useState<SubPage>('main');
   const [isLoading, setIsLoading] = useState(true);
@@ -132,6 +132,7 @@ export const TasksSettingsSheet = ({ isOpen, onClose }: TasksSettingsSheetProps)
 
   useHardwareBackButton({
     onBack: () => {
+      if (showPaywall) return;
       if (currentPage !== 'main') {
         setCurrentPage('main');
       } else {
@@ -155,13 +156,7 @@ export const TasksSettingsSheet = ({ isOpen, onClose }: TasksSettingsSheetProps)
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    const closeForPaywall = () => {
-      if (isOpen) onClose();
-    };
-    window.addEventListener('flowist:paywall-opening', closeForPaywall);
-    return () => window.removeEventListener('flowist:paywall-opening', closeForPaywall);
-  }, [isOpen, onClose]);
+  // Preserve the open settings page beneath premium dialogs.
 
   const loadSettings = async () => {
     setIsLoading(true);
@@ -766,8 +761,8 @@ export const TasksSettingsSheet = ({ isOpen, onClose }: TasksSettingsSheetProps)
 
   return (
     <>
-      <Sheet open={isOpen} onOpenChange={onClose}>
-        <SheetContent side="bottom" className="h-[85vh] rounded-t-2xl p-0 flex flex-col">
+      <Sheet open={isOpen} onOpenChange={open => { if (!open && !showPaywall) onClose(); }}>
+        <SheetContent onInteractOutside={event => { if (showPaywall) event.preventDefault(); }} onEscapeKeyDown={event => { if (showPaywall) event.preventDefault(); }} side="bottom" className="h-[85vh] rounded-t-2xl p-0 flex flex-col">
           {currentPage === 'main' && renderMainPage()}
           {currentPage === 'defaults' && renderDefaultsPage()}
           {currentPage === 'display' && renderDisplayPage()}

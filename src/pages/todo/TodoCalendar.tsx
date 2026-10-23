@@ -595,7 +595,7 @@ const TodoCalendar = () => {
     
     if (currentItem && isNewCompletion) {
       if (currentItem.repeatType && currentItem.repeatType !== 'none') {
-        const nextTask = createNextRecurringTask(currentItem);
+        const nextTask = createNextRecurringTask({ ...currentItem, ...updatesWithTimestamp });
         if (nextTask) {
           const updatedItems = [nextTask, ...items.map(t => t.id === itemId ? { ...t, ...updatesWithTimestamp } : t)];
           setItems(updatedItems);
@@ -1227,6 +1227,7 @@ const TodoCalendar = () => {
             highlightedDates={highlightedCalendarDates}
             tasks={items}
             getPriorityColor={getPriorityColor}
+            onTaskUpdate={(task, updates, parent) => parent ? handleUpdateTask(parent.id, { subtasks: parent.subtasks?.map(st => st.id === task.id ? { ...st, ...updates } : st) }) : handleUpdateTask(task.id, updates)}
             onTaskClick={(task) => setSelectedTask(task)}
             onTaskToggle={(task) => handleUpdateTask(task.id, { completed: !task.completed, completedAt: !task.completed ? new Date() : undefined })}
             onSubtaskClick={(parent, subtask) => setSelectedSubtask({ parentId: parent.id, subtask })}

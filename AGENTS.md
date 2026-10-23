@@ -55,3 +55,7 @@
 
 - MCP is read-only OAuth with caller-scoped account_records queries and explicit field allowlists; omit hidden/protected/archived/deleted records and media/settings so integrations never bypass app privacy. Author server tools in src/lib/mcp and let the Vite plugin generate the Edge Function.
 - Integration consent uses its own app-native sign-in route with validated same-origin return paths for every offered method; browser navigation tools stay in the owning sidebar with shared UI actions and fail-open telemetry.
+
+- Task history is append-only in owner-scoped task_history_entries, captured before account writes clear their event outbox; taskStorage queues idempotent offline events, recurring tasks keep seriesId, and acknowledged writes/hydration clear only temporary events, never historical rows. This separates lifetime history from task payload limits.
+- New note persistence uses hasMeaningfulNoteContent, including serialized drawing pages and media, so untouched drafts do not create records while existing note clearing remains valid.
+- Premium overlays preserve underlying sheets and block their outside-dismiss events; ordinary dismissal does not launch onboarding, so originating state remains intact.

@@ -1,3 +1,4 @@
+import { hasMeaningfulNoteContent } from '@/utils/noteContent';
 import { setResumeNote } from '@/utils/lastLocation';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { attachNoteSketch, splitNoteSketch } from '@/utils/noteSketchAttachment';
@@ -883,6 +884,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
 
   const commitNote = useCallback(async ({ full }: { full: boolean }) => {
     const savedNote = buildCurrentNote();
+    if (!note && !hasMeaningfulNoteContent(savedNote)) return true;
 
     // Ask the parent first — if they reject (e.g. soft paywall), do NOT persist.
     let accepted: boolean | void = true;
@@ -1041,6 +1043,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
         if (!hasTextChanges()) return;
         try {
           const savedNote = buildCurrentNoteRef.current();
+          if (!note && !hasMeaningfulNoteContent(savedNote)) return;
           localStorage.setItem(CRASH_RECOVERY_KEY, JSON.stringify({
             id: savedNote.id,
             type: savedNote.type,
@@ -1058,6 +1061,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
       if (!hasTextChanges()) return;
       try {
         const savedNote = buildCurrentNoteRef.current();
+        if (!note && !hasMeaningfulNoteContent(savedNote)) return;
         // Synchronous localStorage write - guaranteed to complete before page unloads
         localStorage.setItem(CRASH_RECOVERY_KEY, JSON.stringify({
           id: savedNote.id,
@@ -1080,7 +1084,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [isOpen, commitNote, hasTextChanges, isReadOnlyWebClip]);
+  }, [isOpen, commitNote, hasTextChanges, isReadOnlyWebClip, note]);
 
   // Handle hardware back button on Android - save and close editor (parent keeps correct screen)
   useHardwareBackButton({

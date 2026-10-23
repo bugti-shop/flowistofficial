@@ -549,7 +549,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
   }, []);
 
   return createPortal((
-    <div className="fixed inset-0 z-[99999] flex flex-col overflow-hidden"
+    <div data-flowist-paywall="open" className="premium-paywall fixed inset-0 z-[99999] flex flex-col overflow-hidden"
       style={{
         background: '#000',
         color: '#fff',
@@ -567,6 +567,18 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
         WebkitTapHighlightColor: 'rgba(0,0,0,0)',
       }}>
 
+          <button onClick={closePaywall} aria-label="Close"
+            className="absolute z-30 h-11 w-11 rounded-full flex items-center justify-center active:scale-95"
+            style={{
+              top: 'calc(var(--safe-top, 0px) + 8px)',
+              left: 10,
+              background: 'rgba(0,0,0,0.55)',
+              color: '#fff',
+              backdropFilter: 'blur(8px)',
+            }}>
+            <X size={26} strokeWidth={2.75} />
+          </button>
+
       <div className="flex-1 min-h-0 overflow-y-scroll overscroll-contain"
         style={{ scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y', pointerEvents: 'auto', paddingBottom: 'calc(260px + var(--safe-bottom, 0px))' }}>
 
@@ -578,17 +590,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           <img src={heroCrown} alt="" draggable={false} decoding="async" fetchPriority="high" loading="eager" width={800} height={500} className="w-full h-full object-contain pointer-events-none" style={{ padding: '8px 0 4px', contentVisibility: 'auto' }} />
           <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.95) 100%)' }} />
 
-          <button onClick={closePaywall} aria-label="Close"
-            className="absolute z-20 h-11 w-11 rounded-full flex items-center justify-center active:scale-95"
-            style={{
-              top: 'calc(var(--safe-top, 0px) + 8px)',
-              left: 10,
-              background: 'rgba(0,0,0,0.55)',
-              color: '#fff',
-              backdropFilter: 'blur(8px)',
-            }}>
-            <X size={26} strokeWidth={2.75} />
-          </button>
+
 
           <div className="absolute left-0 right-0 bottom-0 px-4 pb-1.5 text-left z-20 pointer-events-none">
             <h2 className="text-[19px] leading-tight font-black tracking-tight text-white drop-shadow-lg" style={{ fontFamily: "'Nunito', sans-serif" }}>{current.title}</h2>

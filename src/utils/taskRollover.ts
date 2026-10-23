@@ -68,6 +68,7 @@ export const rolloverTask = (task: TodoItem): TodoItem | null => {
   return {
     ...task,
     dueDate: adjustedNextDate,
+    goal: task.goal ? { ...task.goal, current: 0 } : undefined,
     reminderTime: newReminderTime,
   };
 };

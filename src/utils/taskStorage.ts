@@ -1,3 +1,4 @@
+import { captureTaskHistory } from '@/utils/taskHistory';
 import { sortOldestFirst } from '@/utils/taskOrder';
 import { accountDiffList, accountPut, accountDelete, taskSignature } from '@/utils/accountStore';
 // IndexedDB-based storage for task data
@@ -279,7 +280,8 @@ export const saveTasksToDB = async (items: TodoItem[], skipSyncEvent = false): P
   // sample/template tasks cannot be imported again on the next launch.
   markLocalStorageMigrationDone();
 
-  const previousTasks = tasksCache ? tasksCache.slice() : null;
+  const previousTasks = tasksCache ? tasksCache.slice() : (skipSyncEvent ? null : await loadTasksFromDB());
+  if (!skipSyncEvent) { const byId = new Map((previousTasks ?? []).map(t => [t.id, t])); items = items.map(t => captureTaskHistory(byId.get(t.id), t)); }
 
   // ALWAYS update in-memory cache immediately so any sync reads see latest data
   setTasksCache(items);
@@ -432,6 +434,9 @@ const saveLargeDataset = async (db: IDBDatabase, items: TodoItem[], skipSyncEven
 export const updateTaskInDB = async (taskId: string, updates: Partial<TodoItem>): Promise<boolean> => {
   markLocalStorageMigrationDone();
   let updatedForSync: TodoItem | null = null;
+  if (!tasksCache) await loadTasksFromDB();
+  const prior = tasksCache?.find(t => t.id === taskId);
+  if (prior) updates = captureTaskHistory(prior, { ...prior, ...updates });
 
   // Update cache immediately
   if (tasksCache) {
@@ -537,7 +542,9 @@ export const countCompletedTasksInDB = async (): Promise<number> => {
 // Insert or replace a single task without rewriting the whole tasks store.
 export const putTaskInDB = async (task: TodoItem, skipSyncEvent = false): Promise<boolean> => {
   markLocalStorageMigrationDone();
-  const hydrated = hydrateItem(task);
+  if (!tasksCache && !skipSyncEvent) await loadTasksFromDB();
+  const previous = tasksCache?.find(t => t.id === task.id);
+  const hydrated = hydrateItem(skipSyncEvent ? task : captureTaskHistory(previous, task));
 
   if (tasksCache) {
     const index = tasksCacheIndex?.get(hydrated.id) ?? -1;
@@ -586,7 +593,9 @@ export const bulkUpdateTasksInDB = async (
   if (updatedTasks.length === 0) return true;
   markLocalStorageMigrationDone();
 
-  const hydrated = updatedTasks.map(hydrateItem);
+  if (!tasksCache && !skipSyncEvent) await loadTasksFromDB();
+  const priorById = new Map((tasksCache ?? []).map(t => [t.id, t]));
+  const hydrated = updatedTasks.map(t => hydrateItem(skipSyncEvent ? t : captureTaskHistory(priorById.get(t.id), t)));
 
   if (tasksCache) {
     hydrated.forEach((task) => {
@@ -633,7 +642,9 @@ export const bulkPutTasksInDB = async (
   if (newTasks.length === 0) return true;
   markLocalStorageMigrationDone();
 
-  const hydrated = newTasks.map(hydrateItem);
+  if (!tasksCache && !skipSyncEvent) await loadTasksFromDB();
+  const priorById = new Map((tasksCache ?? []).map(t => [t.id, t]));
+  const hydrated = newTasks.map(t => hydrateItem(skipSyncEvent ? t : captureTaskHistory(priorById.get(t.id), t)));
 
   mergeTasksIntoCache(hydrated);
 
@@ -726,7 +737,9 @@ export const bulkPutTasksInWorker = async (
 ): Promise<boolean> => {
   if (newTasks.length === 0) return true;
   markLocalStorageMigrationDone();
-  const hydrated = newTasks.map(hydrateItem);
+  if (!tasksCache && !skipSyncEvent) await loadTasksFromDB();
+  const priorById = new Map((tasksCache ?? []).map(t => [t.id, t]));
+  const hydrated = newTasks.map(t => hydrateItem(skipSyncEvent ? t : captureTaskHistory(priorById.get(t.id), t)));
 
   // Update the in-memory cache synchronously so the UI sees the new rows
   // immediately, regardless of how long the worker takes to drain.
