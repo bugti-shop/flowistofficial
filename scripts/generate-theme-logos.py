@@ -13,7 +13,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def save_runtime_logo(image, destination):
     # Header artwork never needs the 1024px native master. Keep it lossless,
     # with enough pixels for high-density app headers, and inline at runtime.
-    compact = image.copy()
+    # Unmatte the source white instead of redrawing: keep exact artwork geometry,
+    # including transparent inner cutouts and antialiased contour coverage.
+    rgb = np.asarray(image.convert('RGB')).astype(float)
+    alpha = 1 - rgb.min(axis=2) / 255
+    unmatte = np.divide(rgb - 255 * (1 - alpha[..., None]), alpha[..., None],
+                        out=np.zeros_like(rgb), where=alpha[..., None] > 0)
+    rgba = np.dstack((np.clip(unmatte, 0, 255), alpha * 255)).round().astype('uint8')
+    compact = Image.fromarray(rgba, 'RGBA')
     compact.thumbnail((192, 192), Image.Resampling.LANCZOS)
     destination.parent.mkdir(parents=True, exist_ok=True)
     compact.save(destination, lossless=True, method=6)
@@ -43,19 +50,24 @@ def main(source_path):
     assert len(themes) == 55
     web = ROOT/'src/assets/theme-logos'; web.mkdir(parents=True, exist_ok=True)
     crown = Image.open(ROOT/'src/assets/paywall-hero-original-logo-crown.webp').convert('RGB')
+    runtime_only = '--runtime-only' in sys.argv
     for theme, light, dark in themes:
         for mode, color in [('light', light), ('dark', dark)]:
             image, mask = recolor(source, color)
             assert image.size == source.size
             assert np.array_equal(np.asarray(image)[~mask], np.asarray(source)[~mask])
-            image.save(web/f'{theme}-{mode}.webp', lossless=True)
             save_runtime_logo(image, web/'runtime'/f'{theme}-{mode}.webp')
+            if runtime_only:
+                continue
+            image.save(web/f'{theme}-{mode}.webp', lossless=True)
             # Only the logo printed on the crown artwork, never the red throne/gems.
             crop = crown.crop((600, 290, 815, 465))
             colored, _ = recolor(crop, color)
             crown_variant = crown.copy()
             crown_variant.paste(colored, (600, 290))
             crown_variant.save(web/f'crown-{theme}-{mode}.webp', quality=90)
+        if runtime_only:
+            continue
         image, _ = recolor(source, light)
         resource = 'flowist_theme_' + theme.replace('-', '_')
         for density, size, foreground in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
@@ -73,7 +85,8 @@ def main(source_path):
         image.resize((1024,1024),Image.Resampling.LANCZOS).save(catalog/'theme-icon.png')
         (catalog/'Contents.json').write_text(json.dumps({'images':[{'filename':'theme-icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}},indent=2))
     write_runtime_module(web)
-    source.resize((64,64),Image.Resampling.LANCZOS).save(ROOT/'public/favicon.png')
+    # Favicon follows the same transparent web artwork; native icons stay opaque.
+    Image.open(web/'runtime/crimson-light.webp').resize((64,64),Image.Resampling.LANCZOS).save(ROOT/'public/favicon.png')
     print('Verified 55 light + 55 dark logos: identical dimensions and untouched non-red pixels; native icons bundled.')
 
 if __name__ == '__main__': main(sys.argv[1])

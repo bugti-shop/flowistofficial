@@ -395,7 +395,7 @@ const EisenhowerMatrix = () => {
     <div className="matrix-page">
       <header className="matrix-header sticky top-0 z-20">
         <div className="matrix-header-inner">
-          <div className="matrix-heading"><AppLogo size="sm" /><h1>Eisenhower Matrix</h1></div>
+          <div className="matrix-heading"><AppLogo size="header" /><h1>Eisenhower Matrix</h1></div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="matrix-options" aria-label="View options"><Settings2 /></Button>
