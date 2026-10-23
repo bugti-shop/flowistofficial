@@ -28,6 +28,29 @@ describe('habit quantity confirmation', () => {
   it('never replaces a user-selected emoji', () => { expect(detectHabitEmoji('Drink water', '🍌')).toBe('🍌'); });
   it('uses an explicit emoji in the title before keyword detection', () => { expect(detectHabitEmoji('Drink water 🥤')).toBe('🥤'); });
 });
+describe('period-aware goal ring progress', () => {
+  const twoDays: Habit = { ...base, completions: [
+    { date: '2026-10-22', amount: 6, completed: false },
+    { date: '2026-10-23', amount: 6, completed: false }] };
+  it('a Total goal accumulates every recorded day toward the target', () => {
+    const total: Habit = { ...twoDays, goalAmount: 20, goalSettings: { period: 'total' } };
+    expect(habitQuantityGoal(total, date)?.current).toBe(12);
+  });
+  it('an explicit daily goal counts only the selected date', () => {
+    const daily: Habit = { ...twoDays, goalAmount: 20, goalSettings: { period: 'daily' } };
+    expect(habitQuantityGoal(daily, date)?.current).toBe(6);
+  });
+  it('a weekly repeat sums the whole week and a monthly repeat the whole month', () => {
+    const weekly: Habit = { ...twoDays, goalAmount: 20, frequency: 'weekly' };
+    expect(habitQuantityGoal(weekly, date)?.current).toBe(12);
+    const monthly: Habit = { ...twoDays, goalAmount: 20, frequency: 'monthly',
+      completions: [...twoDays.completions, { date: '2026-09-30', amount: 9, completed: false }] };
+    expect(habitQuantityGoal(monthly, date)?.current).toBe(12);
+  });
+  it('a legacy daily habit without a saved period stays per-day', () => {
+    expect(habitQuantityGoal({ ...twoDays, goalAmount: 20 }, date)?.current).toBe(6);
+  });
+});
 describe('habit calendar repeats', () => {
   it('supports Daily and Weekly without changing stored weekday choices', () => {
     expect(isHabitDueOnDate(base, date)).toBe(true);

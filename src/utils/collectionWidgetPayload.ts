@@ -2,6 +2,7 @@ import { format, isAfter, startOfDay } from 'date-fns';
 import type { Note, Folder } from '@/types/note';
 import type { Habit } from '@/types/habit';
 import { habitWeekDates } from '@/utils/habitWeek';
+import { habitQuantityGoal } from '@/utils/habitGoal';
 import { habitPresentation } from '@/utils/habitPresentation';
 import { isHabitPausedOn } from '@/utils/habitPause';
 import { compareOldestFirst } from '@/utils/taskOrder';
@@ -28,21 +29,26 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
         folderId: n.folderId && folderIds.has(n.folderId) ? n.folderId : '',
       })),
     folders: realFolders.map(f => ({ id: f.id, name: f.name })),
-    habits: habits.filter(h => !h.isArchived).sort(compareOldestFirst).map(h => ({
+    habits: habits.filter(h => !h.isArchived).sort(compareOldestFirst).map(h => {
+      const todayKey = format(today, 'yyyy-MM-dd');
+      // The native dial reads today's amount; feed it the same period-aware
+      // progress the in-app goal ring shows so launcher and app always match.
+      const periodCurrent = habitQuantityGoal(h, today)?.current;
+      return {
       id: h.id, title: habitPresentation(h).title,
       emoji: h.emoji?.startsWith('icon:') ? '🎯' : (h.emoji || '✨'),
       goalUnit: h.goalType === 'amount' ? (h.goalUnit || 'times') : '',
       goalType: h.goalType ?? 'all',
-      today: format(today, 'yyyy-MM-dd'),
+      today: todayKey,
       goalAmount: h.goalType === 'amount' ? Math.max(1, h.goalAmount ?? 1) : 1,
       days: days.map(day => {
         const date = format(day, 'yyyy-MM-dd');
         const record = h.completions.find(c => c.date === date);
         return { date, label: format(day, 'EEE'), done: !!record?.completed || record?.status === 'done',
-          amount: record?.amount ?? 0,
+          amount: date === todayKey && periodCurrent !== undefined ? periodCurrent : (record?.amount ?? 0),
           disabled: isAfter(startOfDay(day), startOfDay(today)) || isHabitPausedOn(h, day) };
       }),
-    })),
+    }; }),
   };
 };
 

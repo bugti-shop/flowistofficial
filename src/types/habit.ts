@@ -70,7 +70,7 @@ export interface Habit {
   goalAmount?: number;
   goalUnit?: string;
   /** Shared quantity form preferences; completion always requires confirmation. */
-  goalSettings?: { period?: 'daily'; checking?: 'auto' | 'manual' | 'complete'; increment?: number };
+  goalSettings?: { period?: 'daily' | 'total'; checking?: 'auto' | 'manual' | 'complete'; increment?: number };
 
   /** Routine bucket; unset = anytime. */
   timeOfDay?: HabitTimeOfDay;
