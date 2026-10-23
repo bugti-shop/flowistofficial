@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Connect original logo to all 55 themes throughout app and Android/iOS launcher icons, without user downloads; preserve geometry and platform safeguards.
+- [ ] Verify alternate launcher icons on rebuilt Android/iOS devices; native devices/toolchains unavailable here.
+
 - [x] Add 23 distinct screenshot accents (55 total), skipping repeated/near-identical reds, white/off-white and near-black additions. Twelve tests pass; live account Settings verifies 55 cards, Cornflower Blue exact light/dark tones, selection and Default reset without page errors.
 
 - [x] Add Settings Theme with 32 exact light/dark accents and Default reset, persisted through existing settings and applied instantly to brand tokens/surfaces; priority and overdue untouched. Live account Settings verified Mocha selection, all 32 cards, reload persistence, exact light/dark RGB and Default reset; 20 focused tests pass. Native launcher controls receive resolved accent.

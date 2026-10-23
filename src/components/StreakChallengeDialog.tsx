@@ -10,7 +10,7 @@ import { Check, X, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { format, subDays, addDays, startOfWeek } from 'date-fns';
-import appLogo from '@/assets/npd-reminder-logo.webp';
+import { useThemedLogo } from '@/components/AppLogo';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 
 interface StreakChallengeDialogProps {
@@ -48,6 +48,7 @@ const buildWeekView = (
 };
 
 export const StreakChallengeDialog = ({ isOpen, onClose, currentStreak, weekData }: StreakChallengeDialogProps) => {
+  const appLogo = useThemedLogo();
   if (!isOpen) return null;
 
   const days = buildWeekView(weekData);

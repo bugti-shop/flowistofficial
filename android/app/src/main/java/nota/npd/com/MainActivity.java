@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity implements ModifiedMainActivity
         registerPlugin(FlowistShareIntentPlugin.class);
         registerPlugin(FlowistAlarmPlugin.class);
         registerPlugin(WidgetBridgePlugin.class);
+        registerPlugin(LauncherIconPlugin.class);
         storeWidgetPath(getIntent());
         // Store the widget target BEFORE BridgeActivity boots the WebView so
         // cold-start taps are available to JS on the first read.

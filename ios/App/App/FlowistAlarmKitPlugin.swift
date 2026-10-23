@@ -13,6 +13,7 @@ import ActivityKit
 class FlowistBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(FlowistAlarmKitPlugin())
+        bridge?.registerPluginInstance(LauncherIconPlugin())
     }
 }
 

@@ -124,7 +124,7 @@ public class FlowistAlarmActivity extends Activity {
         main.setElevation(dp(10));
 
         ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.flowist_alarm_logo);
+        logo.setImageResource(LauncherIconPlugin.logoResource(this));
         logo.setContentDescription("Flowist");
         main.addView(logo, new LinearLayout.LayoutParams(dp(84), dp(84)));
 

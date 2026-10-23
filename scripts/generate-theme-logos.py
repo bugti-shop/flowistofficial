@@ -1,0 +1,62 @@
+"""Deterministic color-only logo assets; run with the original supplied PNG path.
+
+Native icons must be bundled, not downloaded at runtime. Geometry and all
+non-red source pixels stay unchanged. Palette comes from accentThemes.ts.
+"""
+import sys, re, json
+from pathlib import Path
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def recolor(source, color):
+    pixels = np.asarray(source.convert('RGB')).copy()
+    values = pixels.astype(float)
+    red = (values[..., 0] > values[..., 1] + 25) & (values[..., 0] > values[..., 2] + 25)
+    # Recover edge coverage against white; retain the source's subtle red shading.
+    coverage = np.clip((255 - np.minimum(values[..., 1], values[..., 2])) / 235, 0, 1)
+    target = np.array([int(color[i:i+2], 16) for i in (1, 3, 5)], dtype=float)
+    luminance = np.clip(values[..., 0] / 235, .75, 1.05)
+    tinted = 255 * (1 - coverage[..., None]) + target * luminance[..., None] * coverage[..., None]
+    pixels[red] = np.clip(np.rint(tinted[red]), 0, 255).astype('uint8')
+    return Image.fromarray(pixels), red
+
+def main(source_path):
+    source = Image.open(source_path).convert('RGB')
+    themes = re.findall(r"\['([^']+)', '[^']+', '(#[A-Fa-f0-9]{6})', '(#[A-Fa-f0-9]{6})'\]", (ROOT/'src/utils/accentThemes.ts').read_text())
+    assert len(themes) == 55
+    web = ROOT/'src/assets/theme-logos'; web.mkdir(parents=True, exist_ok=True)
+    crown = Image.open(ROOT/'src/assets/paywall-hero-original-logo-crown.webp').convert('RGB')
+    for theme, light, dark in themes:
+        for mode, color in [('light', light), ('dark', dark)]:
+            image, mask = recolor(source, color)
+            assert image.size == source.size
+            assert np.array_equal(np.asarray(image)[~mask], np.asarray(source)[~mask])
+            image.save(web/f'{theme}-{mode}.webp', lossless=True)
+            # Only the logo printed on the crown artwork, never the red throne/gems.
+            crop = crown.crop((600, 290, 815, 465))
+            colored, _ = recolor(crop, color)
+            crown_variant = crown.copy()
+            crown_variant.paste(colored, (600, 290))
+            crown_variant.save(web/f'crown-{theme}-{mode}.webp', quality=90)
+        image, _ = recolor(source, light)
+        resource = 'flowist_theme_' + theme.replace('-', '_')
+        for density, size, foreground in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
+            folder = ROOT/f'android/app/src/main/res/mipmap-{density}'
+            image.resize((size,size),Image.Resampling.LANCZOS).save(folder/f'{resource}.webp',lossless=True)
+            # Match the existing mask-safe launcher fit: artwork inside central 66%.
+            canvas = Image.new('RGB',(foreground,foreground),'white')
+            inset = round(foreground*.66)
+            canvas.paste(image.resize((inset,inset),Image.Resampling.LANCZOS),((foreground-inset)//2,)*2)
+            canvas.save(folder/f'{resource}_foreground.webp',lossless=True)
+        adaptive = ROOT/'android/app/src/main/res/mipmap-anydpi-v26'/f'{resource}.xml'
+        adaptive.write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/ic_launcher_background"/><foreground android:drawable="@mipmap/{resource}_foreground"/></adaptive-icon>\n')
+        name = 'AppIcon' if theme == 'crimson' else 'Flowist_' + theme.replace('-','_')
+        catalog = ROOT/'ios/App/App/Assets.xcassets'/f'{name}.appiconset'; catalog.mkdir(exist_ok=True)
+        image.resize((1024,1024),Image.Resampling.LANCZOS).save(catalog/'theme-icon.png')
+        (catalog/'Contents.json').write_text(json.dumps({'images':[{'filename':'theme-icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}},indent=2))
+    source.resize((64,64),Image.Resampling.LANCZOS).save(ROOT/'public/favicon.png')
+    print('Verified 55 light + 55 dark logos: identical dimensions and untouched non-red pixels; native icons bundled.')
+
+if __name__ == '__main__': main(sys.argv[1])
