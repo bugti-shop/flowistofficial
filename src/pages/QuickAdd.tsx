@@ -9,11 +9,13 @@ import { toast } from "sonner";
 import { TaskDetailPage } from "@/components/TaskDetailPage";
 import { signalWidgetTaskChange } from "@/utils/widgetBridge";
 import { clearTasksCache } from "@/utils/taskStorage";
+import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
+import { validateTaskGoal } from '@/utils/taskGoal';
 
 // Native bridge exposed by QuickAddOverlayActivity/QuickAddOverlayPlugin.
 // On web / iOS (no plugin registered) close() is a no-op — we fall back to
 // closing the sheet in-page.
-interface LaunchContext { taskId?: string; folderId?: string; kind?: 'tasks' | 'notes' | 'habits'; itemId?: string }
+interface LaunchContext { taskId?: string; goalQuantity?: boolean; folderId?: string; kind?: 'tasks' | 'notes' | 'habits'; itemId?: string }
 interface QuickAddOverlayPlugin {
   close(): Promise<{ ok: boolean }>;
   getLaunchContext(): Promise<LaunchContext>;
@@ -53,6 +55,7 @@ const QuickAdd = () => {
   const [isOpen, setIsOpen] = useState(true);
   const [ready, setReady] = useState(false);
   const [taskId, setTaskId] = useState<string>();
+  const [quantityOpen, setQuantityOpen] = useState(false);
   const [launchFolderId, setLaunchFolderId] = useState<string | null>(null);
   // Bumped on every widget reopen: remounts the sheet so no stale "sending"
   // state from a previous session can block the Send button.
@@ -65,6 +68,7 @@ const QuickAdd = () => {
       const context = await readLaunchContext();
       if (!active) return;
       setTaskId(context.taskId);
+      setQuantityOpen(!!context.goalQuantity);
       setLaunchFolderId(context.folderId || null);
       // Adding a task needs no task list: show the sheet now, load in background.
       if (!context.taskId) setReady(true);
@@ -95,6 +99,7 @@ const QuickAdd = () => {
       setIsOpen(true);
       void (async () => {
         const context = await readLaunchContext();
+        setQuantityOpen(!!context.goalQuantity);
         setLaunchFolderId(context.folderId || null);
         clearTasksCache();
         const loaded = await withTimeout(loadTodoItems()).catch(() => null);
@@ -240,9 +245,13 @@ const QuickAdd = () => {
     } catch { toast.error('Could not convert task'); }
   };
   const selectedTask = items.find(item => item.id === taskId) ?? null;
+  const selectedGoal = validateTaskGoal(selectedTask?.goal);
 
   return (
     <div className="fixed inset-0 pointer-events-auto">
+      {ready && selectedGoal && selectedTask && <TaskGoalQuantityDialog key={sessionKey} open={quantityOpen} goal={selectedGoal}
+        onOpenChange={open => { setQuantityOpen(open); if (!open) closeOverlay(); }}
+        onConfirm={goal => { void updateTask({ ...selectedTask, goal, completed: goal.current >= goal.target }); }} />}
       {ready && taskId ? <>
         <div className="absolute inset-0" onClick={closeOverlay} />
         <TaskDetailPage

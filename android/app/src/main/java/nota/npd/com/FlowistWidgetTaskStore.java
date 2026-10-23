@@ -52,6 +52,8 @@ public final class FlowistWidgetTaskStore {
         public String folderId;
         public String sectionId;
         public boolean done;
+        public double goalCurrent, goalTarget;
+        public boolean hasGoal() { return Double.isFinite(goalCurrent) && Double.isFinite(goalTarget) && goalCurrent >= 0 && goalTarget > 0; }
     }
 
     public static class WidgetSection {
@@ -106,6 +108,11 @@ public final class FlowistWidgetTaskStore {
                 t.folderId = o.optString("folderId", "");
                 t.sectionId = o.optString("sectionId", "");
                 t.done = o.optBoolean("done", false);
+                JSONObject goal = o.optJSONObject("goal");
+                if (goal != null) {
+                    t.goalCurrent = goal.optDouble("current", -1);
+                    t.goalTarget = goal.optDouble("target", 0);
+                }
                 out.add(t);
             }
         } catch (JSONException ignored) {}

@@ -4,6 +4,7 @@
  * testable without a device.
  */
 import { compareOldestFirst } from '@/utils/taskOrder';
+import { validateTaskGoal } from '@/utils/taskGoal';
 import type { TodoItem, TaskSection, Folder } from '@/types/note';
 
 export interface WidgetTaskPayload {
@@ -15,6 +16,7 @@ export interface WidgetTaskPayload {
   /** Empty string = unsectioned (rendered without a header). */
   sectionId: string;
   done: boolean;
+  goal?: TodoItem['goal'];
 }
 
 export interface WidgetFolderPayload { id: string; name: string }
@@ -58,6 +60,7 @@ export const buildWidgetPayload = (
     folderId: folderOf(t),
     sectionId: t.sectionId && sectionIds.has(t.sectionId) ? t.sectionId : '',
     done,
+    goal: validateTaskGoal(t.goal),
   });
 
   const open = items
