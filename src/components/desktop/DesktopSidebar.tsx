@@ -214,7 +214,7 @@ export const DesktopSidebar = () => {
       >
         {!collapsed && (
           <div className="flex items-center gap-2 min-w-0">
-            <AppLogo />
+            <AppLogo size="header" />
             <span className="font-bold text-base truncate">Flowist</span>
             {notesContext && (
               <span className="ml-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground bg-muted px-1.5 py-0.5 rounded">

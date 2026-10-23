@@ -230,6 +230,7 @@ const EisenhowerMatrix = () => {
         <header className="sticky top-0 bg-muted/30 backdrop-blur z-20" style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}>
           <div className="flex items-center justify-between px-3 py-3">
             <div className="flex items-center gap-2 min-w-0">
+              <AppLogo size="header" />
               <button
                 onClick={() => setParams({})}
                 className="p-2 -ml-2 rounded-full hover:bg-muted active:bg-muted/70"

@@ -16,7 +16,8 @@ def save_runtime_logo(image, destination):
     # Unmatte the source white instead of redrawing: keep exact artwork geometry,
     # including transparent inner cutouts and antialiased contour coverage.
     rgb = np.asarray(image.convert('RGB')).astype(float)
-    alpha = 1 - rgb.min(axis=2) / 255
+    original = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float)
+    alpha = np.clip((255 - original.min(axis=2)) / 200, 0, 1)
     unmatte = np.divide(rgb - 255 * (1 - alpha[..., None]), alpha[..., None],
                         out=np.zeros_like(rgb), where=alpha[..., None] > 0)
     rgba = np.dstack((np.clip(unmatte, 0, 255), alpha * 255)).round().astype('uint8')
