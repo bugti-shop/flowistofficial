@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Put one enlarged, equal-size transparent theme logo on the left of all app section headers, including both dashboard homes/calendars, Habits, Progress, Profile and Matrix; preserve opaque native launcher icons.
+
 - [x] Speed up theme-change logos with compact lossless embedded variants; full-resolution/native assets untouched. All 110 light/dark variants covered by 15 passing tests. Signed-in Settings verifies Mocha, Cobalt, Cornflower and Default with zero logo requests and no page errors; native launcher refresh timing remains device-controlled.
 
 - [x] Connect original logo to all 55 themes throughout app and Android/iOS launcher icons, without user downloads; preserve geometry and platform safeguards. Fifteen tests pass; account Settings verifies logo/favicon selection, reload, dark tone and Default. Native declarations/resources validated; actual phone verification remains below.
