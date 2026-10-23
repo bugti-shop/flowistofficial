@@ -52,3 +52,6 @@
 - Notes/Habits widgets share collection provider geometry and per-widget Notes folders; native check-ins use acknowledged absolute per-date events, while the warm launcher host reuses NoteEditor and isolated Habit routes without MainActivity so offline edits stay durable and retry-safe.
 - Widget picker previewLayouts use plain inline views only (no styles or compound drawables); launchers silently drop previews they cannot inflate.
 - Individual/action widgets share FlowistSingleWidgetProvider and existing launcher overlays, never MainActivity. WidgetAddArtwork renders equal square clipped action cards with shared chrome and resolved accent; selected transparent illustrations stay bundled offline. Item widgets retain configuration and custom backgrounds.
+
+- MCP is read-only OAuth with caller-scoped account_records queries and explicit field allowlists; omit hidden/protected/archived/deleted records and media/settings so integrations never bypass app privacy. Author server tools in src/lib/mcp and let the Vite plugin generate the Edge Function.
+- Integration consent uses its own app-native sign-in route with validated same-origin return paths for every offered method; browser navigation tools stay in the owning sidebar with shared UI actions and fail-open telemetry.
