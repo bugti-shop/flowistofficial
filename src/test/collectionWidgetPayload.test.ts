@@ -12,6 +12,29 @@ const folders: Folder[] = [{ id: 'inbox', name: 'Inbox', isDefault: true, color:
   { id: 'work', name: 'Work', isDefault: false, color: '', createdAt: today }];
 
 describe('launcher collection widget rules', () => {
+  it('does not let an old launcher snapshot overwrite six glasses recorded in the app', () => {
+    const fresh = { ...habit, goalType: 'amount' as const, goalAmount: 8, completions: [{ date: '2026-10-22', amount: 6, completed: false }] };
+    expect(applyWidgetHabitCheckIn(fresh, { id: 'water', eventId: 'old', date: '2026-10-22', baseAmount: 2, amount: 3, done: false })).toBe(fresh);
+  });
+  it('accepts an acknowledged-base launcher check-in once', () => {
+    const fresh = { ...habit, goalType: 'amount' as const, goalAmount: 8, completions: [{ date: '2026-10-22', amount: 2, completed: false }] };
+    const event = { id: 'water', eventId: 'new', date: '2026-10-22', baseAmount: 2, amount: 3, done: false };
+    const result = applyWidgetHabitCheckIn(fresh, event);
+    expect(result.completions[0].amount).toBe(3);
+    expect(applyWidgetHabitCheckIn(result, event).completions[0].amount).toBe(3);
+  });
+  it('updates the daily dial for every glass without waiting for completion', () => {
+    for (const amount of [1, 2, 6, 8]) {
+      const result = buildCollectionWidgetPayload([], [], [{ ...habit, goalType: 'amount', goalAmount: 8, goalSettings: { period: 'daily' }, completions: [{ date: '2026-10-22', amount, completed: amount === 8 }] }], today).habits[0];
+      expect(result.goalCurrent).toBe(amount);
+      expect(result.days.find(d => d.date === result.today)?.amount).toBe(amount);
+    }
+  });
+  it('separates a weekly dial total from the quantity in each weekday', () => {
+    const result = buildCollectionWidgetPayload([], [], [{ ...habit, frequency: 'weekly', goalType: 'amount', goalAmount: 20, completions: [{ date: '2026-10-21', amount: 6, completed: false }, { date: '2026-10-22', amount: 2, completed: false }] }], today).habits[0];
+    expect(result.goalCurrent).toBe(8);
+    expect(result.days.find(d => d.date === result.today)?.amount).toBe(2);
+  });
   it('provides the selected habit emoji and unit with today’s partial quantity', () => {
     const result = buildCollectionWidgetPayload([], [], [{ ...habit, goalType: 'amount', goalAmount: 8,
       goalUnit: 'glasses', completions: [{ date: '2026-10-22', completed: false, amount: 3 }] }], today).habits[0];

@@ -15,6 +15,7 @@ export interface WidgetHabitCheckIn {
   date: string;
   done: boolean;
   amount: number;
+  baseAmount?: number;
 }
 
 export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], habits: Habit[], today = new Date()) => {
@@ -31,8 +32,6 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
     folders: realFolders.map(f => ({ id: f.id, name: f.name })),
     habits: habits.filter(h => !h.isArchived).sort(compareOldestFirst).map(h => {
       const todayKey = format(today, 'yyyy-MM-dd');
-      // The native dial reads today's amount; feed it the same period-aware
-      // progress the in-app goal ring shows so launcher and app always match.
       const periodCurrent = habitQuantityGoal(h, today)?.current;
       return {
       id: h.id, title: habitPresentation(h).title,
@@ -40,12 +39,13 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
       goalUnit: h.goalType === 'amount' ? (h.goalUnit || 'times') : '',
       goalType: h.goalType ?? 'all',
       today: todayKey,
+      goalCurrent: periodCurrent ?? (h.completions.find(c => c.date === todayKey)?.completed ? 1 : 0),
       goalAmount: h.goalType === 'amount' ? Math.max(1, h.goalAmount ?? 1) : 1,
       days: days.map(day => {
         const date = format(day, 'yyyy-MM-dd');
         const record = h.completions.find(c => c.date === date);
         return { date, label: format(day, 'EEE'), done: !!record?.completed || record?.status === 'done',
-          amount: date === todayKey && periodCurrent !== undefined ? periodCurrent : (record?.amount ?? 0),
+          amount: record?.amount ?? (record?.completed && h.goalType === 'amount' ? h.goalAmount ?? 0 : 0),
           disabled: isAfter(startOfDay(day), startOfDay(today)) || isHabitPausedOn(h, day) };
       }),
     }; }),
@@ -55,6 +55,9 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
 /** Apply absolute native state, not a second toggle; retries cannot duplicate a day. */
 export const applyWidgetHabitCheckIn = (habit: Habit, event: WidgetHabitCheckIn): Habit => {
   const previous = habit.completions.find(c => c.date === event.date);
+  const current = previous?.amount ?? (previous?.completed ? habit.goalAmount ?? 1 : 0);
+  // A launcher snapshot cannot replace a later app edit. Absolute retries are no-ops.
+  if (event.baseAmount !== undefined && current !== event.baseAmount && current !== event.amount) return habit;
   return { ...habit, updatedAt: new Date().toISOString(), completions: [
     ...habit.completions.filter(c => c.date !== event.date),
     { date: event.date, completed: event.done, status: event.done ? 'done' : undefined,

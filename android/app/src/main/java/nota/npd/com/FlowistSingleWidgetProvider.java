@@ -108,7 +108,7 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
             if ("habits".equals(kind) && item != null) {
                 // Reuse the actual collection card renderer, not another individual design.
                 FlowistCollectionWidgetService.Factory card = new FlowistCollectionWidgetService.Factory(c, widgetId, true);
-                card.dark = dark; card.height = 112; card.rows.add(item);
+                card.dark = dark; card.height = 124; card.rows.add(item);
                 v = card.getViewAt(0);
                 v.setOnClickPendingIntent(R.id.widget_habit_emoji, detail);
                 JSONObject day = today(item);

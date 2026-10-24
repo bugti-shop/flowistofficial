@@ -90,7 +90,7 @@ export const LauncherCollectionOverlay = ({ kind, itemId, folderId, goalQuantity
   return <Suspense fallback={null}>
     {kind === 'notes' ? ready && <NoteEditor note={note} isOpen onClose={onClose} onSave={saveNote}
       defaultType="regular" defaultFolderId={targetFolder} allNotes={notes} skipHistory />
-      : <div className="fixed inset-0 overflow-y-auto bg-background text-foreground">
+      : <div className="fixed inset-0 overflow-y-auto text-foreground">
         <LazyMotion features={domAnimation}>
           <HabitLauncherRoutes onClose={onClose} itemId={itemId} goalQuantity={goalQuantity} habitDate={habitDate} />
         </LazyMotion>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   format,
@@ -35,28 +35,13 @@ const Habits = () => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [quantityTarget, setQuantityTarget] = useState<{ habit: Habit; date: Date }>();
+  const loadGeneration = useRef(0);
 
   const load = useCallback(async () => {
+    const generation = ++loadGeneration.current;
     const loaded = await loadHabits();
-    // Apply streak freezes lazily for any active habit so the UI always
-    // reflects up-to-date streak protection. Persist only when changed.
-    const refreshed: Habit[] = [];
-    for (const h of loaded) {
-      if (h.isArchived) { refreshed.push(h); continue; }
-      const before = h.freezeState;
-      const after = applyStreakFreezes(h);
-      const changed =
-        after.currentStreak !== h.currentStreak ||
-        after.bestStreak !== h.bestStreak ||
-        JSON.stringify(after.freezeState) !== JSON.stringify(before);
-      if (changed) {
-        try { await saveHabit(after); } catch {}
-        refreshed.push(after);
-      } else {
-        refreshed.push(h);
-      }
-    }
-    setHabits(refreshed.filter((h) => !h.isArchived));
+    // Reading must never save an older snapshot over a concurrent check-in.
+    if (generation === loadGeneration.current) setHabits(loaded.filter(h => !h.isArchived).map(applyStreakFreezes));
   }, []);
 
   useEffect(() => {
@@ -291,6 +276,7 @@ const Habits = () => {
   }, [visibleHabits, sections]);
 
   const toggleDay = async (habit: Habit, day: Date, confirmedAmount?: number) => {
+    setSelectedDate(day);
     if (confirmedAmount === undefined && habitQuantityGoal(habit, day)) { setQuantityTarget({ habit, date: day }); return; }
     const fresh = (await loadHabits()).find(h => h.id === habit.id) ?? habit;
     const updated = confirmedAmount === undefined ? toggleHabitWeekDay(fresh, day) : setHabitQuantity(fresh, day, confirmedAmount);
@@ -301,7 +287,7 @@ const Habits = () => {
       await saveHabit(withMilestones);
       if (isSameDay(day, new Date()) && updated.completions.some(c => c.date === format(day, 'yyyy-MM-dd') && c.completed)) fireChainToast(withMilestones);
     } catch {
-      setHabits(current => current.map(h => h.id === habit.id ? habit : h));
+      void load();
       toast.error('Could not save check-in. Please try again.');
     }
   };

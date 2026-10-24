@@ -10,7 +10,7 @@
 - Notes previews use real opening content. Dashboard and Notes Calendar masonry cards use NotesMasonryGrid and NoteRichPreview with visible-only hydration for checklist/image fidelity and matching layouts; preserve the shared list-view renderer.
 - Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
 - HabitWeekGrid owns cards/date cells; HabitCalendarStrip owns week selection; habitPresentation separates display-only goals without mutating titles or rules; habitWeek owns saves to prevent stale quotas. Habit cards lead with the goal dial at the left and trail with the emoji tile at the right so web and widget rows share one order.
-- HabitInputSheet/HabitSheetPage own app and launcher habit creation/details using task-composer styles and TaskGoalForm; habitGoal validates per-date quantities and HabitQuantityDialog guards every amount check-in. Calendar repeats use anchored calendar arithmetic, not fixed-day month/year estimates, so dates survive short months and leap years.
+- HabitInputSheet/HabitSheetPage share TaskGoalForm; habitInputRules/catalog parse examples without positive limit goals. habitGoal validates per-date quantities; HabitQuantityDialog adds to that date. Reads never write stale snapshots; widget goalCurrent stays separate from daily amounts. Anchor calendar repeats to survive short months/leap years.
 - Inbox and task Calendar use TASK_FLAT_STYLE for strip geometry and explicit stack boundaries to prevent geometry drift.
 - Mark stack boundaries on row wrappers, not descendant position selectors.
 - Save task titles from the shared natural-language parser and use its metadata for inline scheduling; rotate composer examples through a shared non-repeating selector on open and send.
@@ -56,6 +56,6 @@
 - MCP is read-only OAuth with caller-scoped account_records queries and explicit field allowlists; omit hidden/protected/archived/deleted records and media/settings so integrations never bypass app privacy. Author server tools in src/lib/mcp and let the Vite plugin generate the Edge Function.
 - Integration consent uses its own app-native sign-in route with validated same-origin return paths for every offered method; browser navigation tools stay in the owning sidebar with shared UI actions and fail-open telemetry.
 
-- Task history is append-only in owner-scoped task_history_entries, captured before account writes clear their event outbox; taskStorage queues idempotent offline events, recurring tasks keep seriesId, and acknowledged writes/hydration clear only temporary events, never historical rows. This separates lifetime history from task payload limits.
+- Task history is append-only/owner-scoped in task_history_entries; capture action time, never task modifiedAt, before account writes clear the outbox. Retries preserve times/IDs, recurring tasks retain seriesId, and hydration clears only temporary events, never history, separating lifetime history from payload limits.
 - New note persistence uses hasMeaningfulNoteContent, including serialized drawing pages and media, so untouched drafts do not create records while existing note clearing remains valid.
 - Premium overlays preserve underlying sheets and block their outside-dismiss events; ordinary dismissal does not launch onboarding, so originating state remains intact.
