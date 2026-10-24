@@ -5,7 +5,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { loadTasksFromDB } from '@/utils/taskStorage';
 import type { TaskHistoryEntry } from '@/utils/taskHistory';
 import { Button } from '@/components/ui/button';
+import { useSubscription } from '@/contexts/SubscriptionContext';
+import { cn } from '@/lib/utils';
+import { PremiumCrown } from '@/components/PremiumCrown';
 export function TaskHistoryTimeline({ task }: { task: TodoItem }) {
+  const { isPro, requireProFeature } = useSubscription();
   const [entries, setEntries] = useState<TaskHistoryEntry[]>([]); const [page, setPage] = useState(0); const [more, setMore] = useState(false); const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
@@ -26,15 +30,19 @@ export function TaskHistoryTimeline({ task }: { task: TodoItem }) {
     return () => { active = false; };
   }, [task.id, task.seriesId, page]);
   return <section className="space-y-3 py-4">
-    <h3 className="font-semibold">Quantity & completion history</h3>
+    <div className="flex items-center justify-between"><h3 className="font-semibold">Quantity & completion history</h3>
+      {!isPro && <Button variant="ghost" size="icon" aria-label="Unlock Task History" onClick={() => requireProFeature('task_history')}><PremiumCrown size={20} /></Button>}
+    </div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {entries.length === 0 && <p className="text-sm text-muted-foreground">No recorded completions yet.</p>}
     {entries.map(entry => <div key={entry.id} className="border-b border-border py-3 space-y-1">
       <p className="font-medium break-words">{entry.title}</p>
-      <p className="text-sm">{entry.completed ? 'Completed' : 'Progress recorded'} · {entry.quantity} {entry.unit ?? 'time'}{entry.target ? ` · ${entry.total}/${entry.target}` : ''}</p>
-      <p className="text-sm text-muted-foreground">{format(new Date(entry.performedAt), 'EEEE, d MMM yyyy · h:mm:ss a')}</p>
-      {entry.occurrenceAt && <p className="text-xs text-muted-foreground">Scheduled: {format(new Date(entry.occurrenceAt), 'EEEE, d MMM yyyy · h:mm a')}</p>}
+      <p className="text-sm">{entry.completed ? 'Completed' : 'Progress recorded'} · <span aria-hidden={!isPro} className={cn(!isPro && 'blur-[6px] select-none')}>{isPro ? `${entry.quantity} ${entry.unit ?? 'time'}${entry.target ? ` · ${entry.total}/${entry.target}` : ''}` : '00 units · 00/00'}</span></p>
+      <Button variant="ghost" className="h-auto w-full justify-start px-0 text-left whitespace-normal" aria-label={isPro ? 'History details' : 'Unlock history details'} onClick={() => { if (!isPro) requireProFeature('task_history'); }}>
+        <span className={cn('block text-sm text-muted-foreground', !isPro && 'blur-[6px] select-none')} aria-hidden={!isPro}>{isPro ? format(new Date(entry.performedAt), 'EEEE, d MMM yyyy · h:mm:ss a') : 'Saturday, 00 Month 0000 · 00:00:00 PM'}</span>
+      </Button>
+      {entry.occurrenceAt && <p aria-hidden={!isPro} className={cn('text-xs text-muted-foreground', !isPro && 'blur-[6px] select-none')}>{isPro ? `Scheduled: ${format(new Date(entry.occurrenceAt), 'EEEE, d MMM yyyy · h:mm a')}` : 'Scheduled: Saturday, 00 Month 0000 · 00:00 PM'}</p>}
     </div>)}
-    {more && <Button variant="outline" onClick={() => setPage(p => p + 1)}>Load older history</Button>}
+    {more && <Button variant="outline" onClick={() => { if (requireProFeature('task_history')) setPage(p => p + 1); }}>Load older history</Button>}
   </section>;
 }

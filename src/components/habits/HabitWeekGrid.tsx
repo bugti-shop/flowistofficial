@@ -10,6 +10,7 @@ import { habitPresentation } from '@/utils/habitPresentation';
 import { HabitMissionIcon } from '@/components/HabitMissionIcon';
 import { HabitGoalRing } from './HabitGoalRing';
 import { habitQuantityGoal } from '@/utils/habitGoal';
+import { compactQuantity } from '@/utils/compactQuantity';
 
 interface Props {
   habits: Habit[];
@@ -61,7 +62,7 @@ export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen, on
                   <span className={cn(TASK_CIRCLE.base, 'habit-week-ring-size', 'task-ring habit-day-ring', done && 'habit-day-done')}>
                     {done ? <Check className="h-3 w-3" strokeWidth={TASK_CHECK_ICON.strokeWidth} />
                       : skipped ? <Minus className="h-3 w-3" />
-                      : partial ? <span className="text-[9px] font-semibold">{record?.amount}</span> : null}
+                      : partial ? <span className="text-[9px] font-semibold">{compactQuantity(record?.amount ?? 0)}</span> : null}
                   </span>
                   <span className="habit-day-label">{format(day, 'EEE')}</span>
                 </Button>

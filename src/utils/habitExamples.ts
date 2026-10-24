@@ -67,7 +67,12 @@ export const HABIT_EXAMPLES: HabitExample[] = [
 const normalize = (text: string) => text.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
 export const findHabitExample = (text: string) => HABIT_EXAMPLES.find(example => normalize(example.text) === normalize(text));
 let hintIndex = -1;
-export function nextHabitExample(): HabitExample {
-  hintIndex = (hintIndex + 1 + (hintIndex < 0 ? Math.floor(Math.random() * HABIT_EXAMPLES.length) : 0)) % HABIT_EXAMPLES.length;
-  return HABIT_EXAMPLES[hintIndex];
+export function nextHabitExample(maxWidth = 240): HabitExample {
+  const context = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  if (context) context.font = '16.5px sans-serif';
+  const short = HABIT_EXAMPLES.filter(example =>
+    (context?.measureText(`e.g. ${example.text}`).width ?? example.text.length * 8.5 + 32) <= maxWidth);
+  const choices = short.length ? short : [HABIT_EXAMPLES[10]];
+  hintIndex = (hintIndex + 1 + (hintIndex < 0 ? Math.floor(Math.random() * choices.length) : 0)) % choices.length;
+  return choices[hintIndex];
 }
