@@ -47,7 +47,7 @@ export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSav
   const stableId = useRef(habit?.id ?? genId());
   const keyboard = useKeyboardHeight();
   const isAndroidNative = document.body.classList.contains('android-app');
-  const [hint] = useState(nextHabitExample);
+  const [hint] = useState(() => nextHabitExample(Math.min(240, window.innerWidth - 104)));
   const parsed = useMemo(() => parseHabitInput(name), [name]);
   const liveGoal = goalPicked ? goal : parsed.goal;
   const emoji = detectHabitEmoji(name, chosenEmoji);

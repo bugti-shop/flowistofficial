@@ -1170,7 +1170,7 @@ export const TaskDetailPage = ({
             <h2 className="text-lg font-semibold ml-1">{t('taskDetail.taskHistory', 'Task History')}</h2>
           </div>
           <div className="px-4 pb-8 space-y-3">
-            <div className="rounded-2xl bg-card border border-border/60 shadow-sm divide-y divide-border/60">
+            <div className="rounded-2xl bg-card border border-border/60 shadow-sm divide-y divide-border/60" onClick={() => { if (!isPro) requireProFeature('task_history'); }}>
               <div className="flex items-center justify-between px-4 py-3.5">
                 <span className="text-[13px] text-muted-foreground">{t('taskDetail.created', 'Created')}</span>
                 {isPro ? (
@@ -1194,16 +1194,16 @@ export const TaskDetailPage = ({
               {task.deadline && (
                 <div className="flex items-center justify-between px-4 py-3.5">
                   <span className="text-[13px] text-muted-foreground">{t('taskDetail.deadline', 'Deadline')}</span>
-                  <span className="text-[13px] font-medium">
-                    {format(new Date(task.deadline), 'MMM d, yyyy • h:mm a')}
+                  <span aria-hidden={!isPro} className={cn('text-[13px] font-medium', !isPro && 'blur-[6px] select-none')}>
+                    {isPro ? format(new Date(task.deadline), 'MMM d, yyyy • h:mm a') : 'Jan 1, 2025 • 12:00 PM'}
                   </span>
                 </div>
               )}
               {task.completed && task.completedAt && (
                 <div className="flex items-center justify-between px-4 py-3.5">
                   <span className="text-[13px] text-success">{t('taskDetail.completed', 'Completed')}</span>
-                  <span className="text-[13px] font-medium text-success">
-                    {format(new Date(task.completedAt), 'MMM d, yyyy • h:mm a')}
+                  <span aria-hidden={!isPro} className={cn('text-[13px] font-medium text-success', !isPro && 'blur-[6px] select-none')}>
+                    {isPro ? format(new Date(task.completedAt), 'MMM d, yyyy • h:mm a') : 'Jan 1, 2025 • 12:00 PM'}
                   </span>
                 </div>
               )}

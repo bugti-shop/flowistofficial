@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Apply Pro access to visual tree, blurred Task History, non-Default/Mocha accents and all widgets except Individual Note/Task, Add Notes and Notes List. Lean launcher shell mounts the paywall; entitlement checked before paid editors/actions.
+- [x] Shared repeat-aware distinct-date streaks, width-limited hints retaining all NLP examples, compact web/native ring quantities; 136 focused tests pass.
+- [x] Regenerate all 55 native launcher themes plus Android default resources with identical centered bounds; Android foreground visible bounds (114,117)-(316,314) across all 55. Screenshot-exact TickTick equality awaits phone validation.
+- [x] Signed-in free account verifies Mocha permitted, Cobalt blocked, Theme preserved after paywall dismissal, launcher Add Task paywall and free Individual Task composer; no browser errors, preview build OK.
+- [ ] Verify premium/free widgets, enlarged launcher icons and streak display on rebuilt Android/iOS devices; native toolchain/devices unavailable here.
+
 - [x] Immediate Habit ring updates: side-effect-free guarded reads, selected-date quantity confirmation, separate widget period total/daily amounts, stale launcher base protection. Signed-in browser verified 1→2 and 2 after reload.
 - [x] Capture each task quantity action's own timestamp, preserving queued times; tests distinguish 5:14 from 6:53 with unchanged modifiedAt. Old incorrect timestamps cannot be reconstructed.
 - [x] Enlarge Habit cards modestly and lower weekday rings; phone screenshot verifies full-width cards with a 10px dial-to-days gap. Shared composer preserves the Tracker background and matches Task keyboard positioning.
@@ -13,11 +19,10 @@
 - [x] Keep premium dismissal on the originating screen; account browser verified Task History remains open after dismissing Premium.
 - [x] Prevent saving untouched new notes and blank sketches; browser verified both leave note count at 10, including saving an empty attached sketch.
 - [x] Match Calendar task goal rings to Inbox and capture quantity/completion history without year limits; account browser verified 3/10 persists after reload and reads back as a dated history entry. Repeats retain series identity, history is owner-only and event retries are idempotent; 40 regression tests passed.
-- [x] Task History is now free; the former paid-timeline verification requirement no longer applies.
+- [x] Task History recording remains lifelong for all; viewing changed to Pro with blurred free previews at the user's later request.
 
 - [x] Add protected read-only MCP tools, consent/login return flow and browser-local navigation; catalog extraction and 12 privacy tests passed, preview build OK.
-- [ ] Verify a real assistant client's approve/deny flow after publication; new MCP revision is not published yet.
-- [ ] Republish to activate new MCP revision; requires user publishing.
+- [x] MCP integration removed at the user's request; assistant verification/publication tasks cancelled.
 
 - [x] Replace Add Task/Notes artwork with the selected notebook/target and add matching Add Habits sprout; shared 2×2 square sizing, transparent clipped corners, identical plus geometry and resolved accent backgrounds. Crimson/teal artwork inspected; all resource XML parses and 21 widget regression tests pass; preview build OK.
 - [ ] Verify the three replacement Add widgets on a rebuilt Android launcher; Android SDK/JDK/device unavailable here.

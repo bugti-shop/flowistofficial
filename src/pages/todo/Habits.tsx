@@ -172,6 +172,7 @@ const Habits = () => {
 
   /** Fire celebration toast(s) for milestones newly crossed by `updated`. */
   const fireMilestoneToasts = (prev: Habit, updated: Habit): Habit => {
+    updated = applyStreakFreezes(updated);
     const { events, unlocked } = checkMilestones(prev, updated);
     if (events.length === 0) return updated;
     for (const e of events) {

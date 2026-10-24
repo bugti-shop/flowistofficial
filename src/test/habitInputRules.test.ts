@@ -20,7 +20,10 @@ describe('supplied numeric habit rules', () => {
   it('detects five exercise days per week separately from the 30-minute goal', () => {
     expect(parseHabitInput('Exercise for 30 minutes 5 days a week.')).toMatchObject({ weeklyCount: 5, goal: { target: 30, unit: 'Minute' } });
   });
-  it('cycles all sixty hints without repetition', () => {
-    expect(new Set(Array.from({ length: 60 }, () => nextHabitExample().text)).size).toBe(60);
+  it('retains sixty NLP examples while selecting only narrow single-line hints', () => {
+    expect(HABIT_EXAMPLES).toHaveLength(60);
+    const hints = Array.from({ length: 60 }, () => nextHabitExample(240).text);
+    expect(hints.every(text => text.length * 8.5 + 32 <= 240)).toBe(true);
+    expect(hints).not.toContain('Stand up for 5 minutes every hour of desk work.');
   });
 });

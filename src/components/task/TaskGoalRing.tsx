@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { TASK_CIRCLE } from '@/utils/taskItemStyles';
 import { validateTaskGoal, taskGoalProgress } from '@/utils/taskGoal';
 import { TaskGoalQuantityDialog } from './TaskGoalQuantityDialog';
+import { compactQuantity } from '@/utils/compactQuantity';
 
 export function TaskGoalRing({ goal, priorityColor, compact = false, onClick, onUpdate }: {
   goal: TodoItem['goal']; priorityColor: string; compact?: boolean; onClick: () => void; onUpdate?: (goal: NonNullable<TodoItem['goal']>) => void;
@@ -14,6 +15,7 @@ export function TaskGoalRing({ goal, priorityColor, compact = false, onClick, on
   const valid = validateTaskGoal(goal);
   if (!valid) return null;
   const label = `${valid.current}/${valid.target}`;
+  const display = `${compactQuantity(valid.current)}/${compactQuantity(valid.target)}`;
   return (
     <><Button variant="ghost" size="icon"
       aria-label={`Goal progress ${label}`} title={`Goal progress ${label}`}
@@ -33,7 +35,7 @@ export function TaskGoalRing({ goal, priorityColor, compact = false, onClick, on
         <circle className="task-goal-arc" cx="12" cy="12" r="10.75" fill="none" strokeWidth={compact ? 2 : 1.7} pathLength="100"
           strokeDasharray={`${taskGoalProgress(valid) * 100} 100`} transform="rotate(-90 12 12)" />
         <text x="12" y="12" dy=".35em" textAnchor="middle" fontSize={compact ? 7.2 : 6.9} fontWeight="600"
-          textLength={label.length > 4 ? (compact ? 16 : 15.5) : undefined} lengthAdjust="spacingAndGlyphs">{label}</text>
+          textLength={display.length > 4 ? (compact ? 16 : 15.5) : undefined} lengthAdjust="spacingAndGlyphs">{display}</text>
       </svg>
     </Button>
     <TaskGoalQuantityDialog open={open} onOpenChange={setOpen} goal={valid} onConfirm={next => onUpdate?.(next)} /></>

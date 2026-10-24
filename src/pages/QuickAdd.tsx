@@ -11,11 +11,15 @@ import { signalWidgetTaskChange } from "@/utils/widgetBridge";
 import { clearTasksCache } from "@/utils/taskStorage";
 import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
 import { validateTaskGoal } from '@/utils/taskGoal';
+import { useSubscription } from '@/contexts/SubscriptionContext';
+import { isFreeWidget } from '@/utils/freeFeatures';
+import { Button } from '@/components/ui/button';
+import { PremiumCrown } from '@/components/PremiumCrown';
 
 // Native bridge exposed by QuickAddOverlayActivity/QuickAddOverlayPlugin.
 // On web / iOS (no plugin registered) close() is a no-op — we fall back to
 // closing the sheet in-page.
-interface LaunchContext { taskId?: string; goalQuantity?: boolean; habitDate?: string; folderId?: string; kind?: 'tasks' | 'notes' | 'habits'; itemId?: string }
+interface LaunchContext { taskId?: string; goalQuantity?: boolean; habitDate?: string; folderId?: string; kind?: 'tasks' | 'notes' | 'habits'; itemId?: string; widgetType?: string }
 interface QuickAddOverlayPlugin {
   close(): Promise<{ ok: boolean }>;
   getLaunchContext(): Promise<LaunchContext>;
@@ -282,6 +286,7 @@ const QuickAdd = () => {
 const CollectionOverlay = lazy(() => import('@/components/LauncherCollectionOverlay').then(m => ({ default: m.LauncherCollectionOverlay })));
 
 const LauncherHost = () => {
+  const { isPro, isLoading, requireProFeature } = useSubscription();
   const [context, setContext] = useState<LaunchContext | null>(null);
   const [open, setOpen] = useState(true);
   const [session, setSession] = useState(0);
@@ -295,7 +300,7 @@ const LauncherHost = () => {
       // Web-only inspection path; native always takes its explicit Intent context.
       const webKind = new URLSearchParams(window.location.search).get('kind');
       const value = Capacitor.isNativePlatform() ? await readLaunchContext()
-        : { kind: webKind === 'notes' || webKind === 'habits' ? webKind : 'tasks' } as LaunchContext;
+        : { kind: webKind === 'notes' || webKind === 'habits' ? webKind : 'tasks', widgetType: new URLSearchParams(window.location.search).get('widgetType') ?? (webKind === 'notes' ? 'notes' : webKind === 'habits' ? 'habits' : 'add-task') } as LaunchContext;
       if (active) { setContext(value); setOpen(true); setSession(n => n + 1); }
     };
     void read();
@@ -313,7 +318,15 @@ const LauncherHost = () => {
       document.body.classList.remove('quick-add-overlay');
     };
   }, [context?.kind]);
+  const allowed = isPro || isFreeWidget(context?.widgetType ?? 'tasks');
+  useEffect(() => {
+    if (context && open && !isLoading && !allowed) requireProFeature('premium_widgets');
+  }, [session, isLoading, allowed, open, context, requireProFeature]);
   if (!context || !open) return null;
+  if (isLoading && !isFreeWidget(context.widgetType ?? 'tasks')) return null;
+  if (!allowed) return <div className="fixed inset-0 flex items-end justify-center pb-8" onClick={close}>
+    <Button variant="outline" className="gap-2" onClick={event => { event.stopPropagation(); requireProFeature('premium_widgets'); }}><PremiumCrown size={20} />Unlock widget</Button>
+  </div>;
   if (context.kind === 'notes' || context.kind === 'habits') return <Suspense fallback={null}>
     <CollectionOverlay key={session} kind={context.kind} itemId={context.itemId} folderId={context.folderId} goalQuantity={context.goalQuantity} habitDate={context.habitDate} onClose={close} />
   </Suspense>;

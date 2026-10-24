@@ -19,6 +19,8 @@ import bgMountain from '@/assets/focus/focus-mountain.jpg';
 import bgForest from '@/assets/focus/focus-forest.jpg';
 import bgOcean from '@/assets/focus/focus-ocean.jpg';
 import bgAlpine from '@/assets/focus/focus-alpine.jpg';
+import { useSubscription } from '@/contexts/SubscriptionContext';
+import { PremiumCrown } from '@/components/PremiumCrown';
 
 const fmtMMSS = (sec: number) => {
   const s = Math.max(0, Math.floor(sec));
@@ -252,6 +254,7 @@ const useFocusAudio = () => {
 
 // ---- Component -------------------------------------------------------------
 export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: FocusModeProps) => {
+  const { isPro, requireProFeature } = useSubscription();
   const [prefs, setPrefs] = useState<FocusPrefs>(() => loadPrefs());
   const [remaining, setRemaining] = useState(prefs.durationMin * 60);
   const [running, setRunning] = useState(false);
@@ -705,12 +708,13 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
         <div className="absolute inset-0 focus-fullscreen-backdrop" />
       ) : (
         <>
-          <GrowingGardenScene progress={progress} running={running} />
+          {isPro ? <GrowingGardenScene progress={progress} running={running} /> : <div className="absolute inset-0 focus-fullscreen-backdrop" />}
           <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/30 to-transparent" />
         </>
       )}
 
       <div className="relative h-full w-full flex flex-col" style={{ paddingTop: 'max(env(safe-area-inset-top), 16px)', paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
+        {!isPro && !prefs.fullScreen && <Button variant="ghost" aria-label="Unlock growing tree" onClick={() => requireProFeature('focus_garden')} className="absolute top-20 right-4 z-10 gap-2"><PremiumCrown size={20} />Growing tree</Button>}
         <div className={cn("relative z-10 flex items-center justify-between px-4", controlVisibility)}>
           <button onClick={attemptClose} className="h-10 w-10 grid place-items-center rounded-full hover:bg-white/10" aria-label="Close">
             <ChevronDown className="h-6 w-6" />

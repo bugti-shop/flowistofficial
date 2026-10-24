@@ -284,7 +284,11 @@ function usePaywallLogic() {
     notes_settings_advanced: 'This advanced notes setting is Pro.',
     tasks_default_advanced: 'This advanced tasks setting is Pro.',
     note_type_visibility_advanced: 'Hiding more note types is a Pro feature.',
-    widget_section_tasks: 'Section Tasks widget is a Premium feature. Free plan includes the Notes widget only.',
+    widget_section_tasks: 'This widget requires Pro. Individual Notes, Individual Tasks, Add Notes and Notes List are free.',
+    premium_widgets: 'This widget requires Pro. Individual Notes, Individual Tasks, Add Notes and Notes List are free.',
+    focus_garden: 'Growing tree transformation is a Pro feature. The basic Focus timer remains free.',
+    accent_themes: 'This accent is a Pro feature. Default Crimson and Mocha Brown are free.',
+    task_history: 'Task History details are a Pro feature.',
   };
   const genericFeatureMessage = paywallFeature && !paywallFeature.startsWith('capacity_') && !paywallFeature.startsWith('soft_limit_')
     ? `${paywallFeature.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())} is a Premium feature. Upgrade to unlock.`
@@ -379,10 +383,12 @@ const CAPACITY_ROWS: { label: string; free: string; pro: string }[] = [
   { label: 'Habits', free: String(FREE_CAPACITY_LIMITS.habits), pro: 'Unlimited' },
   { label: 'Countdowns', free: '2', pro: 'Unlimited' },
   { label: 'Reminders', free: '1 per task', pro: 'Unlimited' },
-  { label: 'Widgets', free: 'Notes only', pro: 'All widgets' },
+  { label: 'Widgets', free: 'Individual Note/Task, Add Notes, Notes List', pro: 'All widgets' },
   { label: 'Attachments', free: '1/day', pro: '200/day' },
   { label: 'Calendar View', free: 'Month only', pro: 'Month/Week/3-Day' },
-  { label: 'Themes', free: 'Basic', pro: 'Unlimited' },
+  { label: 'Themes', free: 'Default + Mocha Brown', pro: 'All 55 accents' },
+  { label: 'Focus', free: 'Basic timer', pro: 'Timer + growing tree' },
+  { label: 'Task History', free: 'Blurred preview', pro: 'Full lifetime history' },
 ];
 
 function Cell({ value, pro }: { value: string; pro?: boolean }) {

@@ -100,6 +100,7 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
 
         // "+" opens the Quick-Add overlay activity directly (no deep link).
         Intent add = new Intent(context, QuickAddOverlayActivity.class);
+        add.putExtra("widget_type", "tasks");
         add.setAction("nota.npd.com.action.QUICK_ADD");
         add.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
                 | Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -113,7 +114,7 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
                 .setData(Uri.parse("flowist-widget:folders/" + widgetId))
                 .putExtra("widget_id", widgetId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        views.setOnClickPendingIntent(R.id.widget_folder_toggle_group, PendingIntent.getActivity(context, widgetId, pick,
+        views.setOnClickPendingIntent(R.id.widget_folder_toggle_group, PendingIntent.getActivity(context, widgetId, new Intent(add).setData(Uri.parse("flowist-widget:premium-folders/" + widgetId)),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         // Scrollable task list served by the RemoteViewsService.
@@ -140,6 +141,15 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
         AppWidgetManager mgr = AppWidgetManager.getInstance(context);
         switch (intent.getAction()) {
             case ACTION_ITEM: {
+                if (!"single-task".equals(intent.getStringExtra("widget_type"))) {
+                    Intent guarded = new Intent(context, QuickAddOverlayActivity.class)
+                            .putExtra("widget_type", "tasks").putExtra(EXTRA_TASK_ID, intent.getStringExtra(EXTRA_TASK_ID))
+                            .putExtra("goal_quantity", "goal".equals(intent.getStringExtra(EXTRA_TARGET)))
+                            .setData(Uri.parse("flowist-widget:guard/" + intent.getIntExtra("widget_id", -1) + "/" + intent.getStringExtra(EXTRA_TARGET)))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                    try { context.startActivity(guarded); } catch (Exception ignored) {}
+                    return;
+                }
                 if (TARGET_TOGGLE_COMPLETED.equals(intent.getStringExtra(EXTRA_TARGET))) {
                     int widgetId = intent.getIntExtra("widget_id", -1);
                     if (widgetId != -1) {
@@ -164,6 +174,7 @@ public class FlowistTasksWidgetProvider extends AppWidgetProvider {
                             .setAction("nota.npd.com.action.WIDGET_DETAIL")
                             .setData(Uri.parse("flowist-widget:detail/" + Uri.encode(taskId)))
                             .putExtra(EXTRA_TASK_ID, taskId)
+                            .putExtra("widget_type", "single-task")
                             .putExtra("goal_quantity", goalTap)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
                                     | Intent.FLAG_ACTIVITY_NO_ANIMATION);
