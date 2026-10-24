@@ -70,6 +70,7 @@ public abstract class FlowistCollectionWidgetProvider extends AppWidgetProvider 
         return new Intent(c, QuickAddOverlayActivity.class).setAction("nota.npd.com.action.COLLECTION_OVERLAY")
                 .setData(Uri.parse("flowist-widget:overlay/" + widgetId + "/" + (itemId == null ? "add" : Uri.encode(itemId))))
                 .putExtra("widget_kind", habits ? "habits" : "notes").putExtra("item_id", itemId)
+                .putExtra("widget_type", habits ? "habits" : "notes")
                 .putExtra("widget_id", widgetId).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
     }
     @Override public void onReceive(Context c, Intent intent) {
@@ -79,10 +80,8 @@ public abstract class FlowistCollectionWidgetProvider extends AppWidgetProvider 
         if (id == null) return;
         if (habits() && "check".equals(intent.getStringExtra("target"))) {
             JSONObject habit = FlowistSingleWidgetProvider.item(c, "habits", id);
-            if (habit != null && "amount".equals(habit.optString("goalType"))) {
-                try { c.startActivity(overlay(c, intent.getIntExtra("widget_id", -1), true, id)
-                        .putExtra("goal_quantity", true).putExtra("habit_date", intent.getStringExtra("date"))); } catch (Exception ignored) {}
-            } else FlowistCollectionWidgetStore.checkIn(c, id, intent.getStringExtra("date"));
+            try { c.startActivity(overlay(c, intent.getIntExtra("widget_id", -1), true, id)
+                    .putExtra("goal_quantity", habit != null && "amount".equals(habit.optString("goalType"))).putExtra("habit_date", intent.getStringExtra("date"))); } catch (Exception ignored) {}
         } else {
             try { c.startActivity(overlay(c, intent.getIntExtra("widget_id", -1), habits(), id)); } catch (Exception ignored) {}
         }

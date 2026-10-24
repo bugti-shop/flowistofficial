@@ -75,7 +75,7 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
                     : "add_habits".equals(kind) ? R.string.widget_add_habit_title : R.string.widget_add_task_title;
             v.setContentDescription(R.id.single_artwork, c.getString(title));
             String target = "add_notes".equals(kind) ? "notes" : "add_habits".equals(kind) ? "habits" : "tasks";
-            v.setOnClickPendingIntent(R.id.single_artwork, activity(c, widgetId, launch(c, widgetId, target, null)));
+            v.setOnClickPendingIntent(R.id.single_artwork, activity(c, widgetId, launch(c, widgetId, target, null).putExtra("widget_type", "add_notes".equals(kind) ? "add-note" : "add_habits".equals(kind) ? "add-habit" : "add-task")));
             mgr.updateAppWidget(widgetId, v); return;
         }
         boolean dark = FlowistCollectionWidgetStore.prefs(c).getBoolean("dark", FlowistWidgetTaskStore.isDark(c));
@@ -135,14 +135,14 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
     }
     static PendingIntent habitAction(Context c, int widgetId, JSONObject item, JSONObject day, int slot, PendingIntent detail) {
         if (day == null || day.optBoolean("disabled")) return detail;
-        Intent check = new Intent(c, FlowistSingleHabitWidgetProvider.class).setAction(ACTION)
+        return activity(c, widgetId, launch(c, widgetId, "habits", item.optString("id"))
                 .setData(Uri.parse("flowist-widget:habit-check/" + widgetId + "/" + slot))
-                .putExtra("item_id", item.optString("id")).putExtra("date", day.optString("date"));
-        return PendingIntent.getBroadcast(c, widgetId, check, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                .putExtra("goal_quantity", "amount".equals(item.optString("goalType"))).putExtra("habit_date", day.optString("date")));
     }
     static PendingIntent taskAction(Context c, int widgetId, String id, String target) {
         Intent intent = new Intent(c, FlowistTasksWidgetProvider.class).setAction(FlowistTasksWidgetProvider.ACTION_ITEM)
                 .setData(Uri.parse("flowist-widget:single-task/" + widgetId + "/" + target))
+                .putExtra("widget_type", "single-task")
                 .putExtra(FlowistTasksWidgetProvider.EXTRA_TASK_ID, id).putExtra(FlowistTasksWidgetProvider.EXTRA_TARGET, target);
         return PendingIntent.getBroadcast(c, widgetId, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -153,6 +153,7 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
         Intent intent = new Intent(c, QuickAddOverlayActivity.class).setAction("nota.npd.com.action.SINGLE_OVERLAY")
                 .setData(Uri.parse("flowist-widget:single-overlay/" + widgetId + "/" + (itemId == null ? "add" : Uri.encode(itemId))))
                 .putExtra("widget_kind", kind).putExtra("widget_id", widgetId)
+                .putExtra("widget_type", "tasks".equals(kind) ? "single-task" : "habits".equals(kind) ? "single-habit" : "single-note")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         if ("tasks".equals(kind)) intent.putExtra(FlowistTasksWidgetProvider.EXTRA_TASK_ID, itemId);
         else intent.putExtra("item_id", itemId);
@@ -164,9 +165,7 @@ public abstract class FlowistSingleWidgetProvider extends AppWidgetProvider {
             String id = intent.getStringExtra("item_id"), date = intent.getStringExtra("date");
             if (id == null || date == null) return;
             JSONObject habit = item(c, "habits", id);
-            if (habit != null && "amount".equals(habit.optString("goalType"))) {
-                try { c.startActivity(launch(c, -1, "habits", id).putExtra("goal_quantity", true).putExtra("habit_date", date)); } catch (Exception ignored) {}
-            } else FlowistCollectionWidgetStore.checkIn(c, id, date);
+            try { c.startActivity(launch(c, -1, "habits", id).putExtra("goal_quantity", habit != null && "amount".equals(habit.optString("goalType"))).putExtra("habit_date", date)); } catch (Exception ignored) {}
         }
     }
 }
