@@ -10,6 +10,7 @@ import { habitQuantityGoal, setHabitQuantity } from '@/utils/habitGoal';
 import { toggleHabitWeekDay } from '@/utils/habitWeek';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { isValid, parseISO } from 'date-fns';
+import Habits from '@/pages/todo/Habits';
 
 export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
   const { id } = useParams();
@@ -75,6 +76,7 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
   };
   if (!ready) return null;
   return <>
+    {!window.location.pathname.startsWith('/launcher') && <Habits />}
     <HabitInputSheet key={habit?.id ?? 'new'} habit={habit} detail={detail} prefill={location.state as { name?: string; emoji?: string } | undefined}
       onClose={close} onSave={save} checkDisabled={busy} onDelete={habit ? () => { void remove(); } : undefined}
       onCheck={habit ? () => { if (habitQuantityGoal(habit, new Date())) setQuantity(true); else void record(); } : undefined} />
