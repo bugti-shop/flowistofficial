@@ -31,8 +31,6 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
     folders: realFolders.map(f => ({ id: f.id, name: f.name })),
     habits: habits.filter(h => !h.isArchived).sort(compareOldestFirst).map(h => {
       const todayKey = format(today, 'yyyy-MM-dd');
-      // The native dial reads today's amount; feed it the same period-aware
-      // progress the in-app goal ring shows so launcher and app always match.
       const periodCurrent = habitQuantityGoal(h, today)?.current;
       return {
       id: h.id, title: habitPresentation(h).title,
@@ -40,12 +38,13 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
       goalUnit: h.goalType === 'amount' ? (h.goalUnit || 'times') : '',
       goalType: h.goalType ?? 'all',
       today: todayKey,
+      goalCurrent: periodCurrent ?? (h.completions.find(c => c.date === todayKey)?.completed ? 1 : 0),
       goalAmount: h.goalType === 'amount' ? Math.max(1, h.goalAmount ?? 1) : 1,
       days: days.map(day => {
         const date = format(day, 'yyyy-MM-dd');
         const record = h.completions.find(c => c.date === date);
         return { date, label: format(day, 'EEE'), done: !!record?.completed || record?.status === 'done',
-          amount: date === todayKey && periodCurrent !== undefined ? periodCurrent : (record?.amount ?? 0),
+          amount: record?.amount ?? (record?.completed && h.goalType === 'amount' ? h.goalAmount ?? 0 : 0),
           disabled: isAfter(startOfDay(day), startOfDay(today)) || isHabitPausedOn(h, day) };
       }),
     }; }),
