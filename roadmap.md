@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Enlarge all native launcher logos consistently; validate mask-safe artwork (phone check needs a fresh native build).
-- [ ] Add the 50 new rotating Habit hints and scheduled/prioritized Task hints; verify reopen rotation and 10k quantity parsing.
+- [x] Enlarge all 55 native launcher logos to equal 75% occupancy; inspect centered artwork and identical foreground bounds. Phone verification remains blocked on a fresh native build/device.
+- [x] Add all 50 rotating Habit hints and scheduled/prioritized Task hints; 253 tests pass, signed-in browser confirms reopen rotation and stable hints while typing, 10k parses as 10000.
 
 - [x] Apply Pro access to visual tree, blurred Task History, non-Default/Mocha accents and all widgets except Individual Note/Task, Add Notes and Notes List. Lean launcher shell mounts the paywall; entitlement checked before paid editors/actions.
 - [x] Shared repeat-aware distinct-date streaks, width-limited hints retaining all NLP examples, compact web/native ring quantities; 136 focused tests pass.
