@@ -18,16 +18,20 @@ interface Props {
   onSelectDate: (date: Date) => void;
   onToggle: (habit: Habit, date: Date) => void;
   onOpen: (habit: Habit, focus?: boolean) => void;
+  /** Single tap on the goal dial adds one unit instantly (long-press opens the quantity dialog). */
+  onQuickAdd?: (habit: Habit, date: Date) => void;
 }
 
-export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen }: Props) => (
+export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen, onQuickAdd }: Props) => (
   <div className="habit-week-grid" role="table" aria-label="Weekly habit checklist">
     {habits.map(habit => {
       const focus = habitFocusMinutes(habit);
       const { title, goal } = habitPresentation(habit);
       return (
         <div className={cn('habit-week-row', habitQuantityGoal(habit, selectedDate) && 'habit-week-row--goal')} role="row" key={habit.id}>
-          <HabitGoalRing habit={habit} date={selectedDate} onClick={() => onToggle(habit, selectedDate)} />
+          <HabitGoalRing habit={habit} date={selectedDate}
+            onClick={() => onQuickAdd ? onQuickAdd(habit, selectedDate) : onToggle(habit, selectedDate)}
+            onLongPress={() => onToggle(habit, selectedDate)} />
           <div className={cn('habit-week-title relative', focus && 'pr-7')} role="rowheader">
             <Button variant="ghost" onClick={() => onOpen(habit)} className="habit-title-button">
               <span className="habit-card-name">{title}</span>
