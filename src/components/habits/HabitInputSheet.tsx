@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Calendar } from '@/components/ui/calendar';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TaskGoalForm } from '@/components/task/TaskGoalForm';
-import { parseTaskGoal } from '@/utils/taskGoal';
+import { parseHabitInput } from '@/utils/habitInputRules';
+import { HABIT_EXAMPLES, nextHabitExample } from '@/utils/habitExamples';
 import { detectHabitEmoji, habitQuantityGoal } from '@/utils/habitGoal';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useHardwareBackButton } from '@/hooks/useHardwareBackButton';
@@ -18,7 +19,7 @@ import { DEFAULT_HABIT_COLOR } from '@/utils/habitColors';
 import { DEFAULT_HABIT_SECTION_ID } from '@/utils/habitSectionsStorage';
 import { cn } from '@/lib/utils';
 
-const EMOJIS = ['💧', '🧘', '🚶', '🏃', '📚', '🌙', '💪', '🚴', '🏊', '🍎', '📘', '✍️', '🙏', '🧹', '📞', '🌱', '🎯', '😊', '🦷', '💼', '🎨', '🎵', '🍌', '⭐'];
+const EMOJIS = [...new Set(['💧', '🧘', '🚶', '🏃', '📚', '🌙', '💪', '🚴', '🏊', '🍎', '📘', '✍️', '🙏', '🧹', '📞', '🌱', '🎯', '😊', '🦷', '💼', '🎨', '🎵', '🍌', '⭐', ...HABIT_EXAMPLES.map(example => example.emoji)])];
 type Field = 'emoji' | 'date' | 'repeat' | 'reminder' | 'goal';
 const FIELDS = [{ id: 'emoji', label: 'Emojis', icon: Smile }, { id: 'date', label: 'Date', icon: CalendarIcon },
   { id: 'repeat', label: 'Repeat', icon: Repeat }, { id: 'reminder', label: 'Reminder', icon: Bell }, { id: 'goal', label: 'Goal', icon: Target }] as const;
@@ -45,12 +46,14 @@ export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSav
   const input = useRef<HTMLTextAreaElement>(null);
   const stableId = useRef(habit?.id ?? genId());
   const keyboard = useKeyboardHeight();
-  const parsed = useMemo(() => parseTaskGoal(name), [name]);
-  const liveGoal = goalPicked ? goal : parsed?.goal;
+  const isAndroidNative = document.body.classList.contains('android-app');
+  const [hint] = useState(nextHabitExample);
+  const parsed = useMemo(() => parseHabitInput(name), [name]);
+  const liveGoal = goalPicked ? goal : parsed.goal;
   const emoji = detectHabitEmoji(name, chosenEmoji);
-  const detectedRepeat: HabitFrequencyType = /\b(yearly|every year|annually)\b/i.test(name) ? 'yearly'
-    : /\b(monthly|every month)\b/i.test(name) ? 'monthly' : /\b(weekly|every week)\b/i.test(name) ? 'weekly' : 'daily';
-  const liveRepeat = repeatPicked ? frequency : detectedRepeat;
+  const liveRepeat = repeatPicked ? frequency : parsed.frequency;
+  const liveWeeklyCount = repeatPicked ? weeklyCount : parsed.weeklyCount ?? weeklyCount;
+  const liveWeeklyDays = repeatPicked ? weeklyDays : parsed.weeklyDays ?? weeklyDays;
   // This sheet already owns a route; a synthetic sheet history entry would
   // erase React Router's index and can navigate away during StrictMode cleanup.
   useHardwareBackButton({ priority: 'navigation', onBack: () => { if (field) setField(undefined); else if (menu) setMenu(false); else onClose(); } });
@@ -59,14 +62,15 @@ export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSav
 
   const save = async () => {
     if (saving || !name.trim()) return;
-    if (liveRepeat === 'weekly' && !weeklyCount && !weeklyDays.length) return;
+    if (liveRepeat === 'weekly' && !liveWeeklyCount && !liveWeeklyDays.length) return;
     setSaving(true);
     const now = new Date().toISOString();
     const title = name.replace(/\b(daily|every day|per day|weekly|every week|monthly|every month|yearly|every year|annually)\b/gi, '').replace(/\s+/g, ' ').trim();
     const value: Habit = { ...habit, id: stableId.current, name: title || name.trim(), emoji, color: habit?.color || DEFAULT_HABIT_COLOR,
-      frequency: liveRepeat, weeklyCount: liveRepeat === 'weekly' ? weeklyCount : undefined,
-      weeklyDays: liveRepeat === 'weekly' && !weeklyCount ? weeklyDays : undefined,
-      intervalDays: liveRepeat === 'interval' ? intervalDays : undefined, startDate: date,
+      kind: habit?.kind ?? (parsed.avoid ? 'avoid' : 'build'),
+      frequency: liveRepeat, weeklyCount: liveRepeat === 'weekly' ? liveWeeklyCount : undefined,
+      weeklyDays: liveRepeat === 'weekly' && !liveWeeklyCount ? liveWeeklyDays : undefined,
+      intervalDays: liveRepeat === 'interval' ? (repeatPicked ? intervalDays : parsed.intervalDays ?? intervalDays) : undefined, startDate: date,
       goalType: liveGoal ? 'amount' : 'all', goalAmount: liveGoal?.target, goalUnit: liveGoal?.unit,
       goalSettings: liveGoal ? { period: liveGoal.period, checking: liveGoal.checking, increment: liveGoal.increment } : undefined,
       reminders, reminder: undefined, sectionId: habit?.sectionId ?? DEFAULT_HABIT_SECTION_ID,
@@ -80,9 +84,9 @@ export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSav
   const openField = (id: Field) => { setMenu(false); setField(id); };
 
   return <>
-    <div className="fixed inset-0 bg-foreground/20 z-[60] task-sheet-backdrop" onClick={onClose} />
+    <div className="fixed inset-0 z-[60] task-sheet-backdrop" onClick={onClose} />
     <section role="dialog" aria-label={detail ? 'Habit details' : 'Add habit'} className={cn('habit-input-sheet task-composer', menu && 'task-composer--more-open')}
-      style={{ bottom: keyboard ? `${keyboard + 10}px` : undefined }}>
+      style={{ bottom: keyboard && !isAndroidNative ? `${keyboard + 10}px` : undefined }}>
       {detail ? <>
         <div className="flex justify-between items-center px-4 pt-3">
           <Button variant="ghost" size="icon" aria-label="Close habit details" onClick={onClose}><X /></Button>
@@ -102,7 +106,7 @@ export function HabitInputSheet({ habit, detail = false, prefill, onClose, onSav
       </> : <div className="task-composer-body">
         <div className="flex items-start task-composer-title gap-2">
           <span className="text-xl" aria-hidden="true">{emoji}</span>
-          <textarea ref={input} rows={1} aria-label="Habit title" placeholder="e.g. Drink 8 glasses of water daily" value={name} onChange={e => setName(e.target.value)}
+          <textarea ref={input} rows={1} aria-label="Habit title" placeholder={`e.g. ${hint.text}`} value={name} onChange={e => setName(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void save(); } }} className="task-composer-input flex-1 min-w-0 resize-none border-0 bg-transparent p-0 text-[16.5px] leading-6 outline-none" />
         </div>
         <div className="task-composer-detected" aria-live="polite">
