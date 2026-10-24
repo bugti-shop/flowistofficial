@@ -587,6 +587,8 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   }
   
   // 4. Parse reminder offset
+  const explicitReminderClock = text.match(/\b(?:remind(?:\s+me)?|notify(?:\s+me)?)\b([\s\S]*)/i)?.[1];
+  const explicitReminderTime = explicitReminderClock ? parseTime(explicitReminderClock) : null;
   const reminderOffsetResult = parseReminderOffset(text);
   if (reminderOffsetResult) {
     reminderOffset = reminderOffsetResult.offset;
@@ -653,7 +655,8 @@ export function parseNaturalLanguageTask(input: string): ParsedTask {
   // 9. Parse time
   // Priorities must not prevent a trailing time-of-day from being detected.
   const timeSearch = text.replace(/\bp[1-4]\b/gi, '').trim();
-  const timeResult = /\bmovie night\s*$/i.test(timeSearch) ? null : parseTime(timeSearch);
+  // An explicit reminder owns its clock, not a clock already in the task title.
+  const timeResult = explicitReminderTime ?? (/\bmovie night\s*$/i.test(timeSearch) ? null : parseTime(timeSearch));
   if (timeResult) {
     if (dueDate) {
       dueDate = setHours(setMinutes(dueDate, timeResult.minutes), timeResult.hours);

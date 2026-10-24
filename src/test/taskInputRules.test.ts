@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseNaturalLanguageTask } from '@/utils/naturalLanguageParser';
 import { formatTaskPlaceholder, placeholderNeedsExtraLine, randomTaskPlaceholder, TASK_PLACEHOLDERS } from '@/utils/randomTaskPlaceholder';
+import { SCHEDULED_GOAL_HINTS } from '@/utils/shortGoalExamples';
 
 describe('inline task scheduling', () => {
   beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 9, 9, 10)); });
@@ -39,6 +40,20 @@ describe('inline task scheduling', () => {
 
   it('P1 sets high priority without becoming title text', () => {
     expect(parseNaturalLanguageTask('Research Flight Tickets P1')).toMatchObject({ text: 'Research Flight Tickets', priority: 'high' });
+  });
+  it('10k steps keeps the original title spelling and creates a 10000-step goal', () => {
+    expect(parseNaturalLanguageTask('Complete 10k steps tomorrow remind me at 9am p1')).toMatchObject({
+      text: 'Complete 10k steps', goal: { target: 10000, unit: 'Step' }, priority: 'high',
+    });
+  });
+  it('all fifty new task hints include scheduling, reminder time and one of the three priorities', () => {
+    expect(SCHEDULED_GOAL_HINTS).toHaveLength(50);
+    for (const [index, hint] of SCHEDULED_GOAL_HINTS.entries()) {
+      const parsed = parseNaturalLanguageTask(hint);
+      expect(parsed.dueDate).toBeDefined();
+      expect(parsed.reminderTime?.getHours()).toBe([9, 18, 20][index % 3]);
+      expect(parsed.priority).toBe(['high', 'medium', 'low'][index % 3]);
+    }
   });
   it('P4 explicitly selects no priority', () => {
     expect(parseNaturalLanguageTask('Write research article p4')).toMatchObject({ text: 'Write research article', priority: 'none' });

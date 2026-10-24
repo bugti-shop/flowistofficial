@@ -23,7 +23,7 @@ export function normalizeTaskGoal(current: number, target: number): TodoItem['go
 /** Only explicit known units or goal/custom-unit syntax count; relative reminders are left untouched. */
 export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal']>; text: string; quantity: string } | undefined {
   const units = GOAL_UNIT_PATTERN;
-  const amount = '(\\d+(?:,\\d{3})*(?:\\.\\d+)?)';
+  const amount = '(\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:[kKmM](?=\\s))?)';
   const daily = '(?:daily|every\\s+day|per\\s+day)';
   const patterns = [
     new RegExp(`\\b${daily}\\s+${amount}\\s*(${units})(?![\\p{L}\\p{N}_])`, 'iu'),
@@ -39,7 +39,9 @@ export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal
     if (/(?:\bin|\bafter|~|effort:|est:)\s*$/i.test(before)) continue;
     const rawUnit = match[2].trim();
     const unit = resolveGoalUnit(rawUnit);
-    const goal = validateTaskGoal({ current: 0, target: Number(match[1].replace(/,/g, '')), unit, checking: 'auto', increment: 1,
+    const rawAmount = match[1].replace(/,/g, '');
+    const multiplier = /k$/i.test(rawAmount) ? 1000 : /m$/i.test(rawAmount) ? 1000000 : 1;
+    const goal = validateTaskGoal({ current: 0, target: Number(rawAmount.replace(/[kKmM]$/, '')) * multiplier, unit, checking: 'auto', increment: 1,
       ...(/\b(?:daily|every\s+day|per\s+day)\b/i.test(input) ? { period: 'daily' } : {}) });
     if (!goal) return undefined;
     // Keep recurrence words for the existing repeat parser.
