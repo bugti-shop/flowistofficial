@@ -23,6 +23,8 @@ import { loadArchivedTasks, unarchiveTasks, deleteArchivedTasks, clearAllArchive
 import { getRepeatLabel } from '@/utils/recurringTasks';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { toast } from 'sonner';
+import { useSubscription } from '@/contexts/SubscriptionContext';
+import { PremiumCrown } from '@/components/PremiumCrown';
 import { 
   format, isToday, isYesterday, isThisWeek, isThisMonth, 
   isWithinInterval, startOfDay, endOfDay
@@ -33,6 +35,7 @@ type FilterType = 'all' | 'recurring' | 'today' | 'week' | 'month' | 'dateRange'
 type SortType = 'newest' | 'oldest' | 'name';
 
 const TaskHistory = () => {
+  const { isPro, requireProFeature } = useSubscription();
   const { t } = useTranslation();
   const [activeItems, setActiveItems] = useState<TodoItem[]>([]);
   const [archivedItems, setArchivedItems] = useState<TodoItem[]>([]);
@@ -224,7 +227,8 @@ const TaskHistory = () => {
 
   return (
     <TodoLayout title={t('common.taskHistory')}>
-      <main className="container mx-auto px-4 py-6 pb-32">
+      <main className="container mx-auto px-4 py-6 pb-32" onClickCapture={e => { if (!isPro) { e.preventDefault(); e.stopPropagation(); requireProFeature('task_history'); } }} onKeyDownCapture={e => { if (!isPro && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); requireProFeature('task_history'); } }}>
+        {!isPro && <Button variant="outline" className="mx-auto mb-4 flex gap-2" aria-label="Unlock Task History"><PremiumCrown size={18} />Task History</Button>}
         <div className="max-w-lg mx-auto space-y-4">
           {/* View Toggle */}
           <Tabs value={view} onValueChange={(v) => setView(v as ViewType)}>
@@ -344,7 +348,7 @@ const TaskHistory = () => {
                 <div key={groupName}>
                   <h3 className="text-sm font-semibold text-muted-foreground mb-2 flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
-                    {groupName}
+                    <span className={cn(!isPro && 'blur-[6px] select-none')} aria-hidden={!isPro}>{isPro ? groupName : 'Month 0000'}</span>
                     <Badge variant="secondary" className="ml-auto">{tasks.length}</Badge>
                   </h3>
                   <div className="space-y-2">
@@ -362,7 +366,7 @@ const TaskHistory = () => {
                               <div className="flex flex-wrap items-center gap-2 mt-1">
                                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                                   <Clock className="h-3 w-3" />
-                                  {formatTaskDate(task)}
+                                  <span className={cn(!isPro && 'blur-[6px] select-none')} aria-hidden={!isPro}>{isPro ? formatTaskDate(task) : 'Jan 00, 00:00 PM'}</span>
                                 </span>
                                 {task.priority && task.priority !== 'none' && (
                                   <Badge className={cn("text-[10px] px-1.5", getPriorityColor(task.priority))}>

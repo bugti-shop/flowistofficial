@@ -11,6 +11,7 @@
 import { Habit } from '@/types/habit';
 import { addDays, format, parseISO, startOfDay, subDays } from 'date-fns';
 import { isHabitDueOnDate } from './habitScheduler';
+import { habitStreak } from './habitStreak';
 
 export const DEFAULT_FREEZES_PER_MONTH = 2;
 /** How far back we'll look for missed scheduled days to freeze. */
@@ -101,23 +102,7 @@ export const applyStreakFreezes = (habit: Habit): Habit => {
     };
   }
 
-  // Recompute streak: completed OR frozen counts as "kept".
-  const kept = (key: string, d: Date) => isAmountComplete(habit, key) || frozen.has(key);
-
-  let current = 0;
-  let cursor = today;
-  if (!kept(todayKey, today)) cursor = subDays(today, 1);
-
-  for (let i = 0; i < 730; i++) {
-    const d = i === 0 ? cursor : subDays(cursor, i);
-    if (d < createdAt) break;
-    if (!isHabitDueOnDate(habit, d)) continue;
-    const k = format(d, 'yyyy-MM-dd');
-    if (kept(k, d)) current++;
-    else break;
-  }
-
-  const best = Math.max(current, habit.bestStreak || 0);
+  const { current, best } = habitStreak({ ...habit, freezeState: state }, today);
   return {
     ...habit,
     currentStreak: current,

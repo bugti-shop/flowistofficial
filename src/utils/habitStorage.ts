@@ -1,6 +1,7 @@
 import { accountPut, accountDelete } from '@/utils/accountStore';
 import { Habit, normalizeHabit } from '@/types/habit';
 import { format, subDays, parseISO, isAfter, isBefore, startOfDay } from 'date-fns';
+import { habitStreak } from './habitStreak';
 
 const DB_NAME = 'nota-habits-db';
 const DB_VERSION = 1;
@@ -93,40 +94,7 @@ export const deleteHabit = async (id: string): Promise<void> => {
 };
 
 /** Calculate current streak for a habit */
-export const calculateStreak = (habit: Habit): { current: number; best: number } => {
-  const today = format(new Date(), 'yyyy-MM-dd');
-  const completedDates = new Set(
-    habit.completions.filter(c => c.completed).map(c => c.date)
-  );
-
-  let current = 0;
-  let checkDate = today;
-
-  // If today isn't completed yet, start checking from yesterday
-  if (!completedDates.has(today)) {
-    checkDate = format(subDays(new Date(), 1), 'yyyy-MM-dd');
-  }
-
-  // Count backwards
-  for (let i = 0; i < 365; i++) {
-    const dateStr = format(subDays(parseISO(checkDate), i === 0 ? 0 : 1), 'yyyy-MM-dd');
-    if (i > 0) checkDate = dateStr;
-    
-    if (habit.frequency === 'weekly' && habit.weeklyDays?.length) {
-      const dayOfWeek = parseISO(dateStr).getDay();
-      if (!habit.weeklyDays.includes(dayOfWeek)) continue;
-    }
-
-    if (completedDates.has(dateStr)) {
-      current++;
-    } else {
-      break;
-    }
-  }
-
-  const best = Math.max(current, habit.bestStreak);
-  return { current, best };
-};
+export const calculateStreak = habitStreak;
 
 /** Get completion rate for last N days */
 export const getCompletionRate = (habit: Habit, days: number): number => {

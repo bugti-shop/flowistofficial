@@ -187,8 +187,7 @@ public class FlowistTasksWidgetService extends RemoteViewsService {
             paint.setColor(color);
             canvas.drawArc(inset, inset, size - inset, size - inset, -90,
                     (float) Math.min(1, task.goalCurrent / task.goalTarget) * 360, false, paint);
-            String label = java.math.BigDecimal.valueOf(task.goalCurrent).stripTrailingZeros().toPlainString()
-                    + "/" + java.math.BigDecimal.valueOf(task.goalTarget).stripTrailingZeros().toPlainString();
+            String label = WidgetGoalArtwork.number(task.goalCurrent) + "/" + WidgetGoalArtwork.number(task.goalTarget);
             paint.setStyle(Paint.Style.FILL);
             paint.setTypeface(android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD));
             paint.setTextSize(11 * d);

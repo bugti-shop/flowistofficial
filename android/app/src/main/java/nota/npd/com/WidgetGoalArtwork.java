@@ -9,7 +9,10 @@ import android.graphics.Typeface;
 /** Canvas dials keep RemoteViews launcher-compatible and use the supplied semantic colors. */
 final class WidgetGoalArtwork {
     static String number(double value) {
-        return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+        double magnitude = Math.abs(value);
+        double divisor = magnitude >= 1000000 ? 1000000 : magnitude >= 1000 ? 1000 : 1;
+        String suffix = divisor == 1000000 ? "M" : divisor == 1000 ? "k" : "";
+        return java.math.BigDecimal.valueOf(value / divisor).setScale(1, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString() + suffix;
     }
     static Bitmap dial(Context c, int dp, double current, double target, String unit, int color) {
         float density = c.getResources().getDisplayMetrics().density;
