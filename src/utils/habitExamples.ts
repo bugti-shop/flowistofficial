@@ -1,4 +1,5 @@
 import type { HabitFrequencyType } from '@/types/habit';
+import { SHORT_GOAL_EXAMPLES } from './shortGoalExamples';
 
 // Original hints and explicit semantics for ranges, limits and compound numeric phrases.
 export interface HabitExample { text: string; emoji: string; target: number; unit: string; frequency: HabitFrequencyType; intervalDays?: number; weeklyCount?: number; avoid?: boolean }
@@ -65,14 +66,15 @@ export const HABIT_EXAMPLES: HabitExample[] = [
   { text: 'Spend 30 minutes every Sunday planning the upcoming week.', emoji: '🗓️', target: 30, unit: 'Minute', frequency: 'weekly' },
 ];
 const normalize = (text: string) => text.toLowerCase().replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
-export const findHabitExample = (text: string) => HABIT_EXAMPLES.find(example => normalize(example.text) === normalize(text));
+export const findHabitExample = (text: string) => [...HABIT_EXAMPLES, ...SHORT_GOAL_EXAMPLES].find(example => normalize(example.text) === normalize(text));
 let hintIndex = -1;
 export function nextHabitExample(maxWidth = 240): HabitExample {
   const context = typeof CanvasRenderingContext2D === 'undefined' ? null : document.createElement('canvas').getContext('2d');
   if (context) context.font = '16.5px sans-serif';
   const short = HABIT_EXAMPLES.filter(example =>
     (context?.measureText(`e.g. ${example.text}`).width ?? example.text.length * 8.5 + 32) <= maxWidth);
-  const choices = short.length ? short : [HABIT_EXAMPLES[10]];
+  // Later supplied titles must all appear; do not discard longer ones by width.
+  const choices = [...SHORT_GOAL_EXAMPLES, ...short];
   hintIndex = (hintIndex + 1 + (hintIndex < 0 ? Math.floor(Math.random() * choices.length) : 0)) % choices.length;
   return choices[hintIndex];
 }

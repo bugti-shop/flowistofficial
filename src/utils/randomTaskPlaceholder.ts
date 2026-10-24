@@ -1,4 +1,5 @@
 // Original user-supplied examples; scheduling tokens are interpreted on submission.
+import { SCHEDULED_GOAL_HINTS } from './shortGoalExamples';
 export const TASK_PLACEHOLDERS = [
   'Wake up daily at 7am',
   'Drink water every morning',
@@ -90,6 +91,7 @@ export const TASK_PLACEHOLDERS = [
   'Check school timetable every Sunday',
   'Buy fresh fruit tomorrow',
   'Finish pending chores by Sunday p2',
+  ...SCHEDULED_GOAL_HINTS,
 ] as const;
 
 export const randomTaskPlaceholder = (previous?: string): string => {

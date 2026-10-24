@@ -91,22 +91,22 @@ def main(source_path):
         resource = 'flowist_theme_' + theme.replace('-', '_')
         for density, size, foreground in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
             folder = ROOT/f'android/app/src/main/res/mipmap-{density}'
-            launcher_artwork(image, size, .70).save(folder/f'{resource}.webp',lossless=True)
-            # Android mask viewport is 72/108: 47% of foreground = 70% visible occupancy.
-            canvas = launcher_artwork(image, foreground, .47)
+            launcher_artwork(image, size, .75).save(folder/f'{resource}.webp',lossless=True)
+            # Android mask viewport is 72/108: 50% foreground = 75% visible occupancy.
+            canvas = launcher_artwork(image, foreground, .50)
             canvas.save(folder/f'{resource}_foreground.webp',lossless=True)
             if theme == 'crimson':
-                launcher_artwork(image, size, .70).save(folder/'flowist_launcher_2028.webp', lossless=True)
-                launcher_artwork(image, size, .70).save(folder/'flowist_launcher_round_2028.webp', lossless=True)
+                launcher_artwork(image, size, .75).save(folder/'flowist_launcher_2028.webp', lossless=True)
+                launcher_artwork(image, size, .75).save(folder/'flowist_launcher_round_2028.webp', lossless=True)
                 canvas.save(folder/'flowist_launcher_foreground_2028.webp', lossless=True)
         adaptive = ROOT/'android/app/src/main/res/mipmap-anydpi-v26'/f'{resource}.xml'
         adaptive.write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/ic_launcher_background"/><foreground android:drawable="@mipmap/{resource}_foreground"/></adaptive-icon>\n')
         name = 'AppIcon' if theme == 'crimson' else 'Flowist_' + theme.replace('-','_')
         catalog = ROOT/'ios/App/App/Assets.xcassets'/f'{name}.appiconset'; catalog.mkdir(exist_ok=True)
-        launcher_artwork(image, 1024, .70).save(catalog/'theme-icon.png', optimize=True)
+        launcher_artwork(image, 1024, .75).save(catalog/'theme-icon.png', optimize=True)
         (catalog/'Contents.json').write_text(json.dumps({'images':[{'filename':'theme-icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}},indent=2))
     if native_only:
-        print('Regenerated all 55 native themes with equal 70% visible launcher occupancy; web masters unchanged.')
+        print('Regenerated all 55 native themes with equal 75% visible launcher occupancy; web masters unchanged.')
         return
     write_runtime_module(web)
     # Favicon follows the same transparent web artwork; native icons stay opaque.

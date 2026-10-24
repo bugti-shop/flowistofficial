@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { TaskGoalForm } from '@/components/task/TaskGoalForm';
 import { parseHabitInput } from '@/utils/habitInputRules';
 import { HABIT_EXAMPLES, nextHabitExample } from '@/utils/habitExamples';
+import { SHORT_GOAL_EXAMPLES } from '@/utils/shortGoalExamples';
 import { detectHabitEmoji, habitQuantityGoal } from '@/utils/habitGoal';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useHardwareBackButton } from '@/hooks/useHardwareBackButton';
@@ -19,7 +20,7 @@ import { DEFAULT_HABIT_COLOR } from '@/utils/habitColors';
 import { DEFAULT_HABIT_SECTION_ID } from '@/utils/habitSectionsStorage';
 import { cn } from '@/lib/utils';
 
-const EMOJIS = [...new Set(['💧', '🧘', '🚶', '🏃', '📚', '🌙', '💪', '🚴', '🏊', '🍎', '📘', '✍️', '🙏', '🧹', '📞', '🌱', '🎯', '😊', '🦷', '💼', '🎨', '🎵', '🍌', '⭐', ...HABIT_EXAMPLES.map(example => example.emoji)])];
+const EMOJIS = [...new Set(['💧', '🧘', '🚶', '🏃', '📚', '🌙', '💪', '🚴', '🏊', '🍎', '📘', '✍️', '🙏', '🧹', '📞', '🌱', '🎯', '😊', '🦷', '💼', '🎨', '🎵', '🍌', '⭐', ...HABIT_EXAMPLES.map(example => example.emoji), ...SHORT_GOAL_EXAMPLES.map(example => example.emoji)])];
 type Field = 'emoji' | 'date' | 'repeat' | 'reminder' | 'goal';
 const FIELDS = [{ id: 'emoji', label: 'Emojis', icon: Smile }, { id: 'date', label: 'Date', icon: CalendarIcon },
   { id: 'repeat', label: 'Repeat', icon: Repeat }, { id: 'reminder', label: 'Reminder', icon: Bell }, { id: 'goal', label: 'Goal', icon: Target }] as const;
