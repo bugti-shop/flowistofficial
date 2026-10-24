@@ -26,8 +26,8 @@ android {
         if (codemagicBuildNumber == null && gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") || it.toLowerCase().contains("bundle") }) {
             throw new GradleException("CM_BUILD_NUMBER is not set. Release builds must run on Codemagic so the version always increments.")
         }
-        versionCode codemagicBuildNumber ? 10000 + codemagicBuildNumber.toInteger() : 3
-        versionName codemagicBuildNumber ? "1.0.${codemagicBuildNumber}" : "1.0.2"
+        versionCode codemagicBuildNumber ? 11000 + codemagicBuildNumber.toInteger() : 3
+        versionName codemagicBuildNumber ? "1.1.${codemagicBuildNumber}" : "1.1.2"
         println "Flowist version: ${android.defaultConfig.versionName} (versionCode ${android.defaultConfig.versionCode})"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
