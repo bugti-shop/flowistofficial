@@ -95,6 +95,10 @@ def main(source_path):
             # Android mask viewport is 72/108: 47% of foreground = 70% visible occupancy.
             canvas = launcher_artwork(image, foreground, .47)
             canvas.save(folder/f'{resource}_foreground.webp',lossless=True)
+            if theme == 'crimson':
+                launcher_artwork(image, size, .70).save(folder/'flowist_launcher_2028.webp', lossless=True)
+                launcher_artwork(image, size, .70).save(folder/'flowist_launcher_round_2028.webp', lossless=True)
+                canvas.save(folder/'flowist_launcher_foreground_2028.webp', lossless=True)
         adaptive = ROOT/'android/app/src/main/res/mipmap-anydpi-v26'/f'{resource}.xml'
         adaptive.write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/ic_launcher_background"/><foreground android:drawable="@mipmap/{resource}_foreground"/></adaptive-icon>\n')
         name = 'AppIcon' if theme == 'crimson' else 'Flowist_' + theme.replace('-','_')

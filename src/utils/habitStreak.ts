@@ -21,7 +21,7 @@ export function habitStreak(habit: Habit, now = new Date()): { current: number; 
     while (end >= lower) {
       const start = startOfWeek(end, { weekStartsOn: 1 });
       const count = [...completed].filter(key => key >= format(start, 'yyyy-MM-dd') && key <= format(end, 'yyyy-MM-dd')).length;
-      if (count >= habit.weeklyCount) current += count;
+      if (count >= habit.weeklyCount || first) current += count;
       else if (!first) break;
       end = subDays(start, 1); first = false;
     }
