@@ -32,9 +32,8 @@ workflows:
           test -n "$CM_KEY_PASSWORD"
           echo "Android signing identity is available."
 
-      - name: Set app version
+      - name: Show app version
         script: |
-          set -e
           # Diagnose which build-number variable Codemagic actually exports.
           env | grep -iE "build.?number|CM_BUILD" | sort || true
           BN="${CM_BUILD_NUMBER:-${BUILD_NUMBER:-$CI_BUILD_NUMBER}}"
@@ -42,40 +41,17 @@ workflows:
             echo "ERROR: no build number variable found (CM_BUILD_NUMBER / BUILD_NUMBER / CI_BUILD_NUMBER all empty)."
             exit 1
           fi
-
-          VERSION_CODE=$((11000 + BN))
-          VERSION_NAME="1.1"
-
-          # Write to $CM_ENV so the next steps (separate shells) can read them.
-          echo "VERSION_CODE=$VERSION_CODE" >> "$CM_ENV"
-          echo "VERSION_NAME=$VERSION_NAME" >> "$CM_ENV"
-
           echo "Build number : $BN"
-          echo "versionName  : $VERSION_NAME"
-          echo "versionCode  : $VERSION_CODE"
-
-      - name: Check build.gradle reads version from CI
-        script: |
-          # build.gradle must use project.findProperty("versionCode"), otherwise
-          # -PversionCode is ignored and the hardcoded values (10000 / 1.0) are used.
-          if grep -q 'findProperty("versionCode")' android/app/build.gradle; then
-            echo "OK: build.gradle reads versionCode from CI."
-          else
-            echo "WARNING: android/app/build.gradle does NOT read versionCode from -P property."
-            echo "         Build will use the hardcoded versionCode/versionName."
-          fi
+          echo "versionName  : 1.1.$BN"
+          echo "versionCode  : $((11000 + BN))"
 
       - name: Build signed AAB + APK
         script: |
           cd android
           chmod +x gradlew
           java -version
-          echo "Building with versionCode=$VERSION_CODE versionName=$VERSION_NAME"
           # Clean first so no launcher resources from an earlier build can survive.
-          ./gradlew clean bundleRelease assembleRelease \
-            -PversionCode="$VERSION_CODE" \
-            -PversionName="$VERSION_NAME" \
-            --no-daemon --console=plain --stacktrace
+          ./gradlew clean bundleRelease assembleRelease --no-daemon --console=plain --stacktrace
 
     artifacts:
       - android/app/build/outputs/bundle/release/*.aab
@@ -119,18 +95,6 @@ workflows:
         script: |
           npx cap sync android
 
-      - name: Set app version
-        script: |
-          set -e
-          BN="${CM_BUILD_NUMBER:-${BUILD_NUMBER:-$CI_BUILD_NUMBER}}"
-          if [ -z "$BN" ]; then
-            echo "ERROR: no build number variable found."
-            exit 1
-          fi
-          echo "VERSION_CODE=$((11000 + BN))" >> "$CM_ENV"
-          echo "VERSION_NAME=1.1" >> "$CM_ENV"
-          echo "versionCode: $((11000 + BN)) | versionName: 1.1"
-
       - name: Build APK
         script: |
           cd android
@@ -139,10 +103,7 @@ workflows:
           java -version
           set +e
           set -o pipefail
-          ./gradlew clean assembleDebug \
-            -PversionCode="$VERSION_CODE" \
-            -PversionName="$VERSION_NAME" \
-            --no-daemon --console=plain --stacktrace 2>&1 | tee gradle-build.log
+          ./gradlew clean assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee gradle-build.log
           GRADLE_STATUS=${PIPESTATUS[0]}
           set -e
 
