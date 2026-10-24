@@ -24,13 +24,16 @@ final class FlowistCollectionWidgetStore {
                 if (!h.optString("id").equals(event.optString("id"))) continue;
                 JSONArray days = h.optJSONArray("days");
                 if (days == null) continue;
+                double delta = 0;
                 for (int k = 0; k < days.length(); k++) {
                     JSONObject d = days.getJSONObject(k);
                     if (d.optString("date").equals(event.optString("date"))) {
+                        delta = event.optDouble("amount") - d.optDouble("amount");
                         d.put("done", event.optBoolean("done"));
                         d.put("amount", event.optDouble("amount"));
                     }
                 }
+                h.put("goalCurrent", Math.max(0, h.optDouble("goalCurrent") + delta));
             }
         }
         prefs(c).edit().putString("notes", notes.toString()).putString("folders", folders.toString())
@@ -60,6 +63,7 @@ final class FlowistCollectionWidgetStore {
                     boolean wasDone = day.optBoolean("done");
                     double amount = wasDone ? 0 : day.optDouble("amount") + 1;
                     boolean done = !wasDone && amount >= h.optDouble("goalAmount", 1);
+                    h.put("goalCurrent", Math.max(0, h.optDouble("goalCurrent") + amount - day.optDouble("amount")));
                     day.put("done", done).put("amount", amount);
                     event = new JSONObject().put("id", id).put("date", date).put("done", done)
                             .put("amount", amount).put("eventId", java.util.UUID.randomUUID().toString());
