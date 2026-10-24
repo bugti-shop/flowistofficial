@@ -76,7 +76,7 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
   };
   if (!ready) return null;
   return <>
-    {!window.location.pathname.startsWith('/launcher') && <Habits />}
+    {!document.body.classList.contains('quick-add-overlay') && <Habits />}
     <HabitInputSheet key={habit?.id ?? 'new'} habit={habit} detail={detail} prefill={location.state as { name?: string; emoji?: string } | undefined}
       onClose={close} onSave={save} checkDisabled={busy} onDelete={habit ? () => { void remove(); } : undefined}
       onCheck={habit ? () => { if (habitQuantityGoal(habit, new Date())) setQuantity(true); else void record(); } : undefined} />
