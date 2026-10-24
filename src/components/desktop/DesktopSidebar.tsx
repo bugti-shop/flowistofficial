@@ -310,7 +310,7 @@ export const DesktopSidebar = () => {
             <div className="flex flex-col gap-0.5 mt-1">
               {/* Always-visible "All Tasks/All Notes" pseudo-folder */}
               <button
-                onClick={() => openSection(notesContext ? 'notes' : 'tasks')}
+                onClick={() => navigate(notesContext ? '/notes' : '/todo/today')}
                 className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-foreground/80 hover:bg-muted transition-colors text-left"
               >
                 <FolderIcon className="h-4 w-4 flex-shrink-0 text-primary" />
