@@ -1,6 +1,3 @@
-import { useWebMCP } from 'use-webmcp-tool';
-import { runWebMCPTool } from '@/lib/webmcp-telemetry';
-import { agentSectionPath } from '@/lib/browser-navigation';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -107,14 +104,6 @@ export const DesktopSidebar = () => {
     }
   });
 
-  const openSection = (section: unknown) => navigate(agentSectionPath(section));
-  useWebMCP({
-    name: 'open_flowist_section',
-    description: 'Open the tasks, notes, habits, calendar or profile screen using Flowist navigation.',
-    enabled: !location.pathname.startsWith('/.lovable/oauth/'),
-    inputSchema: { type: 'object', properties: { section: { type: 'string', enum: ['tasks', 'notes', 'habits', 'calendar', 'profile'], description: 'The screen to open.' } }, required: ['section'], additionalProperties: false },
-    execute: ({ section }: { section: string }) => runWebMCPTool('open_flowist_section', () => { openSection(section); return 'Section opened.'; }),
-  });
   const notesContext = isNotesPath(location.pathname);
   const MAIN_NAV = notesContext ? NOTES_NAV : TASKS_NAV;
 
@@ -321,7 +310,7 @@ export const DesktopSidebar = () => {
             <div className="flex flex-col gap-0.5 mt-1">
               {/* Always-visible "All Tasks/All Notes" pseudo-folder */}
               <button
-                onClick={() => openSection(notesContext ? 'notes' : 'tasks')}
+                onClick={() => navigate(notesContext ? '/notes' : '/todo/today')}
                 className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-foreground/80 hover:bg-muted transition-colors text-left"
               >
                 <FolderIcon className="h-4 w-4 flex-shrink-0 text-primary" />

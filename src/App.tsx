@@ -87,8 +87,6 @@ const Notebooks = lazy(() => import("./pages/Notebooks"));
 const NotebookDetail = lazy(() => import("./pages/NotebookDetail"));
 const NotesCalendar = lazy(() => import("./pages/NotesCalendar"));
 const Profile = lazy(() => import("./pages/Profile"));
-const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
-const IntegrationLogin = lazy(() => import("./pages/IntegrationLogin"));
 const Settings = lazy(() => import("./pages/Settings"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
@@ -525,8 +523,6 @@ const AppRoutes = () => {
             <Route path="/settings" element={<Settings />} />
             <Route path="/reminders" element={<Reminders />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-            <Route path="/.lovable/oauth/login" element={<IntegrationLogin />} />
             <Route path="/todo/today" element={<Today />} />
             <Route path="/todo/calendar" element={<TodoCalendar />} />
             <Route path="/todo/settings" element={<TodoSettings />} />
