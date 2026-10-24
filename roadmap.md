@@ -1,9 +1,10 @@
 # Roadmap
 
-- [ ] Make each Habit quantity update visible immediately in app/widget rings; preserve daily versus repeat-period behavior.
-- [ ] Preserve each task history action's actual time rather than upload time.
-- [ ] Slightly enlarge Habit cards and lower weekday rings in app/individual widgets; keep Habit composer above keyboard without changing underlying background.
-- [ ] Add the supplied 60 Habit placeholders, number/cadence detection and matching automatic emojis; test and verify the shared composer.
+- [x] Immediate Habit ring updates: side-effect-free guarded reads, selected-date quantity confirmation, separate widget period total/daily amounts, stale launcher base protection. Signed-in browser verified 1→2 and 2 after reload.
+- [x] Capture each task quantity action's own timestamp, preserving queued times; tests distinguish 5:14 from 6:53 with unchanged modifiedAt. Old incorrect timestamps cannot be reconstructed.
+- [x] Enlarge Habit cards modestly and lower weekday rings; phone screenshot verifies full-width cards with a 10px dial-to-days gap. Shared composer preserves the Tracker background and matches Task keyboard positioning.
+- [x] Add all 60 rotating Habit hints, numeric/cadence parsing and automatic emojis; 182 focused tests pass, signed-in composer verifies monthly 2-hour detection; preview build OK.
+- [ ] Verify updated native Habit rings/keyboard placement on a rebuilt Android launcher; Android toolchain/device unavailable here.
 
 - [x] Remove individual Note/Task/Habit headers, logos and outer surfaces. Tasks copy the native row and reuse ring painters; Habits reuse the original collection card renderer including all seven checkmarks; Notes match masonry corners, padding and type. Collection and Add widgets unchanged; chooser/detail/quantity actions retained.
 - [x] Validate 106 Android XML resources, Java syntax of the provider/renderers and 30 widget/goal regression tests; preview build OK.
@@ -12,7 +13,7 @@
 - [x] Keep premium dismissal on the originating screen; account browser verified Task History remains open after dismissing Premium.
 - [x] Prevent saving untouched new notes and blank sketches; browser verified both leave note count at 10, including saving an empty attached sketch.
 - [x] Match Calendar task goal rings to Inbox and capture quantity/completion history without year limits; account browser verified 3/10 persists after reload and reads back as a dated history entry. Repeats retain series identity, history is owner-only and event retries are idempotent; 40 regression tests passed.
-- [ ] Verify the Premium history timeline with a genuinely entitled account; current verification account is free, so recording/read-back is verified but paid display is not.
+- [x] Task History is now free; the former paid-timeline verification requirement no longer applies.
 
 - [x] Add protected read-only MCP tools, consent/login return flow and browser-local navigation; catalog extraction and 12 privacy tests passed, preview build OK.
 - [ ] Verify a real assistant client's approve/deny flow after publication; new MCP revision is not published yet.
