@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Make each Habit quantity update visible immediately in app/widget rings; preserve daily versus repeat-period behavior.
+- [ ] Preserve each task history action's actual time rather than upload time.
+- [ ] Slightly enlarge Habit cards and lower weekday rings in app/individual widgets; keep Habit composer above keyboard without changing underlying background.
+- [ ] Add the supplied 60 Habit placeholders, number/cadence detection and matching automatic emojis; test and verify the shared composer.
+
 - [x] Remove individual Note/Task/Habit headers, logos and outer surfaces. Tasks copy the native row and reuse ring painters; Habits reuse the original collection card renderer including all seven checkmarks; Notes match masonry corners, padding and type. Collection and Add widgets unchanged; chooser/detail/quantity actions retained.
 - [x] Validate 106 Android XML resources, Java syntax of the provider/renderers and 30 widget/goal regression tests; preview build OK.
 - [ ] Verify individual cards and tap actions on a rebuilt Android launcher; Android SDK/JDK/device unavailable here.
