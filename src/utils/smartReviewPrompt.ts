@@ -117,6 +117,9 @@ export const recordDismissed = async () => {
  */
 export const openPlayStoreReview = async () => {
   const appId = 'nota.npd.com';
+  const storeUrl = Capacitor.getPlatform() === 'ios'
+    ? 'https://flowist.me/download'
+    : `https://play.google.com/store/apps/details?id=${appId}&showAllReviews=true`;
   
   if (Capacitor.isNativePlatform()) {
     try {
@@ -127,12 +130,12 @@ export const openPlayStoreReview = async () => {
     try {
       const { Browser } = await import('@capacitor/browser');
       await Browser.open({
-        url: `https://flowist.me/download`,
+        url: storeUrl,
       });
     } catch {
-      window.open(`https://flowist.me/download`, '_blank');
+      window.open(storeUrl, '_blank', 'noopener,noreferrer');
     }
   } else {
-    window.open(`https://flowist.me/download`, '_blank');
+    window.open(storeUrl, '_blank', 'noopener,noreferrer');
   }
 };
