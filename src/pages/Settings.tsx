@@ -19,6 +19,7 @@ import {
   Cloud,
   HelpCircle,
   Info,
+  Star,
 } from 'lucide-react';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { useSettingsPageState } from '@/hooks/useSettingsPageState';
@@ -31,6 +32,7 @@ import { NotificationPermissionsDialog } from '@/components/settings/Notificatio
 import { FeatureGuideModal } from '@/components/tours/FeatureGuideModal';
 import { triggerTestAlarm } from '@/utils/testAlarm';
 import { Capacitor } from '@capacitor/core';
+import { openPlayStoreReview } from '@/utils/smartReviewPrompt';
 
 const IS_IOS_APP = Capacitor.getPlatform() === 'ios';
 import { AlarmClock } from 'lucide-react';
@@ -91,6 +93,7 @@ const Settings = () => {
         { label: 'Backup', icon: Cloud, color: '#32ADE6', onClick: () => { if (requireFeature('backup')) state.handleBackupData(); }, keywords: ['export', 'save', 'drive', 'restore', 'cloud'] },
         { label: 'Feature Guide', icon: HelpCircle, color: '#34C759', onClick: () => setShowFeatureGuide(true), keywords: ['tutorial', 'tour', 'walkthrough', 'guide', 'help'] },
         { label: 'Help & Support', icon: HelpCircle, color: '#34C759', onClick: () => setShowFeedbackDialog(true), keywords: ['feedback', 'contact', 'faq'] },
+        { label: 'Rate Flowist', icon: Star, color: 'hsl(var(--primary))', onClick: () => { void openPlayStoreReview(); }, keywords: ['google', 'play', 'store', 'review', 'rating', 'stars'] },
         { label: 'About', icon: Info, color: '#48484A', onClick: () => state.setShowTermsDialog(true), keywords: ['version', 'terms', 'legal', 'privacy'] },
       ],
     },
@@ -173,8 +176,8 @@ const Settings = () => {
                       style={{
                         width: 29,
                         height: 29,
-                        background: row.label === 'Theme' ? row.color : `linear-gradient(180deg, ${row.color} 0%, ${row.color}E6 100%)`,
-                        boxShadow: row.label === 'Theme' ? undefined : `0 1px 2px ${row.color}40, inset 0 1px 0 rgba(255,255,255,0.25)`,
+                        background: row.color.startsWith('hsl(') ? row.color : `linear-gradient(180deg, ${row.color} 0%, ${row.color}E6 100%)`,
+                        boxShadow: row.color.startsWith('hsl(') ? undefined : `0 1px 2px ${row.color}40, inset 0 1px 0 rgba(255,255,255,0.25)`,
                       }}
                     >
                       <Icon className="h-[16px] w-[16px] text-white drop-shadow-[0_0.5px_0_rgba(0,0,0,0.1)]" />
