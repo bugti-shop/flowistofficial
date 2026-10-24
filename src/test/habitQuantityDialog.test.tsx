@@ -20,4 +20,11 @@ describe('habit confirmed quantities', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Record' }));
     expect(confirm).toHaveBeenCalledWith(8);
   });
+  it('adds one glass to this date, not other dates in the weekly total', () => {
+    const confirm = vi.fn();
+    render(<HabitQuantityDialog habit={{ ...habit, frequency: 'weekly', completions: [...habit.completions, { date: '2026-10-22', amount: 3, completed: false }] }} date={new Date(2026, 9, 23)} onClose={vi.fn()} onConfirm={confirm} />);
+    fireEvent.change(screen.getByLabelText('Completed quantity'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Record' }));
+    expect(confirm).toHaveBeenCalledWith(3);
+  });
 });

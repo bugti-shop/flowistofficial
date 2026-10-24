@@ -55,7 +55,8 @@ describe('habit calendar repeats', () => {
   it('supports Daily and Weekly without changing stored weekday choices', () => {
     expect(isHabitDueOnDate(base, date)).toBe(true);
     expect(isHabitDueOnDate({ ...base, frequency: 'weekly', weeklyDays: [5] }, date)).toBe(true);
-    expect(isHabitDueOnDate({ ...base, frequency: 'weekly', weeklyDays: [5] }, new Date(2026,9,24))).toBe(false);
+    // A non-today Saturday avoids the scheduler's intentional one-day make-up rule.
+    expect(isHabitDueOnDate({ ...base, frequency: 'weekly', weeklyDays: [5] }, new Date(2026,9,31))).toBe(false);
   });
   it('Monthly repeats anchor the original date and handle February without drifting in March', () => {
     const h = { ...base, frequency: 'monthly' as const, startDate: '2026-01-31' };
