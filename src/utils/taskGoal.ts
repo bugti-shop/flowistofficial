@@ -23,7 +23,7 @@ export function normalizeTaskGoal(current: number, target: number): TodoItem['go
 /** Only explicit known units or goal/custom-unit syntax count; relative reminders are left untouched. */
 export function parseTaskGoal(input: string): { goal: NonNullable<TodoItem['goal']>; text: string; quantity: string } | undefined {
   const units = GOAL_UNIT_PATTERN;
-  const amount = '(\\d+(?:,\\d{3})*(?:\\.\\d+)?[kKmM]?)';
+  const amount = '(\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:[kKmM](?=\\s))?)';
   const daily = '(?:daily|every\\s+day|per\\s+day)';
   const patterns = [
     new RegExp(`\\b${daily}\\s+${amount}\\s*(${units})(?![\\p{L}\\p{N}_])`, 'iu'),

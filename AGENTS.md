@@ -3,7 +3,7 @@
 - Store optional task quantity goals on TodoItem; taskGoal owns validation and quantity extraction before date parsing, TaskGoalForm is the shared composer form, and TaskGoalRing preserves the completion-sized layout footprint/priority colors. TaskGoalQuantityDialog is shared by progress and completion rings so confirmed quantities follow one validation path. Preserve unit/period metadata on detail updates and use existing task persistence.
 - Keep selectable goal metrics and NLP aliases in goalUnits, shared by Tasks and Habits, so both forms detect the same units while retaining original quantity spelling.
 
-- Shuffle paired hints on editor open, never while typing or in values.
+- Shuffle hints on editor open, never while typing or in values. shortGoalExamples shares the supplied titles/semantics across composers; taskGoal expands compact amounts before date parsing without consuming distance units.
 
 - Initialize appearance centrally before React, never on page mounts.
 - Keep accent selection independent of appearance in useAccentTheme, initialize alongside appearance, and map only brand tokens through accentThemes/global CSS; priority and overdue tokens never inherit accents. Use existing settings persistence and settingsUpdated hydration to preserve account choices. Send the resolved accent through widgetBridge and cache native appearance separately from task priorities so launcher controls follow the same selection.
