@@ -66,7 +66,8 @@ final class FlowistCollectionWidgetStore {
                     h.put("goalCurrent", Math.max(0, h.optDouble("goalCurrent") + amount - day.optDouble("amount")));
                     day.put("done", done).put("amount", amount);
                     event = new JSONObject().put("id", id).put("date", date).put("done", done)
-                            .put("amount", amount).put("eventId", java.util.UUID.randomUUID().toString());
+                            .put("amount", amount).put("baseAmount", wasDone ? h.optDouble("goalAmount", 1) : amount - 1)
+                            .put("eventId", java.util.UUID.randomUUID().toString());
                 }
             }
             if (event == null) return;
@@ -74,6 +75,7 @@ final class FlowistCollectionWidgetStore {
             for (int i = 0; i < pending.length(); i++) {
                 JSONObject old = pending.getJSONObject(i);
                 if (!old.optString("id").equals(id) || !old.optString("date").equals(date)) next.put(old);
+                else if (old.has("baseAmount")) event.put("baseAmount", old.optDouble("baseAmount"));
             }
             next.put(event);
             // commit before repaint: a killed process cannot lose an acknowledged tap.

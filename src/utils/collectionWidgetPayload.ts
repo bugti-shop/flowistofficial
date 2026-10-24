@@ -15,6 +15,7 @@ export interface WidgetHabitCheckIn {
   date: string;
   done: boolean;
   amount: number;
+  baseAmount?: number;
 }
 
 export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], habits: Habit[], today = new Date()) => {
@@ -54,6 +55,9 @@ export const buildCollectionWidgetPayload = (notes: Note[], folders: Folder[], h
 /** Apply absolute native state, not a second toggle; retries cannot duplicate a day. */
 export const applyWidgetHabitCheckIn = (habit: Habit, event: WidgetHabitCheckIn): Habit => {
   const previous = habit.completions.find(c => c.date === event.date);
+  const current = previous?.amount ?? (previous?.completed ? habit.goalAmount ?? 1 : 0);
+  // A launcher snapshot cannot replace a later app edit. Absolute retries are no-ops.
+  if (event.baseAmount !== undefined && current !== event.baseAmount && current !== event.amount) return habit;
   return { ...habit, updatedAt: new Date().toISOString(), completions: [
     ...habit.completions.filter(c => c.date !== event.date),
     { date: event.date, completed: event.done, status: event.done ? 'done' : undefined,

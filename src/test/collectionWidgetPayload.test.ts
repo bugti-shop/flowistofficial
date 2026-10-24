@@ -12,6 +12,17 @@ const folders: Folder[] = [{ id: 'inbox', name: 'Inbox', isDefault: true, color:
   { id: 'work', name: 'Work', isDefault: false, color: '', createdAt: today }];
 
 describe('launcher collection widget rules', () => {
+  it('does not let an old launcher snapshot overwrite six glasses recorded in the app', () => {
+    const fresh = { ...habit, goalType: 'amount' as const, goalAmount: 8, completions: [{ date: '2026-10-22', amount: 6, completed: false }] };
+    expect(applyWidgetHabitCheckIn(fresh, { id: 'water', eventId: 'old', date: '2026-10-22', baseAmount: 2, amount: 3, done: false })).toBe(fresh);
+  });
+  it('accepts an acknowledged-base launcher check-in once', () => {
+    const fresh = { ...habit, goalType: 'amount' as const, goalAmount: 8, completions: [{ date: '2026-10-22', amount: 2, completed: false }] };
+    const event = { id: 'water', eventId: 'new', date: '2026-10-22', baseAmount: 2, amount: 3, done: false };
+    const result = applyWidgetHabitCheckIn(fresh, event);
+    expect(result.completions[0].amount).toBe(3);
+    expect(applyWidgetHabitCheckIn(result, event).completions[0].amount).toBe(3);
+  });
   it('updates the daily dial for every glass without waiting for completion', () => {
     for (const amount of [1, 2, 6, 8]) {
       const result = buildCollectionWidgetPayload([], [], [{ ...habit, goalType: 'amount', goalAmount: 8, goalSettings: { period: 'daily' }, completions: [{ date: '2026-10-22', amount, completed: amount === 8 }] }], today).habits[0];

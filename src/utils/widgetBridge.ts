@@ -68,7 +68,10 @@ const consumeHabitCheckIns = async () => {
   const acknowledged: string[] = [];
   for (const event of events) {
     const habit = (await loadHabits()).find(h => h.id === event.id);
-    if (habit) await saveHabit(applyWidgetHabitCheckIn(habit, event));
+    if (habit) {
+      const next = applyWidgetHabitCheckIn(habit, event);
+      if (next !== habit) await saveHabit(next);
+    }
     acknowledged.push(event.eventId);
   }
   await bridge.acknowledgeHabitCheckIns({ ids: acknowledged });
