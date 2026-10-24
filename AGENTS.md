@@ -53,8 +53,8 @@
 - Widget picker previewLayouts use plain inline views only (no styles or compound drawables); launchers silently drop previews they cannot inflate.
 - Individual widgets show only item cards: Tasks reuse widget_task_row/ring painters, Habits reuse the collection card renderer, Notes match masonry geometry. Keep chooser/launcher overlays; never add outer chrome or change collections. WidgetAddArtwork retains equal clipped accent-colored Add cards and offline artwork.
 
-- MCP is read-only OAuth with caller-scoped account_records queries and explicit field allowlists; omit hidden/protected/archived/deleted records and media/settings so integrations never bypass app privacy. Author server tools in src/lib/mcp and let the Vite plugin generate the Edge Function.
-- Integration consent uses its own app-native sign-in route with validated same-origin return paths for every offered method; browser navigation tools stay in the owning sidebar with shared UI actions and fail-open telemetry.
+- No agent integrations: the MCP server, OAuth consent routes and WebMCP browser tools were removed at the user's request; do not re-add src/lib/mcp, useWebMCP registrations or `/.lovable/oauth/*` routes.
+
 
 - Task history is append-only/owner-scoped in task_history_entries; capture action time, never task modifiedAt, before account writes clear the outbox. Retries preserve times/IDs, recurring tasks retain seriesId, and hydration clears only temporary events, never history, separating lifetime history from payload limits.
 - New note persistence uses hasMeaningfulNoteContent, including serialized drawing pages and media, so untouched drafts do not create records while existing note clearing remains valid.

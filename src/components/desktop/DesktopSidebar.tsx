@@ -1,6 +1,3 @@
-import { useWebMCP } from 'use-webmcp-tool';
-import { runWebMCPTool } from '@/lib/webmcp-telemetry';
-import { agentSectionPath } from '@/lib/browser-navigation';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -107,14 +104,6 @@ export const DesktopSidebar = () => {
     }
   });
 
-  const openSection = (section: unknown) => navigate(agentSectionPath(section));
-  useWebMCP({
-    name: 'open_flowist_section',
-    description: 'Open the tasks, notes, habits, calendar or profile screen using Flowist navigation.',
-    enabled: !location.pathname.startsWith('/.lovable/oauth/'),
-    inputSchema: { type: 'object', properties: { section: { type: 'string', enum: ['tasks', 'notes', 'habits', 'calendar', 'profile'], description: 'The screen to open.' } }, required: ['section'], additionalProperties: false },
-    execute: ({ section }: { section: string }) => runWebMCPTool('open_flowist_section', () => { openSection(section); return 'Section opened.'; }),
-  });
   const notesContext = isNotesPath(location.pathname);
   const MAIN_NAV = notesContext ? NOTES_NAV : TASKS_NAV;
 
