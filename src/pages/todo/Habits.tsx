@@ -292,9 +292,18 @@ const Habits = () => {
     }
   };
 
+  /** Tasks-style instant update: one tap = +1 for that date, ring refreshes immediately. */
+  const quickAdd = (habit: Habit, day: Date) => {
+    triggerHaptic('light').catch(() => {});
+    const latest = habits.find(h => h.id === habit.id) ?? habit;
+    const record = latest.completions.find(c => c.date === format(day, 'yyyy-MM-dd'));
+    const base = record?.amount ?? (record?.completed ? latest.goalAmount ?? 0 : 0);
+    void toggleDay(latest, day, base + 1);
+  };
+
   const renderGrid = (list: Habit[]) => list.length > 0 ? (
     <HabitWeekGrid habits={list} days={weekDays} selectedDate={selectedDate}
-      onSelectDate={setSelectedDate} onToggle={toggleDay}
+      onSelectDate={setSelectedDate} onToggle={toggleDay} onQuickAdd={quickAdd}
       onOpen={(habit, focus) => navigate(`/todo/habits/${habit.id}${focus ? '?focus=1' : ''}`)} />
   ) : null;
 
