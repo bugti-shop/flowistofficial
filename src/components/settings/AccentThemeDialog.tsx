@@ -19,7 +19,9 @@ export function AccentThemeDialog({ open, onOpenChange }: { open: boolean; onOpe
     return () => window.removeEventListener('launcherIconError', failed);
   }, []);
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-w-xl max-h-[85dvh] flex flex-col gap-4 overflow-hidden">
+    <DialogContent className="max-w-xl max-h-[85dvh] flex flex-col gap-4 overflow-hidden"
+      onPointerDownOutside={event => { if (document.querySelector('[data-flowist-paywall="open"]')) event.preventDefault(); }}
+      onInteractOutside={event => { if (document.querySelector('[data-flowist-paywall="open"]')) event.preventDefault(); }}>
       <DialogHeader className="shrink-0"><DialogTitle>Theme</DialogTitle></DialogHeader>
       {iconError && <p role="alert" className="text-sm text-destructive">{iconError}</p>}
       <Button variant="outline" className="shrink-0 justify-between" onClick={() => setAccentTheme(DEFAULT_ACCENT)}>
