@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Enlarge all native launcher logos consistently; validate mask-safe artwork (phone check needs a fresh native build).
+- [ ] Add the 50 new rotating Habit hints and scheduled/prioritized Task hints; verify reopen rotation and 10k quantity parsing.
+
 - [x] Apply Pro access to visual tree, blurred Task History, non-Default/Mocha accents and all widgets except Individual Note/Task, Add Notes and Notes List. Lean launcher shell mounts the paywall; entitlement checked before paid editors/actions.
 - [x] Shared repeat-aware distinct-date streaks, width-limited hints retaining all NLP examples, compact web/native ring quantities; 136 focused tests pass.
 - [x] Regenerate all 55 native launcher themes plus Android default resources with identical centered bounds; Android foreground visible bounds (114,117)-(316,314) across all 55. Screenshot-exact TickTick equality awaits phone validation.
