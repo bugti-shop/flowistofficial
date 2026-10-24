@@ -42,8 +42,8 @@ workflows:
             exit 1
           fi
           echo "Build number : $BN"
-          echo "versionName  : 1.0.$BN"
-          echo "versionCode  : $((10000 + BN))"
+          echo "versionName  : 1.1.$BN"
+          echo "versionCode  : $((11000 + BN))"
 
       - name: Build signed AAB + APK
         script: |
