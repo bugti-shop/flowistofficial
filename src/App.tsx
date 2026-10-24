@@ -988,7 +988,7 @@ const QuickAddShell = () => {
       });
     } catch {}
   }, []);
-  return <QuickAdd />;
+  return <><QuickAdd /><Suspense fallback={null}><PremiumPaywall /></Suspense><RadixPointerEventsRescue /></>;
 };
 
 const App = () => {
