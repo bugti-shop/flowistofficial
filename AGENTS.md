@@ -9,7 +9,7 @@
 - Keep accent selection independent of appearance in useAccentTheme, initialize alongside appearance, and map only brand tokens through accentThemes/global CSS; priority and overdue tokens never inherit accents. Use existing settings persistence and settingsUpdated hydration to preserve account choices. Send the resolved accent through widgetBridge and cache native appearance separately from task priorities so launcher controls follow the same selection.
 - Notes previews use real opening content. Dashboard and Notes Calendar masonry cards use NotesMasonryGrid and NoteRichPreview with visible-only hydration for checklist/image fidelity and matching layouts; preserve the shared list-view renderer.
 - Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
-- HabitWeekGrid owns cards/date cells; HabitCalendarStrip owns week selection; habitPresentation separates display-only goals without mutating titles or rules; habitWeek owns saves to prevent stale quotas. Habit cards lead with the goal dial at the left and trail with the emoji tile at the right so web and widget rows share one order.
+- HabitWeekGrid owns cards/date cells (dial left, emoji right); HabitCalendarStrip owns week selection; habitPresentation is display-only; habitWeek owns saves. habitStreak shares anchored, distinct completed-date counting across storage/freeze presentation; freezes never invent completions. Ring labels use compactQuantity/WidgetGoalArtwork without changing stored amounts.
 - HabitInputSheet/HabitSheetPage share TaskGoalForm; habitInputRules/catalog parse examples without positive limit goals. habitGoal validates per-date quantities; HabitQuantityDialog adds to that date. Reads never write stale snapshots; widget goalCurrent stays separate from daily amounts. Anchor calendar repeats to survive short months/leap years.
 - Inbox and task Calendar use TASK_FLAT_STYLE for strip geometry and explicit stack boundaries to prevent geometry drift.
 - Mark stack boundaries on row wrappers, not descendant position selectors.
@@ -38,7 +38,7 @@
 
 - Matrix: scoped tokens, scroll regions, shared quadrant chooser; preserve mapping/saves.
 - Reader preserves floating coordinates and sanitized images without controls.
-- Shared free-feature policy exempts task Focus.
+- freeFeatures owns accent/widget allowances and basic Focus exemption. Launcher intents carry widget_type; the React host checks subscriptions before paid editors/actions, never cached native Pro flags.
 - Alarm intents/events carry the scheduled occurrence so the ring screen shows the chosen time, not the current clock.
 - Run Android alarm audio and vibration independently; denied full-screen access falls back to a notification.
 - Android notification icons: white-backed large, monochrome small (small can't show color).

@@ -45,6 +45,17 @@ def recolor(source, color):
     pixels[red] = np.clip(np.rint(tinted[red]), 0, 255).astype('uint8')
     return Image.fromarray(pixels), red
 
+def launcher_artwork(image, canvas_size, occupancy):
+    # Crop only source whitespace, then fit identical visible bounds for every accent.
+    rgb = np.asarray(image.convert('RGB'))
+    ys, xs = np.where(rgb.min(axis=2) < 220)
+    artwork = image.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
+    target = round(canvas_size * occupancy)
+    artwork.thumbnail((target, target), Image.Resampling.LANCZOS)
+    canvas = Image.new('RGB', (canvas_size, canvas_size), 'white')
+    canvas.paste(artwork, ((canvas_size - artwork.width)//2, (canvas_size - artwork.height)//2))
+    return canvas
+
 def main(source_path):
     source = Image.open(source_path).convert('RGB')
     themes = re.findall(r"\['([^']+)', '[^']+', '(#[A-Fa-f0-9]{6})', '(#[A-Fa-f0-9]{6})'\]", (ROOT/'src/utils/accentThemes.ts').read_text())
@@ -52,11 +63,14 @@ def main(source_path):
     web = ROOT/'src/assets/theme-logos'; web.mkdir(parents=True, exist_ok=True)
     crown = Image.open(ROOT/'src/assets/paywall-hero-original-logo-crown.webp').convert('RGB')
     runtime_only = '--runtime-only' in sys.argv
+    native_only = '--native-only' in sys.argv
     for theme, light, dark in themes:
         for mode, color in [('light', light), ('dark', dark)]:
             image, mask = recolor(source, color)
             assert image.size == source.size
             assert np.array_equal(np.asarray(image)[~mask], np.asarray(source)[~mask])
+            if native_only:
+                continue
             save_runtime_logo(image, web/'runtime'/f'{theme}-{mode}.webp')
             if runtime_only:
                 continue
@@ -72,22 +86,24 @@ def main(source_path):
             continue
         image, _ = recolor(source, light)
         widget = ROOT/'android/app/src/main/res/drawable-nodpi'/f'flowist_widget_logo_{theme.replace("-", "_")}.webp'
-        widget.write_bytes((web/'runtime'/f'{theme}-light.webp').read_bytes())
+        if not native_only:
+            widget.write_bytes((web/'runtime'/f'{theme}-light.webp').read_bytes())
         resource = 'flowist_theme_' + theme.replace('-', '_')
         for density, size, foreground in [('mdpi',48,108),('hdpi',72,162),('xhdpi',96,216),('xxhdpi',144,324),('xxxhdpi',192,432)]:
             folder = ROOT/f'android/app/src/main/res/mipmap-{density}'
-            image.resize((size,size),Image.Resampling.LANCZOS).save(folder/f'{resource}.webp',lossless=True)
-            # Match the existing mask-safe launcher fit: artwork inside central 66%.
-            canvas = Image.new('RGB',(foreground,foreground),'white')
-            inset = round(foreground*.66)
-            canvas.paste(image.resize((inset,inset),Image.Resampling.LANCZOS),((foreground-inset)//2,)*2)
+            launcher_artwork(image, size, .70).save(folder/f'{resource}.webp',lossless=True)
+            # Android mask viewport is 72/108: 47% of foreground = 70% visible occupancy.
+            canvas = launcher_artwork(image, foreground, .47)
             canvas.save(folder/f'{resource}_foreground.webp',lossless=True)
         adaptive = ROOT/'android/app/src/main/res/mipmap-anydpi-v26'/f'{resource}.xml'
         adaptive.write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/ic_launcher_background"/><foreground android:drawable="@mipmap/{resource}_foreground"/></adaptive-icon>\n')
         name = 'AppIcon' if theme == 'crimson' else 'Flowist_' + theme.replace('-','_')
         catalog = ROOT/'ios/App/App/Assets.xcassets'/f'{name}.appiconset'; catalog.mkdir(exist_ok=True)
-        image.resize((1024,1024),Image.Resampling.LANCZOS).save(catalog/'theme-icon.png')
+        launcher_artwork(image, 1024, .70).save(catalog/'theme-icon.png', optimize=True)
         (catalog/'Contents.json').write_text(json.dumps({'images':[{'filename':'theme-icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}},indent=2))
+    if native_only:
+        print('Regenerated all 55 native themes with equal 70% visible launcher occupancy; web masters unchanged.')
+        return
     write_runtime_module(web)
     # Favicon follows the same transparent web artwork; native icons stay opaque.
     Image.open(web/'runtime/crimson-light.webp').resize((64,64),Image.Resampling.LANCZOS).save(ROOT/'public/favicon.png')

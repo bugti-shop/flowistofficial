@@ -68,7 +68,7 @@ const normalize = (text: string) => text.toLowerCase().replace(/[.,]/g, '').repl
 export const findHabitExample = (text: string) => HABIT_EXAMPLES.find(example => normalize(example.text) === normalize(text));
 let hintIndex = -1;
 export function nextHabitExample(maxWidth = 240): HabitExample {
-  const context = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  const context = typeof CanvasRenderingContext2D === 'undefined' ? null : document.createElement('canvas').getContext('2d');
   if (context) context.font = '16.5px sans-serif';
   const short = HABIT_EXAMPLES.filter(example =>
     (context?.measureText(`e.g. ${example.text}`).width ?? example.text.length * 8.5 + 32) <= maxWidth);

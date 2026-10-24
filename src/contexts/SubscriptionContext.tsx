@@ -135,7 +135,7 @@ export const FREE_CAPACITY_LIMITS = {
   smartListsCustom: 2,            // saved custom smart views
   blocksAdvancedPerNote: 3,       // per note (image/file/toggle/callout/template)
   calendarViews: 1,               // only "month"
-  widgets: 1,                     // only Notes widget is free
+  widgets: Infinity,              // free widget types are classified by freeFeatures, not placement count
 } as const;
 
 export type CapacityKind = keyof typeof FREE_CAPACITY_LIMITS;
@@ -189,7 +189,7 @@ export const PRO_FEATURE_LABELS: Record<string, string> = {
   notes_settings_advanced: 'This advanced notes setting is Pro',
   tasks_default_advanced: 'This advanced tasks setting is Pro',
   note_type_visibility_advanced: 'Hiding more note types is a Pro feature',
-  widget_section_tasks: 'Section Tasks widget is a Pro feature. Only the Notes widget is free.',
+  widget_section_tasks: 'This widget requires Pro. Individual Notes, Individual Tasks, Add Notes and Notes List are free.',
 };
 
 
