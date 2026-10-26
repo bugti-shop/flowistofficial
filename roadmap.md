@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add task deadline Countdown below Focus Mode with a dedicated accent-themed calendar page, live sub-day timer and Hours/Days/Months/Years views; verify tests and saved-task flow.
+
 - [x] Enlarge all 55 native launcher logos to equal 75% occupancy; inspect centered artwork and identical foreground bounds. Phone verification remains blocked on a fresh native build/device.
 - [x] Add all 50 rotating Habit hints and scheduled/prioritized Task hints; 253 tests pass, signed-in browser confirms reopen rotation and stable hints while typing, 10k parses as 10000.
 

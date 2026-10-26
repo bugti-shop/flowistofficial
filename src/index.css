@@ -2,6 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Deadline calendar uses brand tokens so every accent and appearance follows automatically. */
+:root {
+  --countdown-page: color-mix(in srgb, hsl(var(--primary)) 17%, hsl(var(--background)));
+  --countdown-header: hsl(var(--primary));
+  --countdown-paper: hsl(var(--card));
+  --countdown-ink: hsl(var(--card-foreground));
+  --countdown-ledge: hsl(var(--foreground) / .10);
+  --countdown-shadow: 0 7px 0 hsl(var(--card)), 0 11px 0 hsl(var(--foreground) / .12);
+}
+.task-countdown-page { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; overflow-y: auto; background: var(--countdown-page); color: hsl(var(--foreground)); padding: var(--safe-top, 0px) var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px); letter-spacing: 0; }
+.task-countdown-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; flex-shrink: 0; }
+.task-countdown-header h1 { font-size: 16px; font-weight: 600; }
+.task-countdown-main { display: flex; align-items: center; justify-content: center; flex: 1; padding: 28px 26px 36px; min-height: 360px; }
+.task-countdown-calendar { width: 100%; max-width: 390px; border-radius: 22px; background: var(--countdown-paper); box-shadow: var(--countdown-shadow); overflow: hidden; }
+.task-countdown-calendar-top { height: 76px; display: flex; align-items: center; justify-content: space-evenly; background: var(--countdown-header); border-bottom: 4px solid hsl(var(--primary-dark)); }
+.task-countdown-calendar-top span { width: 23px; height: 23px; border-radius: 50%; background: var(--countdown-paper); box-shadow: 1px 2px 1px var(--countdown-ledge), inset 0 -3px 4px var(--countdown-ledge); }
+.task-countdown-paper { border-top: 2px dashed hsl(var(--border)); color: var(--countdown-ink); display: flex; flex-direction: column; min-height: 288px; }
+.task-countdown-date { text-align: center; padding: 28px 16px 0; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.task-countdown-date time { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; }
+.task-countdown-value { text-align: center; padding: 17px 12px 0; font-variant-numeric: tabular-nums; min-width: 0; min-height: 142px; display: flex; flex-direction: column; justify-content: center; }
+.task-countdown-number { display: block; font-size: 88px; line-height: 1.15; font-weight: 800; overflow-wrap: anywhere; }
+.task-countdown-clock { display: block; font-size: 36px; line-height: 1.4; font-weight: 750; overflow-wrap: anywhere; }
+.task-countdown-unit { display: block; font-size: 14px; color: hsl(var(--muted-foreground)); }
+.task-countdown-task-title { text-align: center; color: hsl(var(--primary)); font-size: 21px; line-height: 1.35; font-weight: 700; padding: 22px 22px 30px; overflow-wrap: anywhere; }
+.task-countdown-calendar-footer { margin-top: auto; border-top: 1px solid hsl(var(--border) / .5); display: flex; align-items: center; justify-content: space-between; padding: 12px 22px; color: hsl(var(--muted-foreground) / .4); }
+.task-countdown-controls { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 8px 24px 26px; flex-shrink: 0; }
+.task-countdown-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 30px 16px 0; }
+
 /* Main navigation headers share fixed geometry and typography in every view. */
 .section-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 1400px; min-height: 56px; margin-inline: auto; padding: 8px 12px; }
 .section-header-identity { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; }

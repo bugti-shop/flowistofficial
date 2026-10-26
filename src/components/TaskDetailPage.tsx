@@ -1,4 +1,5 @@
 import { TaskHistoryTimeline } from '@/components/task/TaskHistoryTimeline';
+import { TaskDeadlineCountdownPage } from '@/components/task/TaskDeadlineCountdownPage';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { genId } from '@/utils/genId';
 import { saveTaskMedia, makeTaskMediaRef, deleteTaskMedia, parseTaskMediaRef } from '@/utils/taskMediaStorage';
@@ -146,6 +147,7 @@ export const TaskDetailPage = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewAttachment, setPreviewAttachment] = useState<{ url: string; name: string; type: string } | null>(null);
   const [showPomodoro, setShowPomodoro] = useState(false);
+  const [showDeadlineCountdown, setShowDeadlineCountdown] = useState(false);
   const [showHistoryPage, setShowHistoryPage] = useState(false);
   const [showTimeTracker, setShowTimeTracker] = useState(false);
   const [pomodoroStats, setPomodoroStats] = useState(() => getPomodoroStats(task?.id));
@@ -214,8 +216,9 @@ export const TaskDetailPage = ({
 
   // Handle hardware back button on Android
   const handleBack = useCallback(() => {
+    if (showDeadlineCountdown) { setShowDeadlineCountdown(false); return; }
     onClose();
-  }, [onClose]);
+  }, [onClose, showDeadlineCountdown]);
 
   useHardwareBackButton({
     onBack: handleBack,
@@ -234,6 +237,7 @@ export const TaskDetailPage = ({
       setSelectedSubtask(null);
       setPreviewAttachment(null);
       setShowPomodoro(false);
+      setShowDeadlineCountdown(false);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -952,6 +956,18 @@ export const TaskDetailPage = ({
             <ChevronRight className="h-3 w-3 text-muted-foreground/60 flex-shrink-0 ml-0.5" />
           </button>
 
+          <Button
+            variant="ghost"
+            onPointerDown={stopNestedTap}
+            onClick={(e) => { e.stopPropagation(); setShowDeadlineCountdown(true); }}
+            className="w-full h-auto justify-start gap-3 rounded-none px-4 py-3 text-left hover:bg-muted/40"
+          >
+            <Hourglass className="h-4 w-4 text-primary" />
+            <span className="flex-1 text-[13.5px] font-normal leading-none">{t('taskCountdown.title', 'Countdown')}</span>
+            <span className="text-[12.5px] font-normal leading-none text-muted-foreground">{task.deadline ? t('taskCountdown.daysLeft', 'Days left') : t('taskCountdown.setDeadline', 'Set deadline')}</span>
+            <ChevronRight className="h-3 w-3 text-muted-foreground/60" />
+          </Button>
+
           <button
             type="button"
             onPointerDown={stopNestedTap}
@@ -1424,6 +1440,8 @@ export const TaskDetailPage = ({
         taskTitle={task?.text}
         onComplete={() => { if (task && !task.completed) handleMarkAsDone(); }}
       />
+
+      {showDeadlineCountdown && <TaskDeadlineCountdownPage task={task} onClose={() => setShowDeadlineCountdown(false)} />}
 
 
     </div>
