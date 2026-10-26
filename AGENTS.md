@@ -11,8 +11,8 @@
 - Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
 - HabitWeekGrid owns cards/date cells (dial left, emoji right); HabitCalendarStrip owns week selection; habitPresentation is display-only; habitWeek owns saves. habitStreak shares anchored, distinct completed-date counting across storage/freeze presentation; freezes never invent completions. Ring labels use compactQuantity/WidgetGoalArtwork without changing stored amounts.
 - HabitInputSheet/HabitSheetPage share TaskGoalForm; habitInputRules/catalog parse examples without positive limit goals. habitGoal validates per-date quantities; HabitQuantityDialog adds to that date. Reads never write stale snapshots; widget goalCurrent stays separate from daily amounts. Anchor calendar repeats to survive short months/leap years.
-- Inbox and task Calendar use TASK_FLAT_STYLE for strip geometry and explicit stack boundaries to prevent geometry drift.
-- Mark stack boundaries on row wrappers, not descendant position selectors.
+- Inbox/Calendar use TASK_FLAT_STYLE and row-wrapper stack boundaries to prevent geometry drift.
+- TaskDeadlineCountdownPage overlays the shared Task Detail host (including launcher); taskDeadlineCountdown derives read-only live values from task.deadline without separate records, preserving the underlying task on back.
 - Save task titles from the shared natural-language parser and use its metadata for inline scheduling; rotate composer examples through a shared non-repeating selector on open and send.
 
 - Reuse the shared floating add control on Notes/Tasks/Notebooks/Habits and the header-action portal where used so web and native WebViews keep identical layouts and safe-area spacing; TaskInputSheet owns the shared app/launcher composer geometry and flat, motion-free styles so all entry points stay identical.
