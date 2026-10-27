@@ -82,6 +82,7 @@ export const PREMIUM_FEATURES = [
   'backup',
   'deadline_escalation',
   'deadline',
+  'deadline_countdown',
   'pin_feature',
   'extra_folders',
   'extra_sections',
