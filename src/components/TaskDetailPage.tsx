@@ -959,7 +959,7 @@ export const TaskDetailPage = ({
           <Button
             variant="ghost"
             onPointerDown={stopNestedTap}
-            onClick={(e) => { e.stopPropagation(); setShowDeadlineCountdown(true); }}
+            onClick={(e) => { e.stopPropagation(); if (!requireFeature('deadline_countdown')) return; setShowDeadlineCountdown(true); }}
             className="w-full h-auto justify-start gap-3 rounded-none px-4 py-3 text-left hover:bg-muted/40"
           >
             <Hourglass className="h-4 w-4 text-primary" />
