@@ -1,5 +1,5 @@
 import { hasMeaningfulNoteContent } from '@/utils/noteContent';
-import { setResumeNote } from '@/utils/lastLocation';
+import { setResumeNote, saveNoteDraft, clearNoteDraft, consumeResumeEditing } from '@/utils/lastLocation';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { attachNoteSketch, splitNoteSketch } from '@/utils/noteSketchAttachment';
 import { genId } from '@/utils/genId';
@@ -150,8 +150,16 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
   useEffect(() => {
     if (!isOpen || !resumeNoteId) return;
     setResumeNote(resumeNoteId, window.location.pathname);
-    return () => setResumeNote(null);
   }, [isOpen, resumeNoteId]);
+  // Only a real close forgets the resume point; an app kill keeps it for the next launch.
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (isOpen) { wasOpenRef.current = true; return; }
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    setResumeNote(null);
+    clearNoteDraft();
+  }, [isOpen]);
   
   const draftIdRef = useRef<string | null>(null);
   const isOpenRef = useRef(isOpen);
@@ -600,7 +608,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
     const openedKey = note?.id || 'new';
     if (lastOpenedNoteKeyRef.current !== openedKey) {
       setNotePlaceholder(nextNotePlaceholder());
-      setIsReadingMode(opensInReadingMode(note?.type ?? defaultType));
+      setIsReadingMode(consumeResumeEditing(note?.id) ? false : opensInReadingMode(note?.type ?? defaultType));
       pendingEditorFocusRef.current = null;
       setShowSketchEditor(false);
       lastReadingTapRef.current = null;
@@ -1031,6 +1039,23 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
   
   // Crash-recovery key for localStorage fallback
   const CRASH_RECOVERY_KEY = 'note_crash_recovery';
+  const isReadingModeRef = useRef(isReadingMode);
+  isReadingModeRef.current = isReadingMode;
+
+  // Keep a synchronous snapshot of the open note so a sudden app close restores it exactly.
+  const snapshotOpenNote = useCallback(() => {
+    if (!isOpenRef.current || isReadOnlyWebClip) return;
+    const current = buildCurrentNoteRef.current();
+    if (!note && !hasMeaningfulNoteContent(current)) return;
+    setResumeNote(current.id, window.location.pathname, !isReadingModeRef.current);
+    if (hasTextChanges()) saveNoteDraft(current as unknown as { id: string } & Record<string, unknown>);
+  }, [note, isReadOnlyWebClip, hasTextChanges]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = window.setTimeout(snapshotOpenNote, 250);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, title, content, attachedSketch, codeContent, isReadingMode, snapshotOpenNote]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1038,6 +1063,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
         if (isReadOnlyWebClip) return;
+        snapshotOpenNote();
         if (hasTextChanges()) void commitNote({ full: false });
         // Also write to localStorage as synchronous fallback
         if (!hasTextChanges()) return;
@@ -1058,6 +1084,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
     // Force-save on page refresh/close to prevent data loss
     // localStorage.setItem is SYNCHRONOUS and guaranteed to persist
     const onBeforeUnload = () => {
+      snapshotOpenNote();
       if (!hasTextChanges()) return;
       try {
         const savedNote = buildCurrentNoteRef.current();
@@ -1084,7 +1111,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [isOpen, commitNote, hasTextChanges, isReadOnlyWebClip, note]);
+  }, [isOpen, commitNote, hasTextChanges, isReadOnlyWebClip, note, snapshotOpenNote]);
 
   // Handle hardware back button on Android - save and close editor (parent keeps correct screen)
   useHardwareBackButton({
