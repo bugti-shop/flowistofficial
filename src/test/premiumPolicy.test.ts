@@ -13,6 +13,7 @@ describe('requested free allowances', () => {
     expect(isFreeFeature('pomodoro')).toBe(true);
     expect(isFreeFeature('focus_garden')).toBe(false);
     expect(isFreeFeature('task_history')).toBe(false);
+    expect(isFreeFeature('deadline_countdown')).toBe(false);
   });
 });
 describe('ring quantity abbreviations', () => {
