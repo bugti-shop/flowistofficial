@@ -679,7 +679,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
            <p className="mt-4 text-[12px] leading-snug text-white/70">
              {currentPlan?.price
                ? `Auto-renews at ${currentPlan.price} per ${currentPlan.period} until cancelled. Cancel anytime in ${Capacitor.getPlatform() === 'ios' ? 'App Store' : Capacitor.getPlatform() === 'android' ? 'Google Play' : 'your account'} subscription settings.`
-               : priceRetriesExhausted
+               : logic.priceRetriesExhausted
                  ? <button type="button" onClick={logic.retryPrices} className="underline font-semibold" style={{ color: PRO_BLUE }}>Couldn't reach the store. Tap to retry.</button>
                  : 'Subscription price is loading from the store.'}
            </p>
