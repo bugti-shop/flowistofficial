@@ -82,7 +82,6 @@ export const consumeResumeEditing = (id: string | undefined): boolean => {
 };
 
 let resumeConsumed = false;
-let resumeWaits = 0;
 
 /** Reopens the note editor the user left open when the app was closed (once per launch). */
 export const useResumeNoteEditor = <T extends { id: string; updatedAt?: Date | string }>(notes: T[], open: (note: T) => void) => {
@@ -92,15 +91,19 @@ export const useResumeNoteEditor = <T extends { id: string; updatedAt?: Date | s
     if (resumeConsumed) return;
     const record = readResume();
     if (!record?.id || record.path !== window.location.pathname) { resumeConsumed = true; return; }
-    const found = notes.find(n => n.id === record.id);
-    const draft = readNoteDraft<T>(record.id);
-    // Wait briefly for the notes list to load before falling back to the draft alone.
-    if (!found && !draft) { if (notes.length > 0 || ++resumeWaits > 3) resumeConsumed = notes.length > 0; return; }
-    if (!found && notes.length === 0 && resumeWaits++ < 2) return;
-    const target = pickResumedNote(found, draft);
-    if (!target) return;
-    resumeConsumed = true;
-    if (record.editing) pendingResumeEditingId = target.id;
-    openRef.current(target);
+    const id = record.id;
+    const resume = (found: T | undefined) => {
+      const target = pickResumedNote(found, readNoteDraft<T>(id));
+      if (!target || resumeConsumed) return;
+      resumeConsumed = true;
+      if (record.editing) pendingResumeEditingId = target.id;
+      openRef.current(target);
+    };
+    const found = notes.find(n => n.id === id);
+    if (found) { resume(found); return; }
+    if (notes.length > 0 && !readNoteDraft<T>(id)) { resumeConsumed = true; return; }
+    // A never-saved new note exists only as a draft; give the list a moment to load first.
+    const timer = window.setTimeout(() => resume(undefined), notes.length > 0 ? 0 : 1200);
+    return () => window.clearTimeout(timer);
   }, [notes]);
 };
