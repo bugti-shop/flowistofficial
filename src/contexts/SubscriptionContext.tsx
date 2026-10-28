@@ -544,6 +544,57 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  // Entitlement can only be lost after a fresh store read AND the backend both
+  // confirm it. Stale SDK caches, slow networks or an old webhook row must never
+  // lock a paying (or test) subscriber out until the next app restart.
+  const rcIsProRef = useRef(rcIsPro);
+  rcIsProRef.current = rcIsPro;
+  const revokeCheckRef = useRef<Promise<boolean> | null>(null);
+  const cacheEntitlement = (active: boolean) => {
+    try {
+      localStorage.setItem('flowist_rc_entitled', active ? 'true' : 'false');
+      localStorage.setItem('flowist_rc_verified_at', String(Date.now()));
+    } catch {}
+  };
+  const applyEntitlementSignal = useCallback(async (active: boolean, info?: CustomerInfo | null): Promise<boolean> => {
+    if (info) setCustomerInfo(info);
+    if (active) {
+      setRcIsPro(true);
+      cacheEntitlement(true);
+      return true;
+    }
+    if (!rcIsProRef.current) {
+      setRcIsPro(false);
+      cacheEntitlement(false);
+      return false;
+    }
+    if (!revokeCheckRef.current) {
+      revokeCheckRef.current = (async () => {
+        try {
+          try { await (Purchases as any).invalidateCustomerInfoCache?.(); } catch {}
+          const { customerInfo: fresh } = await Purchases.getCustomerInfo();
+          if (hasActiveRevenueCatAccess(fresh)) { setCustomerInfo(fresh); return true; }
+        } catch {
+          // Store unreachable: keep current access rather than revoking on a guess.
+          return true;
+        }
+        return await syncNativeEntitlementToBackend();
+      })().finally(() => { revokeCheckRef.current = null; });
+    }
+    const stillActive = await revokeCheckRef.current;
+    setRcIsPro(stillActive);
+    cacheEntitlement(stillActive);
+    if (!stillActive) {
+      try { localStorage.removeItem('flowist_rc_product'); } catch {}
+    }
+    return stillActive;
+  }, [syncNativeEntitlementToBackend]);
+
+  const configuredRef = useRef(false);
+  const initRetryRef = useRef(0);
+  const offeringsRef = useRef<PurchasesOfferings | null>(null);
+  offeringsRef.current = offerings;
+
   const initialize = useCallback(async (userID?: string) => {
     if (!Capacitor.isNativePlatform()) {
       console.log('RevenueCat: Skipping initialization on web platform');
@@ -569,8 +620,11 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     try {
       setRcLoading(true);
       setError(null);
-      await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
-      await Purchases.configure({ apiKey: REVENUECAT_API_KEY, appUserID: userID });
+      if (!configuredRef.current) {
+        await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG });
+        await Purchases.configure({ apiKey: REVENUECAT_API_KEY, appUserID: userID });
+        configuredRef.current = true;
+      }
 
       console.log('RevenueCat: SDK configured successfully');
 
@@ -596,11 +650,9 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
           console.warn('[RevenueCat] Silent restore failed', restoreErr);
         }
       }
-      setRcIsPro(hasEntitlement);
-      // Cache entitlement + plan details on native for offline-first access
+      hasEntitlement = await applyEntitlementSignal(hasEntitlement);
+      // Cache plan details on native for offline-first access
       try {
-        localStorage.setItem('flowist_rc_entitled', hasEntitlement ? 'true' : 'false');
-        localStorage.setItem('flowist_rc_verified_at', String(Date.now()));
         if (hasEntitlement) {
           const entitlement = info.entitlements.active[ENTITLEMENT_ID];
           if (entitlement?.productIdentifier) {
@@ -612,11 +664,11 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       } catch {}
 
       if (hasEntitlement) void syncNativeEntitlementToBackend();
-
-      const offeringsData = await Purchases.getOfferings();
-      setOfferings(offeringsData);
-
+      initRetryRef.current = 0;
       setIsInitialized(true);
+
+      // Prices load separately so a slow store never delays access.
+      Purchases.getOfferings().then(setOfferings).catch((e) => console.warn('RevenueCat: offerings failed', e));
       console.log('RevenueCat: Initialization complete', { isPro: hasEntitlement });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to initialize RevenueCat';
@@ -639,42 +691,40 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
         }
       } catch {}
       setIsInitialized(true); // Always resolve so isLoading doesn't hang
+      // Retry soon instead of waiting for the next app launch.
+      const attempt = initRetryRef.current++;
+      if (attempt < 5) {
+        window.setTimeout(() => { void initialize(userID); }, [2000, 5000, 10000, 20000, 40000][attempt]);
+      }
     } finally {
       setRcLoading(false);
     }
-  }, [syncNativeEntitlementToBackend]);
+  }, [syncNativeEntitlementToBackend, applyEntitlementSignal]);
 
   const checkEntitlement = useCallback(async (): Promise<boolean> => {
     if (!Capacitor.isNativePlatform()) return false;
     try {
+      if (!configuredRef.current) return rcIsProRef.current;
       const { customerInfo: info } = await Purchases.getCustomerInfo();
-      setCustomerInfo(info);
-      const hasEntitlement = hasActiveRevenueCatAccess(info);
-      setRcIsPro(hasEntitlement);
-      try {
-        localStorage.setItem('flowist_rc_entitled', hasEntitlement ? 'true' : 'false');
-        localStorage.setItem('flowist_rc_verified_at', String(Date.now()));
-      } catch {}
+      const hasEntitlement = await applyEntitlementSignal(hasActiveRevenueCatAccess(info), info);
       if (hasEntitlement) void syncNativeEntitlementToBackend();
       return hasEntitlement;
     } catch (err) {
       console.error('RevenueCat: Error checking entitlement', err);
-      return false;
+      return rcIsProRef.current;
     }
-  }, [syncNativeEntitlementToBackend]);
+  }, [syncNativeEntitlementToBackend, applyEntitlementSignal]);
 
   const getOfferingsData = useCallback(async (): Promise<PurchasesOfferings | null> => {
     if (!Capacitor.isNativePlatform()) return null;
     try {
-      setRcLoading(true);
+      if (!configuredRef.current) return null;
       const offeringsData = await Purchases.getOfferings();
       setOfferings(offeringsData);
       return offeringsData;
     } catch (err) {
       console.error('RevenueCat: Error fetching offerings', err);
       return null;
-    } finally {
-      setRcLoading(false);
     }
   }, []);
 
@@ -959,10 +1009,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
           // Log in to RevenueCat with Firebase UID to restore their subscription
           await Purchases.logIn({ appUserID: storedUser.uid });
           const { customerInfo: info } = await Purchases.getCustomerInfo();
-          setCustomerInfo(info);
-          const hasEntitlement = hasActiveRevenueCatAccess(info);
-          setRcIsPro(hasEntitlement);
-          try { localStorage.setItem('flowist_rc_entitled', hasEntitlement ? 'true' : 'false'); localStorage.setItem('flowist_rc_verified_at', String(Date.now())); } catch {}
+          const hasEntitlement = await applyEntitlementSignal(hasActiveRevenueCatAccess(info), info);
           if (hasEntitlement) void syncNativeEntitlementToBackend();
           console.log('RevenueCat: Logged in with Firebase UID, isPro:', hasEntitlement);
         }
@@ -973,7 +1020,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
     window.addEventListener('googleAuthStateChanged', handleAuthChange);
     return () => window.removeEventListener('googleAuthStateChanged', handleAuthChange);
-  }, [isInitialized, syncNativeEntitlementToBackend]);
+  }, [isInitialized, syncNativeEntitlementToBackend, applyEntitlementSignal]);
 
   // Realtime: subscribe to user_entitlements changes (RevenueCat webhook -> instant revoke/grant)
   useEffect(() => {
@@ -1012,11 +1059,8 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
           }
 
           console.log('[Realtime Entitlement]', { active, expiresAt, graceAt });
-          setRcIsPro(active);
-          try {
-            localStorage.setItem('flowist_rc_entitled', active ? 'true' : 'false');
-            localStorage.setItem('flowist_rc_verified_at', String(Date.now()));
-          } catch {}
+          // Backend rows grant instantly; a revoke is re-confirmed with the store first.
+          void applyEntitlementSignal(active);
         };
 
         if (existing) applyEntitlement(existing);
@@ -1048,7 +1092,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       cancelled = true;
       if (channel) supabase.removeChannel(channel);
     };
-  }, [isInitialized]);
+  }, [isInitialized, applyEntitlementSignal]);
 
   // Listen for customer info updates
   useEffect(() => {
@@ -1061,13 +1105,8 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
         const handle = await Purchases.addCustomerInfoUpdateListener((info: CustomerInfo) => {
           if (isMounted) {
             console.log('RevenueCat: Customer info updated');
-            setCustomerInfo(info);
             const hasEntitlement = hasActiveRevenueCatAccess(info);
-            setRcIsPro(hasEntitlement);
-            try {
-              localStorage.setItem('flowist_rc_entitled', hasEntitlement ? 'true' : 'false');
-              localStorage.setItem('flowist_rc_verified_at', String(Date.now()));
-            } catch {}
+            void applyEntitlementSignal(hasEntitlement, info);
             if (hasEntitlement) void syncNativeEntitlementToBackend();
           }
         });
@@ -1087,7 +1126,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
         (Purchases.removeCustomerInfoUpdateListener as any)(handleToRemove).catch(console.error);
       }
     };
-  }, [syncNativeEntitlementToBackend]);
+  }, [syncNativeEntitlementToBackend, applyEntitlementSignal]);
 
   // Re-check entitlement when app resumes from background (catches expired trials/subs)
   useEffect(() => {
@@ -1112,7 +1151,12 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
         const active = await checkEntitlement();
         if (active) void syncNativeEntitlementToBackend();
       } catch (e) { console.warn('checkEntitlement failed', e); }
+      if (!offeringsRef.current && configuredRef.current) {
+        Purchases.getOfferings().then(setOfferings).catch(() => {});
+      }
     };
+    const onOnline = () => { lastSyncAt = 0; void handleResume(); };
+    window.addEventListener('online', onOnline);
 
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') {
@@ -1130,6 +1174,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', onOnline);
     };
   }, [isInitialized, checkEntitlement, syncNativeEntitlementToBackend]);
   // Pro access comes from RevenueCat (native), admin bypass, premium-link unlock,
