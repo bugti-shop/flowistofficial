@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { isFreeFeature } from '@/utils/freeFeatures';
 import { getStoredGoogleUser } from '@/utils/googleAuth';
