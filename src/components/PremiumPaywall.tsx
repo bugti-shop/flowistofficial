@@ -124,7 +124,7 @@ function usePaywallLogic() {
     window.addEventListener('online', onOnline);
     return () => { window.clearTimeout(timer); window.removeEventListener('online', onOnline); };
   }, [showPaywall, pricesMissing, priceAttempt]);
-  const retryPrices = () => setPriceAttempt(a => Math.max(1, a) + 1 > 6 ? 1 : a + 1);
+  const retryPrices = () => setPriceAttempt(1);
 
   const purchaseNativeByProductId = async (productId: string): Promise<boolean> => {
     // Look up product via RevenueCat offerings first (preferred) then direct
