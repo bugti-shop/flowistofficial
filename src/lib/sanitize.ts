@@ -64,7 +64,7 @@ const RICH_TEXT_CONFIG = {
     'ul', 'ol', 'li',
     'table', 'thead', 'tbody', 'tr', 'td', 'th',
     'strong', 'em', 'code', 'pre', 'mark',
-    'blockquote', 'hr', 'sub', 'sup', 's', 'strike',
+    'blockquote', 'hr', 'sub', 'sup', 's', 'strike', 'del', 'ins',
     'font', 'small', 'big',
     'details', 'summary', // Toggle blocks
     'figure', 'figcaption', // Image captions
