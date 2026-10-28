@@ -40,7 +40,7 @@ const FALLBACK_PLANS: { id: ProductType; labelKey: string; price: string }[] = [
 // Shared hook for plans and purchase logic
 function usePaywallLogic() {
   const { t } = useTranslation();
-  const { showPaywall, closePaywall, purchase, offerings, restorePurchases, isNewFreeUser, isPro, paywallFeature } = useSubscription();
+  const { showPaywall, closePaywall, purchase, offerings, restorePurchases, isNewFreeUser, isPro, paywallFeature, getOfferings } = useSubscription();
   const [selectedPlan, setSelectedPlan] = useState<ProductType>('monthly');
   const [isPurchasing, setIsPurchasing] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
@@ -51,9 +51,15 @@ function usePaywallLogic() {
 
   // Offerings may not contain every product. Fetch the same store products that
   // the purchase fallback uses; never show a USD estimate as an iOS price.
+  // Prices are (re)requested every time the paywall opens and retried with
+  // backoff while missing, so a slow or not-yet-ready store never leaves the
+  // paywall stuck on "Price loading" until the app is restarted.
+  const [priceAttempt, setPriceAttempt] = useState(0);
+  useEffect(() => { if (!showPaywall) setPriceAttempt(0); }, [showPaywall]);
   useEffect(() => {
-    if (!isNative) return;
+    if (!isNative || !showPaywall) return;
     let mounted = true;
+    if (priceAttempt > 0 || !offerings) void getOfferings();
     Purchases.getProducts({ productIdentifiers: Object.values(BILLING_CONFIG).map(p => p.productId) })
       .then(({ products }) => {
         if (!mounted) return;
@@ -63,11 +69,12 @@ function usePaywallLogic() {
           const product = products.find(p => p.identifier === BILLING_CONFIG[type].productId || p.identifier === id || p.identifier?.startsWith(`${id}:`));
           if (product?.priceString) prices[type] = product.priceString;
         });
-        setStorePrices(prices);
+        setStorePrices(prev => ({ ...prev, ...prices }));
       })
       .catch(() => { /* Offerings may still provide localized prices. */ });
     return () => { mounted = false; };
-  }, [isNative]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isNative, showPaywall, priceAttempt]);
 
   const PLANS = useMemo(() => {
     const allPackages: PurchasesPackage[] = [];
@@ -108,6 +115,16 @@ function usePaywallLogic() {
   }, [offerings, storePrices, isNative]);
 
   const currentPlan = PLANS.find(p => p.id === selectedPlan)!;
+  const pricesMissing = isNative && PLANS.some(p => !p.price);
+  const priceRetriesExhausted = pricesMissing && priceAttempt >= 6;
+  useEffect(() => {
+    if (!showPaywall || !pricesMissing || priceAttempt >= 6) return;
+    const timer = window.setTimeout(() => setPriceAttempt(a => a + 1), Math.min(1500 * 2 ** priceAttempt, 15000));
+    const onOnline = () => setPriceAttempt(a => a + 1);
+    window.addEventListener('online', onOnline);
+    return () => { window.clearTimeout(timer); window.removeEventListener('online', onOnline); };
+  }, [showPaywall, pricesMissing, priceAttempt]);
+  const retryPrices = () => setPriceAttempt(a => Math.max(1, a) + 1 > 6 ? 1 : a + 1);
 
   const purchaseNativeByProductId = async (productId: string): Promise<boolean> => {
     // Look up product via RevenueCat offerings first (preferred) then direct
@@ -319,7 +336,7 @@ function usePaywallLogic() {
   return {
     t, showPaywall, closePaywall, isNewFreeUser, isPro, selectedPlan, setSelectedPlan, isPurchasing, isRestoring,
     adminError,
-    PLANS, currentPlan, handlePurchase, handleRestore,
+    PLANS, currentPlan, handlePurchase, handleRestore, priceRetriesExhausted, retryPrices,
     softLimitMessage,
     usageBanner, trialExpiredMessage, capacityMessage: capacityMessage || softLimitMessage || trialExpiredMessage || proFeatureMessage,
   };
@@ -662,7 +679,9 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
            <p className="mt-4 text-[12px] leading-snug text-white/70">
              {currentPlan?.price
                ? `Auto-renews at ${currentPlan.price} per ${currentPlan.period} until cancelled. Cancel anytime in ${Capacitor.getPlatform() === 'ios' ? 'App Store' : Capacitor.getPlatform() === 'android' ? 'Google Play' : 'your account'} subscription settings.`
-               : 'Subscription price is loading from the store.'}
+               : priceRetriesExhausted
+                 ? <button type="button" onClick={logic.retryPrices} className="underline font-semibold" style={{ color: PRO_BLUE }}>Couldn't reach the store. Tap to retry.</button>
+                 : 'Subscription price is loading from the store.'}
            </p>
 
           <div className="mt-5 flex flex-col items-center gap-2">
