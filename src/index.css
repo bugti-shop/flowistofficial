@@ -388,6 +388,26 @@ body:has(.todo-dashboard-shell) #root { background: hsl(var(--tasks-page-bg)); }
 .notes-reading-title { font-size: 1.625rem; line-height: 1.25; letter-spacing: 0; }
 .notes-editor-screen .notes-reading-content,
 .notes-editor-screen .rich-text-editor { font-size: 0.94em !important; }
+/* Rich formatting must look the same while reading and editing. */
+:is(.notes-reading-content, .rich-text-editor) h1 { font-size: 1.6em; line-height: 1.25; font-weight: 700; margin: 0.6em 0 0.3em; }
+:is(.notes-reading-content, .rich-text-editor) h2 { font-size: 1.35em; line-height: 1.3; font-weight: 700; margin: 0.55em 0 0.25em; }
+:is(.notes-reading-content, .rich-text-editor) h3 { font-size: 1.17em; line-height: 1.35; font-weight: 650; margin: 0.5em 0 0.2em; }
+:is(.notes-reading-content, .rich-text-editor) :is(h4, h5, h6) { font-size: 1.05em; font-weight: 650; margin: 0.45em 0 0.2em; }
+:is(.notes-reading-content, .rich-text-editor) > :is(h1, h2, h3):first-child { margin-top: 0; }
+:is(.notes-reading-content, .rich-text-editor) :is(b, strong) { font-weight: 700; }
+:is(.notes-reading-content, .rich-text-editor) :is(i, em) { font-style: italic; }
+:is(.notes-reading-content, .rich-text-editor) u { text-decoration: underline; }
+:is(.notes-reading-content, .rich-text-editor) :is(s, strike, del) { text-decoration: line-through; }
+:is(.notes-reading-content, .rich-text-editor) ul:not(.checklist) { list-style: disc; padding-left: 1.4em; margin: 0.35em 0; }
+:is(.notes-reading-content, .rich-text-editor) ol { list-style: decimal; padding-left: 1.4em; margin: 0.35em 0; }
+:is(.notes-reading-content, .rich-text-editor) ul:not(.checklist) ul:not(.checklist) { list-style: circle; }
+:is(.notes-reading-content, .rich-text-editor) blockquote { border-left: 3px solid hsl(var(--primary)); padding-left: 0.8em; margin: 0.5em 0; color: hsl(var(--muted-foreground)); }
+:is(.notes-reading-content, .rich-text-editor) a { color: hsl(var(--primary)); text-decoration: underline; }
+:is(.notes-reading-content, .rich-text-editor) code { font-family: ui-monospace, monospace; font-size: 0.9em; background: hsl(var(--muted)); padding: 0.1em 0.3em; border-radius: 4px; }
+:is(.notes-reading-content, .rich-text-editor) pre { background: hsl(var(--muted)); padding: 0.75em; border-radius: 8px; overflow-x: auto; margin: 0.5em 0; }
+:is(.notes-reading-content, .rich-text-editor) pre code { background: transparent; padding: 0; }
+:is(.notes-reading-content, .rich-text-editor) hr { border: 0; border-top: 1px solid hsl(var(--border)); margin: 0.8em 0; }
+:is(.notes-reading-content, .rich-text-editor) mark { background: hsl(var(--primary) / 0.25); color: inherit; }
 .notes-editor-screen .notes-reading-content [style*="Montserrat"],
 .notes-editor-screen .rich-text-editor [style*="Montserrat"] { font-family: var(--notes-font) !important; }
 .notes-editor-screen .notes-reading-content ul.checklist,
