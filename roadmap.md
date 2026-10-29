@@ -262,3 +262,10 @@
 - [x] Apply Home, Progress, Matrix, Calendar, Habits to existing saved navigation too; verified old-layout migration in browser.
 - [x] Match horizontal Focus fullscreen on web, Android and iOS; browser verified running session and tap reveal; native bridge tests pass.
 - [ ] Verify horizontal Focus rotation and hidden system bars on physical Android/iOS after syncing and rebuilding; devices unavailable here.
+
+## Subscriptions, Countdown Pro, reading mode, note resume (2026-10-28)
+- [x] Keep Pro access unless a fresh store read confirms it ended; retry store setup and paywall prices with a manual retry
+- [x] Countdown is Pro-only and opens the paywall for free users
+- [x] Reading mode shows headings, bold/italic/underline, lists, quotes and code like the editor
+- [x] Reopen a note in the same editing state after the app is killed mid-typing (browser verified)
+- [ ] Verify Pro access/price loading and test-subscription expiry on a rebuilt phone app; store unavailable here
