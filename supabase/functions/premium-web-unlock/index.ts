@@ -1,5 +1,6 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { z } from 'npm:zod@3.25.76';
+import { hasPermanentPro, permanentProProof } from '../_shared/permanentPro.ts';
 
 const UnlockBody = z.union([
   z.object({ code: z.string().min(1).max(256) }).strict(),
@@ -56,6 +57,9 @@ Deno.serve(async (req) => {
     );
 
     if ('status' in parsed.data) {
+      if (await hasPermanentPro(admin, userData.user.id)) {
+        return respond({ active: true, permanent: true, proof: await permanentProProof(userData.user.id) }, 200);
+      }
       const { data: entitlement, error: statusError } = await admin
         .from('user_entitlements')
         .select('is_active,expires_at,product_id')
