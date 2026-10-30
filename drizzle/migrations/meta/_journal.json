@@ -36,6 +36,13 @@
       "when": 1792774366311,
       "tag": "0004_task_history_outbox_acknowledgement",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793327421238,
+      "tag": "0005_permanent_account_pro",
+      "breakpoints": true
     }
   ]
 }
