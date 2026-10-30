@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { hasPermanentPro } from '../_shared/permanentPro.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,13 +56,6 @@ Deno.serve(async (req) => {
   }
 
   try {
-    if (!REVENUECAT_SECRET_API_KEY) {
-      return new Response(JSON.stringify({ error: "Server misconfigured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const authHeader = req.headers.get("Authorization") || "";
     if (!authHeader.startsWith("Bearer ")) {
       return new Response(JSON.stringify({ error: "Sign in required" }), {
@@ -77,6 +71,17 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Sign in required" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (await hasPermanentPro(admin, user.id)) {
+      return new Response(JSON.stringify({ subscribed: true, permanent: true }), {
+        status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (!REVENUECAT_SECRET_API_KEY) {
+      return new Response(JSON.stringify({ error: 'Server misconfigured' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
