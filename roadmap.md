@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Grant the verified bugtishop account permanent server-authorized Pro, preserve account-scoped offline access, suppress paywalls, and verify online/offline behavior.
+
 - [x] Add task deadline Countdown below Focus Mode with an accent-themed full-screen calendar page and Hours/Days/Months/Years views. Fifteen tests pass; signed-in saved-task checks confirm live seconds, automatic sub-day hours, unit switching, Back preserving details and deadline after reload; mobile/dark/desktop inspected, build OK. Both temporary verification tasks removed.
 
 - [x] Enlarge all 55 native launcher logos to equal 75% occupancy; inspect centered artwork and identical foreground bounds. Phone verification remains blocked on a fresh native build/device.
