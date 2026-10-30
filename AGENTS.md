@@ -21,7 +21,7 @@
 - Open all Regular Notes in reading mode; double-tap or edit reuses the rich editor. Persist checklist toggles. The nib edits a drawing attachment in the same note; save/back restores its reader. Store encoded drawing data outside editable HTML in synced content; keep edit at right.
 - Centralize active note types and retired creation-link normalization in noteEntryRules for legacy content.
 - Sketch: no auto shapes; coalesced draft beneath upper layers; culled ink inherits `pageMeta`. Draw/Hand routing prevents stray ink; scroll bounds apply after extension. Pages share one global grid rhythm; the separator snaps to the page above's last grid line.
-- Redeem private Pro links only through the existing premium unlock function with a verified or anonymous session; update open-app access only after its confirmed entitlement write. URL tokens and local flags never grant access alone.
+- Private Pro links require backend verification. Permanent Pro uses protected account grants and signed, account-bound offline proofs; store writes cannot revoke them, and local flags/email lists never grant access.
 - Share Notes date grouping, typography, ink and strip geometry across dashboards/notebooks.
 
 - Android launcher layers: opaque white, logo inside the adaptive mask.
