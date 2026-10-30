@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { isFreeFeature } from '@/utils/freeFeatures';
+import { cachePermanentProProof, readPermanentProProof, PERMANENT_PRO_PROOF_KEY } from '@/utils/permanentPro';
 import { getStoredGoogleUser } from '@/utils/googleAuth';
 import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/lib/supabase';
@@ -297,6 +298,9 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   // via devtools to unlock Pro). The real value loads asynchronously from the
   // settings store (IndexedDB) — see effect around line 450.
   const [localProAccess, setLocalProAccess] = useState(false);
+  const [permanentPro, setPermanentPro] = useState(false);
+  const permanentProRef = useRef(false);
+  permanentProRef.current = permanentPro;
   // If cached as subscribed, skip local loading entirely — instant access
   const [localLoading, setLocalLoading] = useState(() => {
     try {
@@ -484,9 +488,16 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     const refresh = async () => {
       const refreshId = ++latestRefresh;
       const { data: session } = await supabase.auth.getSession();
-      if (!session.session) return;
+      if (cancelled || refreshId !== latestRefresh) return;
+      const userId = session.session?.user.id;
+      if (!userId) { setPermanentPro(false); return; }
+      const cachedPermanent = readPermanentProProof(userId);
+      setPermanentPro(cachedPermanent);
+      if (cachedPermanent) { setShowPaywall(false); setPaywallFeature(null); }
       const { data, error } = await supabase.functions.invoke('premium-web-unlock', { body: { status: true } });
       if (!cancelled && refreshId === latestRefresh && !error) {
+        const verifiedPermanent = data?.permanent === true && cachePermanentProProof(data.proof, userId);
+        setPermanentPro(verifiedPermanent);
         const active = data?.active === true;
         setLocalProAccess(active);
         setIsAdminBypass(active);
@@ -498,10 +509,20 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     };
     void refresh();
     window.addEventListener('webPremiumEntitlementGranted', refresh);
+    window.addEventListener('online', refresh);
+    const onVisible = () => { if (document.visibilityState === 'visible') void refresh(); };
+    document.addEventListener('visibilitychange', onVisible);
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_IN') setTimeout(() => { if (!cancelled) void refresh(); }, 0);
+      if (event === 'SIGNED_OUT') { ++latestRefresh; setPermanentPro(false); localStorage.removeItem(PERMANENT_PRO_PROOF_KEY); }
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') setTimeout(() => { if (!cancelled) void refresh(); }, 0);
     });
-    return () => { cancelled = true; window.removeEventListener('webPremiumEntitlementGranted', refresh); listener.subscription.unsubscribe(); };
+    return () => {
+      cancelled = true;
+      window.removeEventListener('webPremiumEntitlementGranted', refresh);
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', onVisible);
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   // On native: clear local bypass if RevenueCat confirms no active entitlement
@@ -1179,10 +1200,10 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   }, [isInitialized, checkEntitlement, syncNativeEntitlementToBackend]);
   // Pro access comes from RevenueCat (native), admin bypass, premium-link unlock,
   // or sign-out grace. Web has no separate payment provider.
-  const isPro = rcIsPro || localProAccess || signoutGraceActive;
+  const isPro = permanentPro || rcIsPro || localProAccess || signoutGraceActive;
   const tier: SubscriptionTier = isPro ? 'premium' : 'free';
   // Never block loading for cached subscribers — they get instant access
-  const isCachedSubscriber = rcIsPro && !localLoading;
+  const isCachedSubscriber = permanentPro || (rcIsPro && !localLoading);
   const isLoading = isCachedSubscriber ? false : (localLoading || rcLoading || (Capacitor.isNativePlatform() && !isInitialized) || (!Capacitor.isNativePlatform() && !isWebSubscriptionResolved));
 
   // Detect plan type from RevenueCat entitlement or offline cache
@@ -1214,6 +1235,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   // ==================== Feature Gating ====================
 
   const showFeaturePaywall = useCallback((feature: string | null) => {
+    if (permanentProRef.current) return;
     try {
       window.dispatchEvent(new CustomEvent('flowist:paywall-opening', { detail: { feature } }));
     } catch {}
@@ -1237,7 +1259,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     // AI features are NEVER unlocked by the 2-day device trial —
     // only real Pro (paid subscription or admin bypass) can use them.
     if (feature === 'ai_dictation') {
-      const hasRealPro = rcIsPro || isAdminBypass;
+      const hasRealPro = permanentPro || rcIsPro || isAdminBypass;
       if (hasRealPro) return true;
       showFeaturePaywall(feature);
       return false;
@@ -1250,7 +1272,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     if (isPro) return true;
     showFeaturePaywall(feature);
     return false;
-  }, [isPro, isRecurringSubscriber, rcIsPro, isAdminBypass, showFeaturePaywall]);
+  }, [isPro, isRecurringSubscriber, permanentPro, rcIsPro, isAdminBypass, showFeaturePaywall]);
 
   const openPaywall = useCallback((feature?: string, options?: { daily?: boolean }) => {
     if (options?.daily) {
@@ -1421,7 +1443,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
           return ent?.periodType === 'TRIAL';
         })(),
         // Feature gating
-        showPaywall,
+        showPaywall: showPaywall && !permanentPro,
         paywallFeature,
         openPaywall,
         closePaywall,
