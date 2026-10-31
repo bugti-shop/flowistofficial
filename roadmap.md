@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Audit and consolidate accent colors, preserve Default/Deep Teal/Mocha, add distinct missing families with accessible light/dark tokens and legacy selection mapping; regenerate matching app/widget/Android/iOS logos and deliver final HEX/removal report.
+
 - [x] Grant the verified bugtishop account permanent server-authorized Pro; protect it from store overwrites and verify signed account-bound offline proofs. Twelve tests pass; authenticated browser confirms server grant, cached proof after reload, and paid Cobalt selection with store/backend blocked and no paywall. Native behavior requires updated bundled apps and phone verification; fresh installations need online sign-in first.
 
 - [x] Add task deadline Countdown below Focus Mode with an accent-themed full-screen calendar page and Hours/Days/Months/Years views. Fifteen tests pass; signed-in saved-task checks confirm live seconds, automatic sub-day hours, unit switching, Back preserving details and deadline after reload; mobile/dark/desktop inspected, build OK. Both temporary verification tasks removed.
