@@ -301,6 +301,70 @@
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity-alias>
 
+        <activity-alias android:name=".ThemeIcon_rose" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_rose" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_pink" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_pink" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_hot_pink" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_hot_pink" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_magenta" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_magenta" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_coral" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_coral" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_salmon" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_salmon" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_peach" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_peach" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_gold" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_gold" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_yellow" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_yellow" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_turquoise" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_turquoise" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_aqua" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_aqua" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_sky_blue" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_sky_blue" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_blue" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_blue" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_slate_blue" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_slate_blue" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_violet" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_violet" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_lilac" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_lilac" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_beige" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_beige" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_cream" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_cream" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_silver" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_silver" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_charcoal" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_charcoal" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".ThemeIcon_black" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/flowist_theme_black" android:label="@string/app_name">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+
         <activity android:name=".FlowistAlarmActivity" android:exported="false" android:launchMode="singleTop" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <service android:name=".FlowistAlarmService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".FlowistAlarmReceiver" android:exported="false">
