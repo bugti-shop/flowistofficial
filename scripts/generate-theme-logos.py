@@ -59,7 +59,12 @@ def launcher_artwork(image, canvas_size, occupancy):
 def main(source_path):
     source = Image.open(source_path).convert('RGB')
     themes = re.findall(r"\['([^']+)', '[^']+', '(#[A-Fa-f0-9]{6})', '(#[A-Fa-f0-9]{6})'\]", (ROOT/'src/utils/accentThemes.ts').read_text())
-    assert len(themes) == 55
+    assert themes and len({theme[0] for theme in themes}) == len(themes)
+    # Retired IDs remain bundled for installed launcher aliases during upgrades.
+    catalog = dict((theme, (light, dark)) for theme, light, dark in themes)
+    aliases = re.search(r'LEGACY_ACCENTS[^=]*=\s*(\{.*?\});', (ROOT/'src/utils/accentThemes.ts').read_text(), re.S)
+    legacy = json.loads(aliases.group(1)) if aliases else {}
+    themes += [(old, *catalog[new]) for old, new in legacy.items()]
     web = ROOT/'src/assets/theme-logos'; web.mkdir(parents=True, exist_ok=True)
     crown = Image.open(ROOT/'src/assets/paywall-hero-original-logo-crown.webp').convert('RGB')
     runtime_only = '--runtime-only' in sys.argv
@@ -106,11 +111,11 @@ def main(source_path):
         launcher_artwork(image, 1024, .75).save(catalog/'theme-icon.png', optimize=True)
         (catalog/'Contents.json').write_text(json.dumps({'images':[{'filename':'theme-icon.png','idiom':'universal','platform':'ios','size':'1024x1024'}],'info':{'author':'xcode','version':1}},indent=2))
     if native_only:
-        print('Regenerated all 55 native themes with equal 75% visible launcher occupancy; web masters unchanged.')
+        print(f'Regenerated {len(themes)} native themes (including upgrade aliases) with equal 75% visible launcher occupancy.')
         return
     write_runtime_module(web)
     # Favicon follows the same transparent web artwork; native icons stay opaque.
     Image.open(web/'runtime/crimson-light.webp').resize((64,64),Image.Resampling.LANCZOS).save(ROOT/'public/favicon.png')
-    print('Verified 55 light + 55 dark logos: identical dimensions and untouched non-red pixels; native icons bundled.')
+    print(f'Verified {len(themes)} light/dark logo pairs: identical dimensions and untouched non-red pixels; native icons bundled.')
 
 if __name__ == '__main__': main(sys.argv[1])
