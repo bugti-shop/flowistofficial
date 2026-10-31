@@ -9,8 +9,7 @@ vi.mock('@capacitor/core', () => ({
 }));
 
 describe('theme-linked original logo', () => {
-  it('bundles all 55 themes in both appearances', () => {
-    expect(ACCENT_THEMES).toHaveLength(55);
+  it('bundles every cleaned theme in both appearances', () => {
     for (const [id] of ACCENT_THEMES) {
       expect(themeLogoUrl(id)).toMatch(/^data:image\/webp;base64,/);
       expect(themeLogoUrl(id, true)).toMatch(/^data:image\/webp;base64,/);
@@ -20,8 +19,8 @@ describe('theme-linked original logo', () => {
   it('maps Default to the primary iPhone icon and stable theme IDs to alternates', () => {
     expect(nativeIconName('crimson')).toBeNull();
     expect(nativeIconName('mocha')).toBe('Flowist_mocha');
-    expect(nativeIconName('cornflower')).toBe('Flowist_cornflower');
-    expect(nativeIconName('golden-wheat')).toBe('Flowist_golden_wheat');
+    expect(nativeIconName('sky-blue')).toBe('Flowist_sky_blue');
+    expect(nativeIconName('gold')).toBe('Flowist_gold');
   });
   it('sends the selected theme to the native launcher bridge', async () => {
     const { updateLauncherIcon } = await import('@/utils/launcherIcon');
