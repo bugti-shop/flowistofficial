@@ -14,6 +14,7 @@ function useSafeNavigate() {
 import { useAccentTheme } from '@/hooks/useAccentTheme';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { themeCrownUrl } from '@/utils/themeLogo';
+import { ACCENT_THEMES } from '@/utils/accentThemes';
 import { useTranslation } from 'react-i18next';
 import { Crown, Unlock, Bell, Gift, Check, X, Lock, CalendarDays, Clock, LayoutGrid, Blocks, Timer, BookOpen } from 'lucide-react';
 import { createPortal } from 'react-dom';
@@ -403,7 +404,7 @@ const CAPACITY_ROWS: { label: string; free: string; pro: string }[] = [
   { label: 'Widgets', free: 'Individual Note/Task, Add Notes, Notes List', pro: 'All widgets' },
   { label: 'Attachments', free: '1/day', pro: '200/day' },
   { label: 'Calendar View', free: 'Month only', pro: 'Month/Week/3-Day' },
-  { label: 'Themes', free: 'Default + Mocha Brown', pro: 'All 55 accents' },
+  { label: 'Themes', free: 'Default + Mocha Brown', pro: `All ${ACCENT_THEMES.length} accents` },
   { label: 'Focus', free: 'Basic timer', pro: 'Timer + growing tree' },
   { label: 'Task History', free: 'Blurred preview', pro: 'Full lifetime history' },
 ];
