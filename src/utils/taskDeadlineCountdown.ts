@@ -1,4 +1,4 @@
-import { addMonths, addYears, differenceInMonths, differenceInYears } from 'date-fns';
+import { addMonths, addYears, differenceInCalendarDays, differenceInMonths, differenceInYears } from 'date-fns';
 
 export type DeadlineCountdownView = 'auto' | 'hours' | 'days' | 'months' | 'years';
 export const DEADLINE_DAY_MS = 86_400_000;
@@ -14,6 +14,13 @@ const calendarAmount = (start: Date, end: Date, years: boolean): number => {
   const anchor = years ? addYears(start, whole) : addMonths(start, whole);
   const next = years ? addYears(start, whole + 1) : addMonths(start, whole + 1);
   return whole + (end.getTime() - anchor.getTime()) / (next.getTime() - anchor.getTime());
+};
+
+/** Original creation day is the anchor; old tasks without it have no invented start. */
+export const taskDaysPassed = (createdAt: Date | string | number | undefined, now: Date): number | null => {
+  const start = getTaskDeadline(createdAt);
+  if (!start || !Number.isFinite(now.getTime())) return null;
+  return Math.max(0, differenceInCalendarDays(now, start));
 };
 
 export const taskDeadlineCountdown = (deadline: Date, now: Date, view: DeadlineCountdownView = 'auto') => {

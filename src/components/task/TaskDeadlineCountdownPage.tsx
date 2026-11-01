@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TodoItem } from '@/types/note';
-import { getTaskDeadline, taskDeadlineCountdown, type DeadlineCountdownView } from '@/utils/taskDeadlineCountdown';
+import { getTaskDeadline, taskDaysPassed, taskDeadlineCountdown, type DeadlineCountdownView } from '@/utils/taskDeadlineCountdown';
 
 export const TaskDeadlineCountdownPage = ({ task, onClose }: { task: TodoItem; onClose: () => void }) => {
   const { t, i18n } = useTranslation();
@@ -30,6 +30,7 @@ export const TaskDeadlineCountdownPage = ({ task, onClose }: { task: TodoItem; o
 
   const deadline = getTaskDeadline(task.deadline);
   const countdown = deadline ? taskDeadlineCountdown(deadline, now, view) : null;
+  const daysPassed = taskDaysPassed(task.createdAt, now);
   const units = {
     hours: t('taskCountdown.hours', 'Hours'), days: t('taskCountdown.days', 'Days'),
     months: t('taskCountdown.months', 'Months'), years: t('taskCountdown.years', 'Years'),
@@ -52,9 +53,15 @@ export const TaskDeadlineCountdownPage = ({ task, onClose }: { task: TodoItem; o
           <div className="task-countdown-paper">
             {countdown ? <>
               <p className="task-countdown-date">{t('taskDetail.deadline', 'Deadline')}<time dateTime={deadline?.toISOString()}>{dateLabel}</time></p>
+              <div className="task-countdown-comparison">
               <div className="task-countdown-value" role="timer" aria-label={`${countdown.resolvedView === 'hours' ? countdown.clock : number} ${unit} ${countdown.overdue ? 'overdue' : 'left'}`}>
                 <strong className={countdown.resolvedView === 'hours' ? 'task-countdown-clock' : 'task-countdown-number'}>{countdown.resolvedView === 'hours' ? countdown.clock : number}</strong>
                 <span className="task-countdown-unit">{countdown.reached ? t('taskCountdown.now', 'Deadline reached') : countdown.overdue ? `${unit} ${t('taskCountdown.overdue', 'overdue')}` : countdown.resolvedView === 'days' && countdown.amount === 1 ? t('taskCountdown.oneDay', '1 day left') : `${unit} ${t('taskCountdown.left', 'left')}`}</span>
+              </div>
+              <div className="task-countdown-value task-countdown-elapsed" role="timer" aria-label={daysPassed === null ? 'Starting day unavailable' : `${daysPassed} days passed`}>
+                <strong className="task-countdown-number">{daysPassed === null ? '—' : new Intl.NumberFormat('en').format(daysPassed)}</strong>
+                <span className="task-countdown-unit">Days passed</span>
+              </div>
               </div>
             </> : <div className="task-countdown-empty"><CalendarDays className="h-8 w-8 text-primary" /><p>{t('taskCountdown.noDeadline', 'No deadline set')}</p><Button variant="outline" onClick={onClose}>{t('taskCountdown.setDeadline', 'Set deadline')}</Button></div>}
             <h2 className="task-countdown-task-title">{task.text}</h2>
