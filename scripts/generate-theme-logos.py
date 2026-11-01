@@ -47,7 +47,8 @@ def recolor(source, color):
 
 def launcher_artwork(image, canvas_size, occupancy):
     # Crop only source whitespace, then fit identical visible bounds for every accent.
-    rgb = np.asarray(image.convert('RGB'))
+    # Bounds come from the canonical source, not tint brightness (Cream/Black).
+    rgb = np.asarray(Image.open(sys.argv[1]).convert('RGB'))
     ys, xs = np.where(rgb.min(axis=2) < 220)
     artwork = image.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
     target = round(canvas_size * occupancy)
