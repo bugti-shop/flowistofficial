@@ -1,8 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { getTaskDeadline, taskDeadlineCountdown, DEADLINE_DAY_MS } from '@/utils/taskDeadlineCountdown';
+import { getTaskDeadline, taskDaysPassed, taskDeadlineCountdown, DEADLINE_DAY_MS } from '@/utils/taskDeadlineCountdown';
 
 describe('Task deadline countdown', () => {
   const now = new Date('2026-10-26T01:00:00Z');
+  it('counts passed days from the original creation day to today', () => {
+    expect(taskDaysPassed(new Date(2026, 9, 22, 18, 53), new Date(2026, 10, 1, 6, 47))).toBe(10);
+  });
+  it('starts at zero on the creation day and updates at the next calendar day', () => {
+    const created = new Date(2026, 9, 31, 23, 50);
+    expect(taskDaysPassed(created, new Date(2026, 9, 31, 23, 59))).toBe(0);
+    expect(taskDaysPassed(created, new Date(2026, 10, 1, 0, 1))).toBe(1);
+  });
+  it('never invents a creation day or displays negative passed days', () => {
+    expect(taskDaysPassed(undefined, now)).toBeNull();
+    expect(taskDaysPassed('bad date', now)).toBeNull();
+    expect(taskDaysPassed(new Date(now.getTime() + DEADLINE_DAY_MS), now)).toBe(0);
+  });
   it('counts down from 10 days to 1 day using the same deadline', () => {
     const deadline = new Date(now.getTime() + 10 * DEADLINE_DAY_MS);
     expect(taskDeadlineCountdown(deadline, now).amount).toBe(10);
