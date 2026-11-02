@@ -17,6 +17,11 @@ describe('brand accent selection', () => {
       expect(ids).toContain(id);
     }
   });
+  it('keeps Pure Blue and the requested #3C78F0 as separate choices', () => {
+    expect(ACCENT_THEMES.find(t => t[0] === 'blue')?.[2]).toBe('#0000FF');
+    expect(ACCENT_THEMES.find(t => t[0] === 'azure')?.[2]).toBe('#3C78F0');
+    expect(normalizeAccent('azure')).toBe('azure');
+  });
   it('removes redundant choices and safely resolves every retired account selection', () => {
     for (const [old, retained] of Object.entries(LEGACY_ACCENTS)) {
       expect(ACCENT_THEMES.some(t => t[0] === old)).toBe(false);

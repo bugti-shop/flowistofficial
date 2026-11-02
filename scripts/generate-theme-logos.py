@@ -66,6 +66,10 @@ def main(source_path):
     aliases = re.search(r'LEGACY_ACCENTS[^=]*=\s*(\{.*?\});', (ROOT/'src/utils/accentThemes.ts').read_text(), re.S)
     legacy = json.loads(aliases.group(1)) if aliases else {}
     themes += [(old, *catalog[new]) for old, new in legacy.items()]
+    selected = next((arg.split('=', 1)[1] for arg in sys.argv if arg.startswith('--theme=')), None)
+    if selected:
+        themes = [theme for theme in themes if theme[0] == selected]
+        assert themes, f'Unknown theme: {selected}'
     web = ROOT/'src/assets/theme-logos'; web.mkdir(parents=True, exist_ok=True)
     crown = Image.open(ROOT/'src/assets/paywall-hero-original-logo-crown.webp').convert('RGB')
     runtime_only = '--runtime-only' in sys.argv

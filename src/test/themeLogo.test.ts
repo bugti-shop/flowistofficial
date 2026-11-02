@@ -21,6 +21,7 @@ describe('theme-linked original logo', () => {
     expect(nativeIconName('mocha')).toBe('Flowist_mocha');
     expect(nativeIconName('sky-blue')).toBe('Flowist_sky_blue');
     expect(nativeIconName('gold')).toBe('Flowist_gold');
+    expect(nativeIconName('azure')).toBe('Flowist_azure');
   });
   it('sends the selected theme to the native launcher bridge', async () => {
     const { updateLauncherIcon } = await import('@/utils/launcherIcon');
