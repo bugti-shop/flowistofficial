@@ -22,6 +22,7 @@ export const ACCENT_THEMES = [
   ['aqua', 'Aqua / Cyan', '#00E5F0', '#73F1F7'],
   ['sky-blue', 'Sky Blue', '#68C6F5', '#9ADCFB'],
   ['blue', 'Pure Blue', '#0000FF', '#7474FF'],
+  ['azure', 'Azure Blue', '#3C78F0', '#85AAFF'],
   ['oxford', 'Navy Blue', '#10294F', '#5278AE'],
   ['indigo', 'Indigo', '#3730A3', '#A5B4FC'],
   ['slate-blue', 'Slate Blue', '#6A789B', '#A3B1D2'],
