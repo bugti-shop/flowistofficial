@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Preserve Pure Blue and add exact #3C78F0 with matching app/widget/Android/iOS logos and accessible light/dark ink.
-- [ ] Show large English Days passed beside remaining time from original task creation day; test and verify saved-task countdown.
+- [x] Preserve Pure Blue #0000FF and add Azure Blue #3C78F0 with matching app/widget/Android/iOS logos and accessible light/dark ink; 24 focused tests pass and signed-in picker selection verified. Phone launcher rendering needs rebuilt apps/devices.
+- [x] Show large English Days passed beside remaining time from original task creation day; calendar-day tests and signed-in saved-task countdown verified, mobile/light/dark inspected. Temporary task deleted. Missing legacy creation dates display an unknown value instead of an invented date.
 
 - [x] Audit accent colors: 34 distinct selectable themes, 42 retired mappings, Default/Deep Teal/Mocha preserved. 21 tests pass including 1,122 perceptual pair checks and AA brand contrast; signed-in picker/reload verified. Matching app/widget/Android/iOS logos bundled with equal source-bound sizing; HEX/removal report delivered. Physical launcher changes need rebuilt apps/devices.
 
