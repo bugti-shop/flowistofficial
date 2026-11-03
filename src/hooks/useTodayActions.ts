@@ -5,6 +5,7 @@
 import { useCallback, useRef, startTransition } from 'react';
 import { genId } from '@/utils/genId';
 import { resolveTaskSection } from '@/utils/taskSections';
+import { folderDeletionPlan, removeTaskSection } from '@/utils/containerDeletion';
 import { withCopySuffix } from '@/utils/duplicateName';
 import { TodoItem, Folder, Priority, Note, TaskSection } from '@/types/note';
 import { loadNotesFromDB, saveNotesToDB } from '@/utils/noteStorage';
@@ -295,32 +296,23 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
   }, [setFolders]);
 
   const handleDeleteFolder = useCallback(async (folderId: string) => {
-    const { getDescendantFolderIds } = await import('@/utils/folderHelpers');
-    const descendants = getDescendantFolderIds(folders, folderId);
-    const toRemove = new Set<string>([folderId, ...descendants]);
-    const updatedFolders = folders.filter(f => !toRemove.has(f.id));
-
-    if (updatedFolders.length === 0) {
-      toast.error('Cannot delete your last folder.');
-      return;
-    }
-
-    // Move orphaned items into the oldest remaining folder so nothing disappears.
-    const fallback = updatedFolders.slice().sort((a, b) =>
-      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-    )[0];
-    const fallbackId = fallback?.id;
-
-    setItems(prev => prev.map(item =>
-      (item.folderId && toRemove.has(item.folderId)) ? { ...item, folderId: fallbackId } : item
-    ));
+    const { removedIds: toRemove, remaining: updatedFolders, fallbackId } = folderDeletionPlan(folders, folderId);
+    // Keep tasks when no folder remains; clear section references outside their new folder.
+    const movedItems = itemsRef.current.map(item =>
+      (item.folderId && toRemove.has(item.folderId)) ? { ...item, folderId: fallbackId, sectionId: undefined } : item
+    );
+    setItems(movedItems);
+    const updatedSections = sections.filter(section => !section.folderId || !toRemove.has(section.folderId));
+    setSections(updatedSections);
     setFolders(updatedFolders);
     if (selectedFolderId && toRemove.has(selectedFolderId)) setSelectedFolderId(fallbackId ?? null);
 
     toRemove.forEach((id) => trackDeletion(id, 'todoFolders'));
 
     try {
+      await saveTodoItems(movedItems);
       await setSetting('todoFolders', updatedFolders);
+      await setSetting('todoSections', updatedSections);
       if (selectedFolderId && toRemove.has(selectedFolderId)) {
         await setSetting('todoSelectedFolder', fallbackId ?? 'null');
       }
@@ -332,7 +324,7 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
     } catch (error) {
       console.warn('Failed to sync deleted folder state:', error);
     }
-  }, [folders, selectedFolderId, setItems, setFolders, setSelectedFolderId]);
+  }, [folders, sections, selectedFolderId, setItems, setFolders, setSections, setSelectedFolderId]);
 
   const handleReorderFolders = useCallback((reorderedFolders: Folder[]) => {
     setFolders(reorderedFolders);
@@ -384,22 +376,15 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
   }, [setSections]);
 
   const handleDeleteSection = useCallback(async (sectionId: string) => {
-    if (sections.length <= 1) {
-      toast.error(t('todayPage.cannotDeleteLastSection'));
-      return;
-    }
-    const remainingSections = sections.filter(s => s.id !== sectionId);
-    const normalizedSections = remainingSections
-      .sort((a, b) => a.order - b.order)
-      .map((section, index) => ({ ...section, order: index }));
-    const firstSection = normalizedSections[0];
-
-    setItems(prev => prev.map(item => item.sectionId === sectionId ? { ...item, sectionId: firstSection.id } : item));
+    const { remaining: normalizedSections, items: updatedItems } = removeTaskSection(sections, itemsRef.current, sectionId);
+    setItems(updatedItems);
     setSections(normalizedSections);
+    if (inputSectionId === sectionId) setInputSectionId(null);
 
     trackDeletion(sectionId, 'todoSections');
 
     try {
+      await saveTodoItems(updatedItems);
       await setSetting('todoSections', normalizedSections);
       const settings = await getAllSettings();
       await Promise.allSettled([
@@ -411,7 +396,7 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
     }
 
     toast.success(t('todayPage.sectionDeleted'));
-  }, [sections, setItems, setSections, t]);
+  }, [sections, inputSectionId, setInputSectionId, setItems, setSections, t]);
 
   const handleDuplicateSection = useCallback((sectionId: string) => {
     const section = sections.find(s => s.id === sectionId);
