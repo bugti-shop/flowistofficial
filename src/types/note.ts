@@ -220,6 +220,8 @@ export interface TodoItem {
   recurringStats?: RecurringStats;
   // Timestamp fields
   createdAt?: Date;
+  /** Explicit user-selected creation anchor; never replaces the original audit timestamp. */
+  customCreatedAt?: Date;
   modifiedAt?: Date;
   completedAt?: Date;
   /** Set when the task was auto-created from a `.checklist-item` inside a note. */
