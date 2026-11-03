@@ -8,11 +8,11 @@
 - Initialize appearance centrally before React, never on page mounts.
 - Keep accent selection independent of appearance in useAccentTheme, initialize alongside appearance, and map only brand tokens through accentThemes/global CSS; priority and overdue tokens never inherit accents. Use existing settings persistence and settingsUpdated hydration to preserve account choices. Send the resolved accent through widgetBridge and cache native appearance separately from task priorities so launcher controls follow the same selection.
 - Notes previews use real opening content. Dashboard and Notes Calendar masonry cards use NotesMasonryGrid and NoteRichPreview with visible-only hydration for checklist/image fidelity and matching layouts; preserve the shared list-view renderer.
-- Keep task sections user-created only; render unsectioned tasks without a synthetic header and validate selected section IDs centrally.
+- Sections stay user-created; containerDeletion allows empty saved lists without bootstrap recreation.
 - HabitWeekGrid owns cards/date cells (dial left, emoji right); HabitCalendarStrip owns week selection; habitPresentation is display-only; habitWeek owns saves. habitStreak shares anchored, distinct completed-date counting across storage/freeze presentation; freezes never invent completions. Ring labels use compactQuantity/WidgetGoalArtwork without changing stored amounts.
 - HabitInputSheet/HabitSheetPage share TaskGoalForm; habitInputRules/catalog parse examples without positive limit goals. habitGoal validates per-date quantities; HabitQuantityDialog adds to that date. Reads never write stale snapshots; widget goalCurrent stays separate from daily amounts. Anchor calendar repeats to survive short months/leap years.
 - Inbox/Calendar use TASK_FLAT_STYLE and row-wrapper stack boundaries to prevent geometry drift.
-- Countdown overlays Task Detail/launcher; derive remaining time from deadline and elapsed calendar days from original createdAt, never invented dates. Back preserves task state.
+- Countdown uses deadline and taskCreationDate's custom/original anchor; customCreatedAt never replaces audit createdAt.
 - Save task titles from the shared natural-language parser and use its metadata for inline scheduling; rotate composer examples through a shared non-repeating selector on open and send.
 
 - Reuse the shared floating add control on Notes/Tasks/Notebooks/Habits and the header-action portal where used so web and native WebViews keep identical layouts and safe-area spacing; TaskInputSheet owns the shared app/launcher composer geometry and flat, motion-free styles so all entry points stay identical.
@@ -59,4 +59,5 @@
 
 - Task history is append-only/owner-scoped in task_history_entries; capture action time, never task modifiedAt, before account writes clear the outbox. Retries preserve times/IDs, recurring tasks retain seriesId, and hydration clears only temporary events, never history, separating lifetime history from payload limits.
 - New note persistence uses hasMeaningfulNoteContent, including serialized drawing pages and media, so untouched drafts do not create records while existing note clearing remains valid.
-- Premium overlays preserve underlying sheets and block their outside-dismiss events; ordinary dismissal does not launch onboarding, so originating state remains intact.
+- Premium overlays preserve underlying sheets and block outside dismissal; ordinary dismissal never launches onboarding.
+- Garden progress grows its existing pine through completion.

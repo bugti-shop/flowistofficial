@@ -73,7 +73,7 @@ export const TaskSectionHeader = ({
           <DropdownMenuItem onClick={() => onDuplicateSection(section.id)} className="cursor-pointer"><Copy className="h-4 w-4 mr-2" />{t('sections.duplicateSection')}</DropdownMenuItem>
           <DropdownMenuItem onClick={() => onMoveSection(section)} className="cursor-pointer"><Move className="h-4 w-4 mr-2" />{t('sections.moveTo')}</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => onDeleteSection(section.id)} className="cursor-pointer text-destructive focus:text-destructive" disabled={sections.length <= 1}><Trash2 className="h-4 w-4 mr-2" />{t('common.delete')}</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onDeleteSection(section.id)} className="cursor-pointer text-destructive focus:text-destructive"><Trash2 className="h-4 w-4 mr-2" />{t('common.delete')}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

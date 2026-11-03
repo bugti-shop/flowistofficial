@@ -134,6 +134,7 @@ const hydrateItem = (raw: any): TodoItem => ({
   reminderTime: toOptionalDate(raw?.reminderTime),
   completedAt: toOptionalDate(raw?.completedAt),
   createdAt: toOptionalDate(raw?.createdAt),
+  customCreatedAt: toOptionalDate(raw?.customCreatedAt),
   modifiedAt: toOptionalDate(raw?.modifiedAt),
   voiceRecording: raw?.voiceRecording
     ? {

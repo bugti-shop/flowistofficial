@@ -15,7 +15,7 @@ export const loadHabitSections = (): HabitSection[] => {
     const raw = localStorage.getItem(KEY);
     if (!raw) return [...DEFAULTS];
     const parsed = JSON.parse(raw) as HabitSection[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return [...DEFAULTS];
+    if (!Array.isArray(parsed)) return [...DEFAULTS];
     return parsed.sort((a, b) => a.order - b.order);
   } catch {
     return [...DEFAULTS];

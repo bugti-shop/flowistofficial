@@ -98,10 +98,10 @@ const HabitSections = () => {
                           >
                             {s.name}
                           </button>
-                          {sections.length > 1 && (
                             <Button
                               variant="ghost"
                               size="icon"
+                              aria-label={`Delete section ${s.name}`}
                               onClick={() => {
                                 if (confirm(`Delete section "${s.name}"?`)) {
                                   deleteHabitSection(s.id);
@@ -111,7 +111,6 @@ const HabitSections = () => {
                             >
                               <Trash2 className="h-4 w-4 text-muted-foreground" />
                             </Button>
-                          )}
                           <div {...p.dragHandleProps} className="p-1 touch-none">
                             <Menu className="h-5 w-5 text-muted-foreground" />
                           </div>

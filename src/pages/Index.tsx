@@ -176,7 +176,7 @@ const Index = () => {
       // 700+ item array on every mount/foldersUpdated event was blocking the
       // main thread for ~1-2s (rrweb + devtools serialize the whole array).
 
-      if (savedFolders && savedFolders.length > 0) {
+      if (Array.isArray(savedFolders)) {
         const nextFolders = savedFolders.map((f: Folder) => ({
           ...f,
           createdAt: new Date(f.createdAt),
@@ -705,19 +705,26 @@ const Index = () => {
 
   const handleDeleteFolder = async (folderId: string) => {
     const remaining = folders.filter(f => f.id !== folderId);
-    if (remaining.length === 0) {
-      toast.error('Cannot delete your last folder.');
-      return;
-    }
     const updatedFolders = remaining;
+    // Hydrate actual note bodies before changing membership; metadata previews are not content.
+    const affected = await Promise.all(notes.filter(note => note.folderId === folderId).map(async note => {
+      const full = await loadNoteFromDB(note.id);
+      if (!full) return null;
+      const updated = { ...full, folderId: undefined };
+      await saveNoteToDBSingle(updated);
+      return makeMetadataNote(updated);
+    }));
+    const replacements = new Map(affected.filter((note): note is Note => note !== null).map(note => [note.id, note]));
     setFolders(updatedFolders);
-    setNotes(prev => prev.map(n => n.folderId === folderId ? { ...n, folderId: undefined } : n));
+    setNotes(prev => prev.map(note => replacements.get(note.id) ?? note));
+    if (selectedFolderId === folderId) setSelectedFolderId(null);
+    const nextFolders = updatedFolders.map(folder => folder.parentId === folderId ? { ...folder, parentId: undefined } : folder);
 
     trackDeletion(folderId, 'noteFolders');
 
     try {
-      await persistFolders(updatedFolders);
-      const currentSettings = { ...(await getAllSettings()), folders: updatedFolders };
+      await persistFolders(nextFolders);
+      const currentSettings = { ...(await getAllSettings()), folders: nextFolders };
 
       await Promise.allSettled([
         uploadCategory('flowist_settings.json', currentSettings),

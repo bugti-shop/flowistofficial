@@ -83,6 +83,7 @@ import { Timer as TimerIcon } from 'lucide-react';
 import { PremiumCrown } from './PremiumCrown';
 import { ReminderCountdown } from './reminders/ReminderCountdown';
 import { TaskGoalEditor } from './task/TaskGoalEditor';
+import { TaskCreationDateEditor } from './task/TaskCreationDateEditor';
 
 interface TaskDetailPageProps {
   launcherOverlay?: boolean;
@@ -816,6 +817,7 @@ export const TaskDetailPage = ({
         {/* Card 1 — Goal / Status / Priority / Deadline / Reminder */}
         <div className="rounded-2xl bg-card border border-border/60 divide-y divide-border/60 overflow-hidden shadow-sm">
           <TaskGoalEditor task={task} onUpdate={onUpdate} />
+          <TaskCreationDateEditor task={task} onUpdate={onUpdate} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button data-tour="task-detail-status" className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/40 transition-colors text-left">

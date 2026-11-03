@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TodoItem } from '@/types/note';
 import { getTaskDeadline, taskDaysPassed, taskDeadlineCountdown, type DeadlineCountdownView } from '@/utils/taskDeadlineCountdown';
+import { getTaskCreationDate } from '@/utils/taskCreationDate';
 
 export const TaskDeadlineCountdownPage = ({ task, onClose }: { task: TodoItem; onClose: () => void }) => {
   const { t, i18n } = useTranslation();
@@ -30,7 +31,7 @@ export const TaskDeadlineCountdownPage = ({ task, onClose }: { task: TodoItem; o
 
   const deadline = getTaskDeadline(task.deadline);
   const countdown = deadline ? taskDeadlineCountdown(deadline, now, view) : null;
-  const daysPassed = taskDaysPassed(task.createdAt, now);
+  const daysPassed = taskDaysPassed(getTaskCreationDate(task) ?? undefined, now);
   const units = {
     hours: t('taskCountdown.hours', 'Hours'), days: t('taskCountdown.days', 'Days'),
     months: t('taskCountdown.months', 'Months'), years: t('taskCountdown.years', 'Years'),

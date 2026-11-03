@@ -13,6 +13,8 @@ import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import { Input } from '@/components/ui/input';
 import { genId } from '@/utils/genId';
 import { notebooksRuntimeCache, setNotebooksCache } from '@/utils/notebooksRuntimeCache';
+import { loadNoteFromDB, makeMetadataNote, saveNoteToDBSingle } from '@/utils/noteStorage';
+import { trackDeletion } from '@/utils/deletionTracker';
 
 import {
   Dialog,
@@ -40,7 +42,7 @@ import { FOLDER_COLOR_PALETTE as NOTEBOOK_COLORS } from '@/utils/folderColorPale
 
 const Notebooks = () => {
   const navigate = useNavigate();
-  const { notesMeta } = useNotes();
+  const { notesMeta, setNotes } = useNotes();
   const { requireCapacity } = useSubscription();
   useFirstVisitTour('/notebooks');
 
@@ -109,16 +111,21 @@ const Notebooks = () => {
 
   const doDelete = async () => {
     if (!deleteFor) return;
-    if (deleteFor.isDefault && folders.length <= 1) {
-      toast.error("Create another notebook before deleting Inbox");
-      setDeleteFor(null);
-      return;
-    }
-    let next = folders.filter((f) => f.id !== deleteFor.id);
+    const deletedId = deleteFor.id;
+    let next = folders.filter((f) => f.id !== deletedId)
+      .map(folder => folder.parentId === deletedId ? { ...folder, parentId: undefined } : folder);
     // If we removed the default, promote another notebook to default
     if (deleteFor.isDefault && next.length > 0 && !next.some((f) => f.isDefault)) {
       next = next.map((f, i) => (i === 0 ? { ...f, isDefault: true } : f));
     }
+    await Promise.all(notesMeta.filter(note => note.folderId === deletedId).map(async note => {
+      const full = await loadNoteFromDB(note.id);
+      if (!full) return;
+      const updated = { ...full, folderId: undefined };
+      await saveNoteToDBSingle(updated);
+      setNotes(prev => prev.map(item => item.id === updated.id ? makeMetadataNote(updated) : item));
+    }));
+    trackDeletion(deletedId, 'noteFolders');
     await persistFolders(next);
     setDeleteFor(null);
     toast.success('Notebook deleted');
@@ -127,7 +134,7 @@ const Notebooks = () => {
   useEffect(() => {
     const load = async () => {
       const saved = await getSetting<FolderType[] | null>('folders', null);
-      if (saved && saved.length > 0) {
+      if (Array.isArray(saved)) {
         const hydrated = saved.map((f) => ({ ...f, createdAt: new Date(f.createdAt as any) }));
         setFolders(hydrated);
         setNotebooksCache(hydrated);
@@ -333,7 +340,6 @@ const Notebooks = () => {
             </button>
             <button
               type="button"
-              disabled={actionFor?.isDefault && folders.length <= 1}
               className="flex items-center gap-3 px-4 py-3 text-left hover:bg-muted transition-colors border-t text-destructive disabled:opacity-40 disabled:cursor-not-allowed"
               onClick={() => {
                 if (!actionFor) return;

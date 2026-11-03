@@ -224,12 +224,12 @@ export const useTodayState = () => {
       // Batch all setState calls inside startTransition to prevent blocking the main thread
       startTransition(() => {
         const savedFolders = g<Folder[] | null>('todoFolders', null);
-        if (savedFolders && savedFolders.length > 0) {
+        if (Array.isArray(savedFolders)) {
           const nextFolders = savedFolders.map((f: Folder) => ({ ...f, createdAt: new Date(f.createdAt) }));
           todayRuntimeCache.folders = nextFolders;
           setFolders(nextFolders);
         } else {
-          // Bootstrap Inbox: every user has at least one default tasks folder.
+          // Bootstrap only missing settings, never a deliberately emptied folder list.
           const now = new Date();
           const inbox: Folder = {
             id: (crypto as any).randomUUID ? crypto.randomUUID() : `inbox-${Date.now()}`,
