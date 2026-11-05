@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] End Focus growth at the reference pine tree; remove the later round tree and match growth to elapsed timer progress.
-- [ ] Add Custom Task Creation date editing in Task Detail and use the chosen day for Days passed.
-- [ ] Enable deletion of every section/folder, including the last one, preserving existing content handling.
+- [x] End Focus growth at the reference pine tree; remove the round crown stage and match growth to timer progress. Timeline regressions pass; final pine visually inspected at 360px.
+- [x] Add Custom Task Creation in Task Detail with reset, preserved audit date and custom Days passed anchor. Shared editor save/read-back and countdown verified in a signed-in isolated browser view; full dashboard flow could not be verified reliably.
+- [x] Enable deletion of the last task section/folder, Notes folder, notebook and habit section; retain contents and empty lists on reload. Folder-scoped fallback and empty-list regressions pass; 31 focused tests pass and preview build OK. Actual last-container account UI flow remains unverified.
 
 - [x] Preserve Pure Blue #0000FF and add Azure Blue #3C78F0 with matching app/widget/Android/iOS logos and accessible light/dark ink; 24 focused tests pass and signed-in picker selection verified. Phone launcher rendering needs rebuilt apps/devices.
 - [x] Show large English Days passed beside remaining time from original task creation day; calendar-day tests and signed-in saved-task countdown verified, mobile/light/dark inspected. Temporary task deleted. Missing legacy creation dates display an unknown value instead of an invented date.
