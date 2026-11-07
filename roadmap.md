@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Deliver detailed TikTok and Google Ads research grounded in uploaded creative screenshots, PKR1,800 campaign results and one-phone/Canva constraints; distinguish paid 19.9K views from organic results and specify measurement/budget safeguards without view guarantees.
+
 - [x] End Focus growth at the reference pine tree; remove the round crown stage and match growth to timer progress. Timeline regressions pass; final pine visually inspected at 360px.
 - [x] Add Custom Task Creation in Task Detail with reset, preserved audit date and custom Days passed anchor. Shared editor save/read-back and countdown verified in a signed-in isolated browser view; full dashboard flow could not be verified reliably.
 - [x] Enable deletion of the last task section/folder, Notes folder, notebook and habit section; retain contents and empty lists on reload. Folder-scoped fallback and empty-list regressions pass; 31 focused tests pass and preview build OK. Actual last-container account UI flow remains unverified.
