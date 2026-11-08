@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Change global streak and daily ticks to meaningful performed activity (including theme/appearance changes), not opens/views; preserve individual habit completion streaks and verify persistence.
+- [ ] Deliver a sourced USA/worldwide grocery shopping integration plan for Flowist; distinguish public APIs from approval-only partnerships and safe link-based options.
+- [ ] Clarify the unspecified Focus pine glitch if it cannot be reproduced from available signals.
+
 - [ ] Deliver detailed TikTok and Google Ads research grounded in uploaded creative screenshots, PKR1,800 campaign results and one-phone/Canva constraints; distinguish paid 19.9K views from organic results and specify measurement/budget safeguards without view guarantees.
 
 - [x] End Focus growth at the reference pine tree; remove the round crown stage and match growth to timer progress. Timeline regressions pass; final pine visually inspected at 360px.

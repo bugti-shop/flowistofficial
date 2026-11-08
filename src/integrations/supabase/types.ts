@@ -2022,6 +2022,10 @@ export type Database = {
           read_ct: number
         }[]
       }
+      record_app_activity: {
+        Args: { p_source?: string; p_timezone?: string }
+        Returns: Json
+      }
       record_public_note_view: {
         Args: { p_slug: string }
         Returns: {

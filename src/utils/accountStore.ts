@@ -218,9 +218,11 @@ const sendBatch = async (batch: PendingWrite[]) => {
     merge: !!w.merge,
     import: !!w.import,
     base_version: w.merge || w.import ? null : versions.get(k(w.kind, w.client_id)) ?? null,
+    activity_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
   }));
   const { data, error } = await supabase.rpc('account_write' as any, { p_items: items } as any);
   if (error) throw error;
+  void import('@/utils/activityStreak').then(m => m.refreshActivityStreak()).catch(() => {});
   return (data as any[]) || [];
 };
 
@@ -493,6 +495,7 @@ const activate = async (u: string, opts: { full: boolean }) => {
     await loadEntireAccount(u);
   }
   uid = u;
+  void import('@/utils/activityStreak').then(m => m.retryFocusActivity()).catch(() => {});
   if (!opts.full) await refreshFromAccount();
   if (pending.size) void flush();
   void import('@/utils/accountFiles').then((m) => m.moveDeviceFilesToAccount());
@@ -559,6 +562,9 @@ export const startAccountStore = () => {
     else if (event === 'SIGNED_OUT') onSignedOut();
   });
   window.addEventListener('online', () => { if (nativeOnline === null) onConnectivity(true); });
+  window.addEventListener('online', () => {
+    void import('@/utils/activityStreak').then(m => m.retryFocusActivity()).catch(() => {});
+  });
   window.addEventListener('offline', () => { if (nativeOnline === null) onConnectivity(false); });
   void (async () => {
     try {

@@ -66,6 +66,9 @@ export const addPomodoroSession = (s: Omit<PomodoroSession, 'id'>): PomodoroSess
     localStorage.setItem(SESSIONS_KEY, JSON.stringify(trimmed));
   } catch {}
   window.dispatchEvent(new CustomEvent('pomodoro:session', { detail: session }));
+  if (s.type === 'focus' && s.durationSec > 0) {
+    void import('@/utils/activityStreak').then(m => m.recordFocusActivity()).catch(() => {});
+  }
   return session;
 };
 

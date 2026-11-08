@@ -43,6 +43,13 @@
       "when": 1793327421238,
       "tag": "0005_permanent_account_pro",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794117406475,
+      "tag": "0006_meaningful_activity_streak",
+      "breakpoints": true
     }
   ]
 }

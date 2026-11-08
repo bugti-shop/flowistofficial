@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { addPomodoroSession } from '@/utils/pomodoroStorage';
+import { recordFocusActivity } from '@/utils/activityStreak';
 import { addNotification } from '@/utils/notificationStore';
 import { sendWebNotification, requestNotificationPermission } from '@/utils/webNotifications';
 import { setFocusBgState, clearFocusBgState, onFocusBgCommand } from '@/utils/focusBackgroundState';
@@ -290,6 +291,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   const fullscreenQueue = useRef<Promise<void>>(Promise.resolve());
 
   const updatePrefs = useCallback((patch: Partial<FocusPrefs>) => {
+    void recordFocusActivity();
     setPrefs(prev => {
       const next = { ...prev, ...patch };
       savePrefs(next);
@@ -389,6 +391,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
 
   // ---- Lifecycle: start / pause / resume / complete -----------------------
   const startSession = () => {
+    void recordFocusActivity();
     const now = Date.now();
     const dur = prefs.durationMin * 60;
     const s: ActiveSession = {
@@ -412,6 +415,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   const resumeSession = () => {
     const s = sessionRef.current;
     if (!s) { startSession(); return; }
+    void recordFocusActivity();
     const now = Date.now();
     const remainAtResume = (s.remainingSec ?? remaining);
     s.endAt = now + remainAtResume * 1000;
@@ -425,6 +429,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   const pauseSession = () => {
     const s = sessionRef.current;
     if (!s || !s.endAt) return;
+    void recordFocusActivity();
     const now = Date.now();
     const remain = Math.max(0, Math.floor((s.endAt - now) / 1000));
     const elapsed = (prefs.durationMin * 60) - remain - s.accumulatedSec;
@@ -480,6 +485,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   }, [prefs.durationMin, prefs.notifications, noise, onComplete]);
 
   const discardSession = (logPartial: boolean) => {
+    if (sessionRef.current) void recordFocusActivity();
     if (logPartial) {
       const s = sessionRef.current;
       if (s && s.endAt) {

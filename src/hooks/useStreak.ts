@@ -25,6 +25,7 @@ import { updateGoalProgress } from '@/utils/weeklyGoalsStorage';
 
 import { playStreakMilestoneSound } from '@/utils/gamificationSounds';
 import { useSubscription } from '@/contexts/SubscriptionContext';
+import { ACTIVITY_STREAK_KEY } from '@/utils/activityStreak';
 
 interface UseStreakOptions {
   storageKey?: string;
@@ -46,7 +47,7 @@ interface UseStreakReturn {
 }
 
 export const useStreak = (options: UseStreakOptions = {}): UseStreakReturn => {
-  const { storageKey = TASK_STREAK_KEY, autoCheck = true } = options;
+  const { storageKey = ACTIVITY_STREAK_KEY, autoCheck = true } = options;
   const { isPro } = useSubscription();
   
   const [data, setData] = useState<StreakData | null>(globalStreakCache);
@@ -55,7 +56,9 @@ export const useStreak = (options: UseStreakOptions = {}): UseStreakReturn => {
   // Load and check streak on mount
   const loadStreak = useCallback(async () => {
     try {
-      const streakData = autoCheck 
+      const streakData = storageKey === ACTIVITY_STREAK_KEY
+        ? await loadStreakData(storageKey)
+        : autoCheck
         ? await checkAndUpdateStreak(storageKey, isPro)
         : await loadStreakData(storageKey);
       setData(streakData); globalStreakCache = streakData;
@@ -78,12 +81,16 @@ export const useStreak = (options: UseStreakOptions = {}): UseStreakReturn => {
     };
     
     window.addEventListener('streakUpdated', handleStreakUpdate);
-    return () => window.removeEventListener('streakUpdated', handleStreakUpdate);
+    window.addEventListener('settingsUpdated', handleStreakUpdate);
+    return () => {
+      window.removeEventListener('streakUpdated', handleStreakUpdate);
+      window.removeEventListener('settingsUpdated', handleStreakUpdate);
+    };
   }, [loadStreak]);
 
   // Record a task completion
   const recordTaskCompletion = useCallback(async (): Promise<{ newMilestone: number | null; usedFreeze: boolean; earnedFreeze: boolean; usedGracePeriod: boolean }> => {
-    const result = await recordCompletion(storageKey, undefined, isPro);
+    const result = await recordCompletion(storageKey === ACTIVITY_STREAK_KEY ? TASK_STREAK_KEY : storageKey, undefined, isPro);
     setData(result.data); globalStreakCache = result.data;
     // Track behavior for smart notifications
     try {

@@ -61,3 +61,4 @@
 - New note persistence uses hasMeaningfulNoteContent, including serialized drawing pages and media, so untouched drafts do not create records while existing note clearing remains valid.
 - Premium overlays preserve underlying sheets and block outside dismissal; ordinary dismissal never launches onboarding.
 - Garden progress grows its existing pine through completion.
+- Global activity streak uses server-dated, owner-serialized actions; passive views never count and habit streaks stay independent.

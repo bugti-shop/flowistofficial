@@ -16,20 +16,7 @@ interface StreakDay1ScreenProps {
 
 export const StreakDay1Screen = ({ userName, onContinue }: StreakDay1ScreenProps) => {
   const { t } = useTranslation();
-  const { data, completedToday, weekData, recordTaskCompletion } = useStreak({ autoCheck: true });
-  const [streakStarted, setStreakStarted] = useState(false);
-
-  // Auto-start the streak on mount by recording a completion
-  useEffect(() => {
-    const initStreak = async () => {
-      if (!streakStarted) {
-        setStreakStarted(true);
-        triggerTripleHeavyHaptic();
-        await recordTaskCompletion();
-      }
-    };
-    initStreak();
-  }, [streakStarted, recordTaskCompletion]);
+  const { data, completedToday, weekData } = useStreak({ autoCheck: false });
 
   // Play a subtle chime
   useEffect(() => {
