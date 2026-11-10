@@ -1950,6 +1950,9 @@ iframe.webclip-iframe {
 
 /* Focus growing garden scene */
 .focus-garden {
+  /* Keep an opaque backing even if a WebView drops an SVG filter frame. */
+  background: var(--g-sky-bottom);
+  isolation: isolate;
   --g-sky-top: hsl(152 52% 44%); --g-sky-bottom: hsl(160 70% 26%); --g-storm: hsl(210 25% 22%);
   --g-shade: hsl(158 60% 22%); --g-haze: hsl(110 55% 68%); --g-glade: hsl(100 48% 66%); --g-shadow: hsl(140 50% 18%);
   --g-sun: hsl(45 100% 62%);

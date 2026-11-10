@@ -290,8 +290,8 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   const native = Capacitor.isNativePlatform();
   const fullscreenQueue = useRef<Promise<void>>(Promise.resolve());
 
-  const updatePrefs = useCallback((patch: Partial<FocusPrefs>) => {
-    void recordFocusActivity();
+  const updatePrefs = useCallback((patch: Partial<FocusPrefs>, performed = true) => {
+    if (performed) void recordFocusActivity();
     setPrefs(prev => {
       const next = { ...prev, ...patch };
       savePrefs(next);
@@ -311,7 +311,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
         if (remain > 0) {
           setRemaining(remain);
           setRunning(true);
-          updatePrefs({ durationMin: dur });
+          updatePrefs({ durationMin: dur }, false);
           // restart noise if it was on
           if (prefs.whiteNoise && !prefs.whiteNoiseMuted) {
             noise.start(currentTrack, prefs.whiteNoiseVolume);
@@ -341,7 +341,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
       } else if (typeof existing.remainingSec === 'number') {
         setRemaining(existing.remainingSec);
         setRunning(false);
-        updatePrefs({ durationMin: dur });
+        updatePrefs({ durationMin: dur }, false);
       } else {
         setRemaining(dur * 60);
         setRunning(false);
@@ -550,7 +550,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   useEffect(() => {
     if (native || !open) return;
     const syncFullscreen = () => {
-      if (!document.fullscreenElement) updatePrefs({ fullScreen: false });
+      if (!document.fullscreenElement) updatePrefs({ fullScreen: false }, false);
     };
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => {

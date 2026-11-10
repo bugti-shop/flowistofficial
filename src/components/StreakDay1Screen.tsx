@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { m as motion } from 'framer-motion';
 import { Flame, Check, ArrowRight, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useStreak } from '@/hooks/useStreak';
 import { StreakSocietyBadge } from '@/components/StreakSocietyBadge';
-import { triggerTripleHeavyHaptic } from '@/utils/haptics';
 import { useTranslation } from 'react-i18next';
 
 const ONBOARDING_COLOR = 'hsl(var(--primary))';

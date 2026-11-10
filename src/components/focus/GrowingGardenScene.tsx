@@ -60,9 +60,9 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
         </defs>
 
         <rect width="400" height="800" fill="url(#g-sky)" />
-        <g className="garden-breathe" style={{ animationPlayState: play, transformOrigin: `${GX}px ${GY}px` }}>
+        <g>
         {/* Soft out-of-focus forest shapes */}
-        <g filter="url(#g-blur)" className="garden-clouds" style={{ animationPlayState: play }}>
+        <g filter="url(#g-blur)">
           <ellipse cx="260" cy="230" rx="190" ry="60" fill="var(--g-shade)" opacity="0.5" />
           <ellipse cx="360" cy="380" rx="120" ry="90" fill="var(--g-haze)" opacity="0.55" />
           <ellipse cx="80" cy="470" rx="140" ry="80" fill="var(--g-shade)" opacity="0.45" />
@@ -93,7 +93,7 @@ export const GrowingGardenScene = memo(({ progress, running }: { progress: numbe
           </g>
         </g>
         {/* Cloud shadows drifting across the ground */}
-        <g className="garden-cloud-shadow" style={{ animationPlayState: play }} filter="url(#g-blur)">
+        <g className="garden-cloud-shadow" style={{ animationPlayState: play }}>
           <ellipse cx="0" cy="420" rx="150" ry="50" fill="var(--g-shadow)" opacity="0.22" />
           <ellipse cx="-260" cy="600" rx="170" ry="60" fill="var(--g-shadow)" opacity="0.18" />
         </g>
