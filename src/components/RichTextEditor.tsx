@@ -33,6 +33,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { sanitizeHtml } from '@/lib/sanitize';
+import { serializeNoteImages } from '@/utils/noteImageFlow';
 import { createPlayableUrl, isDataUrl, revokePlayableUrl } from '@/utils/audioStorage';
 import { TableEditor, generateTableHTML, TableContextMenu, TableStyle } from './TableEditor';
 import { WordToolbar } from './WordToolbar';
@@ -136,6 +137,7 @@ interface RichTextEditorProps {
   metaSlot?: React.ReactNode;
   /** Optional slot rendered below the editor body (e.g. hashtag pills). */
   footerSlot?: React.ReactNode;
+  imageLayerSlot?: React.ReactNode;
 }
 
 const RICH_TEXT_BLOCK_TAG_PATTERN = /^(P|DIV|H[1-6]|LI|BLOCKQUOTE)$/;
@@ -196,6 +198,7 @@ export const RichTextEditor = ({
   headerSlot,
   metaSlot,
   footerSlot,
+  imageLayerSlot,
 }: RichTextEditorProps) => {
   const { t } = useTranslation();
   const { isPro, requireProFeature, requireCapacity } = useSubscription();
@@ -1435,7 +1438,7 @@ export const RichTextEditor = ({
           }
         }
 
-        const rawHtml = editorRef.current.innerHTML;
+        const rawHtml = serializeNoteImages(editorRef.current.innerHTML);
         const newContent = isFindReplaceOpen ? stripFindHighlights(rawHtml) : rawHtml;
         
         // Skip if content hasn't changed (prevents unnecessary updates)
@@ -2834,6 +2837,7 @@ export const RichTextEditor = ({
       />
 
       {footerSlot}
+      {imageLayerSlot}
 
 
 

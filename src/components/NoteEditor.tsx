@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { attachNoteSketch, splitNoteSketch } from '@/utils/noteSketchAttachment';
 import { genId } from '@/utils/genId';
 import { prepareNoteReadingHtml, hydrateNoteReadingImages } from '@/utils/noteReadingMedia';
+import { placeLegacyNoteImages, serializeNoteImages } from '@/utils/noteImageFlow';
 import { ResolvedTaskImage } from './ResolvedTaskImage';
 import { NOTE_PLACEHOLDERS, nextNotePlaceholder } from '@/utils/randomNotePlaceholder';
 import { opensInReadingMode, isEditingTap } from '@/utils/noteEntryRules';
@@ -1200,7 +1201,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
       
       // Trigger content update
       if (editorRef.current) {
-        setContent(editorRef.current.innerHTML);
+        setContent(serializeNoteImages(editorRef.current.innerHTML));
       }
     }
   };
@@ -2536,7 +2537,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                 minHeight: 0,
               }}
             >
-               <div className="relative px-4 pt-1 pb-24 min-h-full" style={{ minHeight: floatingImages.length ? Math.max(...floatingImages.map(image => image.y + image.height)) + 96 : undefined }}>
+               <div className="relative px-4 pt-1 pb-24 min-h-full">
                  {title ? (
                   <h1 
                      className="notes-reading-title font-bold mb-2 cursor-text notes-editor-font"
@@ -2552,14 +2553,8 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                   dangerouslySetInnerHTML={{ __html: displayContentHtml }}
                    onClick={handleReadingContentClick}
                    onChange={handleReadingChecklistChange}
-                   ref={(el) => { readingContentRef.current = el; if (el) { renderMathIn(el); hydrateSyncedIn(el, { editable: false }); hydrateWebClipsIn(el); void hydrateNoteReadingImages(el).catch(() => {}); } }}
+                   ref={(el) => { readingContentRef.current = el; if (el) { placeLegacyNoteImages(el, floatingImages, el.offsetTop); renderMathIn(el); hydrateSyncedIn(el, { editable: false }); hydrateWebClipsIn(el); void hydrateNoteReadingImages(el).catch(() => {}); } }}
                 />
-                {floatingImages.map(image => (
-                  <div key={image.id} className="absolute z-20 pointer-events-none select-none"
-                    style={{ left: image.x, top: image.y, width: image.width, height: image.height }}>
-                    <ResolvedTaskImage srcRef={image.src} alt="Note image" className="w-full h-full object-contain rounded-md" />
-                  </div>
-                ))}
                 {images.length > 0 && <div className="space-y-3 mt-3">
                   {Array.from(new Set(images)).filter(src => !content.includes(src) && !floatingImages.some(image => image.src === src)).map(src => (
                     <ResolvedTaskImage key={src} srcRef={src} alt="Note attachment" className="w-full h-auto object-contain rounded-lg" />
@@ -2605,6 +2600,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                 externalEditorRef={editorRef}
                 isFindReplaceOpen={isFindReplaceOpen}
                 onFloatingImageUpload={(noteType === 'regular' || noteType === 'sticky' || noteType === 'textformat') ? () => floatingImageRef.current?.triggerAdd() : undefined}
+                imageLayerSlot={(noteType === 'regular' || noteType === 'sticky' || noteType === 'textformat') ? <FloatingImageLayer ref={floatingImageRef} images={floatingImages} onChange={setFloatingImages} containerRef={editorRef} onContentChange={setContent} /> : undefined}
                 headerSlot={showToc ? (
                   <TableOfContents content={content} editorRef={editorRef} maxLevel={tocMaxLevel} />
                 ) : undefined}
@@ -2633,14 +2629,6 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                 defaultValue={location}
                 maxLength={80}
               />
-              {/* Floating images layer for regular/sticky/lined notes */}
-              {(noteType === 'regular' || noteType === 'sticky' || noteType === 'textformat') && (
-                <FloatingImageLayer
-                  ref={floatingImageRef}
-                  images={floatingImages}
-                  onChange={setFloatingImages}
-                />
-              )}
 
             </div>
           )}

@@ -111,6 +111,17 @@
 .notes-reading-content .image-align-toolbar,
 .notes-reading-content .image-resize-handle,
 .notes-reading-content .image-delete-handle { display: none !important; }
+.note-flow-image { display: block; position: relative; max-width: 100%; margin-top: 10px; margin-bottom: 10px; clear: both; }
+.note-flow-image > img { display: block; width: 100%; height: auto; margin: 0 !important; border-radius: 6px; object-fit: contain; touch-action: pan-y; }
+.note-flow-image[data-selected] { outline: 2px solid hsl(var(--destructive)); outline-offset: 2px; }
+.note-image-delete { position: absolute; top: -12px; right: -12px; width: 24px; height: 24px; border-radius: 50%; z-index: 5; }
+.note-image-move { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); touch-action: none; }
+.note-image-resize { position: absolute; width: 10px; height: 10px; background: hsl(var(--destructive)); border: 2px solid hsl(var(--background)); border-radius: 3px; touch-action: none; }
+.note-image-resize-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.note-image-resize-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.note-image-resize-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.note-image-resize-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+.notes-reading-content [data-note-image-controls] { display: none !important; }
 .matrix-task-due { display: block; font-size: 11px; line-height: 15px; margin-top: 3px; color: hsl(var(--muted-foreground)); }
 .matrix-footer { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 3px; }
 .matrix-count { min-width: 20px; height: 20px; padding: 0 4px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 11px; background: hsl(var(--matrix-accent) / 0.12); }
