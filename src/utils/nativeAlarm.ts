@@ -1,7 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { getPrioritySound } from '@/utils/prioritySounds';
 
 interface FlowistAlarmPlugin {
-  schedule(options: { key: string; title: string; priority: string; when: number; repeatDays?: number; replacementId?: number }): Promise<void>;
+  schedule(options: { key: string; title: string; priority: string; sound: string; when: number; repeatDays?: number; replacementId?: number }): Promise<void>;
   cancel(options: { key: string }): Promise<void>;
   canUseFullScreenIntent(): Promise<{ allowed: boolean }>;
   openFullScreenIntentSettings(): Promise<void>;
@@ -9,7 +10,7 @@ interface FlowistAlarmPlugin {
 const alarm = registerPlugin<FlowistAlarmPlugin>('FlowistAlarm');
 
 interface FlowistAlarmKitPlugin {
-  schedule(options: { key: string; title: string; when: number }): Promise<{ scheduled: boolean }>;
+  schedule(options: { key: string; title: string; priority: string; sound: string; when: number }): Promise<{ scheduled: boolean }>;
   cancel(options: { key: string }): Promise<void>;
 }
 const alarmKit = registerPlugin<FlowistAlarmKitPlugin>('FlowistAlarmKit');
@@ -41,10 +42,11 @@ let fullScreenPromptShown = false;
 
 /** Resolves true when the native layer fully handled the reminder, so the caller can skip the duplicate local notification. */
 export const scheduleNativeAlarm = async (key: string, title: string, when: Date, priority = 'None', repeatDays = 0, replacementId?: number): Promise<boolean> => {
+  const sound = await getPrioritySound(priority);
   if (isIOSTaskAlarm(key, repeatDays)) {
     if (when.getTime() <= Date.now()) return false;
     try {
-      const { scheduled } = await alarmKit.schedule({ key, title, when: when.getTime() });
+      const { scheduled } = await alarmKit.schedule({ key, title, priority, sound, when: when.getTime() });
       if (scheduled) return true;
     } catch (error) { console.warn('[Alarm] iOS alarm unavailable; notification remains', error); }
     return false;
@@ -60,7 +62,8 @@ export const scheduleNativeAlarm = async (key: string, title: string, when: Date
         await openFullScreenAlarmSettings();
       }
     }
-    await alarm.schedule({ key, title, priority, when: when.getTime(), repeatDays, replacementId });
+    await alarm.schedule({ key, title, priority, sound, when: when.getTime(), repeatDays, replacementId });
+    if (key.startsWith('task-') || key.startsWith('extra-')) return true;
   } catch (error) {
     // Leave the existing local notification scheduled if alarm access is unavailable.
     console.warn('[Alarm] Exact alarm unavailable; local notification remains active', error);

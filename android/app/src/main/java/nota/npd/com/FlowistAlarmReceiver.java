@@ -54,7 +54,8 @@ public class FlowistAlarmReceiver extends BroadcastReceiver {
             Intent service = new Intent(context, FlowistAlarmService.class).putExtra("key", key)
                 .putExtra("title", data.optString("title", "Reminder"))
                 .putExtra("scheduledAt", firedAt)
-                .putExtra("priority", data.optString("priority", "None"));
+                .putExtra("priority", data.optString("priority", "None"))
+                .putExtra("sound", data.optString("sound", "flowist_alarm"));
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(service);
             else context.startService(service);
             // Older installed alarms may still deliver a broadcast; use the same

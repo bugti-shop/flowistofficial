@@ -95,6 +95,9 @@ public class FlowistAlarmKitPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func schedule(_ call: CAPPluginCall) {
         guard let key = call.getString("key"), let title = call.getString("title"),
               let when = call.getDouble("when") else { call.reject("key, title, when required"); return }
+        let requestedSound = call.getString("sound") ?? "flowist_alarm"
+        let soundName = requestedSound.range(of: "^priority_(high|medium|low)_[1-5]$", options: .regularExpression) != nil
+            ? "\(requestedSound).caf" : alarmSound
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             Task {
@@ -120,7 +123,8 @@ public class FlowistAlarmKitPlugin: CAPPlugin, CAPBridgedPlugin {
                     let id = UUID()
                     let config = AlarmManager.AlarmConfiguration<FlowistAlarmMetadata>(
                         schedule: .fixed(date),
-                        attributes: attributes
+                        attributes: attributes,
+                        sound: .named(soundName)
                     )
                     _ = try await manager.schedule(id: id, configuration: config)
                     self.setId(id, for: key)
@@ -139,7 +143,7 @@ public class FlowistAlarmKitPlugin: CAPPlugin, CAPBridgedPlugin {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = "Task Reminder"
-        content.sound = UNNotificationSound(named: UNNotificationSoundName(alarmSound))
+        content.sound = UNNotificationSound(named: UNNotificationSoundName(soundName))
         if #available(iOS 15.0, *) { content.interruptionLevel = .timeSensitive }
         content.categoryIdentifier = alarmCategory
         let extras: [String: Any] = [
@@ -147,6 +151,8 @@ public class FlowistAlarmKitPlugin: CAPPlugin, CAPBridgedPlugin {
             "taskId": taskId,
             "isUrgent": "false",
             "nativeAlarm": "true",
+            "priority": call.getString("priority") ?? "None",
+            "scheduledAt": ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: when / 1000)),
         ]
         content.userInfo = extras
         content.userInfo["extra"] = extras

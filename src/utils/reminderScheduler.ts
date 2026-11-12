@@ -7,6 +7,12 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { scheduleNativeAlarm, cancelNativeAlarm } from '@/utils/nativeAlarm';
+import { getPrioritySound } from '@/utils/prioritySounds';
+
+const taskPriority = async (id: string): Promise<string> => {
+  const { loadTodoItems } = await import('@/utils/todoItemsStorage');
+  return (await loadTodoItems()).find(item => item.id === id)?.priority || 'None';
+};
 
 // Generate a stable numeric ID from a string ID
 const hashStringToId = (str: string): number => {
@@ -27,7 +33,8 @@ const scheduleWebReminderTimer = async (
   type: 'task' | 'note',
   title: string,
   reminderTime: Date,
-  isUrgent?: boolean
+  isUrgent?: boolean,
+  priority?: string
 ) => {
   // Clear existing timer
   cancelWebReminderTimer(id);
@@ -54,7 +61,7 @@ const scheduleWebReminderTimer = async (
     }
 
     window.dispatchEvent(new CustomEvent('urgentReminderTriggered', {
-      detail: { id: type === 'task' ? id : `note-${id}`, taskName: title, triggeredAt: new Date(), scheduledAt: reminderTime.toISOString(), canCompleteTask: type === 'task' },
+      detail: { id: type === 'task' ? id : `note-${id}`, taskName: title, triggeredAt: new Date(), scheduledAt: reminderTime.toISOString(), canCompleteTask: type === 'task', priority },
     }));
 
     // Send web browser notification
@@ -127,7 +134,7 @@ export const scheduleTaskReminder = async (
 
   if (!Capacitor.isNativePlatform()) {
     // Schedule web timer for browser notifications + in-app notification
-    scheduleWebReminderTimer(taskId, 'task', taskText, reminderTime, isUrgent);
+    scheduleWebReminderTimer(taskId, 'task', taskText, reminderTime, isUrgent, priority);
     return;
   }
 
@@ -135,6 +142,9 @@ export const scheduleTaskReminder = async (
 
   try {
     await cancelTaskReminder(taskId);
+    const sound = await getPrioritySound(priority);
+    const channelId = `task-sound-${sound}`;
+    if (Capacitor.getPlatform() === 'android') await LocalNotifications.createChannel({ id: channelId, name: 'Task Reminders', importance: 4, sound: `${sound}.wav`, vibration: true });
 
     const notificationConfig: any = {
       id: notifId,
@@ -143,8 +153,9 @@ export const scheduleTaskReminder = async (
       title: isUrgent ? '🚨 URGENT Task Reminder' : '📋 Task Reminder',
       body: taskText,
       schedule: { at: reminderTime, allowWhileIdle: true },
-      channelId: isUrgent ? 'urgent-task-reminders' : 'task-reminders',
-      extra: { type: 'task', taskId, isUrgent: isUrgent ? 'true' : 'false', scheduledAt: reminderTime.toISOString() },
+      channelId,
+      sound: `${sound}.caf`,
+      extra: { type: 'task', taskId, priority, isUrgent: isUrgent ? 'true' : 'false', scheduledAt: reminderTime.toISOString() },
     };
 
     // Real alarm first, so a notification failure never skips it. When the
@@ -331,8 +342,9 @@ const fireExtraReminderEffects = async (
   reminderTime: Date
 ) => {
   if (!Capacitor.isNativePlatform()) {
+    const priority = await taskPriority(taskId);
     window.dispatchEvent(new CustomEvent('urgentReminderTriggered', {
-      detail: { id: `extra-${taskId}`, taskName: taskText, triggeredAt: new Date(), scheduledAt: reminderTime.toISOString() },
+      detail: { id: `extra-${taskId}`, taskId, priority, taskName: taskText, triggeredAt: new Date(), scheduledAt: reminderTime.toISOString() },
     }));
   }
   try {
@@ -419,7 +431,8 @@ export const scheduleExtraReminder = async (
 
   const notifId = hashStringToId(`extra-${taskId}`);
   try {
-    const handledNatively = await scheduleNativeAlarm(`extra-${taskId}`, taskText, next, 'None', 0, notifId);
+    const priority = await taskPriority(taskId);
+    const handledNatively = await scheduleNativeAlarm(`extra-${taskId}`, taskText, next, priority, 0, notifId);
     if (!handledNatively) await LocalNotifications.schedule({
       notifications: [{
         id: notifId,
@@ -506,7 +519,8 @@ export const scheduleExtraRemindersList = async (
     if (Capacitor.isNativePlatform()) {
       const notifId = hashStringToId(extraItemKey(taskId, it.id));
       try {
-        const handledNatively = await scheduleNativeAlarm(extraItemKey(taskId, it.id), taskText, first, 'None', 0, notifId);
+        const priority = await taskPriority(taskId);
+        const handledNatively = await scheduleNativeAlarm(extraItemKey(taskId, it.id), taskText, first, priority, 0, notifId);
         if (!handledNatively) await LocalNotifications.schedule({
           notifications: [{
             id: notifId,
@@ -640,6 +654,13 @@ export const createReminderChannels = async (): Promise<void> => {
  * Initialize the reminder system (call once on app start)
  */
 export const initializeReminders = async (): Promise<void> => {
+  void refreshTaskAlarmSounds();
+  if (!taskSoundListenersInstalled) {
+    taskSoundListenersInstalled = true;
+    let debounce: ReturnType<typeof setTimeout>;
+    const refresh = () => { clearTimeout(debounce); debounce = setTimeout(() => void refreshTaskAlarmSounds(), 350); };
+    ['settingsUpdated', 'tasksUpdated', 'todoItemsUpdated', 'tasksRestored'].forEach(event => window.addEventListener(event, refresh));
+  }
   // Restore web reminder timers for all tasks with reminders
   restoreWebReminderTimers().catch(console.warn);
   // Restore extra (independent) reminders + their recurring chain
@@ -676,7 +697,7 @@ const restoreWebReminderTimers = async (): Promise<void> => {
       if (item.reminderTime && !item.completed) {
         const reminderDate = new Date(item.reminderTime);
         if (reminderDate > now) {
-          scheduleWebReminderTimer(item.id, 'task', item.text, reminderDate, item.isUrgent);
+          scheduleWebReminderTimer(item.id, 'task', item.text, reminderDate, item.isUrgent, item.priority);
           restored++;
         }
       }
@@ -689,4 +710,26 @@ const restoreWebReminderTimers = async (): Promise<void> => {
     console.warn('[Reminder] Failed to restore web timers:', e);
   }
 };
+
+let taskSoundListenersInstalled = false;
+let soundRefresh: Promise<void> | undefined;
+let soundRefreshQueued = false;
+/** Reuse existing reminder times; never add a deadline alarm that the user did not set. */
+export async function refreshTaskAlarmSounds(): Promise<void> {
+  if (soundRefresh) { soundRefreshQueued = true; return soundRefresh; }
+  soundRefresh = (async () => {
+    do {
+      soundRefreshQueued = false;
+      const { loadTodoItems } = await import('@/utils/todoItemsStorage');
+      const items = await loadTodoItems();
+      for (const item of items) {
+        if (item.completed) { await cancelTaskReminder(item.id); continue; }
+        if (item.reminderTime && new Date(item.reminderTime).getTime() > Date.now())
+          await scheduleTaskReminder(item.id, item.text, new Date(item.reminderTime), item.isUrgent, item.priority);
+      }
+      await restoreExtraReminderTimers();
+    } while (soundRefreshQueued);
+  })().catch(error => console.warn('[Reminder] Sound refresh failed', error)).finally(() => { soundRefresh = undefined; });
+  return soundRefresh;
+}
 
