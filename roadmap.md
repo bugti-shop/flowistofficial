@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Stabilize note images in shared reading/editing content flow, move them with scrolling and inserted text, and hide the existing red selector immediately on outside/text taps; verify save/reopen.
+- [x] Stabilize note images as document blocks shared by reader/editor; preserve size and media refs, scroll with text, move downward on Enter, and dismiss red selection on outside/text taps. Eighteen regressions pass; browser reproduced the original stuck image/selector, verified repaired scroll and Enter movement, and signed-in upload/save/reload/edit read-back. Temporary notes removed. Physical phone keyboard verification requires a rebuilt app/device.
 - [ ] Change global streak and daily ticks to meaningful performed activity (including theme/appearance changes), not opens/views; preserve individual habit completion streaks and verify persistence.
 - [ ] Deliver a sourced USA/worldwide grocery shopping integration plan for Flowist; distinguish public APIs from approval-only partnerships and safe link-based options.
 - [ ] Diagnose and stop intermittent black-screen flashes while the Focus pine runs; verify the relevant animation and screen changes.
