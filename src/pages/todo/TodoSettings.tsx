@@ -6,7 +6,7 @@ import {
   ChevronRight, Check, ChevronDown, Crown, Play, RotateCcw,
   Search, Brush, Globe, Eye, StickyNote, ClipboardCheck, Compass,
   Lock, Cloud, Download, Trash2, FileText, Shield, LayoutGrid,
-  Target, Timer, ListChecks, Music,
+  Target, Timer, ListChecks,
 } from 'lucide-react';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +19,6 @@ import { useDarkMode, themes, ThemeId } from '@/hooks/useDarkMode';
 import { languages } from '@/i18n';
 import { TasksSettingsSheet } from '@/components/TasksSettingsSheet';
 import { NotesSettingsSheet } from '@/components/NotesSettingsSheet';
-import { PrioritySoundsSheet } from '@/components/settings/PrioritySoundsSheet';
 import { NoteTypeVisibilitySheet } from '@/components/NoteTypeVisibilitySheet';
 import { CustomizeTodoNavigationSheet } from '@/components/CustomizeTodoNavigationSheet';
 import { ToolbarOrderManager, useToolbarOrder } from '@/components/ToolbarOrderManager';
@@ -79,7 +78,6 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
   const [showLanguageDialog, setShowLanguageDialog] = useState(false);
   const [showTasksSettingsSheet, setShowTasksSettingsSheet] = useState(false);
   const [showNotesSettingsSheet, setShowNotesSettingsSheet] = useState(false);
-  const [showPrioritySounds, setShowPrioritySounds] = useState(false);
   const [showNoteTypeVisibilitySheet, setShowNoteTypeVisibilitySheet] = useState(false);
   const [showCustomizeNavigationSheet, setShowCustomizeNavigationSheet] = useState(false);
   const [showWidgetSettingsSheet, setShowWidgetSettingsSheet] = useState(false);
@@ -414,13 +412,14 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
       rows: [
         { label: t('settings.theme', 'Theme'), icon: Brush, color: '#AF52DE', value: themes.find(th => th.id === currentTheme)?.name, onClick: () => setShowThemeDialog(true), keywords: ['appearance', 'dark', 'light', 'mode', 'color', 'colour'] },
         { label: t('settings.language', 'Language'), icon: Globe, color: '#007AFF', value: currentLanguage.nativeName, onClick: () => setShowLanguageDialog(true), keywords: ['locale', 'translate', 'region'] },
-        { label: 'Priority Sounds', icon: Music, color: 'hsl(var(--primary))', onClick: () => setShowPrioritySounds(true), keywords: ['alarm', 'sound', 'high', 'medium', 'low', 'reminder'] },
+        { label: t('settings.noteTypeVisibility', 'Note Type Visibility'), icon: Eye, color: '#5AC8CE', locked: !isPro, dataTour: 'settings-note-type-visibility', onClick: () => { if (requireFeature('notes_type_visibility')) setShowNoteTypeVisibilitySheet(true); }, keywords: ['notes', 'show', 'hide', 'sticky', 'sketch', 'voice'] },
         { label: t('settings.notesSettings', 'Notes Settings'), icon: StickyNote, color: '#FF9500', onClick: () => setShowNotesSettingsSheet(true), keywords: ['editor', 'font', 'notes'] },
       ],
     },
     {
       rows: [
         { label: t('settings.customizeNavigation', 'Customize Navigation'), icon: Compass, color: '#5856D6', dataTour: 'settings-customize-navigation', onClick: () => setShowCustomizeNavigationSheet(true), keywords: ['bottom', 'tabs', 'nav'] },
+        { label: t('settings.calendar', 'Calendar'), icon: LayoutGrid, color: '#FF3B30', onClick: () => navigate('/calendar'), keywords: ['schedule', 'date', 'events'] },
         { label: t('settings.appLock', 'App Lock'), icon: Lock, color: '#FF3B30', dataTour: 'settings-security', onClick: () => { if (requireFeature('app_lock')) setShowAppLockSettingsSheet(true); }, keywords: ['security', 'passcode', 'pin', 'biometric', 'face', 'touch'] },
       ],
     },
@@ -850,7 +849,6 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
       </Dialog>
 
       {/* Sheets */}
-      <PrioritySoundsSheet open={showPrioritySounds} onOpenChange={setShowPrioritySounds} />
       <TasksSettingsSheet isOpen={showTasksSettingsSheet} onClose={() => setShowTasksSettingsSheet(false)} />
       <NotesSettingsSheet isOpen={showNotesSettingsSheet} onClose={() => setShowNotesSettingsSheet(false)} />
       <NoteTypeVisibilitySheet isOpen={showNoteTypeVisibilitySheet} onClose={() => setShowNoteTypeVisibilitySheet(false)} />

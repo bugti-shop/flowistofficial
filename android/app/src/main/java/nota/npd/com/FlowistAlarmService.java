@@ -61,11 +61,7 @@ public class FlowistAlarmService extends Service {
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            String sound = intent.getStringExtra("sound");
-            int resource = sound != null && sound.matches("priority_(high|medium|low)_[1-5]")
-                ? getResources().getIdentifier(sound, "raw", getPackageName()) : R.raw.flowist_alarm;
-            if (resource == 0) resource = R.raw.flowist_alarm;
-            player.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + resource));
+            player.setDataSource(this, Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.flowist_alarm));
             player.setLooping(true);
             player.prepare();
             player.start();

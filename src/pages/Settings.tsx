@@ -4,7 +4,7 @@ import { SectionHeaderRow } from '@/components/SectionHeaderRow';
 import {
   ChevronRight,
   Search,
-  Music,
+  Settings as SettingsIcon,
   Brush,
   Palette,
   Globe,
@@ -26,7 +26,7 @@ import { useSettingsPageState } from '@/hooks/useSettingsPageState';
 import { SettingsDialogs } from '@/components/settings/SettingsDialogs';
 import { SettingsSheets } from '@/components/settings/SettingsSheets';
 import { FeedbackDialog } from '@/components/FeedbackDialog';
-import { PrioritySoundsSheet } from '@/components/settings/PrioritySoundsSheet';
+import { HeaderOffsetSheet } from '@/components/settings/HeaderOffsetSheet';
 import { AccessibilityZoomSheet } from '@/components/settings/AccessibilityZoomSheet';
 import { NotificationPermissionsDialog } from '@/components/settings/NotificationPermissionsDialog';
 import { FeatureGuideModal } from '@/components/tours/FeatureGuideModal';
@@ -54,7 +54,7 @@ const Settings = () => {
   const { t, navigate, isProSub, requireFeature, isBackingUp } = state;
   const { openPaywall } = useSubscription();
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
-  const [showPrioritySounds, setShowPrioritySounds] = useState(false);
+  const [showHeaderOffsetSheet, setShowHeaderOffsetSheet] = useState(false);
   const [showAccessibilityZoomSheet, setShowAccessibilityZoomSheet] = useState(false);
   const [showNotificationPermissions, setShowNotificationPermissions] = useState(false);
   const [showFeatureGuide, setShowFeatureGuide] = useState(false);
@@ -65,16 +65,18 @@ const Settings = () => {
   const groups: { rows: IconRow[] }[] = useMemo(() => [
     {
       rows: [
-        { label: 'Priority Sounds', icon: Music, color: 'hsl(var(--primary))', onClick: () => setShowPrioritySounds(true), keywords: ['alarm', 'sound', 'high', 'medium', 'low', 'reminder'] },
+        { label: 'General', icon: SettingsIcon, color: '#8E8E93', onClick: () => setShowHeaderOffsetSheet(true), keywords: ['header', 'offset', 'layout'] },
         { label: 'Appearance', icon: Brush, color: '#AF52DE', onClick: () => state.setShowThemeDialog(true), keywords: ['theme', 'dark', 'light', 'color', 'colour', 'mode'] },
         { label: 'Theme', icon: Palette, color: 'hsl(var(--primary))', onClick: () => setShowAccentTheme(true), keywords: ['accent', 'colors', 'colours', 'default', 'brown', 'red'] },
         { label: 'Language', icon: Globe, color: '#007AFF', onClick: () => state.setShowLanguageDialog(true), keywords: ['locale', 'translate', 'region'] },
+        { label: 'Note Type Visibility', icon: Eye, color: '#5AC8CE', dataTour: 'settings-note-type-visibility', onClick: () => { if (requireFeature('notes_type_visibility')) state.setShowNoteTypeVisibilitySheet(true); }, keywords: ['notes', 'show', 'hide', 'sticky', 'sketch', 'voice'] },
         { label: 'Notes Settings', icon: StickyNote, color: '#FF9500', onClick: () => { if (requireFeature('notes_settings')) state.setShowNotesSettingsSheet(true); }, keywords: ['editor', 'font'] },
       ],
     },
     {
       rows: [
         { label: 'Task Defaults & Display', icon: ClipboardCheck, color: '#34C759', onClick: () => state.setShowTasksSettingsSheet(true), keywords: ['todo', 'priority', 'defaults', 'display'] },
+        { label: 'Calendar', icon: CalendarIcon, color: '#FF3B30', onClick: () => navigate('/calendar'), keywords: ['schedule', 'date', 'events'] },
         { label: 'Customize Navigation', icon: Compass, color: '#5856D6', onClick: () => state.setShowCustomizeNavigationSheet(true), keywords: ['bottom', 'tabs', 'nav', 'menu'] },
       ],
     },
@@ -264,7 +266,7 @@ const Settings = () => {
       />
 
       <FeedbackDialog open={showFeedbackDialog} onOpenChange={setShowFeedbackDialog} />
-      <PrioritySoundsSheet open={showPrioritySounds} onOpenChange={setShowPrioritySounds} />
+      <HeaderOffsetSheet isOpen={showHeaderOffsetSheet} onClose={() => setShowHeaderOffsetSheet(false)} />
       <AccessibilityZoomSheet isOpen={showAccessibilityZoomSheet} onClose={() => setShowAccessibilityZoomSheet(false)} />
       <NotificationPermissionsDialog open={showNotificationPermissions} onOpenChange={setShowNotificationPermissions} />
       <FeatureGuideModal isOpen={showFeatureGuide} onClose={() => setShowFeatureGuide(false)} />

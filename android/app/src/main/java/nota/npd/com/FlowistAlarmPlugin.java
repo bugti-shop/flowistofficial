@@ -16,7 +16,6 @@ public class FlowistAlarmPlugin extends Plugin {
             data.put("key", call.getString("key"));
             data.put("title", call.getString("title", "Reminder"));
             data.put("priority", call.getString("priority", "None"));
-            data.put("sound", call.getString("sound", "flowist_alarm"));
             data.put("when", call.getLong("when", 0L));
             Integer repeatDays = call.getInt("repeatDays");
             data.put("repeatDays", repeatDays != null ? repeatDays : 0);

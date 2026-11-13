@@ -8,12 +8,9 @@ import { loadTodoItems, saveTodoItems } from '@/utils/todoItemsStorage';
 import { Button } from '@/components/ui/button';
 import { AppLogo } from '@/components/AppLogo';
 import alarmSound from '@/assets/flowist_alarm.wav';
-import { getPrioritySound, prioritySoundUrl, soundPriority } from '@/utils/prioritySounds';
 import { Capacitor } from '@capacitor/core';
 
 interface UrgentReminder {
-  priority?: string;
-  taskId?: string;
   id: string;
   taskName: string;
   triggeredAt: Date;
@@ -45,19 +42,15 @@ export const UrgentReminderOverlay = () => {
       triggerUrgentHaptics();
       silence();
       const request = ringRequest.current;
-      void (async () => {
-        const id = e.detail.taskId ?? e.detail.id;
-        const priority = e.detail.priority ?? (await loadTodoItems()).find(item => item.id === id)?.priority;
-        return { priority, sound: await getPrioritySound(priority), tone: await getSetting<RingtoneType>('urgentRingtone', 'alarm') };
-      })().then(({ priority, sound, tone }) => {
+      void getSetting<RingtoneType>('urgentRingtone', 'alarm').then(tone => {
         if (request !== ringRequest.current) return;
-        if (!soundPriority(priority) && tone !== 'alarm') {
+        if (tone !== 'alarm') {
           setToneDuration(tone === 'beacon' ? 6 : tone === 'pulse' ? 6 : 6);
           playRingtone(tone);
           return;
         }
-        setToneDuration(soundPriority(priority) ? 6 : 2);
-        const ring = new Audio(prioritySoundUrl(sound) || alarmSound);
+        setToneDuration(2);
+        const ring = new Audio(alarmSound);
         ring.loop = true;
         audio.current = ring;
         void ring.play().catch(() => { /* Browsers may require a user gesture before audio can play. */ });
@@ -78,8 +71,6 @@ export const UrgentReminderOverlay = () => {
         window.dispatchEvent(new CustomEvent('urgentReminderTriggered', {
           detail: {
             id: type === 'task' ? taskId : `extra-${taskId}`,
-            taskId,
-            priority: extra.priority as string | undefined,
             taskName: n.body || n.title || 'Reminder',
             triggeredAt: new Date(),
             scheduledAt: (extra.scheduledAt as string) || new Date().toISOString(),
