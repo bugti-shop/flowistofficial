@@ -13,14 +13,18 @@ describe('brand accent selection', () => {
   });
   it('includes missing basic families without duplicate synonym entries', () => {
     const ids = ACCENT_THEMES.map(t => t[0]);
-    for (const id of ['black', 'blue', 'sky-blue', 'turquoise', 'aqua', 'emerald', 'pine', 'olive', 'yellow', 'persimmon', 'coral', 'salmon', 'pink', 'hot-pink', 'magenta', 'violet', 'plum', 'lilac', 'burgundy', 'mocha', 'beige', 'cream', 'peach', 'rose', 'gold', 'silver', 'charcoal', 'slate-blue', 'indigo']) {
+    for (const id of ['black', 'blue', 'sky-blue', 'turquoise', 'aqua', 'emerald', 'pine', 'olive', 'yellow', 'persimmon', 'coral', 'salmon', 'pink', 'hot-pink', 'magenta', 'violet', 'plum', 'lilac', 'burgundy', 'mocha', 'beige', 'cream', 'peach', 'rose', 'gold', 'silver', 'deep-slate', 'slate-blue', 'indigo']) {
       expect(ids).toContain(id);
     }
   });
-  it('keeps Pure Blue and the requested #3C78F0 as separate choices', () => {
+  it('keeps Pure Blue and every requested HEX color as a selectable theme', () => {
     expect(ACCENT_THEMES.find(t => t[0] === 'blue')?.[2]).toBe('#0000FF');
-    expect(ACCENT_THEMES.find(t => t[0] === 'azure')?.[2]).toBe('#3C78F0');
+    const swatches = ACCENT_THEMES.map(t => t[2].toLowerCase());
+    for (const hex of ['#127fff', '#00447d', '#2580b7', '#ff4256', '#00d756', '#fec400', '#00cba0', '#f40058', '#3a52bc', '#254655', '#ff321f', '#00c566', '#01a99a', '#008ff8']) {
+      expect(swatches).toContain(hex);
+    }
     expect(normalizeAccent('azure')).toBe('azure');
+    expect(normalizeAccent('charcoal')).toBe('deep-slate');
   });
   it('removes redundant choices and safely resolves every retired account selection', () => {
     for (const [old, retained] of Object.entries(LEGACY_ACCENTS)) {

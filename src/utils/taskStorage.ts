@@ -965,6 +965,9 @@ export const migrateFromLocalStorage = async (): Promise<{ migrated: boolean; co
   }
 };
 
+/** True while a throttled full-list write has not reached IndexedDB yet. */
+export const hasPendingTaskWrite = () => pendingFlushItems !== null;
+
 // Clear cache (call when you need fresh data)
 export const clearTasksCache = () => {
   setTasksCache(null);

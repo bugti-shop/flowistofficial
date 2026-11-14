@@ -62,3 +62,5 @@
 - Premium overlays preserve underlying sheets and block outside dismissal; ordinary dismissal never launches onboarding.
 - Garden progress grows its existing pine through completion.
 - Global activity streak uses server-dated, owner-serialized actions; passive views never count and habit streaks stay independent.
+- Widget pushes read stored tasks/notes (not a WebView's in-memory cache) because the app and launcher host WebViews share storage but not memory; stale caches resurrected deleted tasks.
+- folderAutoAssign files unfiled or orphaned tasks/notes into the first existing non-Inbox folder; it only touches items lacking a valid folder so user moves stay respected.

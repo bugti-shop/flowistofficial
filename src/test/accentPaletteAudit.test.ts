@@ -22,6 +22,8 @@ const hslRgb = (value: string) => {
     return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
   });
 };
+// User-mandated HEX swatches may sit close to each other; every other pair must stay distinct.
+const REQUIRED = new Set(['#127FFF', '#00447D', '#2580B7', '#FF4256', '#00D756', '#FEC400', '#00CBA0', '#F40058', '#3A52BC', '#254655', '#FF321F', '#00C566', '#01A99A', '#008FF8']);
 const css = readFileSync('src/index.css', 'utf8');
 
 describe('cleaned accent audit', () => {
@@ -30,6 +32,7 @@ describe('cleaned accent audit', () => {
       for (let i = 0; i < ACCENT_THEMES.length; i++) {
         for (const other of ACCENT_THEMES.slice(i + 1)) {
           const theme = ACCENT_THEMES[i];
+          if (REQUIRED.has(theme[2]) && REQUIRED.has(other[2])) continue;
           const a = oklab(theme[mode]), b = oklab(other[mode]);
           const distance = Math.hypot(...a.map((v, n) => v - b[n]));
           expect(distance, `${theme[1]} vs ${other[1]} in mode ${mode}`).toBeGreaterThanOrEqual(.05);

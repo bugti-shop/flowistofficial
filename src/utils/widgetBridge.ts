@@ -56,7 +56,11 @@ export const pushCollectionsToWidgets = async (): Promise<void> => {
   const [{ loadNotesFromDB }, { loadHabits }, { getSetting }] = await Promise.all([
     import('@/utils/noteStorage'), import('@/utils/habitStorage'), import('@/utils/settingsStorage'),
   ]);
-  const [notes, habits, folders] = await Promise.all([loadNotesFromDB(), loadHabits(), getSetting<Folder[]>('folders', [])]);
+  const [notes, habits, folders] = await Promise.all([(async () => {
+    // Hidden WebViews may hold an outdated in-memory note list.
+    if (document.visibilityState !== 'visible') (await import('@/utils/noteStorage')).clearNotesCache();
+    return loadNotesFromDB();
+  })(), loadHabits(), getSetting<Folder[]>('folders', [])]);
   await bridge.updateCollections({ ...buildCollectionWidgetPayload(notes, folders, habits),
     dark: document.documentElement.classList.contains('dark'), accent: widgetAccent(), background: widgetBackground() });
 };
@@ -84,6 +88,11 @@ export const signalCollectionWidgetChange = async () => {
 };
 
 export const pushTasksToWidget = async (): Promise<void> => {
+  // Several WebViews (app + launcher host) share storage but not memory. A
+  // long-lived host's in-memory list goes stale after edits elsewhere, so the
+  // widget always reads stored tasks — never resurrects deleted/old tasks.
+  const taskStorage = await import('@/utils/taskStorage');
+  if (!taskStorage.hasPendingTaskWrite()) taskStorage.clearTasksCache();
   const [{ loadTodoItems }, { getPriorities }, { getSetting }] = await Promise.all([
     import('@/utils/todoItemsStorage'),
     import('@/utils/priorityStorage'),
@@ -96,7 +105,8 @@ export const pushTasksToWidget = async (): Promise<void> => {
     getSetting<Folder[] | null>('todoFolders', null),
     getSetting<TaskSection[]>('todoSections', []),
   ]);
-  const payload = buildWidgetPayload(items, priorities, folders || [], sections || []);
+  const live = items.filter((t) => !(t as { isDeleted?: boolean }).isDeleted);
+  const payload = buildWidgetPayload(live, priorities, folders || [], sections || []);
   const dark = document.documentElement.classList.contains('dark');
   await bridge.updateTasks({ ...payload, dark, accent: widgetAccent(), background: widgetBackground() });
 };

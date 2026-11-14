@@ -47,9 +47,11 @@ import { AuthDeepLinkBridge } from "@/components/AuthDeepLinkBridge";
 import { AccountMoveDialog } from "@/components/AccountDataStatus";
 import { startAccountStore } from "@/utils/accountStore";
 import { startWidgetBridge } from "@/utils/widgetBridge";
+import { startFolderAutoAssign } from "@/utils/folderAutoAssign";
 
 startAccountStore();
 startWidgetBridge();
+startFolderAutoAssign();
 import { AnalyticsRouteTracker } from "@/components/AnalyticsRouteTracker";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { useTourBootstrap } from "@/features/tours/useFeatureTour";

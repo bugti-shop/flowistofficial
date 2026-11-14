@@ -287,3 +287,7 @@
 - [x] Reading mode shows headings, bold/italic/underline, lists, quotes and code like the editor
 - [x] Reopen a note in the same editing state after the app is killed mid-typing (browser verified)
 - [ ] Verify Pro access/price loading and test-subscription expiry on a rebuilt phone app; store unavailable here
+
+- [x] Widget stale/deleted/old tasks: widget reads stored data
+- [x] Auto-file unfiled tasks/notes into existing folder
+- [x] 14 required theme colors + logos
