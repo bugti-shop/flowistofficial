@@ -32,7 +32,7 @@
 - Main navigation headers use SectionHeaderRow/shared section-header classes for identical geometry and typography; the shared calendar owns its month-year header to avoid duplicate titles.
 - Notes/To-Do tabs navigate on pointer-down (keyboard via click), guarded by pending path.
 - Source native subscription totals from the matching store product or offering and disable purchase until a localized price arrives; never substitute a USD estimate in the iOS paywall.
-- Use Capacitor SystemBars' measured Android bottom inset with the WebView safe-area inset for `--safe-bottom`; navigation modes and WebView versions need device-reported spacing, not fixed heights.
+- `--safe-bottom` combines SystemBars' measured Android inset with the WebView safe-area inset; never fixed heights.
 - Use native Android AlarmClock intents and a device-local reboot-restorable registry alongside existing local notifications; JS timers cannot wake a killed app or locked device.
 - Match web/native alarm cards and Focus clock. Central SystemBars owns contrast/visibility, reapplies on resume/rotation, and serializes Focus exit restoration to avoid hidden indicators.
 - Embed task settings in Notes Settings without nested nav; share versioned tab migration with customization.
@@ -51,7 +51,7 @@
 - Widget: ListView+RemoteViewsService; broadcast template; todoFolders/sections via widgetPayload; native folder popup; + adds to it; no MainActivity.
 - Task widget payload includes validated goals; native dials fit the existing row content height, and goal/completion taps use the launcher host's shared quantity dialog and persistence instead of native completion flags.
 - Notes/Habits widgets share collection provider geometry and per-widget Notes folders; native check-ins use acknowledged absolute per-date events, while the warm launcher host reuses NoteEditor and isolated Habit routes without MainActivity so offline edits stay durable and retry-safe.
-- Widget picker previewLayouts use plain inline views only (no styles or compound drawables); launchers silently drop previews they cannot inflate.
+- Widget picker previews use plain inline views only; launchers drop previews they cannot inflate.
 - Individual widgets show only item cards: Tasks reuse widget_task_row/ring painters, Habits reuse the collection card renderer, Notes match masonry geometry. Keep chooser/launcher overlays; never add outer chrome or change collections. WidgetAddArtwork retains equal clipped accent-colored Add cards and offline artwork.
 
 - No agent integrations: the MCP server, OAuth consent routes and WebMCP browser tools were removed at the user's request; do not re-add src/lib/mcp, useWebMCP registrations or `/.lovable/oauth/*` routes.
@@ -62,5 +62,4 @@
 - Premium overlays preserve underlying sheets and block outside dismissal; ordinary dismissal never launches onboarding.
 - Garden progress grows its existing pine through completion.
 - Global activity streak uses server-dated, owner-serialized actions; passive views never count and habit streaks stay independent.
-- Widget pushes read stored data, not WebView memory: stale host caches resurrected deleted tasks.
-- folderAutoAssign only files items lacking a valid folder into the first non-Inbox folder.
+- Widgets read stored data, not WebView memory (stale caches resurrected tasks); folderAutoAssign files only folderless items.
