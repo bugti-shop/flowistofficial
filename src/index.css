@@ -1960,6 +1960,37 @@ iframe.webclip-iframe {
 }
 
 /* Focus growing garden scene */
+.focus-art { isolation: isolate; background: var(--scene-sky); }
+.focus-art-mountain {
+  --scene-sky: hsl(204 32% 32%); --scene-horizon: hsl(32 44% 65%); --scene-ground: hsl(36 48% 49%);
+  --scene-object: hsl(39 62% 69%); --scene-shade: hsl(32 46% 42%); --scene-detail: hsl(33 39% 34%);
+  --scene-light: hsl(45 86% 85%); --scene-shadow: hsl(30 35% 23%);
+}
+.focus-art-constellation {
+  --scene-sky: hsl(240 25% 8%); --scene-horizon: hsl(225 30% 19%); --scene-ground: hsl(225 20% 10%);
+  --scene-light: hsl(45 40% 94%); --scene-detail: hsl(190 50% 75%);
+}
+.focus-art-campfire {
+  --scene-sky: hsl(175 24% 10%); --scene-horizon: hsl(170 20% 19%); --scene-ground: hsl(160 17% 13%);
+  --scene-object: hsl(19 90% 57%); --scene-light: hsl(46 96% 75%); --scene-shade: hsl(27 64% 47%);
+  --scene-detail: hsl(23 24% 32%); --scene-shadow: hsl(20 19% 14%);
+}
+.focus-art-terrarium {
+  --scene-sky: hsl(168 28% 27%); --scene-horizon: hsl(155 28% 43%); --scene-ground: hsl(163 26% 24%);
+  --scene-object: hsl(103 40% 43%); --scene-shade: hsl(121 36% 57%); --scene-detail: hsl(30 25% 26%);
+  --scene-light: hsl(150 38% 91%); --scene-shadow: hsl(170 25% 13%); --scene-stone: hsl(45 8% 65%);
+}
+.focus-growth { transition: opacity 1s ease, transform 1s ease; }
+.focus-sand { animation: focus-sand .65s linear infinite; }
+.focus-ember { animation: focus-ember 4s linear infinite; }
+.focus-flame { transform-origin: 0 0; animation: focus-flame 3s ease-in-out infinite alternate; }
+.focus-star { animation: focus-star 4s ease-in-out infinite alternate; }
+.focus-art[data-running="false"] * { animation-play-state: paused; }
+@keyframes focus-sand { to { transform: translateY(18px); } }
+@keyframes focus-ember { from { transform: translate(0, 0); opacity: .8; } to { transform: translate(14px, -145px); opacity: 0; } }
+@keyframes focus-flame { from { transform: scaleX(.97) scaleY(.98); } to { transform: scaleX(1.03) scaleY(1.02); } }
+@keyframes focus-star { from { opacity: .65; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .focus-art * { animation: none !important; transition: none !important; } }
 .focus-garden {
   /* Keep an opaque backing even if a WebView drops an SVG filter frame. */
   background: var(--g-sky-bottom);

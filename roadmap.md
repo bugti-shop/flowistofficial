@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add Focus scene menu: default Tree, Mountain (sand-built Great Pyramid of Giza), Constellation, Campfire and Terrarium; 23 focused tests pass, signed-in task Focus selection/start/pause/saved preference checked, desktop/phone growth stages inspected. Native phone rendering requires a rebuilt app/device.
+
 - [x] Stabilize note images as document blocks shared by reader/editor; preserve size and media refs, scroll with text, move downward on Enter, and dismiss red selection on outside/text taps. Eighteen regressions pass; browser reproduced the original stuck image/selector, verified repaired scroll and Enter movement, and signed-in upload/save/reload/edit read-back. Temporary notes removed. Physical phone keyboard verification requires a rebuilt app/device.
 - [ ] Change global streak and daily ticks to meaningful performed activity (including theme/appearance changes), not opens/views; preserve individual habit completion streaks and verify persistence.
 - [ ] Deliver a sourced USA/worldwide grocery shopping integration plan for Flowist; distinguish public APIs from approval-only partnerships and safe link-based options.

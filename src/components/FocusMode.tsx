@@ -14,7 +14,9 @@ import { setFocusBgState, clearFocusBgState, onFocusBgCommand } from '@/utils/fo
 import { showFocusOngoing, hideFocusOngoing, onFocusQuickControl } from '@/utils/focusPersistentNotification';
 import { SoundLibrary } from '@/components/focus/SoundLibrary';
 import { FocusFlipClock } from '@/components/focus/FocusFlipClock';
-import { GrowingGardenScene } from '@/components/focus/GrowingGardenScene';
+import { FocusScene } from '@/components/focus/FocusScene';
+import { FOCUS_SCENES, resolveFocusScene, type FocusSceneId } from '@/components/focus/focusScenes';
+import { TreePine, Mountain, Stars, Flame, Sprout } from 'lucide-react';
 import { findTrack, FocusTrack } from '@/components/focus/FocusSounds';
 import bgMountain from '@/assets/focus/focus-mountain.jpg';
 import bgForest from '@/assets/focus/focus-forest.jpg';
@@ -101,6 +103,7 @@ interface FocusPrefs {
   fullScreen: boolean;
   notifications: boolean;
   soundTrackId: string | null; // selected track from SoundLibrary, null = synth white noise
+  scene: FocusSceneId;
 }
 
 const DEFAULT_PREFS: FocusPrefs = {
@@ -112,13 +115,15 @@ const DEFAULT_PREFS: FocusPrefs = {
   fullScreen: false,
   notifications: true,
   soundTrackId: null,
+  scene: 'tree',
 };
 
 const loadPrefs = (): FocusPrefs => {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return DEFAULT_PREFS;
-    return { ...DEFAULT_PREFS, ...JSON.parse(raw), strict: false, whiteNoise: false };
+    const stored = JSON.parse(raw);
+    return { ...DEFAULT_PREFS, ...stored, scene: resolveFocusScene(stored.scene), strict: false, whiteNoise: false };
   } catch { return DEFAULT_PREFS; }
 };
 const savePrefs = (p: FocusPrefs) => {
@@ -714,7 +719,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
         <div className="absolute inset-0 focus-fullscreen-backdrop" />
       ) : (
         <>
-          {isPro ? <GrowingGardenScene progress={progress} running={running} /> : <div className="absolute inset-0 focus-fullscreen-backdrop" />}
+          {isPro ? <FocusScene scene={prefs.scene} progress={progress} running={running} durationSec={total} /> : <div className="absolute inset-0 focus-fullscreen-backdrop" />}
           <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/30 to-transparent" />
         </>
       )}
@@ -884,9 +889,22 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
       )}
 
       {showMenu && (
-        <div className="absolute top-14 right-4 z-10 min-w-[200px] rounded-xl bg-background text-foreground border shadow-lg overflow-hidden">
+        <div className="absolute top-14 right-4 z-10 min-w-[200px] rounded-lg bg-background text-foreground border shadow-lg overflow-y-auto max-h-[75dvh]">
           <MenuRow label="Change Duration" icon={<TimerIcon className="h-4 w-4" />} onClick={() => { setShowDurations(true); setShowMenu(false); }} />
           <MenuRow label="Toggle Full Screen" icon={<Maximize2 className="h-4 w-4" />} onClick={() => { toggleFullscreen(); setShowMenu(false); }} />
+          <div className="border-t border-border p-1" role="group" aria-label="Focus scenes">
+            {FOCUS_SCENES.map(scene => {
+              const Icon = { tree: TreePine, mountain: Mountain, constellation: Stars, campfire: Flame, terrarium: Sprout }[scene];
+              const label = { tree: 'Tree', mountain: 'Mountain', constellation: 'Constellation', campfire: 'Campfire', terrarium: 'Terrarium' }[scene];
+              return <Button key={scene} variant="ghost" aria-pressed={prefs.scene === scene} className="w-full justify-start gap-3 rounded-md" onClick={() => {
+                if (!requireProFeature('focus_garden')) return;
+                updatePrefs({ scene });
+                if (prefs.fullScreen) toggleFullscreen();
+                setShowMenu(false);
+                revealControls();
+              }}><Icon className="h-4 w-4" /><span className="flex-1 text-left">{label}</span>{prefs.scene === scene ? <Check className="h-4 w-4" /> : !isPro ? <PremiumCrown size={16} /> : null}</Button>;
+            })}
+          </div>
           {onComplete && (
             <MenuRow label="Mark Task Done" icon={<Check className="h-4 w-4" />} onClick={() => { onComplete(); setShowMenu(false); }} />
           )}
