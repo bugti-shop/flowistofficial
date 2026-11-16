@@ -41,6 +41,8 @@ import { Calendar as CalendarIcon2 } from 'lucide-react';
 
 import { toast } from 'sonner';
 import { loadTodoItems, saveTodoItems, deleteTodoItem } from '@/utils/todoItemsStorage';
+import { pickTargetFolder } from '@/utils/folderAutoAssign';
+import { calendarTaskList } from '@/utils/calendarTaskList';
 import { bulkPutTasksInDB, bulkUpdateTasksInDB, updateTaskInDB } from '@/utils/taskStorage';
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -231,7 +233,7 @@ const TodoCalendar = () => {
     if (filterType === 'pending') filteredTasks = tasks.filter(task => !task.completed);
     else if (filterType === 'completed') filteredTasks = tasks.filter(task => task.completed);
 
-    const dates = filteredTasks.filter(task => task.dueDate).map(task => new Date(task.dueDate!));
+    const dates = filteredTasks.filter(task => task.dueDate).map(task => new Date(task.dueDate ?? 0));
     setTaskDates(dates);
 
     const savedFolders = await getSetting<Folder[]>('todoFolders', []);
@@ -276,10 +278,12 @@ const TodoCalendar = () => {
     loadTasks();
     const handleTasksUpdate = () => loadTasks();
     window.addEventListener('tasksUpdated', handleTasksUpdate);
+    window.addEventListener('tasksRestored', handleTasksUpdate);
     window.addEventListener('sectionsUpdated', handleTasksUpdate);
     window.addEventListener('storage', handleTasksUpdate);
     return () => {
       window.removeEventListener('tasksUpdated', handleTasksUpdate);
+      window.removeEventListener('tasksRestored', handleTasksUpdate);
       window.removeEventListener('sectionsUpdated', handleTasksUpdate);
       window.removeEventListener('storage', handleTasksUpdate);
     };
@@ -546,15 +550,15 @@ const TodoCalendar = () => {
 
   const handleAddTask = async (task: Omit<TodoItem, 'id' | 'completed'>) => {
     const allItemsExisting = await loadTodoItems();
-    const targetFolderId = task.folderId ?? null;
+    const targetFolderId = task.folderId ?? pickTargetFolder(folders)?.id;
     const folderTasksCount = allItemsExisting.filter(t => (t.folderId || null) === targetFolderId).length;
     if (!requireCapacity('tasksPerFolder', folderTasksCount)) return;
     if (!isPro && !softRequireCreate('tasks', allItemsExisting.length)) return;
-    const newItem: TodoItem = { id: genId(), completed: false, ...task };
+    const newItem: TodoItem = { id: genId(), completed: false, createdAt: new Date(), ...task, folderId: targetFolderId };
     allItemsExisting.unshift(newItem);
-    await saveTodoItems(allItemsExisting);
+    await bulkPutTasksInDB([newItem]);
     setItems(allItemsExisting);
-    setTaskDates(allItemsExisting.filter(t => t.dueDate).map(t => new Date(t.dueDate!)));
+    setTaskDates(allItemsExisting.filter(t => t.dueDate).map(t => new Date(t.dueDate ?? 0)));
     window.dispatchEvent(new Event('tasksUpdated'));
 
     // Notification scheduling removed
@@ -599,7 +603,7 @@ const TodoCalendar = () => {
         if (nextTask) {
           const updatedItems = [nextTask, ...items.map(t => t.id === itemId ? { ...t, ...updatesWithTimestamp } : t)];
           setItems(updatedItems);
-          bulkPutTasksInDB([nextTask, { ...currentItem, ...updatesWithTimestamp }]).catch(console.warn);
+          await bulkPutTasksInDB([nextTask, { ...currentItem, ...updatesWithTimestamp }]);
           toast.success(t('todayPage.recurringTaskCompleted'), { icon: '🔄' });
           window.dispatchEvent(new Event('tasksUpdated'));
           return;
@@ -609,7 +613,7 @@ const TodoCalendar = () => {
     
     const updatedItems = items.map(task => task.id === itemId ? { ...task, ...updatesWithTimestamp } : task);
     setItems(updatedItems);
-    updateTaskInDB(itemId, updatesWithTimestamp).catch(console.warn);
+    await updateTaskInDB(itemId, updatesWithTimestamp);
     window.dispatchEvent(new Event('tasksUpdated'));
   };
 
@@ -643,13 +647,7 @@ const TodoCalendar = () => {
   // Filter tasks for selected date with smart list and priority filters
   const tasksForSelectedDate = useMemo(() => {
     if (!date) return [];
-    let filtered = items.filter(task => {
-      if (!task.dueDate) return false;
-      const matches = isSameDay(new Date(task.dueDate), date);
-      if (filterType === 'pending') return matches && !task.completed;
-      if (filterType === 'completed') return matches && task.completed;
-      return matches;
-    });
+    let filtered = calendarTaskList(items, date, filterType);
     if (smartList !== 'all') filtered = filtered.filter(getSmartListFilter(smartList));
     if (priorityFilter !== 'all') filtered = filtered.filter(task => task.priority === priorityFilter);
     if (tagFilter.length > 0) {

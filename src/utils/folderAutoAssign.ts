@@ -10,7 +10,7 @@ const isInbox = (f: Pick<Folder, 'name' | 'isDefault'>) => f.isDefault || f.name
 /** First real (non-Inbox, top-level) folder, else first real folder. */
 export const pickTargetFolder = <F extends Pick<Folder, 'id' | 'name' | 'isDefault' | 'parentId'>>(folders: F[]): F | undefined => {
   const real = folders.filter((f) => f.id && !isInbox(f));
-  return real.find((f) => !f.parentId) ?? real[0];
+  return real.find((f) => !f.parentId) ?? real[0] ?? folders.find(f => f.id);
 };
 
 export const assignOrphanTasks = (tasks: TodoItem[], folders: Folder[]): TodoItem[] => {
@@ -63,5 +63,5 @@ export const startFolderAutoAssign = () => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const schedule = () => { clearTimeout(timer); timer = setTimeout(() => { void runFolderAutoAssign(); }, 2500); };
   schedule();
-  ['foldersUpdated', 'tasksRestored', 'notesRestored', 'tasksUpdated', 'notesUpdated'].forEach((e) => window.addEventListener(e, schedule));
+  ['foldersUpdated', 'foldersRestored', 'settingsUpdated', 'tasksRestored', 'notesRestored', 'tasksUpdated', 'notesUpdated'].forEach((e) => window.addEventListener(e, schedule));
 };

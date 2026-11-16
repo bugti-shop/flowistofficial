@@ -861,7 +861,7 @@ const Today = () => {
   };
 
   return (
-    <TodoLayout title={folders.find((f) => f.id === selectedFolderId)?.name || 'Inbox'} inboxDashboard>
+    <TodoLayout title={folders.find((f) => f.id === selectedFolderId)?.name || 'All Tasks'} inboxDashboard>
       <TodayTourTrigger />
       <main className="pt-0 pb-32">
         <h1 className="sr-only">Flowist — Today's Tasks &amp; Daily Planner</h1>

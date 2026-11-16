@@ -7,7 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
 } from '@/components/ui/dropdown-menu';
-import { loadTasksFromDB, saveTasksToDB } from '@/utils/taskStorage';
+import { loadTasksFromDB, putTaskInDB, updateTaskInDB, deleteTaskFromDB } from '@/utils/taskStorage';
 import { TodoItem, Priority, Folder } from '@/types/note';
 import { TodoBottomNavigation } from '@/components/TodoBottomNavigation';
 import { TaskInputSheet } from '@/components/TaskInputSheet';
@@ -21,6 +21,7 @@ import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { Button } from '@/components/ui/button';
 import { FloatingAddButton } from '@/components/FloatingAddButton';
+import { pickTargetFolder } from '@/utils/folderAutoAssign';
 
 type QuadrantId = 'q1' | 'q2' | 'q3' | 'q4';
 
@@ -112,6 +113,7 @@ const EisenhowerMatrix = () => {
     // Two-way sync: refresh when tasks are added/updated anywhere else
     const onTasksUpdated = () => reload();
     window.addEventListener('tasksUpdated', onTasksUpdated);
+    window.addEventListener('tasksRestored', onTasksUpdated);
     // Cross-tab sync (storage events fire in other tabs)
     const onStorage = (e: StorageEvent) => {
       if (!e.key || e.key.includes('task') || e.key.includes('todo')) reload();
@@ -122,6 +124,7 @@ const EisenhowerMatrix = () => {
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.removeEventListener('tasksUpdated', onTasksUpdated);
+      window.removeEventListener('tasksRestored', onTasksUpdated);
       window.removeEventListener('storage', onStorage);
       document.removeEventListener('visibilitychange', onVisible);
     };
@@ -166,7 +169,7 @@ const EisenhowerMatrix = () => {
       ? { ...t, completed: becomingComplete, completedAt: becomingComplete ? new Date() : undefined }
       : t);
     setTasks(updated);
-    await saveTasksToDB(updated);
+    await updateTaskInDB(task.id, { completed: becomingComplete, completedAt: becomingComplete ? new Date() : undefined, modifiedAt: new Date() });
     window.dispatchEvent(new Event('tasksUpdated'));
   };
 
@@ -176,7 +179,7 @@ const EisenhowerMatrix = () => {
     triggerHaptic('medium').catch(() => {});
     const updated = tasks.filter(t => t.id !== task.id);
     setTasks(updated);
-    await saveTasksToDB(updated);
+    await deleteTaskFromDB(task.id);
     window.dispatchEvent(new Event('tasksUpdated'));
     toast.success('Task deleted', { duration: 1000 });
   };
@@ -206,10 +209,11 @@ const EisenhowerMatrix = () => {
       ...task,
       // Force priority to match the quadrant so it stays in this matrix
       priority: quad.priority,
+      folderId: task.folderId ?? pickTargetFolder(folders)?.id,
     } as TodoItem;
     const updated = [newTask, ...tasks];
     setTasks(updated);
-    await saveTasksToDB(updated);
+    await putTaskInDB(newTask);
     // Push the new task explicitly so it reaches the cloud even if the
     // batched saveTasksToDB throttles or coalesces writes.
     window.dispatchEvent(new Event('tasksUpdated'));

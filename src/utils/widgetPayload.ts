@@ -35,7 +35,7 @@ export interface WidgetPayload {
   sections: WidgetSectionPayload[];
 }
 
-const MAX_DONE_PER_FOLDER = 30;
+
 
 export const buildWidgetPayload = (
   items: TodoItem[],
@@ -72,18 +72,10 @@ export const buildWidgetPayload = (
     })
     .map((t) => toPayload(t, false));
 
-  // Newest completions first, capped per folder so every folder keeps its own
-  // Completed section without bloating the widget.
-  const perFolder = new Map<string, number>();
+  // Retain every completion in its own Completed section.
   const done = items
     .filter((t) => t.completed)
     .sort((a, b) => new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime())
-    .filter((t) => {
-      const key = folderOf(t);
-      const n = perFolder.get(key) ?? 0;
-      perFolder.set(key, n + 1);
-      return n < MAX_DONE_PER_FOLDER;
-    })
     .map((t) => toPayload(t, true));
 
   return {

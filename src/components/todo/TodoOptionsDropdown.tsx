@@ -222,9 +222,9 @@ export const TodoOptionsDropdown = ({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setSelectedFolderId(null)} className={cn("cursor-pointer", !selectedFolderId && "bg-accent")}>
-                <FolderIcon className="h-4 w-4 mr-2" />{t('folders.inbox', 'Inbox')}
+                <LayoutList className="h-4 w-4 mr-2" />{t('smartLists.all', 'All Tasks')}
               </DropdownMenuItem>
-              {folders.filter((f) => !f.isDefault).map((folder) => (
+              {folders.map((folder) => (
                 <DropdownMenuItem key={folder.id} onClick={() => setSelectedFolderId(folder.id)} className={cn("cursor-pointer", selectedFolderId === folder.id && "bg-accent")}>
                   <span className="h-3 w-3 rounded-full mr-2.5 ml-0.5 bg-muted-foreground" style={folder.color ? { backgroundColor: brandColor(folder.color) } : undefined} />
                   <span className="truncate">{folder.name}</span>

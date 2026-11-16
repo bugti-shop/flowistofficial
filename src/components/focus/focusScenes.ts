@@ -12,6 +12,9 @@ export const focusScenePhase = (progress: number, durationSec: number) => {
   return {
     progress: p,
     pyramidHeight: 210 * p,
+    mountainWidth: 24 + 326 * p,
+    plantGrowth: ramp(0.18, 1),
+    jarBreak: ramp(0.65, 0.9),
     stars: p === 1 ? 7 : Math.min(7, Math.floor(p * duration / starInterval)),
     connected: p === 1,
     fire: 0.08 + 0.92 * p,

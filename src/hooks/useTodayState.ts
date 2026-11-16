@@ -158,7 +158,7 @@ export const useTodayState = () => {
   const { data: streakData, weekData: streakWeekData } = useStreak({ autoCheck: false });
 
   const smartListData = useSmartLists(items);
-  const effectiveSelectedFolderId = selectedFolderId ?? getFallbackFolderId(folders);
+  const effectiveSelectedFolderId = selectedFolderId;
 
   useEffect(() => { todayRuntimeCache.items = items; }, [items]);
   useEffect(() => { todayRuntimeCache.folders = folders; }, [folders]);
@@ -253,7 +253,9 @@ export const useTodayState = () => {
         setHideDetailsOptions(g<HideDetailsOptions>('todoHideDetailsOptions', { hideDateTime: true, hideStatus: true, hideSubtasks: true }));
         setSortBy(g<SortBy>('todoSortBy', 'date'));
         setSmartList(g<SmartListType>('todoSmartList', 'all'));
-        const savedFolderId = g<string | null>('todoSelectedFolder', null);
+        const allTasksMigrated = g<boolean>('todoAllTasksDefaultV1', false);
+        const savedFolderId = allTasksMigrated ? g<string | null>('todoSelectedFolder', null) : null;
+        if (!allTasksMigrated) void setSetting('todoAllTasksDefaultV1', true);
         const nextSelectedFolderId = savedFolderId === 'null' ? null : savedFolderId;
         todayRuntimeCache.selectedFolderId = nextSelectedFolderId;
         setSelectedFolderId(nextSelectedFolderId);
@@ -316,6 +318,7 @@ export const useTodayState = () => {
     };
 
     window.addEventListener('tasksRestored', wrappedHandleTasksFromSync);
+    window.addEventListener('tasksUpdated', wrappedHandleTasksFromSync);
     window.addEventListener('sectionsRestored', handleSectionsFromSync);
     window.addEventListener('foldersRestored', handleFoldersFromSync);
     window.addEventListener('selectedFolderChanged', handleSelectedFolderChanged);
@@ -357,6 +360,7 @@ export const useTodayState = () => {
 
     return () => {
       window.removeEventListener('tasksRestored', wrappedHandleTasksFromSync);
+      window.removeEventListener('tasksUpdated', wrappedHandleTasksFromSync);
       window.removeEventListener('sectionsRestored', handleSectionsFromSync);
       window.removeEventListener('foldersRestored', handleFoldersFromSync);
       window.removeEventListener('selectedFolderChanged', handleSelectedFolderChanged);
@@ -387,6 +391,7 @@ export const useTodayState = () => {
     const skipFullSaveAt = (window as any).__flowistSkipNextTaskFullSave as number | undefined;
     if (skipFullSaveAt && Date.now() - skipFullSaveAt < 2_000) {
       (window as any).__flowistSkipNextTaskFullSave = 0;
+      if ((window as any).__todaySyncFlag) (window as any).__todaySyncFlag.isFromSync = false;
       return;
     }
 
@@ -439,15 +444,6 @@ export const useTodayState = () => {
   useEffect(() => { if (settingsLoaded) { setSetting('todoSortBy', sortBy); logActivity('sort_change', `Sort by: ${sortBy}`); } }, [sortBy, settingsLoaded]);
   useEffect(() => { if (settingsLoaded) { setSetting('todoSmartList', smartList); logActivity('smart_list_change', `Smart list: ${smartList}`); } }, [smartList, settingsLoaded]);
   useEffect(() => { if (settingsLoaded) setSetting('todoSelectedFolder', selectedFolderId || 'null'); }, [selectedFolderId, settingsLoaded]);
-  // Default selectedFolderId to first folder (Inbox) when none is selected — "All Tasks" view removed.
-  useEffect(() => {
-    if (!settingsLoaded) return;
-    if (selectedFolderId == null && folders.length > 0) {
-      const sorted = [...folders].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-      setSelectedFolderId(sorted[0].id);
-    }
-  }, [settingsLoaded, folders, selectedFolderId]);
-
   useEffect(() => { if (settingsLoaded) setSetting('todoDefaultSectionId', defaultSectionId || ''); }, [defaultSectionId, settingsLoaded]);
   useEffect(() => { if (settingsLoaded) setSetting('todoTaskAddPosition', taskAddPosition); }, [taskAddPosition, settingsLoaded]);
   useEffect(() => { if (settingsLoaded) setSetting('todoShowStatusBadge', showStatusBadge); }, [showStatusBadge, settingsLoaded]);
@@ -560,7 +556,7 @@ export const useTodayState = () => {
   // Main-thread fallback (used when worker hasn't returned yet or is unavailable)
   const processedItemsFallback = useMemo(() => {
     // If worker result is available, skip main-thread computation
-    if (!settingsLoaded || !effectiveSelectedFolderId) return [];
+    if (!settingsLoaded) return [];
     if (workerResult && worker.isAvailable) return null;
     if (worker.isAvailable && items.length >= 10_000) {
       // Do not sort/filter 10k–50k tasks on the UI thread while a fresh worker
@@ -626,7 +622,7 @@ export const useTodayState = () => {
   // Use worker result when available, fallback otherwise
   const processedItems = useMemo(() => {
     if (workerResult && worker.isAvailable) {
-      if (!settingsLoaded || !effectiveSelectedFolderId) return [];
+      if (!settingsLoaded) return [];
       // Preserve worker ordering without sorting the full local array again.
       // Sorting / serializing 100k tasks after every checkbox tap or bulk
       // duplicate made the whole app feel stuck.  If we intentionally skipped a
@@ -664,7 +660,7 @@ export const useTodayState = () => {
       const optimisticExtras = items.filter(i => !workerIds.has(i.id) && matchesCurrentFilters(i));
       const ordered = workerOrdered
         .map((t: any) => byId.get(t.id))
-        .filter(Boolean) as TodoItem[];
+        .filter((item): item is TodoItem => !!item && matchesCurrentFilters(item));
       return [...optimisticExtras, ...ordered];
     }
     return processedItemsFallback || [];
@@ -699,7 +695,7 @@ export const useTodayState = () => {
     const defaultSectionId = sections[0]?.id;
     const allowedFolderIds = effectiveSelectedFolderId ? new Set(getStrictAllowedFolderIds(folders, effectiveSelectedFolderId) ?? []) : null;
     const filtered = sections.filter(s => {
-      if (!effectiveSelectedFolderId) return false;
+      if (!effectiveSelectedFolderId) return true;
       return s.id === defaultSectionId || visibleTaskSectionIds.has(s.id) || (s.folderId ? allowedFolderIds?.has(s.folderId) : false);
     });
     return filtered.sort((a, b) => a.order - b.order);
