@@ -24,6 +24,7 @@ import { NotesMasonryGrid } from '@/components/notes/NotesMasonryGrid';
 import { TASK_CHECK_ICON, TASK_CIRCLE, TASK_FLAT_STYLE } from '@/utils/taskItemStyles';
 import { Button } from '@/components/ui/button';
 import { SectionHeaderRow } from '@/components/SectionHeaderRow';
+import { calendarTaskList } from '@/utils/calendarTaskList';
 
 interface Props {
   selectedDate: Date;
@@ -88,7 +89,7 @@ export const NotesCalendarDayWeekMonth = ({
   const noteDateSet = useMemo(() => {
     const s = new Set<string>();
     if (isTaskMode) {
-      for (const t of tasks!) {
+      for (const t of tasks || []) {
         if (t.dueDate) s.add(dateKey(new Date(t.dueDate)));
       }
     } else {
@@ -130,18 +131,12 @@ export const NotesCalendarDayWeekMonth = ({
   );
 
   const selectedTasks = useMemo(
-    () =>
-      (tasks || []).filter(
-        (t) => t.dueDate && isSameDay(new Date(t.dueDate), selectedDate),
-      ),
+    () => calendarTaskList(tasks || [], selectedDate, 'all'),
     [tasks, selectedDate],
   );
 
   const sortedSelectedTasks = useMemo(() => {
-    const withTime = selectedTasks.filter((t) => !!t.reminderTime);
-    const withoutTime = selectedTasks.filter((t) => !t.reminderTime);
-    withTime.sort((a, b) => new Date(a.reminderTime!).getTime() - new Date(b.reminderTime!).getTime());
-    return [...withTime, ...withoutTime];
+    return selectedTasks;
   }, [selectedTasks]);
 
   const formatTaskTime = (task: TodoItem): string => {

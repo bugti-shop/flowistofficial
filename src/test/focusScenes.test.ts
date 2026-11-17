@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { focusScenePhase, resolveFocusScene } from '@/components/focus/focusScenes';
 
 describe('Focus scene progression', () => {
+  it('grows mountain width and seven-pine growth through the full timer', () => {
+    expect(focusScenePhase(0, 1500).mountainWidth).toBe(24);
+    expect(focusScenePhase(1, 1500).mountainWidth).toBe(350);
+    expect(focusScenePhase(0.75, 1500).plantGrowth).toBeLessThan(focusScenePhase(1, 1500).plantGrowth);
+    expect(focusScenePhase(1, 1500)).toMatchObject({ plantGrowth: 1, jarBreak: 1 });
+  });
   it('keeps Tree as the default for existing and invalid preferences', () => {
     expect(resolveFocusScene(undefined)).toBe('tree');
     expect(resolveFocusScene('unknown')).toBe('tree');

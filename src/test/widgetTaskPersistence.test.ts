@@ -12,6 +12,19 @@ import { saveTodoItem } from '@/utils/todoItemsStorage';
 import { accountPut } from '@/utils/accountStore';
 
 describe('launcher offline task persistence', () => {
+  it('notifies all views after an update and preserves an unrelated newly added task', async () => {
+    await putTaskInDB({ id: 'matrix', text: 'Matrix task', completed: false });
+    await putTaskInDB({ id: 'calendar', text: 'Calendar task', completed: false });
+    const changed = vi.fn();
+    window.addEventListener('tasksUpdated', changed);
+    await updateTaskInDB('matrix', { text: 'Updated', completed: true });
+    expect(changed).toHaveBeenCalled();
+    clearTasksCache();
+    expect((await loadTasksFromDB()).sort((a, b) => a.id.localeCompare(b.id)).map(t => [t.id, t.text, t.completed])).toEqual([
+      ['calendar', 'Calendar task', false], ['matrix', 'Updated', true],
+    ]);
+    window.removeEventListener('tasksUpdated', changed);
+  });
   beforeEach(async () => {
     await clearAllTasksFromDB();
     clearTasksCache();

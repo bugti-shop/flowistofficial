@@ -136,7 +136,8 @@ export const useTodayState = () => {
   // Misc
   const [orderVersion, setOrderVersion] = useState(0);
   const [settingsLoaded, setSettingsLoaded] = useState(() => todayRuntimeCache.settingsLoaded);
-  const [itemsLoaded, setItemsLoaded] = useState(() => todayRuntimeCache.itemsLoaded);
+  // Cached rows are presentation-only until this mount reads durable storage.
+  const [itemsLoaded, setItemsLoaded] = useState(false);
   const [deleteConfirmItem, setDeleteConfirmItem] = useState<TodoItem | null>(null);
   const [customSmartViews, setCustomSmartViews] = useState<CustomSmartView[]>([]);
   const [activeCustomViewId, setActiveCustomViewId] = useState<string | null>(null);
@@ -210,6 +211,7 @@ export const useTodayState = () => {
       });
       
       todayRuntimeCache.items = loadedItems;
+      if ((window as any).__todaySyncFlag) (window as any).__todaySyncFlag.isFromSync = true;
       setItemsLoaded(true);
       todayRuntimeCache.itemsLoaded = true;
       setItems(loadedItems);
@@ -481,7 +483,7 @@ export const useTodayState = () => {
   // single call after they pause, instead of dispatching one per keystroke.
   const workerDispatchTimerRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!settingsLoaded || !effectiveSelectedFolderId) return;
+    if (!settingsLoaded) return;
     // For a single checkbox/delete tap, the existing worker result is still
     // usable because we map it back onto the latest task objects below. Avoid
     // re-serializing 100k+ tasks immediately after every tap.

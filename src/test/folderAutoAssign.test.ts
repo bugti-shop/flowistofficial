@@ -9,8 +9,8 @@ describe('unfiled items go to an existing folder', () => {
     const out = assignOrphanTasks([{ id: 'a', text: 'x' }, { id: 'b', text: 'y', folderId: 'work' }] as any, folders);
     expect(out.map(t => [t.id, t.folderId])).toEqual([['a', 'work']]);
   });
-  it('leaves tasks alone when only Inbox exists', () => {
-    expect(assignOrphanTasks([{ id: 'a', text: 'x' }] as any, [folder('inbox', 'Inbox', { isDefault: true })])).toEqual([]);
+  it('uses the existing Inbox when it is the only folder', () => {
+    expect(assignOrphanTasks([{ id: 'a', text: 'x' }] as any, [folder('inbox', 'Inbox', { isDefault: true })]).map(t => t.folderId)).toEqual(['inbox']);
   });
   it('moves notes with no or missing folder into an existing folder', () => {
     const out = assignOrphanNotes([{ id: 'n1', type: 'regular' }, { id: 'n2', type: 'regular', folderId: 'gone' }, { id: 'n3', type: 'regular', folderId: 'f1' }] as any, [folder('f1', 'Ideas')]);

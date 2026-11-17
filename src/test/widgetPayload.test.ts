@@ -8,6 +8,10 @@ const folders = [
 const sections = [{ id: 'sec-a', name: 'Errands', color: '#f00', isCollapsed: false, order: 0 }];
 
 describe('widget payload', () => {
+  it('keeps all 40 completed tasks rather than dropping tasks after 30', () => {
+    const tasks = Array.from({ length: 40 }, (_, i) => ({ id: `done-${i}`, text: 'Done', completed: true, folderId: 'work' }));
+    expect(buildWidgetPayload(tasks, [], folders, []).tasks.length).toBe(40);
+  });
   it('keeps goal quantities, units and priority for the launcher ring', () => {
     const goal = { current: 5, target: 8, unit: 'Glass', period: 'daily' as const };
     const p = buildWidgetPayload([{ id: 'goal', text: 'Drink 8 glasses', completed: false, priority: 'high', goal }], [{ id: 'high', color: '#ff3344' }], folders, []);
