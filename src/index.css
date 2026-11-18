@@ -1966,36 +1966,19 @@ iframe.webclip-iframe {
   --scene-object: hsl(39 62% 69%); --scene-shade: hsl(32 46% 42%); --scene-detail: hsl(33 39% 34%);
   --scene-light: hsl(45 86% 85%); --scene-shadow: hsl(30 35% 23%);
 }
-.focus-art-constellation {
-  --scene-sky: hsl(230 35% 13%); --scene-horizon: hsl(215 31% 34%); --scene-ground: hsl(213 25% 24%);
-  --scene-ridge: hsl(212 28% 39%); --scene-snow: hsl(205 33% 77%); --scene-cloud: hsl(214 25% 65%);
-  --scene-planet: hsl(34 49% 77%); --scene-planet-band: hsl(19 36% 49%); --scene-moon-crater: hsl(42 15% 51%);
-  --scene-light: hsl(45 40% 94%); --scene-detail: hsl(190 50% 75%);
-}
 .focus-art-campfire {
   --scene-sky: hsl(175 24% 10%); --scene-horizon: hsl(170 20% 19%); --scene-ground: hsl(160 17% 13%);
   --scene-object: hsl(19 90% 57%); --scene-light: hsl(46 96% 75%); --scene-shade: hsl(27 64% 47%);
   --scene-detail: hsl(23 24% 32%); --scene-shadow: hsl(20 19% 14%);
 }
-.focus-art-terrarium {
-  --scene-sky: hsl(168 28% 27%); --scene-horizon: hsl(155 28% 43%); --scene-ground: hsl(163 26% 24%);
-  --scene-object: hsl(103 40% 43%); --scene-shade: hsl(121 36% 57%); --scene-detail: hsl(30 25% 26%);
-  --scene-pine: hsl(150 42% 30%); --scene-trunk: hsl(31 27% 26%);
-  --scene-light: hsl(150 38% 91%); --scene-shadow: hsl(170 25% 13%); --scene-stone: hsl(45 8% 65%);
-}
 .focus-growth { transition: opacity 1s ease, transform 1s ease; }
-.focus-cloud { animation: focus-drift 40s ease-in-out infinite alternate; }
-.focus-birds { animation: focus-drift 18s ease-in-out infinite alternate; }
-@keyframes focus-drift { to { transform: translateX(24px); } }
 .focus-sand { animation: focus-sand .65s linear infinite; }
 .focus-ember { animation: focus-ember 4s linear infinite; }
 .focus-flame { transform-origin: 0 0; animation: focus-flame 3s ease-in-out infinite alternate; }
-.focus-star { animation: focus-star 4s ease-in-out infinite alternate; }
 .focus-art[data-running="false"] * { animation-play-state: paused; }
 @keyframes focus-sand { to { transform: translateY(18px); } }
 @keyframes focus-ember { from { transform: translate(0, 0); opacity: .8; } to { transform: translate(14px, -145px); opacity: 0; } }
 @keyframes focus-flame { from { transform: scaleX(.97) scaleY(.98); } to { transform: scaleX(1.03) scaleY(1.02); } }
-@keyframes focus-star { from { opacity: .65; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .focus-art * { animation: none !important; transition: none !important; } }
 .focus-garden {
   /* Keep an opaque backing even if a WebView drops an SVG filter frame. */
@@ -2218,3 +2201,9 @@ html[data-accent] { --habit-ring-empty: var(--brand-primary); }
 
 /* Premium controls remain interactive while a discovery tour is behind them. */
 body.driver-active .premium-paywall, body.driver-active .premium-paywall * { pointer-events: auto; }
+
+.task-completion-burst { position: fixed; inset: 0; pointer-events: none; z-index: 200; display: grid; place-items: center; }
+.task-completion-burst i { position: absolute; width: 5px; height: 9px; background: hsl(var(--primary)); animation: task-completion-pop 650ms ease-out forwards; }
+.task-completion-burst i:nth-child(even) { background: hsl(var(--success)); }
+@keyframes task-completion-pop { from { transform: rotate(var(--angle)) translateY(0); opacity: 1; } to { transform: rotate(var(--angle)) translateY(-110px) rotate(90deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .task-completion-burst { display: none; } }

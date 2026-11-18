@@ -1,4 +1,10 @@
-import { captureTaskHistory } from '@/utils/taskHistory';
+import { captureTaskHistory as captureHistory } from '@/utils/taskHistory';
+import { isTaskCompletion } from '@/utils/taskExecution';
+import { celebrateTaskCompletion } from '@/utils/taskCompletionFeedback';
+const captureTaskHistory: typeof captureHistory = (before, after, now) => {
+  if (isTaskCompletion(before, after)) celebrateTaskCompletion();
+  return captureHistory(before, after, now);
+};
 import { sortOldestFirst } from '@/utils/taskOrder';
 import { accountDiffList, accountPut, accountDelete, taskSignature } from '@/utils/accountStore';
 // IndexedDB-based storage for task data

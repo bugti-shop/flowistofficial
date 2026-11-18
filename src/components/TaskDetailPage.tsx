@@ -84,6 +84,10 @@ import { PremiumCrown } from './PremiumCrown';
 import { ReminderCountdown } from './reminders/ReminderCountdown';
 import { TaskGoalEditor } from './task/TaskGoalEditor';
 import { TaskCreationDateEditor } from './task/TaskCreationDateEditor';
+import { TaskBreakdownDialog } from './task/TaskBreakdownDialog';
+import { TaskGoalQuantityDialog } from './task/TaskGoalQuantityDialog';
+import { validateTaskGoal } from '@/utils/taskGoal';
+import { appendMicroSteps } from '@/utils/taskExecution';
 
 interface TaskDetailPageProps {
   launcherOverlay?: boolean;
@@ -148,6 +152,8 @@ export const TaskDetailPage = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [previewAttachment, setPreviewAttachment] = useState<{ url: string; name: string; type: string } | null>(null);
   const [showPomodoro, setShowPomodoro] = useState(false);
+  const [showBreakdown, setShowBreakdown] = useState(false);
+  const [showCompletionQuantity, setShowCompletionQuantity] = useState(false);
   const [showDeadlineCountdown, setShowDeadlineCountdown] = useState(false);
   const [showHistoryPage, setShowHistoryPage] = useState(false);
   const [showTimeTracker, setShowTimeTracker] = useState(false);
@@ -268,6 +274,7 @@ export const TaskDetailPage = ({
   };
 
   const handleMarkAsDone = async () => {
+    if (!task.completed && validateTaskGoal(task.goal)) { setShowCompletionQuantity(true); return; }
     try { await Haptics.impact({ style: ImpactStyle.Heavy }); } catch {}
     onUpdate({ ...task, completed: !task.completed });
     toast.success(task.completed ? t('taskDetail.markAsIncomplete') : t('taskDetail.markAsDone'));
@@ -952,7 +959,7 @@ export const TaskDetailPage = ({
               <Target className="h-4 w-4 text-primary" />
             </span>
             <span className="flex-1 min-w-0 flex items-center gap-1 text-[13.5px] font-normal leading-none text-foreground truncate">
-              Focus Mode
+              Start Focus
             </span>
             <span className="text-[12.5px] leading-none text-muted-foreground truncate">Deep Work</span>
             <ChevronRight className="h-3 w-3 text-muted-foreground/60 flex-shrink-0 ml-0.5" />
@@ -989,6 +996,9 @@ export const TaskDetailPage = ({
 
         {/* Card 3 — Subtasks / Tags / Convert to Notes */}
         <div className="rounded-2xl bg-card border border-border/60 divide-y divide-border/60 overflow-hidden shadow-sm">
+          <Button variant="ghost" onClick={() => setShowBreakdown(true)} className="w-full h-auto justify-start gap-3 rounded-none px-4 py-3">
+            <List className="h-4 w-4 text-primary" /><span className="flex-1 text-left">Break Down</span><ChevronRight className="h-3 w-3 text-muted-foreground" />
+          </Button>
 
           <button
             type="button"
@@ -1435,11 +1445,22 @@ export const TaskDetailPage = ({
         </div>
       )}
 
+      {showBreakdown && <TaskBreakdownDialog key={task.id} title={task.text} onClose={() => setShowBreakdown(false)} onSave={steps => {
+        const updated = appendMicroSteps(task, steps, genId);
+        if (updated.subtasks?.length === task.subtasks?.length) return true;
+        if (!requireCapacity('subtasksPerTask', (updated.subtasks?.length ?? 1) - 1)) return false;
+        onUpdate(updated); return true;
+      }} />}
+      {task.goal && <TaskGoalQuantityDialog open={showCompletionQuantity} onOpenChange={setShowCompletionQuantity} goal={task.goal} onConfirm={goal => {
+        onUpdate({ ...task, goal, completed: goal.current >= goal.target });
+      }} />}
       <FocusMode
         open={showPomodoro}
         onClose={() => setShowPomodoro(false)}
         taskId={task?.id}
         taskTitle={task?.text}
+        taskCompleted={task.completed}
+        autoStart
         onComplete={() => { if (task && !task.completed) handleMarkAsDone(); }}
       />
 
