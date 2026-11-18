@@ -1,7 +1,8 @@
 # Roadmap
 
-- [ ] Enrich night sky, grow a wide sand mountain, and grow seven terrarium pines beyond a breaking jar.
-- [ ] Show all tasks across Home, Matrix, Calendar and widgets; auto-file orphan tasks/notes and verify shared changes.
+- [x] Enrich night sky with moon/Jupiter/clouds/birds/visible mountains; grow a wide sand mountain and seven terrarium pines beyond breaking glass. Timer phases pass regressions; early/full scenes inspected at desktop and 360px.
+- [x] Show all-date and undated tasks across Home, Matrix, Calendar and widget payloads; auto-file orphan tasks/notes. Fix Home cached-state rewrite on remount. Signed-in create, completion read-back and repeated cross-view deletion checks pass; temporary tasks removed. Twenty-six regressions pass.
+- [ ] Verify refreshed Focus scenes and launcher widget updates on rebuilt Android/iOS apps; physical devices unavailable here.
 
 - [x] Add Focus scene menu: default Tree, Mountain (sand-built Great Pyramid of Giza), Constellation, Campfire and Terrarium; 23 focused tests pass, signed-in task Focus selection/start/pause/saved preference checked, desktop/phone growth stages inspected. Native phone rendering requires a rebuilt app/device.
 
