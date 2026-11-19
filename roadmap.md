@@ -1,7 +1,7 @@
 # Roadmap
 
-- [ ] Add task-bound Focus with explicit completion/5-minute extension, editable offline micro-steps and shared completion feedback.
-- [ ] Remove Constellation/Terrarium and the mountain summit ring; migrate retired preferences to Tree.
+- [x] Add task-bound auto-start Focus with explicit completion/5-minute extension, editable offline micro-steps and shared completion feedback. Signed-in steps/save/reload, timer expiry without auto-completion, extension and completion read-back verified; test task deleted and absence confirmed after reload. Native sound/haptics need rebuilt phone checks.
+- [x] Remove Constellation/Terrarium and the mountain summit ring; migrate retired preferences to Tree. Three-scene menu checked in signed-in Focus; 28 focused tests pass.
 
 - [x] Enrich night sky with moon/Jupiter/clouds/birds/visible mountains; grow a wide sand mountain and seven terrarium pines beyond breaking glass. Timer phases pass regressions; early/full scenes inspected at desktop and 360px.
 - [x] Show all-date and undated tasks across Home, Matrix, Calendar and widget payloads; auto-file orphan tasks/notes. Fix Home cached-state rewrite on remount. Signed-in create, completion read-back and repeated cross-view deletion checks pass; temporary tasks removed. Twenty-six regressions pass.

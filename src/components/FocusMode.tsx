@@ -16,7 +16,8 @@ import { SoundLibrary } from '@/components/focus/SoundLibrary';
 import { FocusFlipClock } from '@/components/focus/FocusFlipClock';
 import { FocusScene } from '@/components/focus/FocusScene';
 import { FOCUS_SCENES, resolveFocusScene, type FocusSceneId } from '@/components/focus/focusScenes';
-import { TreePine, Mountain, Stars, Flame, Sprout } from 'lucide-react';
+import { TreePine, Mountain, Flame } from 'lucide-react';
+import { FOCUS_EXTENSION_MINUTES } from '@/utils/taskExecution';
 import { findTrack, FocusTrack } from '@/components/focus/FocusSounds';
 import bgMountain from '@/assets/focus/focus-mountain.jpg';
 import bgForest from '@/assets/focus/focus-forest.jpg';
@@ -79,6 +80,8 @@ interface FocusModeProps {
   taskId?: string;
   taskTitle?: string;
   onComplete?: () => void;
+  taskCompleted?: boolean;
+  autoStart?: boolean;
 }
 
 const BACKGROUNDS = [bgMountain, bgAlpine, bgForest, bgOcean];
@@ -259,11 +262,13 @@ const useFocusAudio = () => {
 };
 
 // ---- Component -------------------------------------------------------------
-export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: FocusModeProps) => {
+export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCompleted = false, autoStart = false }: FocusModeProps) => {
   const { isPro, requireProFeature } = useSubscription();
   const [prefs, setPrefs] = useState<FocusPrefs>(() => loadPrefs());
   const [remaining, setRemaining] = useState(prefs.durationMin * 60);
   const [running, setRunning] = useState(false);
+  const [pinnedTask, setPinnedTask] = useState({ id: taskId, title: taskTitle });
+  const [sessionFinished, setSessionFinished] = useState(false);
   const [showDurations, setShowDurations] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -308,6 +313,8 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   useEffect(() => {
     if (!open) return;
     const existing = loadSession();
+    setSessionFinished(false);
+    setPinnedTask(existing ? { id: existing.taskId, title: existing.taskTitle } : { id: taskId, title: taskTitle });
     if (existing) {
       sessionRef.current = existing;
       const dur = existing.durationMin;
@@ -341,7 +348,8 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
         void elapsedAway;
         writeSession(null);
         sessionRef.current = null;
-        setRemaining(dur * 60);
+        setRemaining(0);
+        setSessionFinished(true);
         setRunning(false);
       } else if (typeof existing.remainingSec === 'number') {
         setRemaining(existing.remainingSec);
@@ -354,14 +362,15 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
     } else {
       setRemaining(prefs.durationMin * 60);
       setRunning(false);
+      if (autoStart && !taskCompleted) startSession();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   // Update remaining when duration changes (only when not running and no session in progress)
   useEffect(() => {
-    if (!running && !sessionRef.current) setRemaining(prefs.durationMin * 60);
-  }, [prefs.durationMin, running]);
+    if (!running && !sessionRef.current && !sessionFinished) setRemaining(prefs.durationMin * 60);
+  }, [prefs.durationMin, running, sessionFinished]);
 
   // ---- Tick ---------------------------------------------------------------
   useEffect(() => {
@@ -395,25 +404,27 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
   }, [prefs.whiteNoiseVolume, prefs.whiteNoiseMuted, noise]);
 
   // ---- Lifecycle: start / pause / resume / complete -----------------------
-  const startSession = () => {
+  const startSession = (minutes = prefs.durationMin, bound = { id: taskId, title: taskTitle }) => {
     void recordFocusActivity();
     const now = Date.now();
-    const dur = prefs.durationMin * 60;
+    const dur = minutes * 60;
     const s: ActiveSession = {
-      taskId, taskTitle,
-      durationMin: prefs.durationMin,
+      taskId: bound.id, taskTitle: bound.title,
+      durationMin: minutes,
       startedAt: now,
       endAt: now + dur * 1000,
       accumulatedSec: 0,
       lastEventAt: now,
     };
     sessionRef.current = s;
+    setPinnedTask(bound);
+    setSessionFinished(false);
     writeSession(s);
     setRemaining(dur);
     setRunning(true);
     if (prefs.notifications) {
       void requestNotificationPermission();
-      notifyFocus(true, 'start', { taskTitle, durationMin: prefs.durationMin });
+      notifyFocus(true, 'start', { taskTitle: bound.title, durationMin: minutes });
     }
   };
 
@@ -481,13 +492,13 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
     sessionRef.current = null;
     writeSession(null);
     setRunning(false);
+    setSessionFinished(true);
     setRemaining(0);
     noise.stop();
     void hideFocusOngoing();
     toast.success('Focus session complete 🎯');
     notifyFocus(prefs.notifications, 'complete', { taskTitle: completedTaskTitle, durationMin: completedDurationMin });
-    onComplete?.();
-  }, [prefs.durationMin, prefs.notifications, noise, onComplete]);
+  }, [prefs.durationMin, prefs.notifications, noise]);
 
   const discardSession = (logPartial: boolean) => {
     if (sessionRef.current) void recordFocusActivity();
@@ -512,6 +523,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
     sessionRef.current = null;
     writeSession(null);
     setRunning(false);
+    setSessionFinished(false);
     setRemaining(prefs.durationMin * 60);
     noise.stop();
     void hideFocusOngoing();
@@ -735,16 +747,13 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
           </button>
         </div>
 
-        {taskTitle && !prefs.fullScreen && (
+        {pinnedTask.title && (
           <div className="px-4 mt-1">
-            <div className="flex items-center gap-3 bg-white/95 text-foreground rounded-2xl px-3 py-2.5 shadow-lg">
-              <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/60 shrink-0" />
+            <div className="flex items-center gap-3 bg-card text-card-foreground rounded-lg px-3 py-2.5">
+              <div className="h-5 w-5 rounded-full border-2 border-muted-foreground/60 shrink-0 grid place-items-center">{taskCompleted && pinnedTask.id === taskId && <Check className="h-3 w-3" />}</div>
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-medium">{taskTitle}</div>
+                <div className="break-words text-sm font-medium">{pinnedTask.title}</div>
               </div>
-              <button onClick={attemptClose} className={cn("h-7 w-7 grid place-items-center rounded-full bg-muted text-muted-foreground hover:bg-muted/80 shrink-0", controlVisibility)} aria-label="Dismiss">
-                <X className="h-4 w-4" />
-              </button>
             </div>
           </div>
         )}
@@ -809,14 +818,16 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
             const hasSession = !!sessionRef.current;
             if (remaining === 0) {
               return (
-                <button onClick={() => discardSession(false)} className="px-10 py-3 rounded-full border border-white/80 text-white text-lg font-medium hover:bg-white/10 transition active:scale-95 inline-flex items-center gap-2">
-                  <Play className="h-5 w-5" /> Restart
-                </button>
+                <div className="flex flex-wrap justify-center gap-3 px-4">
+                  {onComplete && pinnedTask.id === taskId && !taskCompleted && <Button onClick={onComplete} className="gap-2"><Check className="h-4 w-4" />Task Complete</Button>}
+                  <Button variant="secondary" onClick={() => { updatePrefs({ durationMin: FOCUS_EXTENSION_MINUTES }, false); startSession(FOCUS_EXTENSION_MINUTES, pinnedTask); }} className="gap-2"><Play className="h-4 w-4" />Extend 5 mins</Button>
+                  <Button variant="secondary" onClick={() => discardSession(false)}>Restart</Button>
+                </div>
               );
             }
             if (!hasSession && !running) {
               return (
-                <button onClick={startSession} className="px-12 py-3 rounded-full border border-white/80 text-white text-lg font-medium hover:bg-white/10 transition active:scale-95 inline-flex items-center gap-2">
+                <button onClick={() => startSession()} className="px-12 py-3 rounded-full border border-white/80 text-white text-lg font-medium hover:bg-white/10 transition active:scale-95 inline-flex items-center gap-2">
                   <Play className="h-5 w-5" /> Start
                 </button>
               );
@@ -894,8 +905,8 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
           <MenuRow label="Toggle Full Screen" icon={<Maximize2 className="h-4 w-4" />} onClick={() => { toggleFullscreen(); setShowMenu(false); }} />
           <div className="border-t border-border p-1" role="group" aria-label="Focus scenes">
             {FOCUS_SCENES.map(scene => {
-              const Icon = { tree: TreePine, mountain: Mountain, constellation: Stars, campfire: Flame, terrarium: Sprout }[scene];
-              const label = { tree: 'Tree', mountain: 'Mountain', constellation: 'Constellation', campfire: 'Campfire', terrarium: 'Terrarium' }[scene];
+              const Icon = { tree: TreePine, mountain: Mountain, campfire: Flame }[scene];
+              const label = { tree: 'Tree', mountain: 'Mountain', campfire: 'Campfire' }[scene];
               return <Button key={scene} variant="ghost" aria-pressed={prefs.scene === scene} className="w-full justify-start gap-3 rounded-md" onClick={() => {
                 if (!requireProFeature('focus_garden')) return;
                 updatePrefs({ scene });
@@ -905,7 +916,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete }: Focu
               }}><Icon className="h-4 w-4" /><span className="flex-1 text-left">{label}</span>{prefs.scene === scene ? <Check className="h-4 w-4" /> : !isPro ? <PremiumCrown size={16} /> : null}</Button>;
             })}
           </div>
-          {onComplete && (
+          {onComplete && pinnedTask.id === taskId && !taskCompleted && (
             <MenuRow label="Mark Task Done" icon={<Check className="h-4 w-4" />} onClick={() => { onComplete(); setShowMenu(false); }} />
           )}
         </div>

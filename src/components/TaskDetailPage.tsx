@@ -274,7 +274,11 @@ export const TaskDetailPage = ({
   };
 
   const handleMarkAsDone = async () => {
-    if (!task.completed && validateTaskGoal(task.goal)) { setShowCompletionQuantity(true); return; }
+    if (!task.completed && validateTaskGoal(task.goal)) {
+      setShowPomodoro(false);
+      setShowCompletionQuantity(true);
+      return;
+    }
     try { await Haptics.impact({ style: ImpactStyle.Heavy }); } catch {}
     onUpdate({ ...task, completed: !task.completed });
     toast.success(task.completed ? t('taskDetail.markAsIncomplete') : t('taskDetail.markAsDone'));
