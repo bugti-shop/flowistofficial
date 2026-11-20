@@ -160,6 +160,12 @@ export interface TodoItem {
   priority?: Priority;
   status?: TaskStatus; // Task status (not started, in progress, almost done, completed)
   isPinned?: boolean; // Pin task to top
+  /** Explicit Eisenhower quadrant; independent of priority. Falls back to priority when unset. */
+  quadrant?: 'q1' | 'q2' | 'q3' | 'q4';
+  /** Effort level the task needs. */
+  energy?: 'quick' | 'medium' | 'deep';
+  /** Keep an ongoing notification (incl. lock screen) until the task is completed or deleted. */
+  pinnedNotification?: boolean;
   dueDate?: Date;
   /**
    * When the user plans to *work on* this task. Distinct from `dueDate`

@@ -1,0 +1,88 @@
+/**
+ * Ongoing "pinned task" notifications. A task with `pinnedNotification` stays in the
+ * notification drawer and on the lock screen until it is completed, deleted or unpinned.
+ * Reconciled from stored tasks on every task change and app resume.
+ */
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import type { TodoItem } from '@/types/note';
+
+export const PIN_CHANNEL_ID = 'flowist_pinned_tasks';
+const PIN_ID_BASE = 700_000_000;
+
+/** Stable positive notification id for a task. */
+export const pinNotificationId = (taskId: string): number => {
+  let h = 0;
+  for (let i = 0; i < taskId.length; i++) h = (h * 31 + taskId.charCodeAt(i)) | 0;
+  return PIN_ID_BASE + (Math.abs(h) % 99_000_000);
+};
+
+/** Tasks that should currently show a pinned notification. */
+export const tasksToPin = (tasks: TodoItem[]): TodoItem[] =>
+  tasks.filter((t) => t.pinnedNotification && !t.completed && !(t as any).deletedAt);
+
+let channelReady = false;
+let shown = new Map<number, string>();
+
+export const reconcilePinnedTaskNotifications = async (tasks: TodoItem[]) => {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    if (!channelReady && Capacitor.getPlatform() === 'android') {
+      await LocalNotifications.createChannel({
+        id: PIN_CHANNEL_ID, name: 'Pinned tasks', description: 'Tasks pinned to the notification bar',
+        importance: 3, visibility: 1, vibration: false,
+      });
+      channelReady = true;
+    }
+    const wanted = new Map(tasksToPin(tasks).map((t) => [pinNotificationId(t.id), t] as const));
+    const stale = [...shown.keys()].filter((id) => !wanted.has(id));
+    // Also clear any leftover pins from a previous app run.
+    try {
+      const delivered = await LocalNotifications.getDeliveredNotifications();
+      delivered.notifications.forEach((n) => {
+        if (n.id >= PIN_ID_BASE && n.id < PIN_ID_BASE + 99_000_000 && !wanted.has(n.id) && !stale.includes(n.id)) stale.push(n.id);
+      });
+    } catch { /* not supported */ }
+    if (stale.length) {
+      await LocalNotifications.cancel({ notifications: stale.map((id) => ({ id })) });
+      await LocalNotifications.removeDeliveredNotifications?.({ notifications: stale.map((id) => ({ id, title: '', body: '' })) as any }).catch(() => {});
+    }
+    stale.forEach((id) => shown.delete(id));
+    const toPost = [...wanted].filter(([id, t]) => shown.get(id) !== t.text);
+    if (toPost.length) {
+      const perm = await LocalNotifications.checkPermissions();
+      if (perm.display !== 'granted') {
+        const req = await LocalNotifications.requestPermissions();
+        if (req.display !== 'granted') return;
+      }
+      await LocalNotifications.schedule({
+        notifications: toPost.map(([id, t]) => ({
+          id, title: t.text || 'Task', body: 'Pinned task — tap to open',
+          channelId: PIN_CHANNEL_ID, ongoing: true, autoCancel: false,
+          extra: { taskId: t.id, type: 'pinned-task' },
+        })),
+      });
+      toPost.forEach(([id, t]) => shown.set(id, t.text));
+    }
+  } catch (e) {
+    console.warn('Pinned task notification failed', e);
+  }
+};
+
+let installed = false;
+/** Keep pinned notifications in step with stored tasks. */
+export const installPinnedTaskNotifications = () => {
+  if (installed || !Capacitor.isNativePlatform()) return;
+  installed = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const run = () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const { loadTodoItems } = await import('@/utils/todoItemsStorage');
+      void reconcilePinnedTaskNotifications(await loadTodoItems());
+    }, 400);
+  };
+  window.addEventListener('tasksUpdated', run);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
+  run();
+};

@@ -1,4 +1,5 @@
 import { TaskHistoryTimeline } from '@/components/task/TaskHistoryTimeline';
+import { TaskPlanningRows } from '@/components/task/TaskPlanningRows';
 import { TaskDeadlineCountdownPage } from '@/components/task/TaskDeadlineCountdownPage';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { genId } from '@/utils/genId';
@@ -824,6 +825,8 @@ export const TaskDetailPage = ({
             />
           )}
         </div>
+
+        <TaskPlanningRows task={task} onUpdate={onUpdate} />
 
         {/* Card 1 — Goal / Status / Priority / Deadline / Reminder */}
         <div className="rounded-2xl bg-card border border-border/60 divide-y divide-border/60 overflow-hidden shadow-sm">

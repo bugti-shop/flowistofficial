@@ -44,6 +44,7 @@ const QUADRANTS: QuadrantDef[] = [
 ];
 
 const getQuadrantForTask = (t: TodoItem): QuadrantId => {
+  if (t.quadrant) return t.quadrant;
   const p = (t.priority || 'none') as string;
   if (p === 'high') return 'q1';
   if (p === 'medium') return 'q2';
@@ -207,8 +208,9 @@ const EisenhowerMatrix = () => {
       createdAt: now,
       modifiedAt: now,
       ...task,
-      // Force priority to match the quadrant so it stays in this matrix
-      priority: quad.priority,
+      // Keep the user's chosen priority; the quadrant is stored separately.
+      priority: task.priority && task.priority !== 'none' ? task.priority : quad.priority,
+      quadrant: q,
       folderId: task.folderId ?? pickTargetFolder(folders)?.id,
     } as TodoItem;
     const updated = [newTask, ...tasks];

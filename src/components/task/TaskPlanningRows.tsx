@@ -1,0 +1,100 @@
+import { Repeat, LayoutGrid, Zap, BellRing, ChevronRight } from 'lucide-react';
+import { toast } from 'sonner';
+import type { TodoItem, RepeatType } from '@/types/note';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
+
+const REPEATS: { value: RepeatType; label: string }[] = [
+  { value: 'none', label: 'None' }, { value: 'daily', label: 'Daily' },
+  { value: 'weekdays', label: 'Weekdays' }, { value: 'weekly', label: 'Weekly' }, { value: 'custom', label: 'Custom' },
+];
+const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+export const QUADRANT_OPTIONS = [
+  { value: 'q1', label: 'Do First' }, { value: 'q2', label: 'Schedule' },
+  { value: 'q3', label: 'Delegate' }, { value: 'q4', label: "Don't Do" },
+] as const;
+const ENERGY = [
+  { value: 'quick', emoji: '🟢', label: 'Quick Win', hint: '2–5 mins, easy' },
+  { value: 'medium', emoji: '🟡', label: 'Medium', hint: 'Routine work' },
+  { value: 'deep', emoji: '🔴', label: 'Deep Focus', hint: 'Full concentration' },
+] as const;
+
+/** Quadrant a task appears in: explicit choice, otherwise derived from priority. */
+export const effectiveQuadrant = (t: TodoItem) =>
+  t.quadrant ?? (t.priority === 'high' ? 'q1' : t.priority === 'medium' ? 'q2' : t.priority === 'low' ? 'q3' : 'q4');
+
+const rowCls = 'w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/40 transition-colors text-left';
+const Label = ({ children }: { children: React.ReactNode }) => <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">{children}</span>;
+const Value = ({ children }: { children: React.ReactNode }) => <span className="text-[12.5px] leading-none text-muted-foreground">{children}</span>;
+
+export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate: (t: TodoItem) => void }) => {
+  const save = (next: TodoItem) => { onUpdate({ ...next, modifiedAt: new Date() }); toast.success('Saved', { duration: 900 }); };
+  const repeat = task.repeatType && task.repeatType !== 'none' ? task.repeatType : 'none';
+  const repeatLabel = REPEATS.find((r) => r.value === repeat)?.label ?? 'Custom';
+  const setRepeat = (value: RepeatType) => {
+    const weekday = new Date(task.dueDate ?? Date.now()).getDay();
+    save({
+      ...task, repeatType: value, advancedRepeat: undefined,
+      repeatDays: value === 'weekly' ? [weekday] : value === 'weekdays' ? [1, 2, 3, 4, 5]
+        : value === 'custom' ? (task.repeatDays?.length ? task.repeatDays : [weekday]) : undefined,
+      dueDate: value !== 'none' && !task.dueDate ? new Date() : task.dueDate,
+    });
+  };
+  const toggleDay = (d: number) => {
+    const cur = task.repeatDays ?? [];
+    const next = cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort();
+    if (!next.length) return;
+    save({ ...task, repeatType: 'custom', repeatDays: next });
+  };
+  const quad = effectiveQuadrant(task);
+  return (
+    <div className="rounded-2xl bg-card border border-border/60 divide-y divide-border/60 overflow-hidden shadow-sm">
+      <div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" className={rowCls}><Repeat className="h-3.5 w-3.5" /><Label>Repeat</Label><Value>{repeatLabel}</Value><ChevronRight className="h-3 w-3 text-muted-foreground/70" /></button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44 z-[60]">
+            {REPEATS.map((r) => <DropdownMenuItem key={r.value} onClick={() => setRepeat(r.value)}>{r.label}</DropdownMenuItem>)}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {repeat === 'custom' && (
+          <div className="flex justify-between px-4 pb-3" role="group" aria-label="Repeat days">
+            {DAYS.map((d, i) => {
+              const on = task.repeatDays?.includes(i);
+              return <button key={i} type="button" aria-pressed={!!on} onClick={() => toggleDay(i)}
+                className={cn('h-8 w-8 rounded-full text-[12px] font-medium border', on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground')}>{d}</button>;
+            })}
+          </div>
+        )}
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button type="button" className={rowCls}><LayoutGrid className="h-3.5 w-3.5" /><Label>Matrix Quadrant</Label><Value>{QUADRANT_OPTIONS.find((q) => q.value === quad)?.label}</Value><ChevronRight className="h-3 w-3 text-muted-foreground/70" /></button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-44 z-[60]">
+          {QUADRANT_OPTIONS.map((q) => <DropdownMenuItem key={q.value} onClick={() => save({ ...task, quadrant: q.value })}>{q.label}</DropdownMenuItem>)}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div className="px-4 py-3.5">
+        <div className="flex items-center gap-3 mb-2.5"><Zap className="h-3.5 w-3.5" /><Label>Energy</Label></div>
+        <div className="grid grid-cols-3 gap-2">
+          {ENERGY.map((e) => {
+            const on = task.energy === e.value;
+            return <button key={e.value} type="button" aria-pressed={on}
+              onClick={() => save({ ...task, energy: on ? undefined : e.value })}
+              className={cn('rounded-xl border px-2 py-2 text-left', on ? 'border-primary bg-primary/10' : 'border-border')}>
+              <div className="text-[12.5px] font-medium">{e.emoji} {e.label}</div>
+              <div className="text-[11px] text-muted-foreground">{e.hint}</div>
+            </button>;
+          })}
+        </div>
+      </div>
+      <label className={cn(rowCls, 'cursor-pointer')}>
+        <BellRing className="h-3.5 w-3.5" /><Label>Pin to Notification</Label>
+        <Switch checked={!!task.pinnedNotification} onCheckedChange={(v) => save({ ...task, pinnedNotification: v })} aria-label="Pin to Notification" />
+      </label>
+    </div>
+  );
+};
