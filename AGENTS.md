@@ -63,4 +63,3 @@
 - Garden progress grows its existing pine through completion.
 - Global activity streak uses server-dated, owner-serialized actions; passive views never count and habit streaks stay independent.
 - Widgets read stored data, not WebView memory (stale caches resurrected tasks); folderAutoAssign files only folderless items.
-- Task quadrant is stored separately from priority (quadrant falls back to priority); taskPinNotification reconciles ongoing pinned-task notifications from stored tasks on tasksUpdated/resume so completion or deletion anywhere removes them.
