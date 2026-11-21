@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Remove Energy; improve lock-screen pins; request individual home widgets; deadline-only nonrepeat badge; early honest alerts; Focus ticking; independent Tasks/Habits Blur selectors (Notes explicitly excluded); optional task aging; verify web and flag native device checks.
+
 - [x] Add task-bound auto-start Focus with explicit completion/5-minute extension, editable offline micro-steps and shared completion feedback. Signed-in steps/save/reload, timer expiry without auto-completion, extension and completion read-back verified; test task deleted and absence confirmed after reload. Native sound/haptics need rebuilt phone checks.
 - [x] Remove Constellation/Terrarium and the mountain summit ring; migrate retired preferences to Tree. Three-scene menu checked in signed-in Focus; 28 focused tests pass.
 

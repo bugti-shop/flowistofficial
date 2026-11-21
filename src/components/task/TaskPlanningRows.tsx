@@ -1,4 +1,4 @@
-import { Repeat, LayoutGrid, Zap, BellRing, ChevronRight } from 'lucide-react';
+import { Repeat, LayoutGrid, BellRing, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 import type { TodoItem, RepeatType } from '@/types/note';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -13,11 +13,6 @@ const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 export const QUADRANT_OPTIONS = [
   { value: 'q1', label: 'Do First' }, { value: 'q2', label: 'Schedule' },
   { value: 'q3', label: 'Delegate' }, { value: 'q4', label: "Don't Do" },
-] as const;
-const ENERGY = [
-  { value: 'quick', emoji: '🟢', label: 'Quick Win', hint: '2–5 mins, easy' },
-  { value: 'medium', emoji: '🟡', label: 'Medium', hint: 'Routine work' },
-  { value: 'deep', emoji: '🔴', label: 'Deep Focus', hint: 'Full concentration' },
 ] as const;
 
 /** Quadrant a task appears in: explicit choice, otherwise derived from priority. */
@@ -77,20 +72,6 @@ export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate:
           {QUADRANT_OPTIONS.map((q) => <DropdownMenuItem key={q.value} onClick={() => save({ ...task, quadrant: q.value })}>{q.label}</DropdownMenuItem>)}
         </DropdownMenuContent>
       </DropdownMenu>
-      <div className="px-4 py-3.5">
-        <div className="flex items-center gap-3 mb-2.5"><Zap className="h-3.5 w-3.5" /><Label>Energy</Label></div>
-        <div className="grid grid-cols-3 gap-2">
-          {ENERGY.map((e) => {
-            const on = task.energy === e.value;
-            return <button key={e.value} type="button" aria-pressed={on}
-              onClick={() => save({ ...task, energy: on ? undefined : e.value })}
-              className={cn('rounded-xl border px-2 py-2 text-left', on ? 'border-primary bg-primary/10' : 'border-border')}>
-              <div className="text-[12.5px] font-medium">{e.emoji} {e.label}</div>
-              <div className="text-[11px] text-muted-foreground">{e.hint}</div>
-            </button>;
-          })}
-        </div>
-      </div>
       <label className={cn(rowCls, 'cursor-pointer')}>
         <BellRing className="h-3.5 w-3.5" /><Label>Pin to Notification</Label>
         <Switch checked={!!task.pinnedNotification} onCheckedChange={(v) => save({ ...task, pinnedNotification: v })} aria-label="Pin to Notification" />
