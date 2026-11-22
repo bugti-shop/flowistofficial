@@ -43,6 +43,62 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve();
     }
 
+    @PluginMethod public void requestTaskWidget(PluginCall call) {
+        String taskId = call.getString("taskId");
+        android.appwidget.AppWidgetManager manager = android.appwidget.AppWidgetManager.getInstance(getContext());
+        boolean supported = android.os.Build.VERSION.SDK_INT >= 26 && manager.isRequestPinAppWidgetSupported();
+        if (!supported || taskId == null || taskId.isEmpty()) { call.resolve(new JSObject().put("supported", false)); return; }
+        android.content.Intent result = new android.content.Intent(getContext(), FlowistSingleTaskWidgetProvider.class)
+                .setAction("nota.npd.com.action.PIN_TASK_WIDGET").putExtra("taskId", taskId)
+                .setData(android.net.Uri.parse("flowist-pin:" + android.net.Uri.encode(taskId)));
+        android.app.PendingIntent callback = android.app.PendingIntent.getBroadcast(getContext(), taskId.hashCode(), result,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_MUTABLE);
+        boolean requested = manager.requestPinAppWidget(new android.content.ComponentName(getContext(), FlowistSingleTaskWidgetProvider.class), null, callback);
+        call.resolve(new JSObject().put("supported", requested));
+    }
+
+    @PluginMethod public void setBadge(PluginCall call) {
+        int count = Math.max(0, call.getInt("count", 0));
+        android.app.NotificationManager manager = (android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+        String channelId = "flowist_deadline_badge";
+        android.app.NotificationChannel channel = new android.app.NotificationChannel(channelId, "Pending deadlines", android.app.NotificationManager.IMPORTANCE_LOW);
+        channel.setShowBadge(true); channel.setSound(null, null); manager.createNotificationChannel(channel);
+        if (count == 0) manager.cancel(699999999);
+        else manager.notify(699999999, new androidx.core.app.NotificationCompat.Builder(getContext(), channelId)
+                .setSmallIcon(R.drawable.flowist_notification_2028).setContentTitle("Flowist")
+                .setContentText(count + " unfinished tasks with deadlines").setNumber(count).setOnlyAlertOnce(true).build());
+        call.resolve();
+    }
+
+    @PluginMethod public void reconcileTaskPins(PluginCall call) {
+        try {
+            android.app.NotificationManager manager = (android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+            String channelId = "flowist_pinned_tasks_lockscreen_v2";
+            android.app.NotificationChannel channel = new android.app.NotificationChannel(channelId, "Pinned tasks", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+            channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC); channel.setShowBadge(false); channel.setSound(null, null);
+            manager.createNotificationChannel(channel);
+            JSArray pins = call.getArray("pins", new JSArray());
+            java.util.Set<Integer> wanted = new java.util.HashSet<>();
+            for (int i = 0; i < pins.length(); i++) {
+                org.json.JSONObject pin = pins.getJSONObject(i); int id = pin.getInt("id"); wanted.add(id);
+                android.content.Intent intent = new android.content.Intent(getContext(), QuickAddOverlayActivity.class)
+                        .putExtra("task_id", pin.getString("taskId")).putExtra("widget_type", "individual-task")
+                        .putExtra("widget_kind", "tasks").setData(android.net.Uri.parse("flowist-pin-task:" + id));
+                android.app.PendingIntent tap = android.app.PendingIntent.getActivity(getContext(), id, intent, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+                androidx.core.app.NotificationCompat.Builder builder = new androidx.core.app.NotificationCompat.Builder(getContext(), channelId)
+                        .setSmallIcon(R.drawable.flowist_notification_2028).setContentTitle(pin.getString("text"))
+                        .setContentText("Pinned task").setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true)
+                        .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(tap);
+                manager.notify(id, builder.build());
+            }
+            for (android.service.notification.StatusBarNotification notification : manager.getActiveNotifications()) {
+                int id = notification.getId();
+                if (id >= 700000000 && id < 799000000 && !wanted.contains(id)) manager.cancel(id);
+            }
+            call.resolve();
+        } catch (Exception e) { call.reject("Could not update pinned tasks", e); }
+    }
+
     @PluginMethod public void updateCollections(PluginCall call) {
         try {
             saveAccent(call);

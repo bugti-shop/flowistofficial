@@ -20,6 +20,7 @@ import { TaskSubtaskList } from './task/TaskSubtaskList';
 import { TaskGoalRing } from './task/TaskGoalRing';
 import { TaskGoalQuantityDialog } from './task/TaskGoalQuantityDialog';
 import { validateTaskGoal } from '@/utils/taskGoal';
+import { taskAgeDays } from '@/utils/taskAccountability';
 import {
   Collapsible,
   CollapsibleContent,
@@ -99,7 +100,7 @@ export const TaskItem = memo(({
   };
 
   return (
-    <div className="space-y-1" style={{ paddingLeft: indentPx > 0 ? `${indentPx}px` : undefined }}>
+    <div className={cn('space-y-1', taskAgeDays(item) >= 3 && 'task-aged')} style={{ paddingLeft: indentPx > 0 ? `${indentPx}px` : undefined }}>
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <TaskSwipeActions
           isPinned={item.isPinned}

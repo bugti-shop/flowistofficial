@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { AccentThemeId } from '@/utils/accentThemes';
 
-const LauncherIcon = registerPlugin<{ setThemeIcon(options: { theme: AccentThemeId }): Promise<void> }>('FlowistLauncherIcon');
+export const LauncherIcon = registerPlugin<{ setThemeIcon(options: { theme: AccentThemeId }): Promise<void>; setBadge(options: { count: number }): Promise<void> }>('FlowistLauncherIcon');
 let pending: AccentThemeId | undefined;
 let running = false;
 // Explicit user selections only: never prompt iOS during hydration/appearance changes.

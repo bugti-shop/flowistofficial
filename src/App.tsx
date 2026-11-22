@@ -41,6 +41,7 @@ import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useShareIntent } from "@/hooks/useShareIntent";
 import { PerfDiagnosticsPanel } from "@/components/PerfDiagnosticsPanel";
 import { FocusBackgroundBar } from "@/components/focus/FocusBackgroundBar";
+import { SectionBlur } from '@/components/SectionBlur';
 import { RadixPointerEventsRescue } from "@/components/RadixPointerEventsRescue";
 import { DesktopSidebar } from "@/components/desktop/DesktopSidebar";
 import { AuthDeepLinkBridge } from "@/components/AuthDeepLinkBridge";
@@ -509,7 +510,7 @@ const AppRoutes = () => {
         <CommentClickListener />
           <Suspense fallback={<RouteSkeleton />}>
           <DesktopSidebar />
-          <div className="md:pl-[var(--desktop-sidebar-width,0px)] transition-[padding] duration-200">
+          <div id="section-route-content" className="md:pl-[var(--desktop-sidebar-width,0px)] transition-[padding] duration-200">
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route path="/landing" element={<Landing />} />
@@ -557,6 +558,7 @@ const AppRoutes = () => {
 
           </Routes>
           </div>
+          <SectionBlur />
         </Suspense>
       </NavigationBackProvider>
     </BrowserRouter>

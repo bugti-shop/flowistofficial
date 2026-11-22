@@ -36,6 +36,7 @@ import { useTodayActions } from '@/hooks/useTodayActions';
 import { useVoicePlayback } from '@/hooks/useVoicePlayback';
 import { useTaskSwipe } from '@/hooks/useTaskSwipe';
 import { TodoOptionsDropdown } from '@/components/todo/TodoOptionsDropdown';
+import { taskAgeDays } from '@/utils/taskAccountability';
 import { TaskSectionHeader } from '@/components/todo/TaskSectionHeader';
 import { TaskSubtasksInline } from '@/components/todo/TaskSubtasksInline';
 import { TaskGoalRing } from '@/components/task/TaskGoalRing';
@@ -573,7 +574,7 @@ const Today = () => {
     const isVisuallyPending = pendingVisualCompleteIds.has(item.id) || pendingCompleteId === item.id;
     
     return (
-      <div key={item.id} className={TASK_FLAT_STYLE.row}>
+      <div key={item.id} className={cn(TASK_FLAT_STYLE.row, taskAgeDays(item) >= 3 && 'task-aged')}>
         <div className={TASK_FLAT_STYLE.clip}>
           {/* Swipe action backgrounds */}
           <div className="absolute inset-0 flex">

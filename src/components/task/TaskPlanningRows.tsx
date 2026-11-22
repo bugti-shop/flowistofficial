@@ -4,6 +4,10 @@ import type { TodoItem, RepeatType } from '@/types/note';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
+import { requestTaskHomeWidget } from '@/utils/accountabilityNative';
+import { Button } from '@/components/ui/button';
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 
 const REPEATS: { value: RepeatType; label: string }[] = [
   { value: 'none', label: 'None' }, { value: 'daily', label: 'Daily' },
@@ -74,8 +78,17 @@ export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate:
       </DropdownMenu>
       <label className={cn(rowCls, 'cursor-pointer')}>
         <BellRing className="h-3.5 w-3.5" /><Label>Pin to Notification</Label>
-        <Switch checked={!!task.pinnedNotification} onCheckedChange={(v) => save({ ...task, pinnedNotification: v })} aria-label="Pin to Notification" />
+        <Switch checked={!!task.pinnedNotification} onCheckedChange={async v => {
+          if (v && Capacitor.isNativePlatform() && (await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
+          save({ ...task, pinnedNotification: v });
+          if (v && Capacitor.getPlatform() === 'android') void requestTaskHomeWidget(task.id);
+        }} aria-label="Pin to Notification" />
       </label>
+      {task.pinnedNotification && <Button variant="ghost" className="w-full justify-start" onClick={() => void requestTaskHomeWidget(task.id)}>Pin to Home Screen</Button>}
+      <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Early Deadline Alert · 2 hours</Label><Switch disabled={!task.deadline} checked={!!task.earlyDeadlineAlert} onCheckedChange={async v => {
+        if (v && Capacitor.isNativePlatform() && (await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
+        save({ ...task, earlyDeadlineAlert: v });
+      }} aria-label="Early Deadline Alert" /></label>
     </div>
   );
 };

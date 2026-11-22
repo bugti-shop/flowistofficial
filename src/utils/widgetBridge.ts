@@ -36,6 +36,9 @@ const widgetBackground = () => {
 };
 
 interface FlowistWidgetBridgePlugin {
+  requestTaskWidget(options: { taskId: string }): Promise<{ supported: boolean }>;
+  setBadge(options: { count: number }): Promise<void>;
+  reconcileTaskPins(options: { pins: { id: number; taskId: string; text: string }[] }): Promise<void>;
   updateCollections(options: ReturnType<typeof buildCollectionWidgetPayload> & { dark: boolean; accent: string; background?: string }): Promise<void>;
   consumeHabitCheckIns(): Promise<{ events: WidgetHabitCheckIn[] }>;
   acknowledgeHabitCheckIns(options: { ids: string[] }): Promise<void>;
@@ -46,7 +49,7 @@ interface FlowistWidgetBridgePlugin {
   addListener(event: 'tasksChanged', callback: () => void): Promise<PluginListenerHandle>;
 }
 
-const bridge = registerPlugin<FlowistWidgetBridgePlugin>('FlowistWidgetBridge');
+export const bridge = registerPlugin<FlowistWidgetBridgePlugin>('FlowistWidgetBridge');
 
 const isAndroidNative = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';

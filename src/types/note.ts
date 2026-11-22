@@ -166,6 +166,7 @@ export interface TodoItem {
   energy?: 'quick' | 'medium' | 'deep';
   /** Keep an ongoing notification (incl. lock screen) until the task is completed or deleted. */
   pinnedNotification?: boolean;
+  earlyDeadlineAlert?: boolean;
   dueDate?: Date;
   /**
    * When the user plans to *work on* this task. Distinct from `dueDate`

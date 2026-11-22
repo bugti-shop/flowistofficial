@@ -1,7 +1,8 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { toast } from 'sonner';
-const widget = registerPlugin<{ requestTaskWidget(o: { taskId: string }): Promise<{ supported: boolean }>; setBadge(o: { count: number }): Promise<void> }>('FlowistWidgetBridge');
-const ios = registerPlugin<{ setBadge(o: { count: number }): Promise<void> }>('FlowistLauncherIcon');
+import { bridge as widget } from './widgetBridge';
+import { LauncherIcon as ios } from './launcherIcon';
+export const nativeTaskPins = widget;
 
 export const setDeadlineBadge = async (count: number) => {
   if (!Capacitor.isNativePlatform()) return;

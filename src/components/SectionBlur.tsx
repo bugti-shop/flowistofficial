@@ -34,7 +34,10 @@ export const SectionBlur = () => {
     const load = async () => {
       const current = ++generation;
       const [t, h, a, b] = await Promise.all([loadTodoItems(), loadHabits(), getSetting<BlurSession | null>('blur:tasks', null), getSetting<BlurSession | null>('blur:habits', null)]);
-      if (alive && current === generation) { setTasks(t); setHabits(h); setSessions({ tasks: a, habits: b }); }
+      if (alive && current === generation) {
+        setTasks(t); setHabits(h);
+        setSessions({ tasks: a, habits: b });
+      }
     };
     const open = (event: Event) => { const section = (event as CustomEvent<BlurSection>).detail; if (section !== 'tasks' && section !== 'habits') return; setPicker(section); setSelected([]); void load(); };
     void load();
@@ -52,7 +55,7 @@ export const SectionBlur = () => {
     content.classList.toggle('section-content-blurred', locked);
     content.inert = locked;
     return () => { content.classList.remove('section-content-blurred'); content.inert = false; };
-  }, [locked]);
+  }, [locked, pathname]);
   const save = async (target: BlurSection, value: BlurSession | null) => {
     await setSetting(`blur:${target}`, value); setSessions(s => ({ ...s, [target]: value })); window.dispatchEvent(new Event('sectionBlurChanged'));
   };
@@ -68,6 +71,6 @@ export const SectionBlur = () => {
       return <div key={id} className="flex items-center gap-3 py-4">{section === 'tasks' && task ? <><Button size="icon" variant="outline" aria-label={`Complete ${task.text}`} onClick={() => void complete(task)}><Check className="h-4 w-4" /></Button><span className="flex-1 min-w-0 break-words">{task.text}</span><Button size="icon" variant="ghost" aria-label={`Focus ${task.text}`} onClick={() => setFocus(task)}><Play className="h-4 w-4" /></Button></> : habit && <Button variant="outline" className="w-full h-auto whitespace-normal py-3" onClick={() => navigate(`/todo/habits/${habit.id}`)}>{habit.emoji} {habit.name}</Button>}</div>;
     })}</div><div className="flex gap-2 flex-wrap"><Button variant="secondary" onClick={() => { if (section) openSectionBlur(section); }}>Change selection</Button><Button variant="ghost" onClick={() => { if (section) void save(section, null); }}>End Blur</Button><Button variant="ghost" onClick={() => navigate('/notesdashboard')}>Notes</Button><Button variant="ghost" onClick={() => navigate(section === 'tasks' ? '/todo/habits' : '/todo/today')}>{section === 'tasks' ? 'Habits' : 'Tasks'}</Button></div></div></div>}
     {focus && <FocusMode open taskId={focus.id} taskTitle={focus.text} autoStart taskCompleted={tasks.find(t => t.id === focus.id)?.completed} onClose={() => setFocus(null)} onComplete={() => void complete(tasks.find(t => t.id === focus.id) ?? focus)} />}
-    {quantity && <TaskGoalQuantityDialog task={quantity} open onOpenChange={open => { if (!open) setQuantity(null); }} onConfirm={goal => { void updateTodoItem(quantity.id, { goal, completed: true }); setQuantity(null); }} />}
+    {quantity?.goal && <TaskGoalQuantityDialog goal={quantity.goal} open onOpenChange={open => { if (!open) setQuantity(null); }} onConfirm={goal => { void updateTodoItem(quantity.id, { goal, completed: goal.current >= goal.target }); setQuantity(null); }} />}
   </>;
 };

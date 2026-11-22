@@ -18,6 +18,7 @@ import { FocusScene } from '@/components/focus/FocusScene';
 import { FOCUS_SCENES, resolveFocusScene, type FocusSceneId } from '@/components/focus/focusScenes';
 import { TreePine, Mountain, Flame } from 'lucide-react';
 import { FOCUS_EXTENSION_MINUTES } from '@/utils/taskExecution';
+import { useFocusTick } from '@/hooks/useFocusTick';
 import { findTrack, FocusTrack } from '@/components/focus/FocusSounds';
 import bgMountain from '@/assets/focus/focus-mountain.jpg';
 import bgForest from '@/assets/focus/focus-forest.jpg';
@@ -107,6 +108,7 @@ interface FocusPrefs {
   notifications: boolean;
   soundTrackId: string | null; // selected track from SoundLibrary, null = synth white noise
   scene: FocusSceneId;
+  clockTick: boolean;
 }
 
 const DEFAULT_PREFS: FocusPrefs = {
@@ -119,6 +121,7 @@ const DEFAULT_PREFS: FocusPrefs = {
   notifications: true,
   soundTrackId: null,
   scene: 'tree',
+  clockTick: false,
 };
 
 const loadPrefs = (): FocusPrefs => {
@@ -296,6 +299,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
   const sessionRef = useRef<ActiveSession | null>(null);
   const bg = useMemo(() => BACKGROUNDS[Math.floor(Math.random() * BACKGROUNDS.length)], [open]);
   const noise = useFocusAudio();
+  useFocusTick(open && running && !backgrounded && prefs.clockTick && !prefs.whiteNoiseMuted, prefs.whiteNoiseVolume);
   const currentTrack = prefs.soundTrackId ? findTrack(prefs.soundTrackId) ?? null : null;
   const native = Capacitor.isNativePlatform();
   const fullscreenQueue = useRef<Promise<void>>(Promise.resolve());
@@ -781,6 +785,8 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
           )}
 
           {/* Sound selection + volume — visible only when sound is on */}
+          <Button variant="secondary" className={cn('mt-3 gap-2', controlVisibility)} aria-pressed={prefs.clockTick} onClick={() => updatePrefs({ clockTick: !prefs.clockTick })}><TimerIcon className="h-4 w-4" />Clock Ticking {prefs.clockTick ? 'On' : 'Off'}</Button>
+          {prefs.clockTick && !prefs.whiteNoise && <div className={cn('mt-3 flex items-center gap-3 max-w-xs w-full px-6', controlVisibility)}><Button variant="secondary" size="icon" aria-label={prefs.whiteNoiseMuted ? 'Unmute ticking' : 'Mute ticking'} onClick={() => updatePrefs({ whiteNoiseMuted: !prefs.whiteNoiseMuted })}>{prefs.whiteNoiseMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</Button><input type="range" aria-label="Ticking volume" min="0" max="100" value={Math.round(prefs.whiteNoiseVolume * 100)} onChange={e => updatePrefs({ whiteNoiseVolume: Number(e.target.value) / 100, whiteNoiseMuted: false })} className="w-full accent-primary" /></div>}
           {prefs.whiteNoise && (
             <div className="mt-6 w-full max-w-xs px-6 space-y-2">
               <button

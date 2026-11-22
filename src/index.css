@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+.section-content-blurred { filter: blur(7px); pointer-events: none; user-select: none; }
+.section-blur-overlay { position: fixed; inset: 0; z-index: 65; display: flex; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); color: hsl(var(--foreground)); background: hsl(var(--background) / .85); }
+.task-aged { position: relative; }
+.task-aged::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: repeating-linear-gradient(135deg, transparent 0 9px, hsl(var(--muted-foreground) / .055) 9px 10px); }
+
 /* Deadline calendar uses brand tokens so every accent and appearance follows automatically. */
 :root {
   --countdown-page: color-mix(in srgb, hsl(var(--primary)) 17%, hsl(var(--background)));

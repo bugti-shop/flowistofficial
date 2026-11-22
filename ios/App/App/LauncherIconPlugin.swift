@@ -1,15 +1,26 @@
 import Foundation
 import UIKit
 import Capacitor
+import UserNotifications
 
 @objc(LauncherIconPlugin)
 public class LauncherIconPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "LauncherIconPlugin"
     public let jsName = "FlowistLauncherIcon"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "setThemeIcon", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setThemeIcon", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setBadge", returnType: CAPPluginReturnPromise)
     ]
     private var changing = false
+
+    @objc func setBadge(_ call: CAPPluginCall) {
+        let count = max(0, call.getInt("count") ?? 0)
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, error in
+            if let error = error { call.reject("Badge permission failed", nil, error); return }
+            guard granted else { call.resolve(); return }
+            DispatchQueue.main.async { UIApplication.shared.applicationIconBadgeNumber = count; call.resolve() }
+        }
+    }
 
     @objc func setThemeIcon(_ call: CAPPluginCall) {
         guard let theme = call.getString("theme") else { call.reject("Unknown theme"); return }

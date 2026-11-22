@@ -17,6 +17,7 @@ import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { TaskGoalRing } from '@/components/task/TaskGoalRing';
 import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
 import { validateTaskGoal } from '@/utils/taskGoal';
+import { taskAgeDays } from '@/utils/taskAccountability';
 
 interface TaskFlatItemProps {
   item: TodoItem;
@@ -102,7 +103,7 @@ export const TaskFlatItem = memo(({
   };
 
   return (
-    <div className="relative perf-contain-item pb-1">
+    <div className={cn('relative perf-contain-item pb-1', taskAgeDays(item) >= 3 && 'task-aged')}>
       <div className="relative overflow-hidden rounded-[14px]">
         {/* Swipe action backgrounds */}
         <div className="absolute inset-0 flex">
