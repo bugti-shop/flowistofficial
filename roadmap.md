@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add opt-in Tough Love notifications, honest postponement confirmation and morning unfinished-task review; deadline/daily/weekly pressure bars and permission-controlled Android floating task bubbles.
+- [ ] Verify new native bubbles and lock-screen pressure on rebuilt phones; Android/iOS toolchains and physical devices unavailable.
 - [x] Remove Energy; implement Android public lock-screen pins and system-confirmed individual home-widget requests, deadline-only nonrepeat badge, opt-in honest two-hour alerts, quiet Focus ticking, independent Tasks/Habits multi-selection Blur (Notes excluded), and subtle three-day task aging. Eighteen focused tests pass; signed-in task creation → menu → selection → blur → reload → completion unlock verified; Notes unblurred and Habit menu inspected; verification task removed. Fixed menu-dismissal race and elevated selector above blur overlay.
 - [ ] Verify rebuilt Android/iOS lock-screen pins, launcher widget placement/badge numbers, early notifications and Focus ticking on devices; physical phones/native toolchains unavailable. Phone privacy settings can hide notifications, launchers control badge numbers, Android widget placement needs confirmation, and iOS cannot auto-place widgets or make notifications non-dismissible.
 
