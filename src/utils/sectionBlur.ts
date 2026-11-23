@@ -8,4 +8,7 @@ export const remainingBlurIds = (session: BlurSession | null, section: BlurSecti
     ? tasks.some(t => t.id === id && !t.completed)
     : habits.some(h => h.id === id && !h.isArchived && !h.completions.some(c => c.date === session.date && c.completed)));
 };
-export const openSectionBlur = (section: BlurSection) => window.dispatchEvent(new CustomEvent('openSectionBlur', { detail: section }));
+export const openSectionBlur = (section: BlurSection) => {
+  // Let the source menu finish dismissing before opening a separate modal.
+  window.setTimeout(() => window.dispatchEvent(new CustomEvent('openSectionBlur', { detail: section })), 150);
+};
