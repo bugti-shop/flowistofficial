@@ -2212,3 +2212,13 @@ body.driver-active .premium-paywall, body.driver-active .premium-paywall * { poi
 .task-completion-burst i:nth-child(even) { background: hsl(var(--success)); }
 @keyframes task-completion-pop { from { transform: rotate(var(--angle)) translateY(0); opacity: 1; } to { transform: rotate(var(--angle)) translateY(-110px) rotate(90deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .task-completion-burst { display: none; } }
+
+.task-pressure-bar { appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: hsl(var(--muted)); }
+.task-pressure-bar::-webkit-progress-bar { background: hsl(var(--muted)); }
+.task-pressure-bar::-webkit-progress-value { background: hsl(var(--pressure-ink)); }
+.task-pressure-bar::-moz-progress-bar { background: hsl(var(--pressure-ink)); }
+.task-pressure-safe { --pressure-ink: var(--success); }
+.task-pressure-warning { --pressure-ink: var(--priority-medium); }
+.task-pressure-danger { --pressure-ink: var(--destructive); animation: pressure-pulse 3s ease-in-out infinite; }
+@keyframes pressure-pulse { 50% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .task-pressure-danger { animation: none; } }

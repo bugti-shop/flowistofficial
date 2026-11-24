@@ -8,6 +8,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import type { TodoItem } from '@/types/note';
 import { deadlineBadgeCount, earlyDeadlineTime } from './taskAccountability';
 import { setDeadlineBadge, nativeTaskPins } from './accountabilityNative';
+import { isOpenPressureTask, taskPressureWindow, pressureState, toughLoveAlert } from './taskPressure';
 
 export const PIN_CHANNEL_ID = 'flowist_pinned_tasks_lockscreen_v2';
 const PIN_ID_BASE = 700_000_000;
@@ -34,7 +35,11 @@ export const reconcilePinnedTaskNotifications = async (tasks: TodoItem[]) => {
       if (permission.display !== 'granted' && tasksToPin(tasks).length) {
         if ((await LocalNotifications.requestPermissions()).display !== 'granted') return;
       }
-      await nativeTaskPins.reconcileTaskPins({ pins: tasksToPin(tasks).map(t => ({ id: pinNotificationId(t.id), taskId: t.id, text: t.text })) });
+      await nativeTaskPins.reconcileTaskPins({ pins: tasks.filter(t => isOpenPressureTask(t) && (t.pinnedNotification || t.floatingBubble)).map(t => {
+        const window = taskPressureWindow(t);
+        return { id: pinNotificationId(t.id), taskId: t.id, text: t.text, pinned: !!t.pinnedNotification,
+          bubble: !!t.floatingBubble, pressure: !!t.pressureBar, ...(window ?? {}) };
+      }) });
       return;
     }
     if (!channelReady && Capacitor.getPlatform() === 'android') {
@@ -58,7 +63,11 @@ export const reconcilePinnedTaskNotifications = async (tasks: TodoItem[]) => {
       await LocalNotifications.removeDeliveredNotifications?.({ notifications: stale.map((id) => ({ id, title: '', body: '' })) as any }).catch(() => {});
     }
     stale.forEach((id) => shown.delete(id));
-    const toPost = [...wanted].filter(([id, t]) => shown.get(id) !== t.text);
+    const pinBody = (t: TodoItem) => {
+      const window = t.pressureBar ? taskPressureWindow(t) : null;
+      return window ? pressureState(window).label : 'Pinned task — tap to open';
+    };
+    const toPost = [...wanted].filter(([id, t]) => shown.get(id) !== `${t.text}:${pinBody(t)}`);
     if (toPost.length) {
       const perm = await LocalNotifications.checkPermissions();
       if (perm.display !== 'granted') {
@@ -67,12 +76,12 @@ export const reconcilePinnedTaskNotifications = async (tasks: TodoItem[]) => {
       }
       await LocalNotifications.schedule({
         notifications: toPost.map(([id, t]) => ({
-          id, title: t.text || 'Task', body: 'Pinned task — tap to open',
+          id, title: t.text || 'Task', body: pinBody(t),
           channelId: PIN_CHANNEL_ID, ongoing: true, autoCancel: false,
           extra: { taskId: t.id, type: 'pinned-task' },
         })),
       });
-      toPost.forEach(([id, t]) => shown.set(id, t.text));
+      toPost.forEach(([id, t]) => shown.set(id, `${t.text}:${pinBody(t)}`));
     }
   } catch (e) {
     console.warn('Pinned task notification failed', e);
@@ -96,6 +105,22 @@ const reconcileEarlyAlerts = async (tasks: TodoItem[]) => {
   await LocalNotifications.schedule({ notifications: changed.map(w => ({ id: w.id, title: '2 hours until your deadline', body: w.task.text, schedule: { at: w.at }, extra: { taskId: w.task.id, type: 'early-deadline' } })) });
   changed.forEach(w => earlyShown.set(w.id, `${w.at.toISOString()}:${w.task.text}`));
 };
+const reconcileToughLoveAlerts = async (tasks: TodoItem[]) => {
+  const wanted = tasks.flatMap(task => {
+    const alert = toughLoveAlert(task);
+    return alert && alert.at.getTime() > Date.now() ? [{ task, ...alert, id: pinNotificationId(task.id) - 200_000_000 }] : [];
+  });
+  const pending = await LocalNotifications.getPending();
+  const existing = pending.notifications.filter(n => n.id >= 500_000_000 && n.id < 599_000_000);
+  const signature = (w: typeof wanted[number]) => `${w.at.toISOString()}:${w.body}`;
+  const changed = wanted.filter(w => !existing.some(n => n.id === w.id && n.extra?.signature === signature(w)));
+  const stale = existing.filter(n => !wanted.some(w => w.id === n.id) || changed.some(w => w.id === n.id));
+  if (stale.length) await LocalNotifications.cancel({ notifications: stale.map(n => ({ id: n.id })) });
+  if (changed.length && (await LocalNotifications.checkPermissions()).display === 'granted') {
+    await LocalNotifications.schedule({ notifications: changed.map(w => ({ id: w.id, title: 'Your task is still waiting', body: w.body,
+      schedule: { at: w.at }, extra: { taskId: w.task.id, type: 'tough-love', signature: signature(w) } })) });
+  }
+};
 /** Keep pinned notifications in step with stored tasks. */
 export const installPinnedTaskNotifications = () => {
   if (installed || !Capacitor.isNativePlatform()) return;
@@ -109,9 +134,14 @@ export const installPinnedTaskNotifications = () => {
       await reconcilePinnedTaskNotifications(tasks);
       await setDeadlineBadge(deadlineBadgeCount(tasks)).catch(() => {});
       await reconcileEarlyAlerts(tasks).catch(() => {});
+      await reconcileToughLoveAlerts(tasks).catch(() => {});
     }, 400);
   };
   window.addEventListener('tasksUpdated', run);
+  window.addEventListener('tasksRestored', run);
+  window.addEventListener('accountHydrated', run);
+  window.addEventListener('widgetSourceChanged', run);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) run(); });
+  setInterval(() => { if (!document.hidden) run(); }, 60000);
   run();
 };

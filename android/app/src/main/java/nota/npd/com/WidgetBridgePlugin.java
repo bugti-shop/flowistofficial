@@ -70,31 +70,25 @@ public class WidgetBridgePlugin extends Plugin {
         call.resolve();
     }
 
+    @PluginMethod public void requestBubblePermission(PluginCall call) {
+        boolean granted = android.provider.Settings.canDrawOverlays(getContext());
+        if (!granted) getActivity().startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:" + getContext().getPackageName())));
+        call.resolve(new JSObject().put("granted", granted));
+    }
+    @PluginMethod public void resumeTaskBubbles(PluginCall call) {
+        FlowistTaskPressure.prefs(getContext()).edit().putBoolean("hidden", false).apply(); call.resolve();
+    }
     @PluginMethod public void reconcileTaskPins(PluginCall call) {
         try {
-            android.app.NotificationManager manager = (android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
-            String channelId = "flowist_pinned_tasks_lockscreen_v2";
-            android.app.NotificationChannel channel = new android.app.NotificationChannel(channelId, "Pinned tasks", android.app.NotificationManager.IMPORTANCE_DEFAULT);
-            channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC); channel.setShowBadge(false); channel.setSound(null, null);
-            manager.createNotificationChannel(channel);
             JSArray pins = call.getArray("pins", new JSArray());
-            java.util.Set<Integer> wanted = new java.util.HashSet<>();
-            for (int i = 0; i < pins.length(); i++) {
-                org.json.JSONObject pin = pins.getJSONObject(i); int id = pin.getInt("id"); wanted.add(id);
-                android.content.Intent intent = new android.content.Intent(getContext(), QuickAddOverlayActivity.class)
-                        .putExtra("task_id", pin.getString("taskId")).putExtra("widget_type", "individual-task")
-                        .putExtra("widget_kind", "tasks").setData(android.net.Uri.parse("flowist-pin-task:" + id));
-                android.app.PendingIntent tap = android.app.PendingIntent.getActivity(getContext(), id, intent, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
-                androidx.core.app.NotificationCompat.Builder builder = new androidx.core.app.NotificationCompat.Builder(getContext(), channelId)
-                        .setSmallIcon(R.drawable.flowist_notification_2028).setContentTitle(pin.getString("text"))
-                        .setContentText("Pinned task").setOngoing(true).setAutoCancel(false).setOnlyAlertOnce(true)
-                        .setVisibility(androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(tap);
-                manager.notify(id, builder.build());
-            }
-            for (android.service.notification.StatusBarNotification notification : manager.getActiveNotifications()) {
-                int id = notification.getId();
-                if (id >= 700000000 && id < 799000000 && !wanted.contains(id)) manager.cancel(id);
-            }
+            FlowistTaskPressure.save(getContext(), pins);
+            boolean bubble = false;
+            for (int i = 0; i < pins.length(); i++) if (pins.getJSONObject(i).optBoolean("bubble")) bubble = true;
+            if (bubble && android.provider.Settings.canDrawOverlays(getContext()) && !FlowistTaskPressure.prefs(getContext()).getBoolean("hidden", false)) {
+                try { androidx.core.content.ContextCompat.startForegroundService(getContext(), new android.content.Intent(getContext(), FlowistTaskBubbleService.class)); }
+                catch (Exception ignored) { /* Android may deny a background start; next visible resume retries. */ }
+            } else getContext().stopService(new android.content.Intent(getContext(), FlowistTaskBubbleService.class));
             call.resolve();
         } catch (Exception e) { call.reject("Could not update pinned tasks", e); }
     }

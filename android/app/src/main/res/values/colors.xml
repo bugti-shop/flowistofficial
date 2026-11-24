@@ -15,4 +15,7 @@
     <color name="colorAccent">#db252d</color>
     <color name="notification_icon_color">#db252d</color>
     <color name="launch_background">#FFFFFF</color>
+    <color name="pressure_safe">#238A51</color>
+    <color name="pressure_warning">#BF7B09</color>
+    <color name="pressure_danger">#DB252D</color>
 </resources>

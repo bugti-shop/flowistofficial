@@ -92,6 +92,7 @@ public final class FlowistWidgetTaskStore {
                 .putString(KEY_SECTIONS, sections != null ? sections.toString() : "[]")
                 .putBoolean(KEY_DARK, dark)
                 .apply();
+        FlowistTaskPressure.prune(c, normalized);
         notifyWidgets(c);
     }
 
@@ -209,6 +210,7 @@ public final class FlowistWidgetTaskStore {
                     .putString(KEY_COMPLETED, done.toString())
                     .putString(KEY_TASKS, arr.toString())
                     .apply();
+            FlowistTaskPressure.prune(c, arr);
         } catch (JSONException ignored) {}
         notifyWidgets(c);
         c.sendBroadcast(new android.content.Intent(WidgetBridgePlugin.ACTION_CHANGED).setPackage(c.getPackageName()));

@@ -8,6 +8,12 @@ import { requestTaskHomeWidget } from '@/utils/accountabilityNative';
 import { Button } from '@/components/ui/button';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { useEffect, useState } from 'react';
+import { nativeTaskPins } from '@/utils/accountabilityNative';
+import { TaskPressureBar } from './TaskPressureBar';
+import { TaskPostponeDialog } from './TaskPostponeDialog';
+import { loadTodoItems, updateTodoItem } from '@/utils/todoItemsStorage';
+import { taskPressureWindow } from '@/utils/taskPressure';
 
 const REPEATS: { value: RepeatType; label: string }[] = [
   { value: 'none', label: 'None' }, { value: 'daily', label: 'Daily' },
@@ -28,6 +34,9 @@ const Label = ({ children }: { children: React.ReactNode }) => <span className="
 const Value = ({ children }: { children: React.ReactNode }) => <span className="text-[12.5px] leading-none text-muted-foreground">{children}</span>;
 
 export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate: (t: TodoItem) => void }) => {
+  const [now, setNow] = useState(Date.now());
+  const [postpone, setPostpone] = useState(false);
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(timer); }, []);
   const save = (next: TodoItem) => { onUpdate({ ...next, modifiedAt: new Date() }); toast.success('Saved', { duration: 900 }); };
   const repeat = task.repeatType && task.repeatType !== 'none' ? task.repeatType : 'none';
   const repeatLabel = REPEATS.find((r) => r.value === repeat)?.label ?? 'Custom';
@@ -89,6 +98,29 @@ export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate:
         if (v && Capacitor.isNativePlatform() && (await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
         save({ ...task, earlyDeadlineAlert: v });
       }} aria-label="Early Deadline Alert" /></label>
+      <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Tough Love</Label><Switch checked={!!task.toughLove} aria-label="Tough Love" onCheckedChange={async v => {
+        if (v && Capacitor.isNativePlatform() && (await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
+        save({ ...task, toughLove: v });
+      }} /></label>
+      <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Time Pressure Bar</Label><Switch aria-label="Time Pressure Bar" checked={!!task.pressureBar} disabled={!taskPressureWindow(task, now)} onCheckedChange={v => save({ ...task, pressureBar: v })} /></label>
+      {task.pressureBar && <TaskPressureBar task={task} now={now} />}
+      {Capacitor.getPlatform() === 'android' && <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Floating Task Bubble</Label><Switch aria-label="Floating Task Bubble" checked={!!task.floatingBubble} disabled={task.completed} onCheckedChange={async v => {
+        if (v) {
+          try {
+            if ((await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
+            const result = await nativeTaskPins.requestBubblePermission();
+            if (!result.granted) { toast.message('Allow “Display over other apps”, then turn the bubble on again.'); return; }
+            await nativeTaskPins.resumeTaskBubbles();
+          } catch { toast.error('Your phone could not enable floating bubbles.'); return; }
+        }
+        save({ ...task, floatingBubble: v });
+      }} /></label>}
+      <div className="flex flex-wrap gap-1 px-2 py-2"><Button variant="ghost" onClick={() => setPostpone(true)}>Postpone</Button>{task.toughLove && <Button variant="ghost" onClick={() => window.dispatchEvent(new Event('openMorningDebt'))}>Morning Debt</Button>}</div>
+      {postpone && <TaskPostponeDialog task={task} onClose={() => setPostpone(false)} onSave={async updates => {
+        const saved = await updateTodoItem(task.id, updates);
+        if (saved) { const fresh = (await loadTodoItems()).find(t => t.id === task.id); if (fresh) onUpdate(fresh); }
+        return saved;
+      }} />}
     </div>
   );
 };
