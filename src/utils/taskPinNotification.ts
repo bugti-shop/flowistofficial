@@ -10,7 +10,7 @@ import { deadlineBadgeCount, earlyDeadlineTime } from './taskAccountability';
 import { setDeadlineBadge, nativeTaskPins } from './accountabilityNative';
 import { isOpenPressureTask, taskPressureWindow, pressureState, toughLoveAlert } from './taskPressure';
 
-export const PIN_CHANNEL_ID = 'flowist_pinned_tasks_lockscreen_v2';
+export const PIN_CHANNEL_ID = 'flowist_pinned_tasks_lockscreen_v3';
 const PIN_ID_BASE = 700_000_000;
 
 /** Stable positive notification id for a task. */
@@ -45,7 +45,7 @@ export const reconcilePinnedTaskNotifications = async (tasks: TodoItem[]) => {
     if (!channelReady && Capacitor.getPlatform() === 'android') {
       await LocalNotifications.createChannel({
         id: PIN_CHANNEL_ID, name: 'Pinned tasks', description: 'Tasks pinned to the notification bar',
-        importance: 3, visibility: 1, vibration: false,
+        importance: 4, visibility: 1, vibration: false,
       });
       channelReady = true;
     }

@@ -11,7 +11,7 @@ import org.json.*;
 /** A notification projection only. Never writes app tasks or resurrects removed IDs. */
 public final class FlowistTaskPressure {
     static final String PREFS = "flowist_task_pressure";
-    static final String CHANNEL = "flowist_pinned_tasks_lockscreen_v2";
+    static final String CHANNEL = "flowist_pinned_tasks_lockscreen_v3";
     static final String CHANGED = "nota.npd.com.PRESSURE_CHANGED";
     static android.content.SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
     static JSONArray entries(Context c) {
@@ -50,7 +50,10 @@ public final class FlowistTaskPressure {
     static void refresh(Context c) {
         NotificationManager manager = (NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, "Pinned tasks", NotificationManager.IMPORTANCE_DEFAULT);
+            try { manager.deleteNotificationChannel("flowist_pinned_tasks_lockscreen_v2"); } catch (Exception ignored) {}
+            // HIGH importance: many launchers (XOS, MIUI) hide low/default "silent" notifications from the lock screen.
+            NotificationChannel channel = new NotificationChannel(CHANNEL, "Pinned tasks", NotificationManager.IMPORTANCE_HIGH);
+            channel.enableVibration(false);
             channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC); channel.setShowBadge(false); channel.setSound(null, null); manager.createNotificationChannel(channel);
         }
         JSONArray entries = entries(c); java.util.Set<Integer> wanted = new java.util.HashSet<>(); boolean timed = false;
@@ -59,7 +62,10 @@ public final class FlowistTaskPressure {
             int id = p.optInt("id"); wanted.add(id);
             NotificationCompat.Builder builder = new NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.flowist_notification_2028)
                 .setContentTitle(p.optString("text")).setContentText("Pinned task").setOngoing(true).setAutoCancel(false)
-                .setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c, p));
+                .setOnlyAlertOnce(true).setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open(c, p))
+                .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_REMINDER).setSilent(true)
+                .setPublicVersion(new NotificationCompat.Builder(c, CHANNEL).setSmallIcon(R.drawable.flowist_notification_2028)
+                    .setContentTitle(p.optString("text")).setContentText("Pinned task").setOngoing(true).build());
             if (p.optBoolean("pressure") && p.optDouble("end", 0) > p.optDouble("start", 0)) {
                 int left = remaining(p); timed = true;
                 String label = p.optString("basis", "Deadline") + (System.currentTimeMillis() >= p.optDouble("end") ? " · Overdue" : " · " + (100 - left) + "% of time used");

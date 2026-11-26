@@ -41,7 +41,6 @@ import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useShareIntent } from "@/hooks/useShareIntent";
 import { PerfDiagnosticsPanel } from "@/components/PerfDiagnosticsPanel";
 import { FocusBackgroundBar } from "@/components/focus/FocusBackgroundBar";
-import { SectionBlur } from '@/components/SectionBlur';
 import { MorningDebtReview } from '@/components/task/MorningDebtReview';
 import { RadixPointerEventsRescue } from "@/components/RadixPointerEventsRescue";
 import { DesktopSidebar } from "@/components/desktop/DesktopSidebar";
@@ -559,7 +558,6 @@ const AppRoutes = () => {
 
           </Routes>
           </div>
-          <SectionBlur />
           <MorningDebtReview />
         </Suspense>
       </NavigationBackProvider>

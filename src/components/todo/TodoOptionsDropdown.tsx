@@ -13,7 +13,6 @@ import { loadCustomSmartViews, deleteCustomSmartView } from '@/utils/customSmart
 import { ImportDataSheet } from '@/components/ImportDataSheet';
 import { loadTasksFromDB } from '@/utils/taskStorage';
 import { exportTasksCsv } from '@/utils/csvExport';
-import { openSectionBlur } from '@/utils/sectionBlur';
 
 interface TodoOptionsDropdownProps {
   dropdownView: string;
@@ -116,7 +115,6 @@ export const TodoOptionsDropdown = ({
         <div className={cn("transition-all duration-200 ease-out", dropdownView === 'main' ? "animate-in slide-in-from-left-full" : "hidden")}>
           {dropdownView === 'main' && (
             <>
-              <DropdownMenuItem className="font-bold" onSelect={() => openSectionBlur('tasks')}><EyeOff className="mr-2 h-4 w-4" />BLUR APP</DropdownMenuItem>
               <DropdownMenuItem onClick={(e) => { e.preventDefault(); setDropdownView('switchFolder'); }} className="cursor-pointer">
                 <FolderIcon className="h-4 w-4 mr-2" />
                 <span className="flex-1">{t('menu.switchFolder', 'Switch Folder')}</span>

@@ -2,9 +2,10 @@ import type { TodoItem } from '@/types/note';
 import { getTaskCreationDate } from './taskCreationDate';
 const deleted = (t: TodoItem) => !!(t as TodoItem & { deletedAt?: unknown }).deletedAt;
 
+/** Launcher badge: unfinished High-priority tasks that have a reminder (repeating tasks included). */
 export const deadlineBadgeCount = (tasks: TodoItem[]) => tasks.filter(t =>
-  !t.completed && !deleted(t) && !!t.deadline && Number.isFinite(new Date(t.deadline).getTime()) &&
-  (!t.repeatType || t.repeatType === 'none') && !t.advancedRepeat
+  !t.completed && !deleted(t) && t.priority === 'high' &&
+  (!!t.reminderTime || !!t.multiReminder || !!(t as TodoItem & { reminders?: unknown[] }).reminders?.length)
 ).length;
 
 export const earlyDeadlineTime = (task: TodoItem): Date | null => {

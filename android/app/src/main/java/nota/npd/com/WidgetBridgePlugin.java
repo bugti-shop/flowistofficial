@@ -61,12 +61,12 @@ public class WidgetBridgePlugin extends Plugin {
         int count = Math.max(0, call.getInt("count", 0));
         android.app.NotificationManager manager = (android.app.NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
         String channelId = "flowist_deadline_badge";
-        android.app.NotificationChannel channel = new android.app.NotificationChannel(channelId, "Pending deadlines", android.app.NotificationManager.IMPORTANCE_LOW);
+        android.app.NotificationChannel channel = new android.app.NotificationChannel(channelId, "Pending priority tasks", android.app.NotificationManager.IMPORTANCE_LOW);
         channel.setShowBadge(true); channel.setSound(null, null); manager.createNotificationChannel(channel);
         if (count == 0) manager.cancel(699999999);
         else manager.notify(699999999, new androidx.core.app.NotificationCompat.Builder(getContext(), channelId)
                 .setSmallIcon(R.drawable.flowist_notification_2028).setContentTitle("Flowist")
-                .setContentText(count + " unfinished tasks with deadlines").setNumber(count).setOnlyAlertOnce(true).build());
+                .setContentText(count + " high-priority tasks with reminders left").setNumber(count).setOnlyAlertOnce(true).build());
         call.resolve();
     }
 

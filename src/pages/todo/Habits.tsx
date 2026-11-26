@@ -25,7 +25,6 @@ import { habitWeekDates, toggleHabitWeekDay } from '@/utils/habitWeek';
 import { HabitCalendarStrip } from '@/components/habits/HabitCalendarStrip';
 import { HabitQuantityDialog } from '@/components/habits/HabitQuantityDialog';
 import { habitQuantityGoal, setHabitQuantity } from '@/utils/habitGoal';
-import { HabitBlurMenu } from '@/components/SectionBlur';
 
 const Habits = () => {
   const navigate = useNavigate();
@@ -357,7 +356,7 @@ const Habits = () => {
     <div className="habits-page min-h-screen pb-32">
       <header className="habits-header">
         <SectionHeaderRow title="Habit Tracker" actions={
-          <div className="flex items-center gap-2"><HabitBlurMenu /><div className="habit-streak" aria-label={`${Math.max(0, ...habits.map(h => h.currentStreak))} day streak`}>
+          <div className="flex items-center gap-2"><div className="habit-streak" aria-label={`${Math.max(0, ...habits.map(h => h.currentStreak))} day streak`}>
             <Flame className="h-6 w-6 text-primary" />
             <div><strong>{Math.max(0, ...habits.map(h => h.currentStreak))}</strong><span>day streak</span></div>
           </div></div>
