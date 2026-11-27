@@ -6,7 +6,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { TodoItem } from '@/types/note';
-import { deadlineBadgeCount, earlyDeadlineTime } from './taskAccountability';
+import { deadlineBadgeCount, earlyDeadlineTime, launcherBadgeSchedule } from './taskAccountability';
 import { setDeadlineBadge, nativeTaskPins } from './accountabilityNative';
 import { isOpenPressureTask, taskPressureWindow, pressureState, toughLoveAlert } from './taskPressure';
 
@@ -132,7 +132,7 @@ export const installPinnedTaskNotifications = () => {
       const { loadTodoItems } = await import('@/utils/todoItemsStorage');
       const tasks = await loadTodoItems();
       await reconcilePinnedTaskNotifications(tasks);
-      await setDeadlineBadge(deadlineBadgeCount(tasks)).catch(() => {});
+      await setDeadlineBadge(deadlineBadgeCount(tasks), launcherBadgeSchedule(tasks)).catch(() => {});
       await reconcileEarlyAlerts(tasks).catch(() => {});
       await reconcileToughLoveAlerts(tasks).catch(() => {});
     }, 400);
