@@ -81,7 +81,7 @@ public final class FlowistBadgeManager {
             manager.notify(NOTIFICATION_ID, new NotificationCompat.Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.flowist_notification_2028)
                     .setContentTitle("Flowist")
-                    .setContentText(count + " high-priority tasks with reminders left")
+                    .setContentText(count + " high-priority tasks left")
                     .setNumber(count)
                     .setBadgeIconType(NotificationCompat.BADGE_ICON_SMALL)
                     .setOnlyAlertOnce(true)

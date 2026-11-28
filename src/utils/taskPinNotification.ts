@@ -38,7 +38,7 @@ export const reconcilePinnedTaskNotifications = async (tasks: TodoItem[]) => {
       await nativeTaskPins.reconcileTaskPins({ pins: tasks.filter(t => isOpenPressureTask(t) && (t.pinnedNotification || t.floatingBubble)).map(t => {
         const window = taskPressureWindow(t);
         return { id: pinNotificationId(t.id), taskId: t.id, text: t.text, pinned: !!t.pinnedNotification,
-          bubble: !!t.floatingBubble, pressure: !!t.pressureBar, ...(window ?? {}) };
+          bubble: !!t.floatingBubble, priority: t.priority ?? 'none', pressure: !!t.pressureBar, ...(window ?? {}) };
       }) });
       return;
     }

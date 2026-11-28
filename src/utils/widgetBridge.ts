@@ -40,7 +40,7 @@ interface FlowistWidgetBridgePlugin {
   setBadge(options: { count: number; updates?: { at: number; count: number }[] }): Promise<void>;
   requestBubblePermission(): Promise<{ granted: boolean }>;
   resumeTaskBubbles(): Promise<void>;
-  reconcileTaskPins(options: { pins: { id: number; taskId: string; text: string; pinned: boolean; bubble: boolean; pressure: boolean; start?: number; end?: number; basis?: string }[] }): Promise<void>;
+  reconcileTaskPins(options: { pins: { id: number; taskId: string; text: string; pinned: boolean; bubble: boolean; priority?: string; pressure: boolean; start?: number; end?: number; basis?: string }[] }): Promise<void>;
   updateCollections(options: ReturnType<typeof buildCollectionWidgetPayload> & { dark: boolean; accent: string; background?: string }): Promise<void>;
   consumeHabitCheckIns(): Promise<{ events: WidgetHabitCheckIn[] }>;
   acknowledgeHabitCheckIns(options: { ids: string[] }): Promise<void>;

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Count all newly added High-priority tasks without requiring dates, reminders or sign-in; preserve next-occurrence behavior after repeat completion.
+- [ ] Give every selected Android task its own draggable priority-colored bubble, with blue Low priority.
+- [ ] Repair Time Pressure Bar activation and open the existing paywall on paid accountability controls.
 - [x] Repair numeric launcher badges for open High-priority reminder tasks; future daily/weekly/monthly occurrences join only at their scheduled time, with native alarms while closed, manufacturer badges and direct Transsion/XOS broadcast. Repeats without separate due dates retain reminders. Twenty-two focused tests and Java syntax checks pass; official badge AAR verified.
 - [ ] Compile/rebuild and verify numeric badge appearance and next-occurrence restoration on the Android 14 XOS phone; SDK/JDK/device unavailable here. Launcher settings may still reduce badges to dots.
 - [x] Add opt-in Tough Love notifications, honest postponement confirmation and morning unfinished-task review; deadline/daily/weekly pressure bars and permission-controlled Android floating task bubbles. 14 focused tests pass; preview build OK. Signed-in task-detail UI check was blocked by paywall/tour overlays; temporary task removed.

@@ -1,16 +1,14 @@
 import type { TodoItem } from '@/types/note';
 import { getTaskCreationDate } from './taskCreationDate';
-const deleted = (t: TodoItem) => !!(t as TodoItem & { deletedAt?: unknown }).deletedAt;
+const deleted = (t: TodoItem) => !!(t as TodoItem & { deletedAt?: unknown; isDeleted?: boolean }).deletedAt || !!(t as TodoItem & { isDeleted?: boolean }).isDeleted;
 
 export interface LauncherBadgeUpdate { at: number; count: number }
 
-const hasBadgeReminder = (task: TodoItem) =>
-  !!task.reminderTime || !!task.multiReminder || !!(task as TodoItem & { reminders?: unknown[] }).reminders?.length;
 const badgeEligible = (task: TodoItem) =>
-  !task.completed && !deleted(task) && task.priority === 'high' && hasBadgeReminder(task);
+  !task.completed && !deleted(task) && task.priority === 'high';
 const repeats = (task: TodoItem) => !!task.repeatType && task.repeatType !== 'none';
 const nextRepeatTime = (task: TodoItem): number | null => {
-  if (!repeats(task)) return null;
+  if (!repeats(task) || !task.seriesId || task.seriesId === task.id) return null;
   const value = task.dueDate ?? task.reminderTime;
   if (!value) return null;
   const time = new Date(value).getTime();
@@ -24,7 +22,7 @@ export const isLauncherBadgeTask = (task: TodoItem, now = new Date()) => {
   return occurrence === null || occurrence <= now.getTime();
 };
 
-/** Launcher badge: currently due, unfinished High-priority tasks with reminders. */
+/** All open High-priority tasks; only generated future repeat rows wait. No account requirement. */
 export const deadlineBadgeCount = (tasks: TodoItem[], now = new Date()) =>
   tasks.filter(task => isLauncherBadgeTask(task, now)).length;
 
