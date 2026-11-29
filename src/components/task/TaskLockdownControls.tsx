@@ -13,6 +13,7 @@ import { TaskEmergencyScreen } from './TaskEmergencyScreen';
 export function TaskLockdownControls({ task, onComplete }: { task: TodoItem; onComplete: () => void }) {
   const android = Capacitor.getPlatform() === 'android';
   const [open, setOpen] = useState(false);
+  const [wallpaperOpen, setWallpaperOpen] = useState(false);
   const [step, setStep] = useState<'duration' | 'apps'>('duration');
   const [minutes, setMinutes] = useState(25);
   const [apps, setApps] = useState<LockdownApp[]>([]);
