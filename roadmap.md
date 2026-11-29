@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Add Task Detail Lockdown with 25/45/60/120/240-minute Android selected-app sessions, explicit accessibility consent, safe exit and completion/deletion release; notifications remain controlled by Android.
+- [ ] Add opt-in wallpaper handoff for tasks pending 24 hours and a single-task 15-minute red Emergency screen with explicit completion, optional sound and exit.
+- [ ] Verify new task flows and native source; phone blocking/wallpaper checks require a rebuilt Android app and device. iOS app blocking needs Apple's Screen Time entitlement and separate native integration.
+
 - [x] Count all newly added High-priority tasks without requiring dates, reminders or sign-in; preserve generated next-occurrence behavior after repeat completion, including no-reminder tasks and 10000 counts.
 - [x] Give every selected Android task its own draggable priority-colored bubble, with blue Low priority; native syntax checked, actual overlays require a phone rebuild.
 - [x] Repair Time Pressure Bar activation with an explicit deadline picker when unscheduled; paid accountability controls open the existing paywall before saves/phone permissions. 37 focused tests pass and preview build OK.
