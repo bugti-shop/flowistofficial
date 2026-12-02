@@ -50,6 +50,13 @@
       "when": 1794117406475,
       "tag": "0006_meaningful_activity_streak",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796183401618,
+      "tag": "0007_automatic_pro_trial_ledger",
+      "breakpoints": true
     }
   ]
 }

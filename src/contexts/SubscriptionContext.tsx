@@ -12,7 +12,10 @@ import {
   pullAndMergeLifetimeCounters,
   resetAllLifetimeCounters,
 } from '@/utils/lifetimeCountersCloud';
-import { initOrCheckTrial, isTrialActive as isDeviceTrialActiveFn } from '@/utils/deviceTrial';
+import { checkProTrial, getTrialElapsedMs, getVerifiedTrial, isTrialActive as isDeviceTrialActiveFn } from '@/utils/deviceTrial';
+import { automaticTrialPrompt } from '@/utils/proTrialRules';
+import { TrialWelcomeDialog } from '@/components/TrialWelcomeDialog';
+import { BILLING_CONFIG } from '@/lib/billing';
 import {
   Purchases,
   LOG_LEVEL,
@@ -40,21 +43,11 @@ const ENTITLEMENT_ID = 'Pro';
 
 // Product identifiers — platform-aware (iOS uses App Store IDs; Android uses Play base:offer IDs)
 const IS_IOS = Capacitor.getPlatform() === 'ios';
-const PRODUCT_IDS: Record<ProductType, string> = IS_IOS
-  ? {
-      monthly: 'com.flowist.app.month',
-      yearly: 'com.flowist.app.year',
-    }
-  : {
-      monthly: 'npd_mo:npd-mo',
-      yearly: 'npd_yr:npd-yearly-plan',
-    };
+const PRODUCT_IDS = Object.fromEntries(Object.entries(BILLING_CONFIG).map(([key, value]) => [key, value.productId])) as Record<ProductType, string>;
 
-export type ProductType = 'monthly' | 'yearly';
-
-
+export type ProductType = 'monthly' | 'yearly' | 'lifetime';
 export type SubscriptionTier = 'free' | 'premium';
-export type SubscriptionPlanType = 'none' | 'weekly' | 'monthly' | 'yearly';
+export type SubscriptionPlanType = 'none' | 'weekly' | 'monthly' | 'yearly' | 'lifetime';
 
 // All premium features list
 export const PREMIUM_FEATURES = [
@@ -312,6 +305,8 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const [paywallFeature, setPaywallFeature] = useState<string | null>(null);
   const [isLocalTrial, setIsLocalTrial] = useState(false);
   const [localTrialExpired, setLocalTrialExpired] = useState(false);
+  const [trialWelcome, setTrialWelcome] = useState(false);
+  const [trialVersion, setTrialVersion] = useState(0);
   const [graceExpired, setGraceExpired] = useState(false);
   const [signoutGraceActive, setSignoutGraceActive] = useState(false);
 
@@ -423,14 +418,28 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     return () => clearInterval(interval);
   }, []);
 
-  // Free trial fully disabled — new installs do NOT get 2 days of Premium.
-  // Users are on the Free plan immediately; Pro requires subscription/admin bypass.
+  // Trial windows are created only by the server and shared with the authenticated account.
   const checkLocalTrial = useCallback(async () => {
-    setIsLocalTrial(false);
-    setLocalTrialExpired(false);
+    const result = await checkProTrial();
+    const active = isDeviceTrialActiveFn();
+    setIsLocalTrial(active);
+    setLocalTrialExpired(Boolean(result) && !active);
     setGraceExpired(false);
-    return false;
+    setTrialVersion(v => v + 1);
+    return active;
   }, []);
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange(() => {
+      // Defer work until the auth callback has released its session lock.
+      setIsLocalTrial(false);
+      setTimeout(() => { void checkLocalTrial(); }, 0);
+    });
+    const refresh = () => { if (document.visibilityState !== 'hidden') void checkLocalTrial(); };
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', refresh); };
+  }, [checkLocalTrial]);
 
   // Load local admin bypass + trial on mount + listen for activation
   useEffect(() => {
@@ -461,8 +470,6 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     };
     window.addEventListener('adminBypassActivated', handleAdminBypass);
 
-    // Trial removed — onboarding no longer grants Pro access.
-    const handleTrialStart = () => {};
 
     // Periodically check trial expiry (every 60s)
     const trialInterval = setInterval(async () => {
@@ -817,15 +824,17 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       const packageTypeMap: Record<ProductType, PACKAGE_TYPE> = {
         monthly: PACKAGE_TYPE.MONTHLY,
         yearly: PACKAGE_TYPE.ANNUAL,
+        lifetime: PACKAGE_TYPE.LIFETIME,
       };
 
       const productIdMap: Record<ProductType, string> = {
         monthly: IS_IOS ? 'com.flowist.app.month' : 'npd_mo',
         yearly: IS_IOS ? 'com.flowist.app.year' : 'npd_yr',
+        lifetime: PRODUCT_IDS.lifetime,
       };
 
       // Try finding by package type first, then by product identifier across ALL offerings
-      pkg = allPackages.find(p => p.packageType === packageTypeMap[productType])
+      pkg = allPackages.find(p => p.packageType === packageTypeMap[productType] && p.product?.identifier?.split(':')[0] === productIdMap[productType])
         || allPackages.find(p => p.product?.identifier === productIdMap[productType])
         || allPackages.find(p => p.product?.identifier?.includes(productIdMap[productType]));
 
@@ -1200,7 +1209,8 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   }, [isInitialized, checkEntitlement, syncNativeEntitlementToBackend]);
   // Pro access comes from RevenueCat (native), admin bypass, premium-link unlock,
   // or sign-out grace. Web has no separate payment provider.
-  const isPro = permanentPro || rcIsPro || localProAccess || signoutGraceActive;
+  const hasPaidPro = permanentPro || rcIsPro || localProAccess || signoutGraceActive;
+  const isPro = hasPaidPro || isLocalTrial;
   const tier: SubscriptionTier = isPro ? 'premium' : 'free';
   // Never block loading for cached subscribers — they get instant access
   const isCachedSubscriber = permanentPro || (rcIsPro && !localLoading);
@@ -1215,6 +1225,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       // Offline fallback: use cached product identifier
       try {
         const cachedProduct = localStorage.getItem('flowist_rc_product') || '';
+        if (cachedProduct.includes('lifetime')) return 'lifetime';
         if (cachedProduct.includes('_yr') || cachedProduct.includes('yearly')) return 'yearly';
         if (cachedProduct.includes('weekly') || cachedProduct.includes('_wk')) return 'weekly';
         if (cachedProduct.includes('month') || cachedProduct.includes('mo')) return 'monthly';
@@ -1224,6 +1235,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
     if (!entitlement) return 'none';
     const productId = entitlement.productIdentifier || '';
+    if (productId.includes('lifetime')) return 'lifetime';
     if (productId.includes('_yr') || productId.includes('yearly') || productId.includes('annual')) return 'yearly';
     if (productId.includes('weekly') || productId.includes('_wk')) return 'weekly';
     if (productId === PRODUCT_IDS.monthly || productId.includes('month') || productId.includes('mo')) return 'monthly';
@@ -1256,14 +1268,6 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const requireFeature = useCallback((feature: PremiumFeature): boolean => {
     // Sketch editor is FREE for everyone (collab remains Pro).
     if (feature === 'sketch') return true;
-    // AI features are NEVER unlocked by the 2-day device trial —
-    // only real Pro (paid subscription or admin bypass) can use them.
-    if (feature === 'ai_dictation') {
-      const hasRealPro = permanentPro || rcIsPro || isAdminBypass;
-      if (hasRealPro) return true;
-      showFeaturePaywall(feature);
-      return false;
-    }
     if ((RECURRING_ONLY_FEATURES as readonly string[]).includes(feature)) {
       if (isRecurringSubscriber) return true;
       showFeaturePaywall(feature);
@@ -1276,11 +1280,25 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
   const openPaywall = useCallback((feature?: string, options?: { daily?: boolean }) => {
     if (options?.daily) {
+      if (isPro) return;
       if (!canShowAutomaticPaywallToday()) return;
       markPaywallShownToday();
     }
     showFeaturePaywall(feature || null);
-  }, [showFeaturePaywall]);
+  }, [showFeaturePaywall, isPro]);
+
+  useEffect(() => {
+    if (isLoading || showPaywall || trialWelcome) return;
+    const prompt = automaticTrialPrompt(getVerifiedTrial(), hasPaidPro, getTrialElapsedMs());
+    if (!prompt) return;
+    if (prompt === 'welcome') {
+      setShowPaywall(false);
+      setTrialWelcome(true);
+    } else {
+      showFeaturePaywall(prompt === 'expired' ? 'trial_expired' : 'friday_free_reminder');
+      void checkProTrial(prompt);
+    }
+  }, [trialVersion, isLoading, hasPaidPro, showPaywall, trialWelcome, showFeaturePaywall]);
 
   const closePaywall = useCallback(() => {
     // Paywall is always dismissable via the close (X) button. Hard feature gating
@@ -1443,7 +1461,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
           return ent?.periodType === 'TRIAL';
         })(),
         // Feature gating
-        showPaywall: showPaywall && !permanentPro,
+        showPaywall: showPaywall && !permanentPro && !trialWelcome,
         paywallFeature,
         openPaywall,
         closePaywall,
@@ -1479,6 +1497,10 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       }}
     >
       {children}
+      <TrialWelcomeDialog open={trialWelcome && !hasPaidPro} expiresAt={getVerifiedTrial()?.expiresAt} onClose={() => {
+        setTrialWelcome(false);
+        void checkProTrial('welcome').then(() => setTrialVersion(v => v + 1));
+      }} />
     </UnifiedBillingContext.Provider>
   );
 };
