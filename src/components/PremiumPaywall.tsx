@@ -36,7 +36,6 @@ import { format, formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
 const FALLBACK_PLANS: { id: ProductType; labelKey: string; price: string }[] = [
   { id: 'monthly', labelKey: 'onboarding.paywall.monthly', price: '$3.99' },
   { id: 'yearly', labelKey: 'onboarding.paywall.yearly', price: '$39.99' },
-  { id: 'lifetime', labelKey: 'Lifetime', price: '$58.99' },
 ];
 
 // Shared hook for plans and purchase logic
@@ -96,7 +95,6 @@ function usePaywallLogic() {
     const typeMap: Record<ProductType, PACKAGE_TYPE> = {
       monthly: PACKAGE_TYPE.MONTHLY,
       yearly: PACKAGE_TYPE.ANNUAL,
-      lifetime: PACKAGE_TYPE.LIFETIME,
     };
 
     const findPrice = (type: ProductType): string | null => {
@@ -113,11 +111,11 @@ function usePaywallLogic() {
     return FALLBACK_PLANS.map(plan => ({
       ...plan,
       price: isNative ? findPrice(plan.id) : plan.price,
-      period: { monthly: 'month', yearly: 'year', lifetime: 'one-time' }[plan.id],
+      period: { monthly: 'month', yearly: 'year' }[plan.id],
     }));
   }, [offerings, storePrices, isNative]);
 
-  const currentPlan = PLANS.find(p => p.id === selectedPlan) ?? PLANS[0];
+  const currentPlan = PLANS.find(p => p.id === selectedPlan)!;
   const pricesMissing = isNative && PLANS.some(p => !p.price);
   const priceRetriesExhausted = pricesMissing && priceAttempt >= 6;
   useEffect(() => {
@@ -245,7 +243,6 @@ function usePaywallLogic() {
   // Pro-feature dynamic message map
   const PRO_FEATURE_MESSAGES: Record<string, string> = {
     pro: 'Premium unlocks every advanced tool and higher free-plan limit.',
-    friday_free_reminder: 'Make room for more with Flowist Pro. Choose Monthly, Yearly, or a one-time Lifetime purchase.',
     daily_free_reminder: 'Upgrade to Premium for unlimited access across notes, tasks, habits, and tools.',
     onboarding_skip: 'Upgrade to Premium to start with every advanced feature unlocked.',
     onboarding_complete: 'Upgrade to Premium to keep building without limits.',
@@ -342,7 +339,7 @@ function usePaywallLogic() {
     adminError,
     PLANS, currentPlan, handlePurchase, handleRestore, priceRetriesExhausted, retryPrices,
     softLimitMessage,
-    usageBanner, trialExpiredMessage, capacityMessage: trialExpiredMessage || capacityMessage || softLimitMessage || proFeatureMessage,
+    usageBanner, trialExpiredMessage, capacityMessage: capacityMessage || softLimitMessage || trialExpiredMessage || proFeatureMessage,
   };
 }
 
@@ -674,7 +671,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
                    <p className="text-[18px] font-extrabold mt-1 leading-tight text-white">
                      {plan.price ?? '—'}
                   </p>
-                   <p className="text-[11px] font-medium text-white/70">{plan.id === 'lifetime' ? 'One-time payment' : `per ${plan.period}`}</p>
+                   <p className="text-[11px] font-medium text-white/70">per {plan.period}</p>
                  </Button>
               );
             })}
@@ -682,7 +679,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
 
            <p className="mt-4 text-[12px] leading-snug text-white/70">
              {currentPlan?.price
-               ? currentPlan.id === 'lifetime' ? `Pay ${currentPlan.price} once for Lifetime Pro. No renewal or recurring charge.` : `Auto-renews at ${currentPlan.price} per ${currentPlan.period} until cancelled. Cancel anytime in ${Capacitor.getPlatform() === 'ios' ? 'App Store' : Capacitor.getPlatform() === 'android' ? 'Google Play' : 'your account'} subscription settings.`
+               ? `Auto-renews at ${currentPlan.price} per ${currentPlan.period} until cancelled. Cancel anytime in ${Capacitor.getPlatform() === 'ios' ? 'App Store' : Capacitor.getPlatform() === 'android' ? 'Google Play' : 'your account'} subscription settings.`
                : logic.priceRetriesExhausted
                  ? <button type="button" onClick={logic.retryPrices} className="underline font-semibold" style={{ color: PRO_BLUE }}>Couldn't reach the store. Tap to retry.</button>
                  : 'Subscription price is loading from the store.'}
@@ -712,7 +709,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
             </a>
           </div>
           <p className="text-center text-[11px] font-semibold mt-2" style={{ color: '#9a9a9a' }}>
-            {selectedPlan === 'lifetime' ? 'Pay once. No subscription renewal.' : 'No Commitment, Cancel Anytime'}
+            No Commitment, Cancel Anytime
           </p>
         </div>
 
@@ -724,15 +721,15 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           bottom: 'max(var(--safe-bottom, 0px), 10px)',
           background: 'linear-gradient(to top, #000 70%, rgba(0,0,0,0))',
         }}>
-         <p className="text-[11px] font-semibold text-white/70">{t(currentPlan.labelKey)} · {currentPlan.id === 'lifetime' ? 'One-time payment' : `Billed every ${currentPlan.period}`}</p>
+         <p className="text-[11px] font-semibold text-white/70">{t(currentPlan.labelKey)} · Billed every {currentPlan.period}</p>
          <p className="text-[30px] leading-tight font-black text-white" aria-live="polite">
            {currentPlan.price ?? 'Price loading…'}
          </p>
-         <p className="text-[11px] text-white/70 mb-2">{currentPlan.id === 'lifetime' ? 'Lifetime Pro. No recurring charges.' : 'Auto-renews at this price until cancelled.'}</p>
+         <p className="text-[11px] text-white/70 mb-2">Auto-renews at this price until cancelled.</p>
         {(() => {
           const ctaLabel = isPurchasing
             ? t('onboarding.paywall.processing')
-             : currentPlan.id === 'lifetime' ? `Get Lifetime · ${currentPlan.price ?? 'Price loading…'}` : `Subscribe · ${currentPlan.price ?? 'Price loading…'} per ${currentPlan.period}`;
+             : `Subscribe · ${currentPlan.price ?? 'Price loading…'} per ${currentPlan.period}`;
 
 
           const onCta = () => {

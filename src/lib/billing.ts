@@ -15,7 +15,6 @@ export const BILLING_CONFIG = IS_IOS ? {
   yearly: {
     productId: 'com.flowist.app.year',
   },
-  lifetime: { productId: 'com.flowist.app.lifetime' },
 } as const : {
   monthly: {
     productId: 'npd_mo:npd-mo',
@@ -25,7 +24,6 @@ export const BILLING_CONFIG = IS_IOS ? {
     productId: 'npd_yr:npd-yearly-plan',
     basePlanId: 'npd-yearly-plan',
   },
-  lifetime: { productId: 'flowist_lifetime' },
 } as const;
 
 
@@ -43,7 +41,6 @@ export const getSubscriptionDetails = (plan: PlanType): SubscriptionProduct => {
 
 // Pricing display (for UI only - actual pricing comes from RevenueCat/Store)
 export const PRICING_DISPLAY = {
-  lifetime: { price: '$58.99', period: 'one-time', displayPrice: '$58.99 once' },
   monthly: {
     price: '$3.99',
     period: 'month',
