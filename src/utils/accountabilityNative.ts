@@ -4,10 +4,9 @@ import { bridge as widget } from './widgetBridge';
 import { LauncherIcon as ios } from './launcherIcon';
 export const nativeTaskPins = widget;
 
-export const setDeadlineBadge = async (count: number, updates: { at: number; count: number }[] = []) => {
+export const setDeadlineBadge = async (count: number) => {
   if (!Capacitor.isNativePlatform()) return;
-  if (Capacitor.getPlatform() === 'ios') await ios.setBadge({ count });
-  else await widget.setBadge({ count, updates });
+  await (Capacitor.getPlatform() === 'ios' ? ios : widget).setBadge({ count });
 };
 export const requestTaskHomeWidget = async (taskId: string) => {
   if (Capacitor.getPlatform() !== 'android') {

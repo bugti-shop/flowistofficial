@@ -14,10 +14,5 @@ describe('lifetime task history', () => {
   expect(captureTaskHistory(next, next, new Date('2026-10-24T05:00:00Z')).historyPending).toEqual(next.historyPending);
  });
  it('links repeated occurrences without inheriting completion', () => {const next=createNextRecurringTask({...task,completed:true,completedAt:new Date()});expect(next?.seriesId).toBe('walk');expect(next?.goal?.current).toBe(0);expect(next?.completedAt).toBeUndefined();});
- it('keeps a reminder on the next repeat when no separate due date exists', () => {
-  const repeated = createNextRecurringTask({ ...task, dueDate: undefined, reminderTime: new Date('2026-10-23T08:00:00Z'), completed: true });
-  expect(repeated?.dueDate?.toISOString()).toBe('2026-10-24T08:00:00.000Z');
-  expect(repeated?.reminderTime?.toISOString()).toBe('2026-10-24T08:00:00.000Z');
- });
  it('unchecking does not erase history', () => {const next=captureTaskHistory(task,{...task,completed:true});expect(captureTaskHistory(next,{...next,completed:false}).historyPending).toHaveLength(1);});
 });

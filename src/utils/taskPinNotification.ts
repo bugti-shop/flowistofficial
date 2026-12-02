@@ -6,7 +6,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import type { TodoItem } from '@/types/note';
-import { deadlineBadgeCount, earlyDeadlineTime, launcherBadgeSchedule } from './taskAccountability';
+import { deadlineBadgeCount, earlyDeadlineTime } from './taskAccountability';
 import { setDeadlineBadge, nativeTaskPins } from './accountabilityNative';
 import { isOpenPressureTask, taskPressureWindow, pressureState, toughLoveAlert } from './taskPressure';
 
@@ -38,7 +38,7 @@ export const reconcilePinnedTaskNotifications = async (tasks: TodoItem[]) => {
       await nativeTaskPins.reconcileTaskPins({ pins: tasks.filter(t => isOpenPressureTask(t) && (t.pinnedNotification || t.floatingBubble)).map(t => {
         const window = taskPressureWindow(t);
         return { id: pinNotificationId(t.id), taskId: t.id, text: t.text, pinned: !!t.pinnedNotification,
-          bubble: !!t.floatingBubble, priority: t.priority ?? 'none', pressure: !!t.pressureBar, ...(window ?? {}) };
+          bubble: !!t.floatingBubble, pressure: !!t.pressureBar, ...(window ?? {}) };
       }) });
       return;
     }
@@ -132,7 +132,7 @@ export const installPinnedTaskNotifications = () => {
       const { loadTodoItems } = await import('@/utils/todoItemsStorage');
       const tasks = await loadTodoItems();
       await reconcilePinnedTaskNotifications(tasks);
-      await setDeadlineBadge(deadlineBadgeCount(tasks), launcherBadgeSchedule(tasks)).catch(() => {});
+      await setDeadlineBadge(deadlineBadgeCount(tasks)).catch(() => {});
       await reconcileEarlyAlerts(tasks).catch(() => {});
       await reconcileToughLoveAlerts(tasks).catch(() => {});
     }, 400);

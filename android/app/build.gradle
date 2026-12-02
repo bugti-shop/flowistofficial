@@ -85,8 +85,6 @@ dependencies {
 
     // Android 12+ SplashScreen API (backward compatible to API 21)
     implementation "androidx.core:core-splashscreen:1.2.0"
-    // Numeric launcher badges on manufacturers/launchers that expose this API.
-    implementation "me.leolin:ShortcutBadger:1.1.22@aar"
 }
 
 apply from: 'capacitor.build.gradle'

@@ -158,9 +158,7 @@ export const createNextRecurringTask = (completedTask: TodoItem): TodoItem | nul
     return null;
   }
 
-  const currentDueDate = completedTask.dueDate
-    ? new Date(completedTask.dueDate)
-    : completedTask.reminderTime ? new Date(completedTask.reminderTime) : new Date();
+  const currentDueDate = completedTask.dueDate ? new Date(completedTask.dueDate) : new Date();
   // Pass preserveTime=true to keep the original time for recurring tasks
   const nextDate = getNextOccurrence(
     currentDueDate,
@@ -176,12 +174,8 @@ export const createNextRecurringTask = (completedTask: TodoItem): TodoItem | nul
 
   // Calculate new reminder time if exists
   let newReminderTime: Date | undefined;
-  if (completedTask.reminderTime) {
-    // A repeat can have a reminder without a separate due date. Anchor that
-    // occurrence to the reminder itself so the next badge is not lost.
-    const reminderOffset = completedTask.dueDate
-      ? new Date(completedTask.reminderTime).getTime() - new Date(completedTask.dueDate).getTime()
-      : 0;
+  if (completedTask.reminderTime && completedTask.dueDate) {
+    const reminderOffset = new Date(completedTask.reminderTime).getTime() - new Date(completedTask.dueDate).getTime();
     newReminderTime = new Date(nextDate.getTime() + reminderOffset);
   }
 

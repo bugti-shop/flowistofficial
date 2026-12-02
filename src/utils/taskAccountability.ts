@@ -1,44 +1,12 @@
 import type { TodoItem } from '@/types/note';
 import { getTaskCreationDate } from './taskCreationDate';
-const deleted = (t: TodoItem) => !!(t as TodoItem & { deletedAt?: unknown; isDeleted?: boolean }).deletedAt || !!(t as TodoItem & { isDeleted?: boolean }).isDeleted;
+const deleted = (t: TodoItem) => !!(t as TodoItem & { deletedAt?: unknown }).deletedAt;
 
-export interface LauncherBadgeUpdate { at: number; count: number }
-
-const badgeEligible = (task: TodoItem) =>
-  !task.completed && !deleted(task) && task.priority === 'high';
-const repeats = (task: TodoItem) => !!task.repeatType && task.repeatType !== 'none';
-const nextRepeatTime = (task: TodoItem): number | null => {
-  if (!repeats(task) || !task.seriesId || task.seriesId === task.id) return null;
-  const value = task.dueDate ?? task.reminderTime;
-  if (!value) return null;
-  const time = new Date(value).getTime();
-  return Number.isFinite(time) ? time : null;
-};
-
-/** A future repeat does not become due merely because its next row was created. */
-export const isLauncherBadgeTask = (task: TodoItem, now = new Date()) => {
-  if (!badgeEligible(task)) return false;
-  const occurrence = nextRepeatTime(task);
-  return occurrence === null || occurrence <= now.getTime();
-};
-
-/** All open High-priority tasks; only generated future repeat rows wait. No account requirement. */
-export const deadlineBadgeCount = (tasks: TodoItem[], now = new Date()) =>
-  tasks.filter(task => isLauncherBadgeTask(task, now)).length;
-
-/** Absolute counts for future occurrences; Android can restore these while the app is closed. */
-export const launcherBadgeSchedule = (tasks: TodoItem[], now = new Date()): LauncherBadgeUpdate[] => {
-  const starts = new Set<number>();
-  tasks.forEach(task => {
-    if (!badgeEligible(task)) return;
-    const at = nextRepeatTime(task);
-    if (at !== null && at > now.getTime()) starts.add(at);
-  });
-  return [...starts].sort((a, b) => a - b).map(at => ({
-    at,
-    count: deadlineBadgeCount(tasks, new Date(at)),
-  }));
-};
+/** Launcher badge: unfinished High-priority tasks that have a reminder (repeating tasks included). */
+export const deadlineBadgeCount = (tasks: TodoItem[]) => tasks.filter(t =>
+  !t.completed && !deleted(t) && t.priority === 'high' &&
+  (!!t.reminderTime || !!t.multiReminder || !!(t as TodoItem & { reminders?: unknown[] }).reminders?.length)
+).length;
 
 export const earlyDeadlineTime = (task: TodoItem): Date | null => {
   if (task.completed || deleted(task) || !task.deadline) return null;

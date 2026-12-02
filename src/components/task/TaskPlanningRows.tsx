@@ -14,7 +14,6 @@ import { TaskPressureBar } from './TaskPressureBar';
 import { TaskPostponeDialog } from './TaskPostponeDialog';
 import { loadTodoItems, updateTodoItem } from '@/utils/todoItemsStorage';
 import { taskPressureWindow } from '@/utils/taskPressure';
-import { useSubscription } from '@/contexts/SubscriptionContext';
 
 const REPEATS: { value: RepeatType; label: string }[] = [
   { value: 'none', label: 'None' }, { value: 'daily', label: 'Daily' },
@@ -37,8 +36,6 @@ const Value = ({ children }: { children: React.ReactNode }) => <span className="
 export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate: (t: TodoItem) => void }) => {
   const [now, setNow] = useState(Date.now());
   const [postpone, setPostpone] = useState(false);
-  const [pressureDeadline, setPressureDeadline] = useState('');
-  const { requireFeature, requireProFeature } = useSubscription();
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(timer); }, []);
   const save = (next: TodoItem) => { onUpdate({ ...next, modifiedAt: new Date() }); toast.success('Saved', { duration: 900 }); };
   const repeat = task.repeatType && task.repeatType !== 'none' ? task.repeatType : 'none';
@@ -91,41 +88,23 @@ export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate:
       <label className={cn(rowCls, 'cursor-pointer')}>
         <BellRing className="h-3.5 w-3.5" /><Label>Pin to Notification</Label>
         <Switch checked={!!task.pinnedNotification} onCheckedChange={async v => {
-          if (v && !requireFeature('pin_feature')) return;
           if (v && Capacitor.isNativePlatform() && (await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
           save({ ...task, pinnedNotification: v });
           if (v && Capacitor.getPlatform() === 'android') void requestTaskHomeWidget(task.id);
         }} aria-label="Pin to Notification" />
       </label>
       {task.pinnedNotification && <Button variant="ghost" className="w-full justify-start" onClick={() => void requestTaskHomeWidget(task.id)}>Pin to Home Screen</Button>}
-      <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Early Deadline Alert · 2 hours</Label><Switch checked={!!task.earlyDeadlineAlert} onCheckedChange={async v => {
-        if (v && !requireFeature('deadline_escalation')) return;
-        if (v && !task.deadline) { toast.message('Set a deadline first.'); return; }
+      <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Early Deadline Alert · 2 hours</Label><Switch disabled={!task.deadline} checked={!!task.earlyDeadlineAlert} onCheckedChange={async v => {
         if (v && Capacitor.isNativePlatform() && (await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
         save({ ...task, earlyDeadlineAlert: v });
       }} aria-label="Early Deadline Alert" /></label>
       <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Tough Love</Label><Switch checked={!!task.toughLove} aria-label="Tough Love" onCheckedChange={async v => {
-        if (v && !requireFeature('deadline_escalation')) return;
         if (v && Capacitor.isNativePlatform() && (await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }
         save({ ...task, toughLove: v });
       }} /></label>
-      <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Time Pressure Bar</Label><Switch aria-label="Time Pressure Bar" checked={!!task.pressureBar} onCheckedChange={v => {
-        if (v && !requireFeature('deadline_escalation')) return;
-        save({ ...task, pressureBar: v });
-      }} /></label>
-      {task.pressureBar && !taskPressureWindow(task, now) && !task.completed && <div className="space-y-3 px-4 py-3">
-        <label className="block text-sm text-muted-foreground" htmlFor="pressure-deadline">Deadline</label>
-        <input id="pressure-deadline" aria-label="Pressure deadline" type="datetime-local" value={pressureDeadline} onChange={e => setPressureDeadline(e.target.value)} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground" />
-        <Button variant="outline" disabled={!pressureDeadline} onClick={() => {
-          if (!requireFeature('deadline')) return;
-          const deadline = new Date(pressureDeadline);
-          if (!Number.isFinite(deadline.getTime())) return;
-          save({ ...task, deadline });
-        }}>Set deadline</Button>
-      </div>}
+      <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Time Pressure Bar</Label><Switch aria-label="Time Pressure Bar" checked={!!task.pressureBar} disabled={!taskPressureWindow(task, now)} onCheckedChange={v => save({ ...task, pressureBar: v })} /></label>
       {task.pressureBar && <TaskPressureBar task={task} now={now} />}
       {Capacitor.getPlatform() === 'android' && <label className={cn(rowCls, 'cursor-pointer')}><BellRing className="h-3.5 w-3.5" /><Label>Floating Task Bubble</Label><Switch aria-label="Floating Task Bubble" checked={!!task.floatingBubble} disabled={task.completed} onCheckedChange={async v => {
-        if (v && !requireProFeature('floating_task_bubble')) return;
         if (v) {
           try {
             if ((await LocalNotifications.requestPermissions()).display !== 'granted') { toast.error('Allow notifications in your phone settings.'); return; }

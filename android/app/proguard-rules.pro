@@ -39,9 +39,6 @@
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
 
-# ---------- Launcher badges ----------
--keep class me.leolin.shortcutbadger.** { *; }
-
 # ---------- AndroidX ----------
 -dontwarn androidx.**
 -keep class androidx.core.app.CoreComponentFactory { *; }
