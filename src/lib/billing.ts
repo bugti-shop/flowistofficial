@@ -15,6 +15,9 @@ export const BILLING_CONFIG = IS_IOS ? {
   yearly: {
     productId: 'com.flowist.app.year',
   },
+  lifetime: {
+    productId: 'com.flowist.app.lifetime',
+  },
 } as const : {
   monthly: {
     productId: 'npd_mo:npd-mo',
@@ -24,8 +27,11 @@ export const BILLING_CONFIG = IS_IOS ? {
     productId: 'npd_yr:npd-yearly-plan',
     basePlanId: 'npd-yearly-plan',
   },
+  lifetime: {
+    productId: 'flowist_lifetime:flowist-lifetime-buy',
+    purchaseOptionId: 'flowist-lifetime-buy',
+  },
 } as const;
-
 
 export type PlanType = keyof typeof BILLING_CONFIG;
 
@@ -39,7 +45,7 @@ export const getSubscriptionDetails = (plan: PlanType): SubscriptionProduct => {
   return BILLING_CONFIG[plan];
 };
 
-// Pricing display (for UI only - actual pricing comes from RevenueCat/Store)
+// USD fallbacks are for web display only. Native prices always come from the store.
 export const PRICING_DISPLAY = {
   monthly: {
     price: '$3.99',
@@ -50,6 +56,11 @@ export const PRICING_DISPLAY = {
     price: '$39.99',
     period: 'year',
     displayPrice: '$39.99/yearly',
+  },
+  lifetime: {
+    price: '$99',
+    period: 'one-time',
+    displayPrice: '$99 one-time',
   },
 } as const;
 

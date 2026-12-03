@@ -1601,6 +1601,7 @@
       "locationRemindersDesc": "Included in all premium plans",
       "monthly": "Monthly",
       "yearly": "Yearly",
+      "lifetime": "Lifetime",
       "bestValue": "Best Value",
       "popular": "Popular",
       "continueWithWeekly": "Continue with {{price}}",

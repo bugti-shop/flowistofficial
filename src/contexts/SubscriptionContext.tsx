@@ -12,7 +12,7 @@ import {
   pullAndMergeLifetimeCounters,
   resetAllLifetimeCounters,
 } from '@/utils/lifetimeCountersCloud';
-import { initOrCheckTrial, isTrialActive as isDeviceTrialActiveFn } from '@/utils/deviceTrial';
+import { BILLING_CONFIG } from '@/lib/billing';
 import {
   Purchases,
   LOG_LEVEL,
@@ -38,23 +38,16 @@ const REVENUECAT_API_KEY =
 // Entitlement identifier
 const ENTITLEMENT_ID = 'Pro';
 
-// Product identifiers — platform-aware (iOS uses App Store IDs; Android uses Play base:offer IDs)
-const IS_IOS = Capacitor.getPlatform() === 'ios';
-const PRODUCT_IDS: Record<ProductType, string> = IS_IOS
-  ? {
-      monthly: 'com.flowist.app.month',
-      yearly: 'com.flowist.app.year',
-    }
-  : {
-      monthly: 'npd_mo:npd-mo',
-      yearly: 'npd_yr:npd-yearly-plan',
-    };
-
-export type ProductType = 'monthly' | 'yearly';
-
+// Product identifiers — platform-aware (iOS uses App Store IDs; Android uses Play product:option IDs)
+export type ProductType = 'monthly' | 'yearly' | 'lifetime';
+const PRODUCT_IDS: Record<ProductType, string> = {
+  monthly: BILLING_CONFIG.monthly.productId,
+  yearly: BILLING_CONFIG.yearly.productId,
+  lifetime: BILLING_CONFIG.lifetime.productId,
+};
 
 export type SubscriptionTier = 'free' | 'premium';
-export type SubscriptionPlanType = 'none' | 'weekly' | 'monthly' | 'yearly';
+export type SubscriptionPlanType = 'none' | 'weekly' | 'monthly' | 'yearly' | 'lifetime';
 
 // All premium features list
 export const PREMIUM_FEATURES = [
@@ -817,11 +810,13 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       const packageTypeMap: Record<ProductType, PACKAGE_TYPE> = {
         monthly: PACKAGE_TYPE.MONTHLY,
         yearly: PACKAGE_TYPE.ANNUAL,
+        lifetime: PACKAGE_TYPE.LIFETIME,
       };
 
       const productIdMap: Record<ProductType, string> = {
-        monthly: IS_IOS ? 'com.flowist.app.month' : 'npd_mo',
-        yearly: IS_IOS ? 'com.flowist.app.year' : 'npd_yr',
+        monthly: PRODUCT_IDS.monthly.split(':')[0],
+        yearly: PRODUCT_IDS.yearly.split(':')[0],
+        lifetime: PRODUCT_IDS.lifetime.split(':')[0],
       };
 
       // Try finding by package type first, then by product identifier across ALL offerings
@@ -853,8 +848,11 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
       console.log('RevenueCat: Purchasing store product directly:', storeProduct.identifier);
       
-      // No free trial: always purchase the base plan at the full billed price.
-      const baseOption = (storeProduct as any).subscriptionOptions?.find((opt: any) => opt.isBasePlan);
+      // Renewing plans use their base option without a free-trial offer.
+      // Lifetime is a one-time store product and has no subscription option.
+      const baseOption = productType === 'lifetime'
+        ? null
+        : (storeProduct as any).subscriptionOptions?.find((opt: any) => opt.isBasePlan);
       const purchaseOptions: any = { product: storeProduct };
       if (baseOption) purchaseOptions.subscriptionOption = baseOption;
 
@@ -1215,6 +1213,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       // Offline fallback: use cached product identifier
       try {
         const cachedProduct = localStorage.getItem('flowist_rc_product') || '';
+        if (cachedProduct.includes('lifetime')) return 'lifetime';
         if (cachedProduct.includes('_yr') || cachedProduct.includes('yearly')) return 'yearly';
         if (cachedProduct.includes('weekly') || cachedProduct.includes('_wk')) return 'weekly';
         if (cachedProduct.includes('month') || cachedProduct.includes('mo')) return 'monthly';
@@ -1224,6 +1223,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
     const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
     if (!entitlement) return 'none';
     const productId = entitlement.productIdentifier || '';
+    if (productId === PRODUCT_IDS.lifetime || productId.includes('lifetime')) return 'lifetime';
     if (productId.includes('_yr') || productId.includes('yearly') || productId.includes('annual')) return 'yearly';
     if (productId.includes('weekly') || productId.includes('_wk')) return 'weekly';
     if (productId === PRODUCT_IDS.monthly || productId.includes('month') || productId.includes('mo')) return 'monthly';

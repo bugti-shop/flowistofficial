@@ -34,7 +34,7 @@ export const ProfileSubscriptionCard = () => {
   const isTrialing = entitlement?.periodType === 'TRIAL' || entitlement?.periodType === 'trial';
   const expirationDate = entitlement?.expirationDate ? new Date(entitlement.expirationDate) : null;
   const purchaseDate = entitlement?.latestPurchaseDate ? new Date(entitlement.latestPurchaseDate) : null;
-  const willRenew = entitlement?.willRenew ?? false;
+  const willRenew = planType === 'lifetime' ? false : (entitlement?.willRenew ?? false);
 
   const formatDate = (date: Date | null) => {
     if (!date) return '—';
@@ -48,6 +48,7 @@ export const ProfileSubscriptionCard = () => {
       case 'weekly': return t('profile.weeklyPlan', 'Weekly');
       case 'monthly': return t('profile.monthlyPlan', 'Monthly');
       case 'yearly': return t('profile.yearlyPlan', 'Yearly');
+      case 'lifetime': return t('profile.lifetimePlan', 'Lifetime');
       default: return t('profile.proPlan', 'Pro');
     }
   };
@@ -90,7 +91,9 @@ export const ProfileSubscriptionCard = () => {
             {isPro
               ? isTrialing
                 ? t('profile.trialActive', 'Trial is active')
-                : t('profile.subscriptionActive', 'Subscription active')
+                : planType === 'lifetime'
+                  ? t('profile.lifetimeActive', 'Lifetime access active')
+                  : t('profile.subscriptionActive', 'Subscription active')
               : t('profile.noSubscription', 'No active subscription')}
           </p>
         </div>
