@@ -36,7 +36,7 @@ import { format, formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
 const FALLBACK_PLANS: { id: ProductType; labelKey: string; price: string }[] = [
   { id: 'monthly', labelKey: 'onboarding.paywall.monthly', price: '$3.99' },
   { id: 'yearly', labelKey: 'onboarding.paywall.yearly', price: '$39.99' },
-  { id: 'lifetime', labelKey: 'onboarding.paywall.lifetime', price: '$99' },
+  { id: 'lifetime', labelKey: 'onboarding.paywall.lifetime', price: '$99.99' },
 ];
 
 // Shared hook for plans and purchase logic

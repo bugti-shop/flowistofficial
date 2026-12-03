@@ -58,9 +58,9 @@ export const PRICING_DISPLAY = {
     displayPrice: '$39.99/yearly',
   },
   lifetime: {
-    price: '$99',
+    price: '$99.99',
     period: 'one-time',
-    displayPrice: '$99 one-time',
+    displayPrice: '$99.99 one-time',
   },
 } as const;
 
