@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add Lifetime as the third paywall plan at a $99 one-time USD base price, using Google Play `flowist_lifetime` / `flowist-lifetime-buy` and Apple `com.flowist.app.lifetime`; automatic free trials remain disabled and Lifetime is recognized as non-renewing Pro. Fifteen focused tests pass; signed-in desktop/mobile first-launch paywall verifies all three cards, Lifetime selection, one-time terms and CTA without errors or horizontal overflow.
+- [ ] Verify real Google Play/App Store Lifetime purchase and restore on rebuilt apps; native stores and physical devices are unavailable in browser verification.
+
 - [x] Add opt-in Tough Love notifications, honest postponement confirmation and morning unfinished-task review; deadline/daily/weekly pressure bars and permission-controlled Android floating task bubbles. 14 focused tests pass; preview build OK. Signed-in task-detail UI check was blocked by paywall/tour overlays; temporary task removed.
 - [ ] Verify new native bubbles and lock-screen pressure on rebuilt phones; Android/iOS toolchains and physical devices unavailable.
 - [x] Remove Energy; implement Android public lock-screen pins and system-confirmed individual home-widget requests, deadline-only nonrepeat badge, opt-in honest two-hour alerts, quiet Focus ticking, independent Tasks/Habits multi-selection Blur (Notes excluded), and subtle three-day task aging. Eighteen focused tests pass; signed-in task creation → menu → selection → blur → reload → completion unlock verified; Notes unblurred and Habit menu inspected; verification task removed. Fixed menu-dismissal race and elevated selector above blur overlay.
