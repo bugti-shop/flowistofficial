@@ -101,6 +101,7 @@ const JourneyBadges = lazy(() => import("./pages/todo/JourneyBadges"));
 const TodoCalendar = lazy(() => import("./pages/todo/TodoCalendar"));
 const TodoSettings = lazy(() => import("./pages/todo/TodoSettings"));
 const Habits = lazy(() => import("./pages/todo/Habits"));
+const Grocery = lazy(() => import("./pages/todo/Grocery"));
 const EisenhowerMatrix = lazy(() => import("./pages/todo/EisenhowerMatrix"));
 const Countdown = lazy(() => import("./pages/todo/Countdown"));
 const CountdownDetail = lazy(() => import("./pages/todo/CountdownDetail"));
@@ -531,6 +532,7 @@ const AppRoutes = () => {
             <Route path="/todo/settings" element={<TodoSettings />} />
             <Route path="/todo/progress" element={<Progress />} />
             <Route path="/todo/habits" element={<Habits />} />
+            <Route path="/grocery" element={<Grocery />} />
             <Route path="/todo/matrix" element={<EisenhowerMatrix />} />
             <Route path="/todo/countdown" element={<Countdown />} />
             <Route path="/todo/countdown/:id" element={<CountdownDetail />} />

@@ -21,8 +21,7 @@ import {
   FileEdit,
   FileCode,
   PenTool,
-  Type,
-} from 'lucide-react';
+  Type,, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AppLogo } from '@/components/AppLogo';
@@ -44,6 +43,7 @@ const TASKS_NAV: NavItem[] = [
   { id: 'habits', label: 'Habits', icon: ListChecks, path: '/todo/habits' },
   { id: 'matrix', label: 'Matrix', icon: LayoutGrid, path: '/todo/matrix' },
   { id: 'countdown', label: 'Countdown', icon: Hourglass, path: '/todo/countdown' },
+  { id: 'grocery', label: 'Grocery', icon: ShoppingCart, path: '/grocery' },
   { id: 'progress', label: 'Progress', icon: BarChart3, path: '/todo/progress' },
 ];
 
