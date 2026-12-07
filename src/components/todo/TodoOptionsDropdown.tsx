@@ -187,7 +187,7 @@ export const TodoOptionsDropdown = ({
                 <Download className="h-4 w-4 mr-2" />Export Tasks (CSV)
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => { setIsSelectionMode(true); setIsSelectActionsOpen(true); }} className="cursor-pointer"><MousePointer2 className="h-4 w-4 mr-2" />{t('menu.select')}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setIsSelectionMode(true); }} className="cursor-pointer"><MousePointer2 className="h-4 w-4 mr-2" />{t("menu.bulkSelect", "Bulk select · Delete · Reschedule")}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <div data-tour="todo-menu-view-modes">
               <DropdownMenuItem onClick={() => setViewMode('flat')} className={cn("cursor-pointer", viewMode === 'flat' && "bg-accent")}><LayoutList className="h-4 w-4 mr-2" />{t('menu.flatLayout')}</DropdownMenuItem>

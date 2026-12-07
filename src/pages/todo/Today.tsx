@@ -956,7 +956,8 @@ const Today = () => {
             <div className="fixed left-4 right-4 z-40 bg-card border rounded-lg shadow-lg p-4" style={{ bottom: 'calc(4.25rem + var(--safe-bottom, 0px))' }}>
               <p className="text-sm mb-3 font-medium">{t('bulk.tasksSelected', { count: selectedTaskIds.size })}</p>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => setIsSelectActionsOpen(true)}>{t('common.actions', 'Actions')}</Button>
+                <Button variant="outline" size="sm" onClick={() => setIsSelectActionsOpen(true)}>{t('common.reschedule', 'Reschedule')} / {t('common.actions', 'Actions')}</Button>
+                <Button variant="outline" size="sm" onClick={() => setSelectedTaskIds(new Set(processedItems.filter(i => !i.completed).map(i => i.id)))}>{t('common.selectAll', 'Select all')}</Button>
                 <Button variant="outline" size="sm" onClick={() => handleSelectAction('delete')}>
                   <Trash2 className="h-4 w-4 mr-2" />{t('common.delete')}
                 </Button>
