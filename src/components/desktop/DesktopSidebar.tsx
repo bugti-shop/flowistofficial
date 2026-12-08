@@ -21,7 +21,7 @@ import {
   FileEdit,
   FileCode,
   PenTool,
-  Type,, ShoppingCart } from 'lucide-react';
+  Type, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { AppLogo } from '@/components/AppLogo';
