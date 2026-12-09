@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Replace the standalone Grocery page/navigation with intelligent task-composer grocery detection, folderless aisle sections and a one-time non-destructive move of legacy grocery items into Tasks.
+
 - [x] Add Lifetime as the third paywall plan at a $99 one-time USD base price, using Google Play `flowist_lifetime` / `flowist-lifetime-buy` and Apple `com.flowist.app.lifetime`; automatic free trials remain disabled and Lifetime is recognized as non-renewing Pro. Fifteen focused tests pass; signed-in desktop/mobile first-launch paywall verifies all three cards, Lifetime selection, one-time terms and CTA without errors or horizontal overflow.
 - [ ] Verify real Google Play/App Store Lifetime purchase and restore on rebuilt apps; native stores and physical devices are unavailable in browser verification.
 

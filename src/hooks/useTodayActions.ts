@@ -273,14 +273,15 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
    * Find a section by (case-insensitive) name (optionally within a folder) or
    * create a new one. Used by AI extractors.
    */
-  const ensureSectionByName = useCallback((rawName: string, folderId?: string | null): string | null => {
+  const ensureSectionByName = useCallback((rawName: string, folderId?: string | null, folderlessOnly = false): string | null => {
     const name = (rawName || '').trim();
     if (!name) return null;
     const scoped = sections.filter(s => (s.folderId || null) === (folderId || null));
     const existing = scoped.find(s => (s.name || '').trim().toLowerCase() === name.toLowerCase())
-      || sections.find(s => (s.name || '').trim().toLowerCase() === name.toLowerCase());
+      || (!folderlessOnly ? sections.find(s => (s.name || '').trim().toLowerCase() === name.toLowerCase()) : undefined);
     if (existing) return existing.id;
-    if (!requireCapacity('sectionsPerFolder', scoped.length)) return null;
+    // Grocery aisle sections are task organization, not a paid customization quota.
+    if (!folderlessOnly && !requireCapacity('sectionsPerFolder', scoped.length)) return null;
     const id = genId();
     const maxOrder = Math.max(0, ...sections.map(s => s.order || 0));
     const newSection: TaskSection = {
@@ -478,7 +479,7 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
   const handleAddTask = useCallback(async (task: Omit<TodoItem, 'id' | 'completed'>) => {
     // Hard cap: max 38 ACTIVE tasks per folder. Completed tasks should never
     // block re-adds after the user deletes a batch from the Inbox.
-    const targetFolderId = task.folderId ?? selectedFolderId ?? null;
+    const targetFolderId = task.groceryCategory ? null : task.folderId ?? selectedFolderId ?? null;
     const folderTasksCount = itemsRef.current.filter(
       t => !t.completed && (t.folderId || null) === targetFolderId,
     ).length;
@@ -491,9 +492,11 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
     const now = new Date();
     const newItem: TodoItem = {
       id: genId(), completed: false, ...task,
-      // Inherit currently-selected folder so tasks added inside a folder appear in that folder's view.
-      folderId: task.folderId ?? selectedFolderId ?? undefined,
-      sectionId: resolveTaskSection(sections, task.sectionId, inputSectionId, defaultSectionId),
+      // Grocery tasks always remain folderless; other tasks inherit the current folder.
+      folderId: task.groceryCategory ? undefined : task.folderId ?? selectedFolderId ?? undefined,
+      sectionId: task.groceryCategory
+        ? task.sectionId
+        : resolveTaskSection(sections, task.sectionId, inputSectionId, defaultSectionId),
       dueDate: task.dueDate || new Date(),
       createdAt: now, modifiedAt: now,
       status: task.status || 'not_started',

@@ -9,6 +9,10 @@ describe('unfiled items go to an existing folder', () => {
     const out = assignOrphanTasks([{ id: 'a', text: 'x' }, { id: 'b', text: 'y', folderId: 'work' }] as any, folders);
     expect(out.map(t => [t.id, t.folderId])).toEqual([['a', 'work']]);
   });
+  it('never auto-assigns a grocery task to a folder', () => {
+    const out = assignOrphanTasks([{ id: 'milk', text: '2 dabba milk', groceryCategory: 'Dairy' }] as any, [folder('work', 'Work')]);
+    expect(out).toEqual([]);
+  });
   it('uses the existing Inbox when it is the only folder', () => {
     expect(assignOrphanTasks([{ id: 'a', text: 'x' }] as any, [folder('inbox', 'Inbox', { isDefault: true })]).map(t => t.folderId)).toEqual(['inbox']);
   });

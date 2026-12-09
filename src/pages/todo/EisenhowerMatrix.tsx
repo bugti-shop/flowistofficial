@@ -211,7 +211,7 @@ const EisenhowerMatrix = () => {
       // Keep the user's chosen priority; the quadrant is stored separately.
       priority: task.priority && task.priority !== 'none' ? task.priority : quad.priority,
       quadrant: q,
-      folderId: task.folderId ?? pickTargetFolder(folders)?.id,
+      folderId: task.groceryCategory ? undefined : task.folderId ?? pickTargetFolder(folders)?.id,
     } as TodoItem;
     const updated = [newTask, ...tasks];
     setTasks(updated);

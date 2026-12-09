@@ -1,6 +1,6 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Home, Calendar, Settings, BarChart3, User, ListChecks, LayoutGrid, Hourglass, ShoppingCart } from 'lucide-react';
+import { Home, Calendar, Settings, BarChart3, User, ListChecks, LayoutGrid, Hourglass } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +28,6 @@ const ICON_COMPONENTS: Record<string, React.ComponentType<{ className?: string }
   ListChecks,
   LayoutGrid,
   Hourglass,
-  ShoppingCart,
 };
 
 export const DEFAULT_TODO_NAV_ITEMS: TodoNavItem[] = [
@@ -40,7 +39,6 @@ export const DEFAULT_TODO_NAV_ITEMS: TodoNavItem[] = [
   { id: 'profile', label: 'Profile', icon: 'User', path: '/profile', visible: false },
   { id: 'settings', label: 'Settings', icon: 'Settings', path: '/todo/settings', visible: false },
   { id: 'countdown', label: 'Countdown', icon: 'Hourglass', path: '/todo/countdown', visible: false },
-  { id: 'grocery', label: 'Grocery', icon: 'ShoppingCart', path: '/grocery', visible: true },
 ];
 
 

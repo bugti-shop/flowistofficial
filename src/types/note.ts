@@ -207,6 +207,10 @@ export interface TodoItem {
   tagIds?: string[]; // Global tag IDs from tagStorage
   folderId?: string;
   sectionId?: string;
+  /** Auto-detected grocery aisle. Grocery tasks always stay folderless. */
+  groceryCategory?: string;
+  /** Stable legacy Grocery-page item ID used by the one-time task migration. */
+  legacyGroceryItemId?: string;
   imageUrl?: string;
   description?: string;
   location?: string;

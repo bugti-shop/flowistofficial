@@ -24,6 +24,11 @@ describe('To-do default navigation', () => {
     expect((await loadTodoNavItems()).map(item => item.id)).toEqual(saved.map(item => item.id));
     expect(setSetting).not.toHaveBeenCalled();
   });
+  it('removes the retired Grocery tab from an existing customized layout', async () => {
+    const saved = [...DEFAULT_TODO_NAV_ITEMS, { id: 'grocery', label: 'Grocery', icon: 'ShoppingCart', path: '/grocery', visible: true }];
+    vi.mocked(getSetting).mockResolvedValueOnce(2).mockResolvedValueOnce(saved);
+    expect((await loadTodoNavItems()).some(item => item.id === 'grocery')).toBe(false);
+  });
   it('keeps Profile and Settings available without making them default tabs', () => {
     expect(DEFAULT_TODO_NAV_ITEMS.find(item => item.id === 'settings')?.visible).toBe(false);
     expect(DEFAULT_TODO_NAV_ITEMS.find(item => item.id === 'profile')?.visible).toBe(false);

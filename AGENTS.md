@@ -63,4 +63,4 @@
 - Garden progress grows its existing pine through completion.
 - Global activity streak uses server-dated, owner-serialized actions; passive views never count and habit streaks stay independent.
 - Widgets read stored data, not WebView memory (stale caches resurrected tasks); folderAutoAssign files only folderless items.
-- Grocery list lives on its own /grocery page; items and custom categories persist through account settings (groceryItems/groceryCategories); groceryCategories owns aisle detection and comma/quantity parsing.
+- TaskInputSheet routes grocery tasks through groceryTasks into real folderless aisle sections, never folders; groceryCategories owns English/Roman Urdu detection and comma/quantity parsing. groceryTaskMigration makes one idempotent, non-destructive move of legacy groceryItems into existing task persistence; folderAutoAssign excludes grocery tasks.

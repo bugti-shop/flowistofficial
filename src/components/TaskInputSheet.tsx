@@ -3,6 +3,7 @@ import { genId } from '@/utils/genId';
 import { randomTaskPlaceholder, formatTaskPlaceholder, placeholderNeedsExtraLine } from '@/utils/randomTaskPlaceholder';
 import { TaskGoalForm } from '@/components/task/TaskGoalForm';
 import { validateTaskGoal } from '@/utils/taskGoal';
+import { routeGroceryTask } from '@/lib/groceryTasks';
 import { FOLDER_COLOR_PALETTE } from '@/utils/folderColorPalette';
 import { useTranslation } from 'react-i18next';
 import { TodoItem, Priority, RepeatType, Folder, VoiceRecording, LocationReminder, TaskAttachment } from '@/types/note';
@@ -93,7 +94,7 @@ interface TaskInputSheetProps {
   /** AI extractor: resolve or auto-create a folder by name; returns id. */
   onEnsureFolder?: (name: string) => string | null;
   /** AI extractor: resolve or auto-create a section by name; returns id. */
-  onEnsureSection?: (name: string, folderId?: string | null) => string | null;
+  onEnsureSection?: (name: string, folderId?: string | null, folderlessOnly?: boolean) => string | null;
   sections?: TaskSection[];
   selectedSectionId?: string | null;
   defaultDate?: Date; // New prop for calendar auto-assignment
@@ -332,10 +333,10 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     }
   };
 
-  const handleExtractedTasksAdd = (
+  const handleExtractedTasksAdd = async (
     tasks: Array<Omit<TodoItem, 'id' | 'completed'>>,
   ) => {
-    tasks.forEach((tk) => onAddTask(tk));
+    for (const task of tasks) await onAddTask(await routeGroceryTask(task, sections, onEnsureSection));
     setShowImageExtractor(false);
     onClose();
   };
@@ -519,7 +520,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     }
     setDateValidationError(null);
 
-    const mainTask: Omit<TodoItem, 'id' | 'completed'> = {
+    const taskDraft: Omit<TodoItem, 'id' | 'completed'> = {
       text: finalText,
       goal: validateTaskGoal(goalOverridden ? goal : parsed?.goal),
       priority: finalPriority,
@@ -549,6 +550,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
     sendingRef.current = true;
     setIsSending(true);
     try {
+      const mainTask = await routeGroceryTask(taskDraft, sections, onEnsureSection);
       await onAddTask(mainTask);
     } catch {
       sendingRef.current = false;

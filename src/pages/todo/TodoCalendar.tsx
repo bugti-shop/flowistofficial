@@ -550,7 +550,7 @@ const TodoCalendar = () => {
 
   const handleAddTask = async (task: Omit<TodoItem, 'id' | 'completed'>) => {
     const allItemsExisting = await loadTodoItems();
-    const targetFolderId = task.folderId ?? pickTargetFolder(folders)?.id;
+    const targetFolderId = task.groceryCategory ? undefined : task.folderId ?? pickTargetFolder(folders)?.id;
     const folderTasksCount = allItemsExisting.filter(t => (t.folderId || null) === targetFolderId).length;
     if (!requireCapacity('tasksPerFolder', folderTasksCount)) return;
     if (!isPro && !softRequireCreate('tasks', allItemsExisting.length)) return;
@@ -1252,7 +1252,7 @@ const TodoCalendar = () => {
       />
 
 
-      <TaskInputSheet isOpen={isInputOpen} onClose={() => { setIsInputOpen(false); setQuickAddDate(null); }} onAddTask={handleAddTask} folders={folders} selectedFolderId={null} onCreateFolder={handleCreateFolder} defaultDate={quickAddDate || date} />
+      <TaskInputSheet isOpen={isInputOpen} onClose={() => { setIsInputOpen(false); setQuickAddDate(null); }} onAddTask={handleAddTask} folders={folders} selectedFolderId={null} onCreateFolder={handleCreateFolder} sections={sections} defaultDate={quickAddDate || date} />
 
       {/* Add event surface removed — Task Dashboard calendar is tasks-only */}
 

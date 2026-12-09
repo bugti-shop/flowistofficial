@@ -148,7 +148,7 @@ const Upcoming = () => {
   };
 
   const handleAddTask = async (task: Omit<TodoItem, 'id' | 'completed'>) => {
-    const targetFolderId = task.folderId ?? selectedFolderId ?? null;
+    const targetFolderId = task.groceryCategory ? null : task.folderId ?? selectedFolderId ?? null;
     const folderTasksCount = allItems.filter(t => (t.folderId || null) === targetFolderId).length;
     if (!requireCapacity('tasksPerFolder', folderTasksCount)) return;
     if (!isPro && !softRequireCreate('tasks', allItems.length)) return;

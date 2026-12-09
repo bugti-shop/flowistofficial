@@ -18,7 +18,7 @@ export const assignOrphanTasks = (tasks: TodoItem[], folders: Folder[]): TodoIte
   if (!target) return [];
   const known = new Set(folders.map((f) => f.id));
   return tasks
-    .filter((t) => !t.folderId || !known.has(t.folderId))
+    .filter((t) => !t.groceryCategory && (!t.folderId || !known.has(t.folderId)))
     .map((t) => ({ ...t, folderId: target.id }));
 };
 
