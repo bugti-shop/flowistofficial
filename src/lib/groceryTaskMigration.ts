@@ -41,10 +41,9 @@ export const migrateLegacyGroceryItems = async (): Promise<number> => {
   ]);
   if (await getSetting<boolean>(MIGRATION_KEY, false)) return 0;
   const legacy = await getSetting<LegacyGroceryItem[]>('groceryItems', []);
-  if (!Array.isArray(legacy) || legacy.length === 0) {
-    await setSetting(MIGRATION_KEY, true);
-    return 0;
-  }
+  // Do not mark an empty first local read complete: account hydration may
+  // deliver the legacy list immediately afterwards through settingsUpdated.
+  if (!Array.isArray(legacy) || legacy.length === 0) return 0;
 
   const [sections, existing] = await Promise.all([
     getSetting<import('@/types/note').TaskSection[]>('todoSections', []),
@@ -68,10 +67,17 @@ export const migrateLegacyGroceryItems = async (): Promise<number> => {
 };
 
 let started = false;
+let running = false;
 export const startLegacyGroceryMigration = () => {
   if (started || typeof window === 'undefined') return;
   started = true;
-  window.setTimeout(() => {
-    void migrateLegacyGroceryItems().catch(error => console.warn('[grocery] legacy move skipped', error));
-  }, 3500);
+  const run = async () => {
+    if (running) return;
+    running = true;
+    try { await migrateLegacyGroceryItems(); }
+    catch (error) { console.warn('[grocery] legacy move skipped', error); }
+    finally { running = false; }
+  };
+  window.setTimeout(() => { void run(); }, 3500);
+  window.addEventListener('settingsUpdated', () => { void run(); });
 };
