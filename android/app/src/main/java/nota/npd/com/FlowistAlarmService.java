@@ -47,13 +47,16 @@ public class FlowistAlarmService extends Service {
         PendingIntent full = PendingIntent.getActivity(this, key.hashCode(), screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent stop = new Intent(this, FlowistAlarmReceiver.class).setAction(FlowistAlarm.ACTION_DISMISS).putExtra("key", key);
         PendingIntent dismiss = PendingIntent.getBroadcast(this, key.hashCode(), stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification notification = new NotificationCompat.Builder(this, FlowistAlarm.CHANNEL)
+        android.graphics.Bitmap taskImage = FlowistAlarmImage.load(this, key);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, FlowistAlarm.CHANNEL)
             .setSmallIcon(R.drawable.flowist_notification_2028)
-            .setLargeIcon(BitmapFactory.decodeResource(getResources(), LauncherIconPlugin.logoResource(this)))
-            .setContentTitle(title).setContentText("Priority: " + priority)
+            .setLargeIcon(taskImage)
+            .setContentTitle(title)
             .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setOngoing(true).setContentIntent(full)
-            .setFullScreenIntent(full, true).addAction(R.drawable.flowist_notification_2028, "Dismiss", dismiss).build();
+            .setFullScreenIntent(full, true).addAction(R.drawable.flowist_notification_2028, "Stop", dismiss);
+        if (taskImage != null) builder.setStyle(new NotificationCompat.BigPictureStyle().bigPicture(taskImage).bigLargeIcon((android.graphics.Bitmap) null));
+        Notification notification = builder.build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NOTIFICATION_ID, notification);
         // When full-screen access is denied, Android shows this notification

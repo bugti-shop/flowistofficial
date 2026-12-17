@@ -19,6 +19,7 @@ public class FlowistAlarmPlugin extends Plugin {
             data.put("when", call.getLong("when", 0L));
             Integer repeatDays = call.getInt("repeatDays");
             data.put("repeatDays", repeatDays != null ? repeatDays : 0);
+            FlowistAlarmImage.save(getContext(), call.getString("key"), call.getString("imageUrl", ""));
             FlowistAlarm.schedule(getContext(), data);
             call.resolve();
         } catch (SecurityException e) {

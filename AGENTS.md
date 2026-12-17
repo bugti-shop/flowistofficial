@@ -64,3 +64,5 @@
 - Global activity streak uses server-dated, owner-serialized actions; passive views never count and habit streaks stay independent.
 - Widgets read stored data, not WebView memory (stale caches resurrected tasks); folderAutoAssign files only folderless items.
 - TaskInputSheet routes grocery tasks through groceryTasks into real folderless aisle sections, never folders; groceryCategories owns English/Roman Urdu detection and comma/quantity parsing. groceryTaskMigration makes one idempotent, non-destructive move of legacy groceryItems into existing task persistence; folderAutoAssign excludes grocery tasks.
+
+- Alarm screens resolve task images through alarmTaskImage; Android stores a bounded private image copy through FlowistAlarmImage for offline full-screen and BigPicture notifications, keeping Stop geometry and scheduled times unchanged.

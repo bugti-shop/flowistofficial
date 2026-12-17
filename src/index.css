@@ -845,7 +845,7 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
 .alarm-ghost-back { opacity: 0.75; }
 .alarm-ghost-front { opacity: 0.9; }
 .alarm-muted { color: hsl(var(--alarm-muted)); }
-.alarm-title { font-size: clamp(2rem, 10vw, 4rem); overflow-wrap: anywhere; }
+.alarm-title { font-size: 18px; overflow-wrap: anywhere; }
 .alarm-audio-track { height: 5px; background: hsl(var(--alarm-ink) / 0.12); }
 .alarm-audio-progress { width: 100%; background: hsl(var(--primary)); transform-origin: left; animation: alarm-audio-cycle 2s linear infinite; }
 @keyframes alarm-audio-cycle { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -860,7 +860,7 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
   .alarm-screen { align-items: flex-start; }
   .alarm-content { margin: auto; }
   .alarm-card { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-  .alarm-card .alarm-title { font-size: 2rem; }
+  .alarm-card .alarm-title { font-size: 18px; }
 }
 
 @layer components {

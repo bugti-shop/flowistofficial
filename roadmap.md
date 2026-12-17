@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Make task images dominant on web/native alarm screens and Android alarm notifications; keep a small title, scheduled date/time and unchanged Stop button, removing other full-screen text. Four artwork tests pass; signed-in 360px browser verifies stored image, 18px title and Stop dismissal.
+- [ ] Verify task-image Android full-screen/expanded notifications on a rebuilt phone; native device/toolchain unavailable here.
+
 - [x] Replace standalone Grocery page/navigation with shared-composer English/Roman Urdu grocery detection, real folderless aisle sections and an idempotent non-destructive legacy move; old /grocery links open Tasks. Fifty-four focused tests pass; signed-in browser verifies Apple→Produce, 2 dabba milk→Dairy, reload persistence, no Grocery tab, legacy Bread→Bakery with first migration 1/second 0 and no duplicate after reload.
 
 - [x] Add Lifetime as the third paywall plan at a $99 one-time USD base price, using Google Play `flowist_lifetime` / `flowist-lifetime-buy` and Apple `com.flowist.app.lifetime`; automatic free trials remain disabled and Lifetime is recognized as non-renewing Pro. Fifteen focused tests pass; signed-in desktop/mobile first-launch paywall verifies all three cards, Lifetime selection, one-time terms and CTA without errors or horizontal overflow.

@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronsUp, Square } from 'lucide-react';
+import { Square } from 'lucide-react';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { playRingtone, stopRingtone, RingtoneType } from '@/utils/urgentRingtones';
 import { getSetting } from '@/utils/settingsStorage';
-import { loadTodoItems, saveTodoItems } from '@/utils/todoItemsStorage';
 import { Button } from '@/components/ui/button';
-import { AppLogo } from '@/components/AppLogo';
+import { resolveAlarmTaskImage } from '@/utils/alarmTaskImage';
 import alarmSound from '@/assets/flowist_alarm.wav';
 import { Capacitor } from '@capacitor/core';
 
@@ -17,11 +16,20 @@ interface UrgentReminder {
   reminderTime?: string;
   scheduledAt?: string;
   canCompleteTask?: boolean;
+  imageUrl?: string;
 }
 
 export const UrgentReminderOverlay = () => {
   const [reminder, setReminder] = useState<UrgentReminder | null>(null);
-  const [toneDuration, setToneDuration] = useState(2);
+  const [imageUrl, setImageUrl] = useState('');
+  useEffect(() => {
+    let cancelled = false;
+    setImageUrl(reminder?.imageUrl ?? '');
+    if (reminder && !reminder.imageUrl) {
+      void resolveAlarmTaskImage(reminder.id).then(url => { if (!cancelled) setImageUrl(url); }).catch(() => {});
+    }
+    return () => { cancelled = true; };
+  }, [reminder]);
   const startY = useRef<number | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const ringRequest = useRef(0);
@@ -45,11 +53,9 @@ export const UrgentReminderOverlay = () => {
       void getSetting<RingtoneType>('urgentRingtone', 'alarm').then(tone => {
         if (request !== ringRequest.current) return;
         if (tone !== 'alarm') {
-          setToneDuration(tone === 'beacon' ? 6 : tone === 'pulse' ? 6 : 6);
           playRingtone(tone);
           return;
         }
-        setToneDuration(2);
         const ring = new Audio(alarmSound);
         ring.loop = true;
         audio.current = ring;
@@ -106,24 +112,6 @@ export const UrgentReminderOverlay = () => {
     setReminder(null);
   }, [silence]);
 
-  const handleComplete = useCallback(async () => {
-    if (!reminder) return;
-    try {
-      const items = await loadTodoItems();
-      const updated = items.map(item =>
-        item.id === reminder.id ? { ...item, completed: true, completedAt: new Date() } : item
-      );
-      await saveTodoItems(updated);
-      // Dispatch tasksRestored so Today page reloads its state from storage
-      window.dispatchEvent(new CustomEvent('tasksRestored', { detail: updated }));
-      // Also notify Firebase sync and other listeners
-      window.dispatchEvent(new CustomEvent('tasksUpdated'));
-    } catch (e) {
-      console.error('[UrgentReminder] Failed to complete task:', e);
-    }
-    dismiss();
-  }, [reminder, dismiss]);
-
   if (!reminder) return null;
 
   const scheduled = reminder.scheduledAt ? new Date(reminder.scheduledAt) : reminder.triggeredAt;
@@ -147,30 +135,15 @@ export const UrgentReminderOverlay = () => {
         }}
         className="alarm-screen fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto px-6 py-8"
       >
-        <div className="alarm-content w-full max-w-[390px] text-center">
-          <div className="alarm-deck relative pt-10">
-            <div className="alarm-ghost alarm-ghost-back absolute inset-x-10 top-0 h-24" aria-hidden="true" />
-            <div className="alarm-ghost alarm-ghost-front absolute inset-x-5 top-5 h-24" aria-hidden="true" />
-            <div className="alarm-card relative flex flex-col items-center px-7 pb-9 pt-11">
-              <AppLogo className="h-[76px] w-[76px] object-contain" />
-              <p className="mt-1 text-[23px] font-semibold leading-tight">Flowist</p>
-              <h2 className="alarm-title mt-10 w-full break-words font-bold leading-tight">{reminder.taskName}</h2>
-              <p className="alarm-muted mt-6 max-w-full text-base leading-snug">{scheduledLabel}</p>
-              <div className="alarm-audio-track mt-7 w-full overflow-hidden rounded-full" role="progressbar" aria-label="Alarm sound cycle" aria-valuetext="Alarm ringing">
-                <div className="alarm-audio-progress h-full rounded-full" style={{ animationDuration: `${toneDuration}s` }} />
-              </div>
-              <Button onClick={dismiss} className="mt-9 h-[60px] w-full rounded-full border-0 text-lg font-semibold shadow-none active:translate-y-0">
-                <Square className="fill-current" /> Stop
-              </Button>
-              {reminder.canCompleteTask && (
-                <Button variant="ghost" onClick={handleComplete} className="alarm-muted mt-3 text-sm">Complete task</Button>
-              )}
-            </div>
+        <div className="alarm-content flex h-full min-h-0 w-full max-w-[390px] flex-col items-center text-center">
+          <p className="alarm-muted shrink-0 text-base leading-snug">{scheduledLabel}</p>
+          <h2 className="alarm-title mt-3 w-full shrink-0 break-words font-semibold leading-snug">{reminder.taskName}</h2>
+          <div className="my-5 flex min-h-0 w-full flex-1 items-center justify-center">
+            {imageUrl && <img src={imageUrl} alt={reminder.taskName} className="h-full max-h-full w-full object-contain" onError={() => setImageUrl('')} />}
           </div>
-          <div className="alarm-muted mt-7 flex flex-col items-center gap-1 text-sm">
-            <ChevronsUp className="alarm-swipe-cue h-6 w-6" aria-hidden="true" />
-            <span>Swipe up to dismiss</span>
-          </div>
+          <Button onClick={dismiss} className="h-[60px] w-[calc(100%-56px)] shrink-0 rounded-full border-0 text-lg font-semibold shadow-none active:translate-y-0">
+            <Square className="fill-current" /> Stop
+          </Button>
         </div>
       </motion.div>
     </AnimatePresence>

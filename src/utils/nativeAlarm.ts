@@ -1,7 +1,8 @@
+import { resolveAlarmTaskImage } from './alarmTaskImage';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 interface FlowistAlarmPlugin {
-  schedule(options: { key: string; title: string; priority: string; when: number; repeatDays?: number; replacementId?: number }): Promise<void>;
+  schedule(options: { key: string; title: string; priority: string; when: number; repeatDays?: number; replacementId?: number; imageUrl?: string }): Promise<void>;
   cancel(options: { key: string }): Promise<void>;
   canUseFullScreenIntent(): Promise<{ allowed: boolean }>;
   openFullScreenIntentSettings(): Promise<void>;
@@ -60,7 +61,9 @@ export const scheduleNativeAlarm = async (key: string, title: string, when: Date
         await openFullScreenAlarmSettings();
       }
     }
-    await alarm.schedule({ key, title, priority, when: when.getTime(), repeatDays, replacementId });
+    const imageUrl = await resolveAlarmTaskImage(key).catch(() => '');
+    await alarm.schedule({ key, title, priority, when: when.getTime(), repeatDays, replacementId, imageUrl });
+    return true;
   } catch (error) {
     // Leave the existing local notification scheduled if alarm access is unavailable.
     console.warn('[Alarm] Exact alarm unavailable; local notification remains active', error);
