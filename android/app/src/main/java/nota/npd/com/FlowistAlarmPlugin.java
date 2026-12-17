@@ -71,6 +71,24 @@ public class FlowistAlarmPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void canShowOverOtherApps(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("allowed", android.os.Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(getContext()));
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void openAlarmOverlaySettings(PluginCall call) {
+        try {
+            android.content.Intent intent = new android.content.Intent(
+                android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:" + getContext().getPackageName()));
+            getActivity().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) { call.reject("Could not open alarm display settings", e); }
+    }
+
+    @PluginMethod
     public void testAlarm(PluginCall call) {
         try {
             android.content.Intent i = new android.content.Intent(getContext(), FlowistAlarmActivity.class)

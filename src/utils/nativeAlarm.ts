@@ -1,11 +1,14 @@
 import { resolveAlarmTaskImage } from './alarmTaskImage';
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { toast } from 'sonner';
 
 interface FlowistAlarmPlugin {
   schedule(options: { key: string; title: string; priority: string; when: number; repeatDays?: number; replacementId?: number; imageUrl?: string }): Promise<void>;
   cancel(options: { key: string }): Promise<void>;
   canUseFullScreenIntent(): Promise<{ allowed: boolean }>;
   openFullScreenIntentSettings(): Promise<void>;
+  canShowOverOtherApps(): Promise<{ allowed: boolean }>;
+  openAlarmOverlaySettings(): Promise<void>;
 }
 const alarm = registerPlugin<FlowistAlarmPlugin>('FlowistAlarm');
 
@@ -28,7 +31,7 @@ export const canUseFullScreenAlarm = async (): Promise<boolean> => {
     const { allowed } = await alarm.canUseFullScreenIntent();
     return allowed;
   } catch {
-    return true;
+    return false;
   }
 };
 
@@ -39,6 +42,29 @@ export const openFullScreenAlarmSettings = async (): Promise<void> => {
 };
 
 let fullScreenPromptShown = false;
+let overlayPromptShown = false;
+
+/** One settings page per user action: do not stack permission screens or block scheduling. */
+export const prepareFullScreenAlarmAccess = async (): Promise<void> => {
+  if (Capacitor.getPlatform() !== 'android') return;
+  const fullScreenAllowed = await canUseFullScreenAlarm();
+  if (!fullScreenAllowed) {
+    if (!fullScreenPromptShown) {
+      fullScreenPromptShown = true;
+      toast.info('Allow full-screen alarms to show reminders on your lock screen.');
+      await openFullScreenAlarmSettings();
+    }
+    return;
+  }
+  try {
+    const { allowed } = await alarm.canShowOverOtherApps();
+    if (!allowed && !overlayPromptShown) {
+      overlayPromptShown = true;
+      toast.info('Allow Display over other apps for full-screen alarms while using another app.');
+      await alarm.openAlarmOverlaySettings();
+    }
+  } catch (error) { console.warn('[Alarm] Could not check alarm display access', error); }
+};
 
 /** Resolves true when the native layer fully handled the reminder, so the caller can skip the duplicate local notification. */
 export const scheduleNativeAlarm = async (key: string, title: string, when: Date, priority = 'None', repeatDays = 0, replacementId?: number): Promise<boolean> => {
@@ -52,15 +78,7 @@ export const scheduleNativeAlarm = async (key: string, title: string, when: Date
   }
   if (Capacitor.getPlatform() !== 'android' || when.getTime() <= Date.now()) return false;
   try {
-    // Android 14+ can revoke full-screen access: a ringing notification remains,
-    // but the OS will not show the alarm activity automatically until granted.
-    if (Capacitor.getPlatform() === 'android' && !fullScreenPromptShown) {
-      const allowed = await canUseFullScreenAlarm();
-      if (!allowed) {
-        fullScreenPromptShown = true;
-        await openFullScreenAlarmSettings();
-      }
-    }
+    await prepareFullScreenAlarmAccess();
     const imageUrl = await resolveAlarmTaskImage(key).catch(() => '');
     await alarm.schedule({ key, title, priority, when: when.getTime(), repeatDays, replacementId, imageUrl });
     return true;

@@ -59,8 +59,18 @@ public class FlowistAlarmService extends Service {
         Notification notification = builder.build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NOTIFICATION_ID, notification);
-        // When full-screen access is denied, Android shows this notification
-        // instead; background activity launches cannot bypass that system choice.
+        // Full-screen intents can become heads-up banners while the phone is
+        // unlocked. Only launch directly under a documented BAL exemption:
+        // our app is visible, or the user explicitly granted overlay access.
+        boolean fullScreenAllowed = Build.VERSION.SDK_INT < 34 || (manager != null && manager.canUseFullScreenIntent());
+        android.app.ActivityManager.RunningAppProcessInfo process = new android.app.ActivityManager.RunningAppProcessInfo();
+        android.app.ActivityManager.getMyMemoryState(process);
+        boolean appVisible = process.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+        boolean overlayAllowed = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this);
+        if (appVisible || (fullScreenAllowed && overlayAllowed)) {
+            try { startActivity(screen); }
+            catch (Exception error) { android.util.Log.w("FlowistAlarm", "Alarm display blocked; ringing notification remains", error); }
+        }
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
