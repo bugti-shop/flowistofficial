@@ -846,6 +846,8 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
 .alarm-ghost-front { opacity: 0.9; }
 .alarm-muted { color: hsl(var(--alarm-muted)); }
 .alarm-title { font-size: 18px; overflow-wrap: anywhere; }
+.alarm-image-frame { container-type: size; }
+.alarm-image { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); flex: none; object-fit: cover; border-radius: 28px; }
 .alarm-audio-track { height: 5px; background: hsl(var(--alarm-ink) / 0.12); }
 .alarm-audio-progress { width: 100%; background: hsl(var(--primary)); transform-origin: left; animation: alarm-audio-cycle 2s linear infinite; }
 @keyframes alarm-audio-cycle { from { transform: scaleX(0); } to { transform: scaleX(1); } }

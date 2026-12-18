@@ -107,6 +107,7 @@
     "react-zoom-pan-pinch": "^4.0.3",
     "recharts": "^3.9.1",
     "send-intent": "^7.0.0",
+    "smartcrop": "^2.0.5",
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",

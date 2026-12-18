@@ -138,8 +138,8 @@ export const UrgentReminderOverlay = () => {
         <div className="alarm-content flex h-full min-h-0 w-full max-w-[390px] flex-col items-center text-center">
           <p className="alarm-muted shrink-0 text-base leading-snug">{scheduledLabel}</p>
           <h2 className="alarm-title mt-3 w-full shrink-0 break-words font-semibold leading-snug">{reminder.taskName}</h2>
-          <div className="my-5 flex min-h-0 w-full flex-1 items-center justify-center">
-            {imageUrl && <img src={imageUrl} alt={reminder.taskName} className="h-full max-h-full w-full object-contain" onError={() => setImageUrl('')} />}
+          <div className="alarm-image-frame my-5 flex min-h-0 w-full flex-1 items-center justify-center">
+            {imageUrl && <img src={imageUrl} alt={reminder.taskName} className="alarm-image" onError={() => setImageUrl('')} />}
           </div>
           <Button onClick={dismiss} className="h-[60px] w-[calc(100%-56px)] shrink-0 rounded-full border-0 text-lg font-semibold shadow-none active:translate-y-0">
             <Square className="fill-current" /> Stop

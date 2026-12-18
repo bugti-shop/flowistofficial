@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const storage = vi.hoisted(() => ({ loadTodoItems: vi.fn(), resolveTaskMediaUrl: vi.fn() }));
 vi.mock('@/utils/todoItemsStorage', () => storage);
+vi.mock('@/utils/alarmImageCrop', () => ({ squareAlarmImage: async (source: string) => `square:${source}` }));
 import { resolveAlarmTaskImage } from '@/utils/alarmTaskImage';
 
 describe('task alarm artwork', () => {
@@ -10,11 +11,11 @@ describe('task alarm artwork', () => {
     vi.clearAllMocks();
   });
   it('resolves the uploaded task image for the regular alarm', async () => {
-    expect(await resolveAlarmTaskImage('task-abc-123')).toBe('data:image/png;base64,test');
+    expect(await resolveAlarmTaskImage('task-abc-123')).toBe('square:data:image/png;base64,test');
     expect(storage.resolveTaskMediaUrl).toHaveBeenCalledWith('idb:image:photo');
   });
   it('resolves the same image for an extra reminder', async () => {
-    expect(await resolveAlarmTaskImage('extra-abc-123-reminder-2')).toBe('data:image/png;base64,test');
+    expect(await resolveAlarmTaskImage('extra-abc-123-reminder-2')).toBe('square:data:image/png;base64,test');
   });
   it('does not substitute an unrelated task image', async () => {
     expect(await resolveAlarmTaskImage('task-missing')).toBe('');

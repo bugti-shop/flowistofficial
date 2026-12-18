@@ -67,7 +67,7 @@ export const prepareFullScreenAlarmAccess = async (): Promise<void> => {
 };
 
 /** Resolves true when the native layer fully handled the reminder, so the caller can skip the duplicate local notification. */
-export const scheduleNativeAlarm = async (key: string, title: string, when: Date, priority = 'None', repeatDays = 0, replacementId?: number): Promise<boolean> => {
+export const scheduleNativeAlarm = async (key: string, title: string, when: Date, priority = 'None', repeatDays = 0, replacementId?: number, quiet = false): Promise<boolean> => {
   if (isIOSTaskAlarm(key, repeatDays)) {
     if (when.getTime() <= Date.now()) return false;
     try {
@@ -78,7 +78,8 @@ export const scheduleNativeAlarm = async (key: string, title: string, when: Date
   }
   if (Capacitor.getPlatform() !== 'android' || when.getTime() <= Date.now()) return false;
   try {
-    await prepareFullScreenAlarmAccess();
+    // Background refreshes never open a settings page; only the user's own action does.
+    if (!quiet) await prepareFullScreenAlarmAccess();
     const imageUrl = await resolveAlarmTaskImage(key).catch(() => '');
     await alarm.schedule({ key, title, priority, when: when.getTime(), repeatDays, replacementId, imageUrl });
     return true;

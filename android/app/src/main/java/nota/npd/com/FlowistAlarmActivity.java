@@ -125,15 +125,32 @@ public class FlowistAlarmActivity extends Activity {
         taskP.topMargin = dp(12);
         root.addView(task, taskP);
 
-        ImageView image = new ImageView(this);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        // Always a square with rounded corners, whatever the photo's shape.
+        ImageView image = new ImageView(this) {
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                int side = Math.min(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
+                int square = MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY);
+                super.onMeasure(square, square);
+            }
+        };
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setContentDescription(title);
+        final float corner = dp(28);
+        image.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), corner);
+            }
+        });
+        image.setClipToOutline(true);
         android.graphics.Bitmap bitmap = FlowistAlarmImage.load(this, key);
         if (bitmap != null) image.setImageBitmap(bitmap);
+        else image.setVisibility(View.INVISIBLE);
+        android.widget.FrameLayout imageFrame = new android.widget.FrameLayout(this);
+        imageFrame.addView(image, new android.widget.FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         LinearLayout.LayoutParams imageP = new LinearLayout.LayoutParams(-1, 0, 1f);
         imageP.topMargin = dp(20);
         imageP.bottomMargin = dp(20);
-        root.addView(image, imageP);
+        root.addView(imageFrame, imageP);
 
         Button stopBtn = new Button(this);
         stopBtn.setText("\u25A0  Stop");

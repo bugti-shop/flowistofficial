@@ -415,3 +415,4 @@ if (!__IS_QUICK_ADD_BOOT_MAIN__) {
 setTimeout(() => { import("@/utils/inAppReview").then(m => m.recordAppSession()).catch(() => {}); }, 5000);
 
 import("@/utils/taskPinNotification").then((m) => m.installPinnedTaskNotifications()).catch(() => {});
+import("@/utils/alarmReconcile").then((m) => m.installAlarmReconcile()).catch(() => {});

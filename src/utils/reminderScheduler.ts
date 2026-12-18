@@ -117,7 +117,8 @@ export const scheduleTaskReminder = async (
   taskText: string,
   reminderTime: Date,
   isUrgent?: boolean,
-  priority?: string
+  priority?: string,
+  quiet = false
 ): Promise<void> => {
   const now = new Date();
   if (reminderTime <= now) {
@@ -150,7 +151,7 @@ export const scheduleTaskReminder = async (
     // Real alarm first, so a notification failure never skips it. When the
     // native layer handled the reminder (Android alarm or iOS alarm
     // notification), skip the duplicate local notification.
-    const handledNatively = await scheduleNativeAlarm(`task-${taskId}`, taskText, reminderTime, priority || 'None', 0, notifId);
+    const handledNatively = await scheduleNativeAlarm(`task-${taskId}`, taskText, reminderTime, priority || 'None', 0, notifId, quiet);
     if (!handledNatively) await LocalNotifications.schedule({ notifications: [notificationConfig] });
 
     console.log('[Reminder] Scheduled task reminder:', taskText, 'at', reminderTime.toLocaleString(), isUrgent ? '(URGENT)' : '');
