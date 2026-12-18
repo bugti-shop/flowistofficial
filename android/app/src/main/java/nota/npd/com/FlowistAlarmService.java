@@ -44,7 +44,17 @@ public class FlowistAlarmService extends Service {
             .putExtra("scheduledAt", intent.getLongExtra("scheduledAt", System.currentTimeMillis())).putExtra("priority", priority)
             .putExtra("test", intent.getBooleanExtra("test", false));
         screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent full = PendingIntent.getActivity(this, key.hashCode(), screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        android.os.Bundle launchOptions = null;
+        if (Build.VERSION.SDK_INT >= 35) {
+            android.app.ActivityOptions options = android.app.ActivityOptions.makeBasic();
+            // Android 15+ creators must explicitly grant the alarm PendingIntent
+            // background-start privileges. This intent only targets our private alarm Activity.
+            options.setPendingIntentCreatorBackgroundActivityStartMode(Build.VERSION.SDK_INT >= 36
+                ? android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS
+                : android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+            launchOptions = options.toBundle();
+        }
+        PendingIntent full = PendingIntent.getActivity(this, key.hashCode(), screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE, launchOptions);
         Intent stop = new Intent(this, FlowistAlarmReceiver.class).setAction(FlowistAlarm.ACTION_DISMISS).putExtra("key", key);
         PendingIntent dismiss = PendingIntent.getBroadcast(this, key.hashCode(), stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         android.graphics.Bitmap taskImage = FlowistAlarmImage.load(this, key);

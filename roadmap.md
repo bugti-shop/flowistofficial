@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Strengthen Android full-screen alarm delivery on locked/unlocked phones with permission-gated direct display, shared full-screen/overlay permission checks and immersive focus restoration; preserve task image and Stop.
+- [x] Strengthen Android full-screen alarm delivery with permission-gated direct display, Android 15/16 PendingIntent creator opt-in, shared full-screen/overlay permission checks and immersive focus restoration; preserve task image and Stop. Eleven permission/artwork tests pass; native compilation and lock-screen delivery remain unverified without an Android SDK/device.
 - [ ] Verify scheduled Android alarms on a rebuilt physical phone while locked, using another app and with display permission denied; no Android device is available here.
 
 - [x] Make task images dominant on web/native alarm screens and Android alarm notifications; keep a small title, scheduled date/time and unchanged Stop button, removing other full-screen text. Four artwork tests pass; signed-in 360px browser verifies stored image, 18px title and Stop dismissal.
