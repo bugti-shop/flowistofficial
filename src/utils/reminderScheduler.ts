@@ -157,6 +157,7 @@ export const scheduleTaskReminder = async (
     console.log('[Reminder] Scheduled task reminder:', taskText, 'at', reminderTime.toLocaleString(), isUrgent ? '(URGENT)' : '');
   } catch (e) {
     console.error('[Reminder] Failed to schedule task reminder:', e);
+    if (quiet) throw e;
   }
 };
 

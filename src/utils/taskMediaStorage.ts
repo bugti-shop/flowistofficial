@@ -46,6 +46,13 @@ requestPersistentStorage().then(granted => {
 
 export const makeTaskMediaRef = (kind: TaskMediaKind, id: string) => `idb:${kind}:${id}`;
 
+/** Immutable photo identities prevent another device from reusing an older cached picture. */
+export const taskImageIdentity = async (taskId: string, dataUrl: string): Promise<string> => {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(dataUrl));
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+  return `task-${taskId}-img-${hash}`;
+};
+
 export const parseTaskMediaRef = (
   ref: string
 ): { kind: TaskMediaKind; id: string } | null => {

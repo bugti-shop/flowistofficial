@@ -17,6 +17,12 @@ describe('task alarm artwork', () => {
   it('resolves the same image for an extra reminder', async () => {
     expect(await resolveAlarmTaskImage('extra-abc-123-reminder-2')).toBe('square:data:image/png;base64,test');
   });
+  it('refreshes an updated picture even when its length is unchanged', async () => {
+    storage.resolveTaskMediaUrl.mockResolvedValue('data:image/png;base64,aaaa');
+    expect(await resolveAlarmTaskImage('task-abc-123')).toBe('square:data:image/png;base64,aaaa');
+    storage.resolveTaskMediaUrl.mockResolvedValue('data:image/png;base64,bbbb');
+    expect(await resolveAlarmTaskImage('task-abc-123')).toBe('square:data:image/png;base64,bbbb');
+  });
   it('does not substitute an unrelated task image', async () => {
     expect(await resolveAlarmTaskImage('task-missing')).toBe('');
   });

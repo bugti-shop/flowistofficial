@@ -33,6 +33,9 @@ describe('alarms follow the saved task', () => {
     const plan = planAlarmReconcile([task({ reminderTime: new Date(now - 60_000) })], { a: 'x' }, now);
     expect(plan.cancel).toHaveLength(0);
   });
+  it('removes the final task alarm after an authoritative empty list', () => {
+    expect(planAlarmReconcile([], { a: 'x' }, now, true).cancel).toEqual(['a']);
+  });
   it('never cancels alarms because tasks have not loaded yet', () => {
     const plan = planAlarmReconcile([], { a: 'x' }, now);
     expect(plan.cancel).toHaveLength(0);

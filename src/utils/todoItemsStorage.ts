@@ -2,6 +2,7 @@ import { TodoItem } from '@/types/note';
 import {
   isTaskMediaRef,
   makeTaskMediaRef,
+  taskImageIdentity,
   resolveTaskMediaUrl,
   saveTaskMedia,
 } from '@/utils/taskMediaStorage';
@@ -142,7 +143,7 @@ export const offloadTodoItemsMedia = async (
 
     // Image - compress before saving
     if (item.imageUrl && looksLikeDataUrl(item.imageUrl) && !isTaskMediaRef(item.imageUrl)) {
-      const id = `task-${item.id}-img`;
+      const id = await taskImageIdentity(item.id, item.imageUrl);
       let imageData = item.imageUrl;
       
       // Compress if it's an image

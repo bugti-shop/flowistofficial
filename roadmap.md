@@ -316,3 +316,9 @@
 - [x] Widget stale/deleted/old tasks: widget reads stored data
 - [x] Auto-file unfiled tasks/notes into existing folder
 - [x] 14 required theme colors + logos
+
+## Alarm account refresh and square images (2026-12-18)
+- [x] Re-set native task alarms after saved time/image changes and remove completed/deleted alarms; retain the reboot-restorable local registry.
+- [x] Auto-crop alarm artwork to a square around visually prominent content; rounded corners on web and Android; preserve the original task image and Stop size.
+- [ ] Verify alarm delivery/crop after lock and reboot on a rebuilt Android phone; no Android device available here.
+- [ ] Receive new cloud edits while the app is fully closed: requires a native background delivery mechanism; current alarms use the last received account data.

@@ -6,6 +6,7 @@ import { playRingtone, stopRingtone, RingtoneType } from '@/utils/urgentRingtone
 import { getSetting } from '@/utils/settingsStorage';
 import { Button } from '@/components/ui/button';
 import { resolveAlarmTaskImage } from '@/utils/alarmTaskImage';
+import { squareAlarmImage } from '@/utils/alarmImageCrop';
 import alarmSound from '@/assets/flowist_alarm.wav';
 import { Capacitor } from '@capacitor/core';
 
@@ -24,8 +25,10 @@ export const UrgentReminderOverlay = () => {
   const [imageUrl, setImageUrl] = useState('');
   useEffect(() => {
     let cancelled = false;
-    setImageUrl(reminder?.imageUrl ?? '');
-    if (reminder && !reminder.imageUrl) {
+    setImageUrl('');
+    if (reminder?.imageUrl) {
+      void squareAlarmImage(reminder.imageUrl).then(url => { if (!cancelled) setImageUrl(url); });
+    } else if (reminder) {
       void resolveAlarmTaskImage(reminder.id).then(url => { if (!cancelled) setImageUrl(url); }).catch(() => {});
     }
     return () => { cancelled = true; };

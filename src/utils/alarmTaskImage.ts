@@ -8,7 +8,7 @@ export const alarmTaskId = (key: string): string | null => {
 };
 
 // Cropping is the slow part; reuse it until the picture itself changes.
-const squareCache = new Map<string, { length: number; square: string }>();
+const squareCache = new Map<string, { original: string; square: string }>();
 
 export const resolveAlarmTaskImage = async (key: string): Promise<string> => {
   const id = alarmTaskId(key);
@@ -19,8 +19,9 @@ export const resolveAlarmTaskImage = async (key: string): Promise<string> => {
   const original = await resolveTaskMediaUrl(task.imageUrl);
   if (!original) return '';
   const cached = squareCache.get(task.imageUrl);
-  if (cached && cached.length === original.length) return cached.square;
+  if (cached && cached.original === original) return cached.square;
   const square = await squareAlarmImage(original);
-  squareCache.set(task.imageUrl, { length: original.length, square });
+  if (squareCache.size >= 8) squareCache.delete(squareCache.keys().next().value);
+  squareCache.set(task.imageUrl, { original, square });
   return square;
 };
