@@ -104,26 +104,42 @@ public class FlowistAlarmActivity extends Activity {
     }
 
     private void buildUi(String title, long scheduledAt) {
-        final int bg = Color.rgb(244, 244, 245);
+        final int bg = Color.rgb(255, 245, 246);
         final int ink = Color.rgb(24, 24, 27);
-        final int muted = Color.rgb(140, 140, 148);
-        final int red = Color.rgb(219, 37, 45);
+        final int muted = Color.rgb(105, 110, 122);
+        final int red = Color.rgb(229, 42, 54);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(28), dp(24), dp(28), dp(32));
-        root.setBackgroundColor(bg);
+        root.setPadding(dp(26), dp(24), dp(26), dp(24));
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[] { Color.rgb(255, 248, 248), Color.rgb(255, 232, 235) }));
 
-        TextView date = text(new SimpleDateFormat("d MMMM yyyy  •  h:mm a", Locale.getDefault()).format(new Date(scheduledAt)), 16, muted, false);
-        root.addView(date, new LinearLayout.LayoutParams(-1, -2));
-        TextView task = text(title, 18, ink, true);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setPadding(dp(28), dp(32), dp(28), dp(22));
+        GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[] { Color.argb(158, 255, 255, 255), Color.argb(56, 255, 255, 255) });
+        glass.setCornerRadius(dp(24));
+        glass.setStroke(dp(1), Color.argb(242, 255, 255, 255));
+        card.setBackground(glass);
+        root.addView(card, new LinearLayout.LayoutParams(-1, -1));
+
+        TextView date = text(new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH).format(new Date(scheduledAt)), 14, muted, false);
+        card.addView(date, new LinearLayout.LayoutParams(-1, -2));
+        TextView time = text(new SimpleDateFormat("h:mm a", Locale.US).format(new Date(scheduledAt)), 14, muted, false);
+        LinearLayout.LayoutParams timeP = new LinearLayout.LayoutParams(-1, -2);
+        timeP.topMargin = dp(3);
+        card.addView(time, timeP);
+        TextView task = text(title, 26, ink, true);
         task.setMaxLines(3);
         task.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams taskP = new LinearLayout.LayoutParams(-1, -2);
-        taskP.topMargin = dp(12);
-        root.addView(task, taskP);
+        taskP.topMargin = dp(14);
+        card.addView(task, taskP);
 
         // Always a square with rounded corners, whatever the photo's shape.
         ImageView image = new ImageView(this) {
@@ -135,7 +151,7 @@ public class FlowistAlarmActivity extends Activity {
         };
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         image.setContentDescription(title);
-        final float corner = dp(28);
+        final float corner = dp(16);
         image.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View view, android.graphics.Outline outline) {
                 outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), corner);
@@ -148,9 +164,9 @@ public class FlowistAlarmActivity extends Activity {
         android.widget.FrameLayout imageFrame = new android.widget.FrameLayout(this);
         imageFrame.addView(image, new android.widget.FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         LinearLayout.LayoutParams imageP = new LinearLayout.LayoutParams(-1, 0, 1f);
-        imageP.topMargin = dp(20);
-        imageP.bottomMargin = dp(20);
-        root.addView(imageFrame, imageP);
+        imageP.topMargin = dp(22);
+        imageP.bottomMargin = dp(28);
+        card.addView(imageFrame, imageP);
 
         Button stopBtn = new Button(this);
         stopBtn.setText("\u25A0  Stop");
@@ -164,9 +180,7 @@ public class FlowistAlarmActivity extends Activity {
         stopBtn.setBackground(pill);
         stopBtn.setOnClickListener(v -> stop(false));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, dp(60));
-        sp.leftMargin = dp(28);
-        sp.rightMargin = dp(28);
-        root.addView(stopBtn, sp);
+        card.addView(stopBtn, sp);
 
         setContentView(root);
     }

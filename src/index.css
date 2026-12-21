@@ -552,7 +552,9 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
     --input: 214.3 31.8% 91.4%;
     --ring: 0 0% 0%;
 
-    --alarm-background: 240 9% 97%;
+    --alarm-background: 0 100% 98%;
+    --alarm-rose: 354 100% 93%;
+    --alarm-red: 356 78% 53%;
     --alarm-surface: 0 0% 100%;
     --alarm-ink: 220 12% 16%;
     --alarm-shadow: 220 12% 16%;
@@ -833,9 +835,23 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
 
 /* The alarm deliberately stays light even when the app uses a dark theme. */
 .alarm-screen {
-  background: hsl(var(--alarm-background));
+  background: radial-gradient(ellipse at 12% 20%, hsl(var(--alarm-rose) / .7), transparent 60%),
+    radial-gradient(ellipse at 92% 85%, hsl(var(--alarm-rose) / .8), transparent 60%),
+    hsl(var(--alarm-background));
   color: hsl(var(--alarm-ink));
   overscroll-behavior: contain;
+  padding: max(24px, env(safe-area-inset-top)) 26px max(24px, env(safe-area-inset-bottom));
+}
+.alarm-content {
+  height: 100%;
+  max-width: 440px;
+  padding: 32px 28px 22px;
+  border-radius: 24px;
+  border: 1px solid hsl(var(--alarm-surface) / .95);
+  background: linear-gradient(135deg, hsl(var(--alarm-surface) / .62), hsl(var(--alarm-surface) / .22));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: inset 0 1px 0 hsl(var(--alarm-surface) / .7), 0 18px 60px hsl(var(--alarm-red) / .035);
 }
 .alarm-ghost, .alarm-card {
   background: hsl(var(--alarm-surface));
@@ -845,9 +861,12 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
 .alarm-ghost-back { opacity: 0.75; }
 .alarm-ghost-front { opacity: 0.9; }
 .alarm-muted { color: hsl(var(--alarm-muted)); }
-.alarm-title { font-size: 18px; overflow-wrap: anywhere; }
-.alarm-image-frame { container-type: size; }
-.alarm-image { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); flex: none; object-fit: cover; border-radius: 28px; }
+.alarm-date, .alarm-time { font-size: 14px; line-height: 1.4; }
+.alarm-time { margin-top: 3px; }
+.alarm-title { font-size: clamp(22px, 6.5vw, 30px); line-height: 1.15; margin-top: 14px; overflow-wrap: anywhere; }
+.alarm-image-frame { container-type: size; margin: 22px 0 28px; }
+.alarm-image { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); flex: none; object-fit: cover; border-radius: 16px; }
+.alarm-stop, .alarm-stop:hover { width: 100%; background: linear-gradient(110deg, hsl(var(--alarm-red)), hsl(var(--alarm-red) / .92)); color: hsl(var(--alarm-surface)); }
 .alarm-audio-track { height: 5px; background: hsl(var(--alarm-ink) / 0.12); }
 .alarm-audio-progress { width: 100%; background: hsl(var(--primary)); transform-origin: left; animation: alarm-audio-cycle 2s linear infinite; }
 @keyframes alarm-audio-cycle { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -859,10 +878,9 @@ body.flowist-task-dragging [data-flowist-virtual-list="tasks"] {
 .alarm-swipe-cue { animation: alarm-swipe-up 1.5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .alarm-swipe-cue, .alarm-audio-progress { animation: none; } }
 @media (max-height: 580px) {
-  .alarm-screen { align-items: flex-start; }
-  .alarm-content { margin: auto; }
-  .alarm-card { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-  .alarm-card .alarm-title { font-size: 18px; }
+  .alarm-screen { padding-top: 14px; padding-bottom: 14px; }
+  .alarm-content { padding-top: 18px; padding-bottom: 18px; }
+  .alarm-image-frame { margin-top: 14px; margin-bottom: 18px; }
 }
 
 @layer components {

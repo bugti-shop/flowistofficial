@@ -118,9 +118,13 @@ export const UrgentReminderOverlay = () => {
   if (!reminder) return null;
 
   const scheduled = reminder.scheduledAt ? new Date(reminder.scheduledAt) : reminder.triggeredAt;
-  const scheduledLabel = new Intl.DateTimeFormat(undefined, {
-    day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit',
-  }).format(scheduled instanceof Date && !Number.isNaN(scheduled.getTime()) ? scheduled : new Date());
+  const alarmDate = !Number.isNaN(scheduled.getTime()) ? scheduled : new Date();
+  const dateLabel = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  }).format(alarmDate);
+  const timeLabel = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric', minute: '2-digit', hour12: true,
+  }).format(alarmDate);
 
   return (
     <AnimatePresence>
@@ -136,15 +140,16 @@ export const UrgentReminderOverlay = () => {
           if (startY.current !== null && endY !== undefined && startY.current - endY > 80) dismiss();
           startY.current = null;
         }}
-        className="alarm-screen fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto px-6 py-8"
+        className="alarm-screen fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto"
       >
-        <div className="alarm-content flex h-full min-h-0 w-full max-w-[390px] flex-col items-center text-center">
-          <p className="alarm-muted shrink-0 text-base leading-snug">{scheduledLabel}</p>
-          <h2 className="alarm-title mt-3 w-full shrink-0 break-words font-semibold leading-snug">{reminder.taskName}</h2>
-          <div className="alarm-image-frame my-5 flex min-h-0 w-full flex-1 items-center justify-center">
+        <div className="alarm-content flex min-h-0 w-full flex-col items-center text-center">
+          <p className="alarm-date alarm-muted shrink-0">{dateLabel}</p>
+          <p className="alarm-time alarm-muted shrink-0">{timeLabel}</p>
+          <h2 className="alarm-title w-full shrink-0 break-words font-semibold">{reminder.taskName}</h2>
+          <div className="alarm-image-frame flex min-h-0 w-full flex-1 items-center justify-center">
             {imageUrl && <img src={imageUrl} alt={reminder.taskName} className="alarm-image" onError={() => setImageUrl('')} />}
           </div>
-          <Button onClick={dismiss} className="h-[60px] w-[calc(100%-56px)] shrink-0 rounded-full border-0 text-lg font-semibold shadow-none active:translate-y-0">
+          <Button onClick={dismiss} className="alarm-stop h-[60px] shrink-0 rounded-full border-0 text-lg font-semibold shadow-none active:translate-y-0">
             <Square className="fill-current" /> Stop
           </Button>
         </div>

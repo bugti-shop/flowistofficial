@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Match the selected full-screen alarm reference on web and Android: pale-red glass background/card, rounded silhouette, date then equal-size time above task title, square image without caption and red Stop. Mobile browser artwork/date/time and Stop dismissal checked; 12 alarm regressions pass and build OK. Native appearance needs a rebuilt Android phone.
+
 - [x] Strengthen Android full-screen alarm delivery with permission-gated direct display, Android 15/16 PendingIntent creator opt-in, shared full-screen/overlay permission checks and immersive focus restoration; preserve task image and Stop. Eleven permission/artwork tests pass; native compilation and lock-screen delivery remain unverified without an Android SDK/device.
 - [ ] Verify scheduled Android alarms on a rebuilt physical phone while locked, using another app and with display permission denied; no Android device is available here.
 
