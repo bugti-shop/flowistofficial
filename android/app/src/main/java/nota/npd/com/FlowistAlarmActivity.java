@@ -104,10 +104,10 @@ public class FlowistAlarmActivity extends Activity {
     }
 
     private void buildUi(String title, long scheduledAt) {
-        final int bg = Color.rgb(255, 245, 246);
+        final int accent = WidgetBridgePlugin.accentColor(this);
+        final int bg = androidx.core.graphics.ColorUtils.blendARGB(Color.WHITE, accent, .03f);
         final int ink = Color.rgb(24, 24, 27);
         final int muted = Color.rgb(105, 110, 122);
-        final int red = Color.rgb(229, 42, 54);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg));
 
         LinearLayout root = new LinearLayout(this);
@@ -115,18 +115,19 @@ public class FlowistAlarmActivity extends Activity {
         root.setGravity(Gravity.CENTER);
         root.setPadding(dp(26), dp(24), dp(26), dp(24));
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[] { Color.rgb(255, 248, 248), Color.rgb(255, 232, 235) }));
+            new int[] { bg, androidx.core.graphics.ColorUtils.blendARGB(Color.WHITE, accent, .12f) }));
 
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER_HORIZONTAL);
-        card.setPadding(dp(28), dp(32), dp(28), dp(22));
+        card.setPadding(dp(24), dp(24), dp(24), dp(22));
         GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[] { Color.argb(158, 255, 255, 255), Color.argb(56, 255, 255, 255) });
         glass.setCornerRadius(dp(24));
         glass.setStroke(dp(1), Color.argb(242, 255, 255, 255));
         card.setBackground(glass);
-        root.addView(card, new LinearLayout.LayoutParams(-1, -1));
+        int cardWidth = Math.min(dp(360), getResources().getDisplayMetrics().widthPixels - dp(52));
+        root.addView(card, new LinearLayout.LayoutParams(cardWidth, -2));
 
         TextView date = text(new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH).format(new Date(scheduledAt)), 14, muted, false);
         card.addView(date, new LinearLayout.LayoutParams(-1, -2));
@@ -162,21 +163,22 @@ public class FlowistAlarmActivity extends Activity {
         if (bitmap != null) image.setImageBitmap(bitmap);
         else image.setVisibility(View.INVISIBLE);
         android.widget.FrameLayout imageFrame = new android.widget.FrameLayout(this);
-        imageFrame.addView(image, new android.widget.FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
-        LinearLayout.LayoutParams imageP = new LinearLayout.LayoutParams(-1, 0, 1f);
-        imageP.topMargin = dp(22);
-        imageP.bottomMargin = dp(28);
+        int imageSide = Math.min(cardWidth - dp(48), Math.max(dp(100), getResources().getDisplayMetrics().heightPixels - dp(300)));
+        imageFrame.addView(image, new android.widget.FrameLayout.LayoutParams(imageSide, imageSide, Gravity.CENTER));
+        LinearLayout.LayoutParams imageP = new LinearLayout.LayoutParams(-1, imageSide);
+        imageP.topMargin = dp(6);
+        imageP.bottomMargin = dp(20);
         card.addView(imageFrame, imageP);
 
         Button stopBtn = new Button(this);
         stopBtn.setText("\u25A0  Stop");
         stopBtn.setAllCaps(false);
-        stopBtn.setTextColor(Color.WHITE);
+        stopBtn.setTextColor(androidx.core.graphics.ColorUtils.calculateLuminance(accent) > .179 ? ink : Color.WHITE);
         stopBtn.setTextSize(19);
         stopBtn.setStateListAnimator(null);
         GradientDrawable pill = new GradientDrawable();
         pill.setCornerRadius(dp(32));
-        pill.setColor(red);
+        pill.setColor(accent);
         stopBtn.setBackground(pill);
         stopBtn.setOnClickListener(v -> stop(false));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, dp(60));

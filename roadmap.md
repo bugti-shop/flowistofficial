@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Match alarm background/Stop to selected accent on web and Android; compact glass card, 6px near-title square image gap and raised 60px Stop. Mobile/desktop browser checks pass across five accent/appearance combinations; 22 alarm regression tests pass. Native appearance needs a rebuilt physical Android phone.
+
 - [x] Match the selected full-screen alarm reference on web and Android: pale-red glass background/card, rounded silhouette, date then equal-size time above task title, square image without caption and red Stop. Mobile browser artwork/date/time and Stop dismissal checked; 12 alarm regressions pass and build OK. Native appearance needs a rebuilt Android phone.
 
 - [x] Strengthen Android full-screen alarm delivery with permission-gated direct display, Android 15/16 PendingIntent creator opt-in, shared full-screen/overlay permission checks and immersive focus restoration; preserve task image and Stop. Eleven permission/artwork tests pass; native compilation and lock-screen delivery remain unverified without an Android SDK/device.

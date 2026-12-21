@@ -146,7 +146,7 @@ export const UrgentReminderOverlay = () => {
           <p className="alarm-date alarm-muted shrink-0">{dateLabel}</p>
           <p className="alarm-time alarm-muted shrink-0">{timeLabel}</p>
           <h2 className="alarm-title w-full shrink-0 break-words font-semibold">{reminder.taskName}</h2>
-          <div className="alarm-image-frame flex min-h-0 w-full flex-1 items-center justify-center">
+          <div className="alarm-image-frame flex w-full shrink-0 items-center justify-center">
             {imageUrl && <img src={imageUrl} alt={reminder.taskName} className="alarm-image" onError={() => setImageUrl('')} />}
           </div>
           <Button onClick={dismiss} className="alarm-stop h-[60px] shrink-0 rounded-full border-0 text-lg font-semibold shadow-none active:translate-y-0">
