@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -42,6 +44,7 @@ const STATUS_META: Record<Exclude<Status, 'pending'>, { icon: any; title: string
 };
 
 export default function AcceptInvite() {
+  useTranslation();
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const [preview, setPreview] = useState<InvitePreview | null>(null);
@@ -130,10 +133,10 @@ export default function AcceptInvite() {
           <div className="flex gap-2 justify-center pt-2">
             {preview.status === 'network_error' && (
               <Button onClick={() => setReloadKey((k) => k + 1)} variant="default">
-                Try again
+                {i18n.t("auto.tryAgain_042c8", "Try again")}
               </Button>
             )}
-            <Button onClick={() => navigate('/')} variant="outline">Go home</Button>
+            <Button onClick={() => navigate('/')} variant="outline">{i18n.t("auto.goHome_8007d", "Go home")}</Button>
           </div>
         </Card>
       </div>
@@ -150,20 +153,20 @@ export default function AcceptInvite() {
           <div className="h-16 w-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
             <Users className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold">You're invited</h1>
+          <h1 className="text-2xl font-bold">{i18n.t("auto.youReInvited_2a9b5", "You're invited")}</h1>
           <p className="text-sm text-muted-foreground">
-            Join <strong>{preview.project?.name ?? 'this project'}</strong> as a{' '}
-            <strong>{preview.invite?.role}</strong> on Flowist.
+            {i18n.t("auto.join_e0d73", "Join")} <strong>{preview.project?.name ?? i18n.t("auto.thisProject_bd0d4", "this project")}</strong> {i18n.t("auto.asA_db830", "as a")}{' '}
+            <strong>{preview.invite?.role}</strong> {i18n.t("auto.onFlowist_3ce0c", "on Flowist.")}
           </p>
         </div>
 
         <div className="rounded-lg bg-muted/40 p-3 text-sm">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">Invited email</span>
+            <span className="text-muted-foreground">{i18n.t("auto.invitedEmail_8d32c", "Invited email")}</span>
             <span className="font-medium">{preview.invite?.email}</span>
           </div>
           <div className="flex justify-between mt-1">
-            <span className="text-muted-foreground">Expires</span>
+            <span className="text-muted-foreground">{i18n.t("auto.expires_a99be", "Expires")}</span>
             <span className="font-medium">
               {preview.invite?.expires_at && new Date(preview.invite.expires_at).toLocaleDateString()}
             </span>
@@ -172,20 +175,20 @@ export default function AcceptInvite() {
 
         <Button onClick={accept} disabled={accepting || wrongAccount} className="w-full" size="lg">
           {accepting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
-          {session ? 'Accept invitation' : 'Sign in to accept'}
+          {session ? i18n.t("auto.acceptInvitation_0b918", "Accept invitation") : i18n.t("auto.signInToAccept_8bcc0", "Sign in to accept")}
         </Button>
         {wrongAccount && (
           <div className="rounded-md bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
             <div>
-              You're signed in as <strong>{session.user.email}</strong>, but this invite is for{' '}
-              <strong>{preview.invite?.email}</strong>. Sign out and sign back in with the invited account.
+              {i18n.t("auto.youReSignedInAs_6252b", "You're signed in as")} <strong>{session.user.email}</strong>{i18n.t("auto.butThisInviteIsFor_809b9", ", but this invite is for")}{' '}
+              <strong>{preview.invite?.email}</strong>{i18n.t("auto.signOutAndSignBack_25f2f", ". Sign out and sign back in with the invited account.")}
               <div className="mt-2">
                 <Button
                   size="sm" variant="outline"
-                  onClick={async () => { await supabase.auth.signOut(); toast.info('Signed out'); }}
+                  onClick={async () => { await supabase.auth.signOut(); toast.info(i18n.t("auto.signedOut_1b833", "Signed out")); }}
                 >
-                  Sign out
+                  {i18n.t("auto.signOut_dc164", "Sign out")}
                 </Button>
               </div>
             </div>

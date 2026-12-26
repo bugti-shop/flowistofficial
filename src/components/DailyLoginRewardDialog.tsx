@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Check, Gift } from 'lucide-react';
@@ -18,6 +20,7 @@ interface DailyLoginRewardDialogProps {
 }
 
 export const DailyLoginRewardDialog = ({ forceOpen, onForceOpenHandled }: DailyLoginRewardDialogProps = {}) => {
+  useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [currentDay, setCurrentDay] = useState(1);
   const [data, setData] = useState<DailyRewardData | null>(null);
@@ -118,9 +121,9 @@ export const DailyLoginRewardDialog = ({ forceOpen, onForceOpenHandled }: DailyL
               >
                 <Gift className="h-10 w-10 text-primary" />
               </motion.div>
-              <h2 className="text-xl font-black text-foreground">Daily Reward</h2>
+              <h2 className="text-xl font-black text-foreground">{i18n.t("auto.dailyReward_24cfc", "Daily Reward")}</h2>
               <p className="text-xs text-muted-foreground mt-1">
-                Log in every day to earn rewards!
+                {i18n.t("auto.logInEveryDayTo_dd61d", "Log in every day to earn rewards!")}
               </p>
             </div>
 
@@ -189,14 +192,14 @@ export const DailyLoginRewardDialog = ({ forceOpen, onForceOpenHandled }: DailyL
             <div className="px-5 pb-2">
               <div className="bg-muted/50 rounded-xl p-3 text-center">
                 <p className="text-xs text-muted-foreground">
-                  Today's Reward
+                  {i18n.t("auto.todaySReward_81f47", "Today's Reward")}
                 </p>
                 <p className="text-2xl font-black text-primary mt-0.5">
-                  {DAILY_REWARDS[currentDay - 1].icon} Day {currentDay}
+                  {i18n.t("auto.day_1911e", "{{v0}} Day {{v1}}", { v0: DAILY_REWARDS[currentDay - 1].icon, v1: currentDay })}
                 </p>
                 {currentDay === 7 && (
                   <p className="text-[10px] text-warning font-semibold mt-1">
-                    🎉 Day 7 Bonus!
+                    {i18n.t("auto.day7Bonus_087df", "🎉 Day 7 Bonus!")}
                   </p>
                 )}
               </div>
@@ -210,7 +213,7 @@ export const DailyLoginRewardDialog = ({ forceOpen, onForceOpenHandled }: DailyL
                   size="lg"
                   className="w-full font-bold"
                 >
-                  Claim Reward 🎁
+                  {i18n.t("auto.claimReward_47e4b", "Claim Reward 🎁")}
                 </Button>
               ) : (
                 <motion.div
@@ -225,19 +228,19 @@ export const DailyLoginRewardDialog = ({ forceOpen, onForceOpenHandled }: DailyL
                         animate={{ scale: [1, 1.1, 1] }}
                         transition={{ duration: 1, repeat: Infinity }}
                       >
-                        🏆 7-Day Cycle Complete! 🏆
+                        {i18n.t("auto.7DayCycleComplete_7351c", "🏆 7-Day Cycle Complete! 🏆")}
                       </motion.p>
                       <p className="text-xs text-warning/80 font-semibold mt-1">
-                        You're amazing! Keep it up!
+                        {i18n.t("auto.youReAmazingKeepIt_c0b97", "You're amazing! Keep it up!")}
                       </p>
                     </>
                   ) : (
                     <>
                       <p className="text-lg font-black text-success">
-                        Reward Claimed! ✨
+                        {i18n.t("auto.rewardClaimed_fe046", "Reward Claimed! ✨")}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
-                        Come back tomorrow for more!
+                        {i18n.t("auto.comeBackTomorrowForMore_14697", "Come back tomorrow for more!")}
                       </p>
                     </>
                   )}
@@ -248,7 +251,7 @@ export const DailyLoginRewardDialog = ({ forceOpen, onForceOpenHandled }: DailyL
             {/* Miss warning */}
             <div className="bg-muted/30 px-5 py-3 border-t">
               <p className="text-[10px] text-muted-foreground text-center">
-                ⚠️ Missing a day resets your reward cycle
+                {i18n.t("auto.missingADayResetsYour_ae24e", "⚠️ Missing a day resets your reward cycle")}
               </p>
             </div>
           </motion.div>

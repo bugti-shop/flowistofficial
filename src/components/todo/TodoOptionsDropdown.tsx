@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -166,25 +167,25 @@ export const TodoOptionsDropdown = ({
               )}
               <DropdownMenuSeparator />
               <DropdownMenuItem data-tour="todo-menu-add-section" onClick={() => handleAddSection('below')} className="cursor-pointer"><PlusIcon className="h-4 w-4 mr-2" />{t('menu.sections')}</DropdownMenuItem>
-              <DropdownMenuItem data-tour="todo-menu-import-tasks" onClick={() => setIsImportOpen(true)} className="cursor-pointer"><Upload className="h-4 w-4 mr-2" />Import Tasks</DropdownMenuItem>
+              <DropdownMenuItem data-tour="todo-menu-import-tasks" onClick={() => setIsImportOpen(true)} className="cursor-pointer"><Upload className="h-4 w-4 mr-2" />{i18n.t("auto.importTasks_90638", "Import Tasks")}</DropdownMenuItem>
               <DropdownMenuItem
                 onClick={async () => {
                   try {
                     const tasks = await loadTasksFromDB();
                     if (!tasks || tasks.length === 0) {
-                      toast.info('No tasks to export');
+                      toast.info(i18n.t("auto.noTasksToExport_59e34", "No tasks to export"));
                       return;
                     }
                     const { filename, count } = exportTasksCsv(tasks);
                     toast.success(`Exported ${count} tasks → ${filename}`);
                   } catch (err) {
                     console.error('[ExportTasks] failed', err);
-                    toast.error('Export failed');
+                    toast.error(i18n.t("auto.exportFailed_d6c17", "Export failed"));
                   }
                 }}
                 className="cursor-pointer"
               >
-                <Download className="h-4 w-4 mr-2" />Export Tasks (CSV)
+                <Download className="h-4 w-4 mr-2" />{i18n.t("auto.exportTasksCsv_f0603", "Export Tasks (CSV)")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => { setIsSelectionMode(true); }} className="cursor-pointer"><MousePointer2 className="h-4 w-4 mr-2" />{t("menu.bulkSelect", "Bulk select · Delete · Reschedule")}</DropdownMenuItem>
@@ -248,7 +249,7 @@ export const TodoOptionsDropdown = ({
               {customSmartViews.length > 0 && (
                 <>
                   <DropdownMenuSeparator />
-                  <div className="px-2 py-1.5"><span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Saved Views</span></div>
+                  <div className="px-2 py-1.5"><span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{i18n.t("auto.savedViews_3aae7", "Saved Views")}</span></div>
                   {customSmartViews.map((view) => (
                     <DropdownMenuItem key={view.id} onClick={() => {
                       setDateFilter(view.filters.dateFilter);

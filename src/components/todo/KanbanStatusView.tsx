@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { TodoItem, TaskStatus } from '@/types/note';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { Circle, Loader2, Clock as ClockIcon, CheckCircle2, ChevronRight, ChevronDown } from 'lucide-react';
@@ -82,7 +83,7 @@ export const KanbanStatusView = ({
                   <Droppable droppableId={statusSectionId}>
                     {(provided, snapshot) => (
                       <div ref={provided.innerRef} {...provided.droppableProps} className={cn("min-h-[200px] max-h-[400px] overflow-y-auto p-2 space-y-2", snapshot.isDraggingOver && "bg-primary/5")}>
-                        {orderedTasks.length === 0 ? <div className="py-8 text-center text-sm text-muted-foreground">Drop tasks here</div> : orderedTasks.map((item, index) => (
+                        {orderedTasks.length === 0 ? <div className="py-8 text-center text-sm text-muted-foreground">{i18n.t("auto.dropTasksHere_5a440", "Drop tasks here")}</div> : orderedTasks.map((item, index) => (
                           <Draggable key={item.id} draggableId={item.id} index={index}>
                             {(provided, snapshot) => (
                               <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps} className={cn("bg-card rounded-lg border border-border/50 shadow-sm overflow-hidden", snapshot.isDragging && "shadow-lg ring-2 ring-primary", group.id === 'completed' && "opacity-70")}>

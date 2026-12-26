@@ -5,6 +5,8 @@
  * Reports back instantly whether the app remains "smooth" (FPS >= 55) and
  * whether the optimistic checkbox toggle stays "instant" (< 16ms to commit).
  */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -125,6 +127,7 @@ async function measureToggleLatency(): Promise<number> {
 }
 
 export const DevPerfSheet = ({ isOpen, onClose }: Props) => {
+  useTranslation();
   const [count, setCount] = useState(100000);
   const [busy, setBusy] = useState<null | 'tasks' | 'notes' | 'test' | 'clear'>(null);
   const [report, setReport] = useState<TestReport | null>(null);
@@ -223,18 +226,16 @@ export const DevPerfSheet = ({ isOpen, onClose }: Props) => {
         <SheetHeader className="mb-4">
           <SheetTitle className="flex items-center gap-2">
             <Beaker className="h-5 w-5" />
-            Developer — Stress Test
+            {i18n.t("auto.developerStressTest_07af0", "Developer — Stress Test")}
           </SheetTitle>
           <SheetDescription>
-            Mass-generate realistic data, then automatically report scroll FPS and
-            checkbox completion latency. Open the Today / Notes page first so the
-            list is mounted for measurement.
+            {i18n.t("auto.massGenerateRealisticDataThen_7e0a4", "Mass-generate realistic data, then automatically report scroll FPS and checkbox completion latency. Open the Today / Notes page first so the list is mounted for measurement.")}
           </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-4">
           <label className="block text-sm">
-            <span className="text-muted-foreground">Count</span>
+            <span className="text-muted-foreground">{i18n.t("auto.count_66e12", "Count")}</span>
             <Input
               type="number"
               min={100}
@@ -249,17 +250,17 @@ export const DevPerfSheet = ({ isOpen, onClose }: Props) => {
           <div className="grid grid-cols-2 gap-2">
             <Button onClick={() => runGenerate('tasks')} disabled={!!busy}>
               {busy === 'tasks' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-              Generate tasks
+              {i18n.t("auto.generateTasks_56b13", "Generate tasks")}
             </Button>
             <Button onClick={() => runGenerate('notes')} disabled={!!busy} variant="secondary">
               {busy === 'notes' ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-              Generate notes
+              {i18n.t("auto.generateNotes_db036", "Generate notes")}
             </Button>
             <Button onClick={() => runClear('tasks')} disabled={!!busy} variant="outline">
-              Clear all tasks
+              {i18n.t("auto.clearAllTasks_24fcc", "Clear all tasks")}
             </Button>
             <Button onClick={() => runClear('notes')} disabled={!!busy} variant="outline">
-              Clear all notes
+              {i18n.t("auto.clearAllNotes_c7224", "Clear all notes")}
             </Button>
           </div>
 
@@ -273,25 +274,25 @@ export const DevPerfSheet = ({ isOpen, onClose }: Props) => {
             <div className="rounded-lg border border-border p-3 text-sm space-y-1.5 bg-muted/30">
               <div className="font-semibold mb-1 flex items-center gap-2">
                 {report.smooth && report.instant ? (
-                  <><CheckCircle2 className="h-4 w-4 text-green-500" /> All checks passed</>
+                  <><CheckCircle2 className="h-4 w-4 text-green-500" /> {i18n.t("auto.allChecksPassed_a4be1", "All checks passed")}</>
                 ) : (
-                  <><AlertTriangle className="h-4 w-4 text-amber-500" /> Degradation detected</>
+                  <><AlertTriangle className="h-4 w-4 text-amber-500" /> {i18n.t("auto.degradationDetected_d767d", "Degradation detected")}</>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-xs">
-                <span className="text-muted-foreground">Generated</span>
+                <span className="text-muted-foreground">{i18n.t("auto.generated_8eefd", "Generated")}</span>
                 <span>{report.generated.toLocaleString()}</span>
-                <span className="text-muted-foreground">Generation time</span>
+                <span className="text-muted-foreground">{i18n.t("auto.generationTime_8a9b2", "Generation time")}</span>
                 <span>{report.generateMs} ms</span>
-                <span className="text-muted-foreground">Scroll FPS</span>
+                <span className="text-muted-foreground">{i18n.t("auto.scrollFps_a436a", "Scroll FPS")}</span>
                 <span style={{ color: report.smooth ? '#22c55e' : '#ef4444' }}>
-                  {report.scrollFps} {report.smooth ? '(smooth)' : '(janky)'}
+                  {report.scrollFps} {report.smooth ? i18n.t("auto.smooth_86f2e", "(smooth)") : i18n.t("auto.janky_ac0ec", "(janky)")}
                 </span>
                 {report.toggleLatencyMs > 0 && (
                   <>
-                    <span className="text-muted-foreground">Toggle latency</span>
+                    <span className="text-muted-foreground">{i18n.t("auto.toggleLatency_b966b", "Toggle latency")}</span>
                     <span style={{ color: report.instant ? '#22c55e' : '#ef4444' }}>
-                      {report.toggleLatencyMs} ms {report.instant ? '(instant)' : '(slow)'}
+                      {report.toggleLatencyMs} ms {report.instant ? i18n.t("auto.instant_1aae7", "(instant)") : i18n.t("auto.slow_a8718", "(slow)")}
                     </span>
                   </>
                 )}

@@ -1,9 +1,9 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  format,
-  isSameDay,
-} from 'date-fns';
+import { isSameDay,  } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { ChevronDown, ChevronUp, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FloatingAddButton } from '@/components/FloatingAddButton';
@@ -27,6 +27,7 @@ import { HabitQuantityDialog } from '@/components/habits/HabitQuantityDialog';
 import { habitQuantityGoal, setHabitQuantity } from '@/utils/habitGoal';
 
 const Habits = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { requireCapacity } = useSubscription();
 
@@ -137,7 +138,7 @@ const Habits = () => {
       }
     } catch {
       setHabits(previous);
-      toast.error('Could not save check-in. Please try again.');
+      toast.error(i18n.t("auto.couldNotSaveCheckIn_bbca4", "Could not save check-in. Please try again."));
     }
   };
 
@@ -163,7 +164,7 @@ const Habits = () => {
       if (alreadyDone) continue;
       toast(`Next up: ${child.emoji || '✨'} ${child.name}`, {
         action: {
-          label: 'Open',
+          label: i18n.t("auto.open_cf9b7", "Open"),
           onClick: () => navigate(`/todo/habits/${child.id}`),
         },
       });
@@ -223,7 +224,7 @@ const Habits = () => {
         }
       } catch {
         setHabits(previous);
-        toast.error('Could not save check-in. Please try again.');
+        toast.error(i18n.t("auto.couldNotSaveCheckIn_bbca4", "Could not save check-in. Please try again."));
       }
       return;
     }
@@ -250,7 +251,7 @@ const Habits = () => {
       if (next === 'done' && current !== 'done') fireChainToast(withMilestones);
     } catch {
       setHabits(previous);
-      toast.error('Could not save check-in. Please try again.');
+      toast.error(i18n.t("auto.couldNotSaveCheckIn_bbca4", "Could not save check-in. Please try again."));
     }
   };
 
@@ -289,7 +290,7 @@ const Habits = () => {
       if (isSameDay(day, new Date()) && updated.completions.some(c => c.date === format(day, 'yyyy-MM-dd') && c.completed)) fireChainToast(withMilestones);
     } catch {
       void load();
-      toast.error('Could not save check-in. Please try again.');
+      toast.error(i18n.t("auto.couldNotSaveCheckIn_bbca4", "Could not save check-in. Please try again."));
     }
   };
 
@@ -355,10 +356,10 @@ const Habits = () => {
   return (
     <div className="habits-page min-h-screen pb-32">
       <header className="habits-header">
-        <SectionHeaderRow title="Habit Tracker" actions={
-          <div className="flex items-center gap-2"><div className="habit-streak" aria-label={`${Math.max(0, ...habits.map(h => h.currentStreak))} day streak`}>
+        <SectionHeaderRow title={i18n.t("auto.habitTracker_dcc9c", "Habit Tracker")} actions={
+          <div className="flex items-center gap-2"><div className="habit-streak" aria-label={i18n.t("auto.dayStreak_7e293", "{{v0}} day streak", { v0: Math.max(0, ...habits.map(h => h.currentStreak)) })}>
             <Flame className="h-6 w-6 text-primary" />
-            <div><strong>{Math.max(0, ...habits.map(h => h.currentStreak))}</strong><span>day streak</span></div>
+            <div><strong>{Math.max(0, ...habits.map(h => h.currentStreak))}</strong><span>{i18n.t("auto.dayStreak_ca360", "day streak")}</span></div>
           </div></div>
         } />
       </header>
@@ -369,15 +370,15 @@ const Habits = () => {
 
         {visibleHabits.length === 0 && (
           <div className="bg-background rounded-2xl p-10 text-center text-muted-foreground">
-            No habits yet.
+            {i18n.t("auto.noHabitsYet_b6b15", "No habits yet.")}
           </div>
         )}
       </div>
 
       <FloatingAddButton
         onClick={() => { if (!requireCapacity('habits', habits.length)) return; navigate('/todo/habits/new'); }}
-        aria-label="Add habit"
-        title="Add habit"
+        aria-label={i18n.t("auto.addHabit_c43db", "Add habit")}
+        title={i18n.t("auto.addHabit_c43db", "Add habit")}
       />
 
       <TodoBottomNavigation />

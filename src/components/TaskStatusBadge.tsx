@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { TaskStatus } from '@/types/note';
 import { cn } from '@/lib/utils';
 import { Circle, Clock, AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -13,21 +14,21 @@ export const getStatusConfig = (status?: TaskStatus) => {
   switch (status) {
     case 'in_progress':
       return {
-        label: 'In Progress',
+        label: i18n.t("auto.inProgress_f61ea", "In Progress"),
         color: 'bg-info/20 text-info',
         icon: Clock,
         dotColor: 'bg-info',
       };
     case 'almost_done':
       return {
-        label: 'Almost Done',
+        label: i18n.t("auto.almostDone_f8fa8", "Almost Done"),
         color: 'bg-warning/20 text-warning',
         icon: AlertCircle,
         dotColor: 'bg-warning',
       };
     case 'completed':
       return {
-        label: 'Completed',
+        label: i18n.t("auto.completed_1798b", "Completed"),
         color: 'bg-success/20 text-success',
         icon: CheckCircle2,
         dotColor: 'bg-success',
@@ -35,7 +36,7 @@ export const getStatusConfig = (status?: TaskStatus) => {
     case 'not_started':
     default:
       return {
-        label: 'Not Started',
+        label: i18n.t("auto.notStarted_8e9f1", "Not Started"),
         color: 'bg-muted text-muted-foreground',
         icon: Circle,
         dotColor: 'bg-muted-foreground',
@@ -61,8 +62,8 @@ export const TaskStatusBadge = ({ status, showLabel = true, size = 'sm', classNa
 };
 
 export const TASK_STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
-  { value: 'not_started', label: 'Not Started' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'almost_done', label: 'Almost Done' },
-  { value: 'completed', label: 'Completed' },
+  { value: 'not_started', get label() { return i18n.t("auto.notStarted_8e9f1", "Not Started"); } },
+  { value: 'in_progress', get label() { return i18n.t("auto.inProgress_f61ea", "In Progress"); } },
+  { value: 'almost_done', get label() { return i18n.t("auto.almostDone_f8fa8", "Almost Done"); } },
+  { value: 'completed', get label() { return i18n.t("auto.completed_1798b", "Completed"); } },
 ];

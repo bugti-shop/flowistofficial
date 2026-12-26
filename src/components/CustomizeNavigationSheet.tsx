@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useRef } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
@@ -42,7 +43,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 const migrateSavedNavItems = (saved: NavItem[]): NavItem[] =>
   saved.map((it) =>
     it.id === 'notes'
-      ? { ...it, id: 'notebooks', label: 'Notebooks', icon: 'Book', path: '/notebooks' }
+      ? { ...it, id: 'notebooks', label: i18n.t("auto.notebooks_251ce", "Notebooks"), icon: 'Book', path: '/notebooks' }
       : it,
   );
 

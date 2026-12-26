@@ -9,6 +9,8 @@
  * then see Pro via the normal entitlement path — there is no separate
  * client-supplied bypass anymore.
  */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -41,6 +43,7 @@ const ensureUnlockIdentity = async () => {
 };
 
 const PremiumUnlock = () => {
+  useTranslation();
   const navigate = useNavigate();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -102,27 +105,27 @@ const PremiumUnlock = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background text-foreground px-6">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 text-center">
-        <h1 className="text-2xl font-bold">Premium Unlock</h1>
+        <h1 className="text-2xl font-bold">{i18n.t("auto.premiumUnlock_f7d9a", "Premium Unlock")}</h1>
         {ok ? (
-          <p className="text-sm text-muted-foreground">Unlocked. Redirecting…</p>
+          <p className="text-sm text-muted-foreground">{i18n.t("auto.unlockedRedirecting_6ed10", "Unlocked. Redirecting…")}</p>
         ) : linkMode ? (
-          <p className="text-sm text-muted-foreground">{busy || (!error && !ok) ? 'Checking your link…' : (error || 'Link check complete.')}</p>
+          <p className="text-sm text-muted-foreground">{busy || (!error && !ok) ? i18n.t("auto.checkingYourLink_039b6", "Checking your link…") : (error || 'Link check complete.')}</p>
         ) : (
           <>
             <p className="text-sm text-muted-foreground">
-              Enter your admin unlock code. No sign-in needed.
+              {i18n.t("auto.enterYourAdminUnlockCode_32c76", "Enter your admin unlock code. No sign-in needed.")}
             </p>
             <Input
               type="password"
               autoComplete="off"
-              placeholder="Unlock code"
+              placeholder={i18n.t("auto.unlockCode_68525", "Unlock code")}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               disabled={busy}
             />
             {error && <p className="text-xs text-destructive">{error}</p>}
             <Button type="submit" disabled={busy || !code.trim()} className="w-full">
-              {busy ? 'Unlocking…' : 'Unlock'}
+              {busy ? i18n.t("auto.unlocking_df526", "Unlocking…") : i18n.t("auto.unlock_1526a", "Unlock")}
             </Button>
           </>
         )}

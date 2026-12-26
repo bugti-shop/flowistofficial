@@ -3,6 +3,8 @@
  * Shows after milestone celebrations at peak happiness moments.
  */
 
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Star, X, Heart } from 'lucide-react';
@@ -19,6 +21,7 @@ import {
 } from '@/utils/smartReviewPrompt';
 
 export const SmartReviewPrompt = () => {
+  useTranslation();
   const [visible, setVisible] = useState(false);
   const [milestone, setMilestone] = useState<number>(0);
 
@@ -126,13 +129,13 @@ export const SmartReviewPrompt = () => {
             >
               <Heart className="h-5 w-5 text-destructive fill-destructive mx-auto mb-2" />
               <h3 className="text-lg font-bold text-foreground mb-1">
-                Loving Flowist?
+                {i18n.t("auto.lovingFlowist_8bd3a", "Loving Flowist?")}
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed mb-5">
                 {milestone > 0 ? (
-                  <>You just hit a <span className="font-semibold text-foreground">{milestone}-day streak.</span>{' '}</>
+                  <>{i18n.t("auto.youJustHitA_3d6de", "You just hit a")} <span className="font-semibold text-foreground">{i18n.t("auto.dayStreak_f3c3d", "{{v0}}-day streak.", { v0: milestone })}</span>{' '}</>
                 ) : null}
-                If you have a minute, would you share an honest review? Good or critical, your feedback helps other people decide and helps us improve.
+                {i18n.t("auto.ifYouHaveAMinute_9455a", "If you have a minute, would you share an honest review? Good or critical, your feedback helps other people decide and helps us improve.")}
               </p>
             </motion.div>
 
@@ -148,20 +151,20 @@ export const SmartReviewPrompt = () => {
                 size="lg"
               >
                 <Star className="h-4 w-4" />
-                Write a review
+                {i18n.t("auto.writeAReview_d2684", "Write a review")}
               </Button>
 
               <button
                 onClick={handleLater}
                 className="w-full py-2.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                Remind me later
+                {i18n.t("auto.remindMeLater_bebc1", "Remind me later")}
               </button>
               <button
                 onClick={handleNever}
                 className="w-full py-1 text-xs text-muted-foreground/80 hover:text-foreground transition-colors"
               >
-                Don't ask again
+                {i18n.t("auto.donTAskAgain_00c77", "Don't ask again")}
               </button>
             </motion.div>
           </div>

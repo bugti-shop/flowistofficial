@@ -1,3 +1,5 @@
+import { selectLanguage } from '@/i18n';
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -125,7 +127,7 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
   }, []);
 
   const handleLanguageChange = async (langCode: string) => {
-    i18n.changeLanguage(langCode);
+    await selectLanguage(langCode);
     await setSetting('flowist_language', langCode);
     const lang = languages.find(l => l.code === langCode);
     toast.success(t('settings.languageChanged', { language: lang?.nativeName || langCode }));
@@ -159,14 +161,14 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
   const handleCompletionSoundToggle = (enabled: boolean) => {
     setCompletionSoundEnabledState(enabled);
     setCompletionSoundEnabled(enabled);
-    toast.success(enabled ? 'Task completion sound enabled' : 'Task completion sound disabled');
+    toast.success(enabled ? i18n.t("auto.taskCompletionSoundEnabled_d3a6a", "Task completion sound enabled") : i18n.t("auto.taskCompletionSoundDisabled_59b0c", "Task completion sound disabled"));
   };
 
   const handleRingtoneChange = (ringtone: CompletionRingtoneId) => {
     setCompletionRingtoneState(ringtone);
     setCompletionRingtone(ringtone);
     previewCompletionRingtone(ringtone);
-    toast.success('Completion ringtone updated');
+    toast.success(i18n.t("auto.completionRingtoneUpdated_389c3", "Completion ringtone updated"));
   };
 
   const handleVolumeChange = (value: number) => {
@@ -469,7 +471,7 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search settings"
+              placeholder={i18n.t("auto.searchSettings_9a6f3", "Search settings")}
               className="flex-1 bg-transparent outline-none border-0 text-[17px] placeholder:text-[14px] placeholder:text-[#8E8E93] text-black dark:text-white"
             />
           </div>
@@ -493,7 +495,7 @@ const TodoSettings = ({ embedded = false }: { embedded?: boolean }) => {
         )}
 
         {filteredGroups.length === 0 && (
-          <div className="text-center py-10 text-[15px] text-[#8E8E93]">No settings match "{query}"</div>
+          <div className="text-center py-10 text-[15px] text-[#8E8E93]">{i18n.t("auto.noSettingsMatch_19f50", "No settings match \"{{v0}}\"", { v0: query })}</div>
         )}
         {filteredGroups.map((group, gi) => (
           <div key={gi} className="bg-white dark:bg-[#1C1C1E] rounded-[14px] overflow-hidden">

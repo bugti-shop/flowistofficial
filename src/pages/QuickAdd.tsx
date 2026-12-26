@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { TaskInputSheet } from "@/components/TaskInputSheet";
@@ -54,6 +56,7 @@ const readLaunchContext = (): Promise<LaunchContext> =>
  * shows through behind the sheet.
  */
 const QuickAdd = () => {
+  useTranslation();
   const [folders, setFolders] = useState<Folder[]>([]);
   const [sections] = useState<TaskSection[]>([]);
   const [isOpen, setIsOpen] = useState(true);
@@ -227,12 +230,12 @@ const QuickAdd = () => {
 
   const updateTask = async (task: TodoItem) => {
     const result = await saveTodoItem(task);
-    if (!result.persisted) { toast.error('Could not save task'); return; }
+    if (!result.persisted) { toast.error(i18n.t("auto.couldNotSaveTask_49ec6", "Could not save task")); return; }
     setItems(previous => previous.map(item => item.id === task.id ? result.item : item));
     await notifyChange(task.id);
   };
   const deleteTask = async (id: string) => {
-    if (!await deleteTodoItem(id)) { toast.error('Could not delete task'); return; }
+    if (!await deleteTodoItem(id)) { toast.error(i18n.t("auto.couldNotDeleteTask_e249f", "Could not delete task")); return; }
     setItems(previous => previous.filter(item => item.id !== id));
     await notifyChange(id);
     closeOverlay();
@@ -246,7 +249,7 @@ const QuickAdd = () => {
         createdAt: new Date(), updatedAt: new Date(),
       });
       await deleteTask(task.id);
-    } catch { toast.error('Could not convert task'); }
+    } catch { toast.error(i18n.t("auto.couldNotConvertTask_c2cc5", "Could not convert task")); }
   };
   const selectedTask = items.find(item => item.id === taskId) ?? null;
   const selectedGoal = validateTaskGoal(selectedTask?.goal);
@@ -264,7 +267,7 @@ const QuickAdd = () => {
           onDuplicate={async task => {
             const duplicate = { ...task, id: genId(), completed: false };
             const saved = await saveTodoItem(duplicate);
-            if (!saved.persisted) { toast.error('Could not save task'); return; }
+            if (!saved.persisted) { toast.error(i18n.t("auto.couldNotSaveTask_49ec6", "Could not save task")); return; }
             setItems(previous => [saved.item, ...previous]);
             await notifyChange(duplicate.id);
           }}
@@ -286,6 +289,7 @@ const QuickAdd = () => {
 const CollectionOverlay = lazy(() => import('@/components/LauncherCollectionOverlay').then(m => ({ default: m.LauncherCollectionOverlay })));
 
 const LauncherHost = () => {
+  useTranslation();
   const { isPro, isLoading, requireProFeature } = useSubscription();
   const [context, setContext] = useState<LaunchContext | null>(null);
   const [open, setOpen] = useState(true);
@@ -325,7 +329,7 @@ const LauncherHost = () => {
   if (!context || !open) return null;
   if (isLoading && !isFreeWidget(context.widgetType ?? 'tasks')) return null;
   if (!allowed) return <div className="fixed inset-0 flex items-end justify-center pb-8" onClick={close}>
-    <Button variant="outline" className="gap-2" onClick={event => { event.stopPropagation(); requireProFeature('premium_widgets'); }}><PremiumCrown size={20} />Unlock widget</Button>
+    <Button variant="outline" className="gap-2" onClick={event => { event.stopPropagation(); requireProFeature('premium_widgets'); }}><PremiumCrown size={20} />{i18n.t("auto.unlockWidget_e03f1", "Unlock widget")}</Button>
   </div>;
   if (context.kind === 'notes' || context.kind === 'habits') return <Suspense fallback={null}>
     <CollectionOverlay key={session} kind={context.kind} itemId={context.itemId} folderId={context.folderId} goalQuantity={context.goalQuantity} habitDate={context.habitDate} onClose={close} />

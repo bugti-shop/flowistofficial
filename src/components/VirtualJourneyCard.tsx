@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -414,7 +415,7 @@ export const VirtualJourneyCard = () => {
       {(!data || data.completedJourneys.length === 0) && (
         <EmptyStateHint
           tourId="journeys-intro"
-          message="Turn a long-term goal into a gamified journey."
+          message={i18n.t("auto.turnALongTermGoal_c724a", "Turn a long-term goal into a gamified journey.")}
         />
       )}
 

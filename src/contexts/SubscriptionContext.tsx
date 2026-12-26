@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, ReactNode } from 'react';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { isFreeFeature } from '@/utils/freeFeatures';
@@ -141,23 +142,23 @@ export type CapacityKind = keyof typeof FREE_CAPACITY_LIMITS;
 
 // Human-readable labels + scope strings used in the dynamic paywall message.
 export const CAPACITY_LABELS: Record<CapacityKind, { label: string; scope: string }> = {
-  habits:             { label: 'Habits',        scope: 'total' },
-  noteFolders:        { label: 'Note Folders',  scope: 'total' },
-  taskFolders:        { label: 'Task Folders',  scope: 'total' },
-  notes:              { label: 'Notes',         scope: 'total' },
-  tags:               { label: 'Tags',          scope: 'total' },
-  countdowns:         { label: 'Countdowns',    scope: 'total' },
-  sectionsPerFolder:  { label: 'Sections',      scope: 'per folder' },
-  tasksPerFolder:     { label: 'Tasks',         scope: 'per folder' },
-  subtasksPerTask:    { label: 'Subtasks',      scope: 'per task' },
-  remindersPerTask:   { label: 'Reminders',     scope: 'per task' },
-  attachmentsPerDay:  { label: 'Attachments',   scope: 'per day' },
-  darkThemes:         { label: 'Dark Themes',   scope: 'total' },
-  eisenhowerTasksPerQuadrant: { label: 'Matrix Tasks', scope: 'per quadrant' },
-  smartListsCustom:   { label: 'Custom Smart Lists', scope: 'total' },
-  blocksAdvancedPerNote: { label: 'Advanced Blocks', scope: 'per note' },
-  calendarViews:      { label: 'Calendar Views', scope: 'total' },
-  widgets:            { label: 'Widgets',        scope: 'total' },
+  habits:             { get label() { return i18n.t("auto.habits_45ab3", "Habits"); },        scope: 'total' },
+  noteFolders:        { get label() { return i18n.t("auto.noteFolders_fc0e8", "Note Folders"); },  scope: 'total' },
+  taskFolders:        { get label() { return i18n.t("auto.taskFolders_4214a", "Task Folders"); },  scope: 'total' },
+  notes:              { get label() { return i18n.t("auto.notes_70440", "Notes"); },         scope: 'total' },
+  tags:               { get label() { return i18n.t("auto.tags_848ee", "Tags"); },          scope: 'total' },
+  countdowns:         { get label() { return i18n.t("auto.countdowns_2de64", "Countdowns"); },    scope: 'total' },
+  sectionsPerFolder:  { get label() { return i18n.t("auto.sections_7ff5a", "Sections"); },      scope: 'per folder' },
+  tasksPerFolder:     { get label() { return i18n.t("auto.tasks_090ec", "Tasks"); },         scope: 'per folder' },
+  subtasksPerTask:    { get label() { return i18n.t("auto.subtasks_17331", "Subtasks"); },      scope: 'per task' },
+  remindersPerTask:   { get label() { return i18n.t("auto.reminders_ae8c3", "Reminders"); },     scope: 'per task' },
+  attachmentsPerDay:  { get label() { return i18n.t("auto.attachments_6771a", "Attachments"); },   scope: 'per day' },
+  darkThemes:         { get label() { return i18n.t("auto.darkThemes_388c5", "Dark Themes"); },   scope: 'total' },
+  eisenhowerTasksPerQuadrant: { get label() { return i18n.t("auto.matrixTasks_7639b", "Matrix Tasks"); }, scope: 'per quadrant' },
+  smartListsCustom:   { get label() { return i18n.t("auto.customSmartLists_b4ad7", "Custom Smart Lists"); }, scope: 'total' },
+  blocksAdvancedPerNote: { get label() { return i18n.t("auto.advancedBlocks_a4b56", "Advanced Blocks"); }, scope: 'per note' },
+  calendarViews:      { get label() { return i18n.t("auto.calendarViews_f4791", "Calendar Views"); }, scope: 'total' },
+  widgets:            { get label() { return i18n.t("auto.widgets_bf8a6", "Widgets"); },        scope: 'total' },
 };
 
 // Pro-only feature keys used with requirePro(feature). Free message map lives in PremiumPaywall.

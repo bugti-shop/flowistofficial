@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { m as motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +15,7 @@ import {
   VirtualJourneyData,
 } from '@/utils/virtualJourneyStorage';
 import { JourneyCertificate } from '@/components/JourneyCertificate';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 
 const JourneyHistory = () => {
   const { t } = useTranslation();
@@ -57,22 +58,22 @@ const JourneyHistory = () => {
               <Trophy className="h-5 w-5 text-warning" />
             </div>
             <div>
-              <h2 className="font-bold text-base">Your Adventures</h2>
-              <p className="text-xs text-muted-foreground">Every task is a step forward</p>
+              <h2 className="font-bold text-base">{i18n.t("auto.yourAdventures_158b3", "Your Adventures")}</h2>
+              <p className="text-xs text-muted-foreground">{i18n.t("auto.everyTaskIsAStep_81b14", "Every task is a step forward")}</p>
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-xl p-3 text-center">
               <p className="text-xl font-bold text-foreground">{completedCount}</p>
-              <p className="text-[10px] text-muted-foreground font-medium">Completed</p>
+              <p className="text-[10px] text-muted-foreground font-medium">{i18n.t("auto.completed_1798b", "Completed")}</p>
             </div>
             <div className="bg-muted/50 rounded-xl p-3 text-center">
               <p className="text-xl font-bold text-foreground">{journeysWithProgress.length}</p>
-              <p className="text-[10px] text-muted-foreground font-medium">Attempted</p>
+              <p className="text-[10px] text-muted-foreground font-medium">{i18n.t("auto.attempted_a9eb9", "Attempted")}</p>
             </div>
             <div className="bg-muted/50 rounded-xl p-3 text-center">
               <p className="text-xl font-bold text-foreground">{totalTasks}</p>
-              <p className="text-[10px] text-muted-foreground font-medium">Total Steps</p>
+              <p className="text-[10px] text-muted-foreground font-medium">{i18n.t("auto.totalSteps_20105", "Total Steps")}</p>
             </div>
           </div>
         </motion.div>
@@ -93,7 +94,7 @@ const JourneyHistory = () => {
                 <Award className="h-4.5 w-4.5 text-primary" />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-semibold text-foreground">Journey Badges</p>
+                <p className="text-sm font-semibold text-foreground">{i18n.t("auto.journeyBadges_30d50", "Journey Badges")}</p>
                 <p className="text-[10px] text-muted-foreground">{badgeCount} badge{badgeCount !== 1 ? 's' : ''} earned</p>
               </div>
               <ChevronRight className="h-4 w-4 text-muted-foreground" />

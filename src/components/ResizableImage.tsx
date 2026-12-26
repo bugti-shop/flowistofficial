@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Move, Maximize2 } from 'lucide-react';
@@ -19,6 +21,7 @@ export const ResizableImage = ({
   onUpdate,
   className,
 }: ResizableImageProps) => {
+  useTranslation();
   const [width, setWidth] = useState(initialWidth);
   const [position, setPosition] = useState(initialPosition);
   const [isResizing, setIsResizing] = useState(false);
@@ -165,7 +168,7 @@ export const ResizableImage = ({
     >
       <img
         src={src}
-        alt={alt || "Note image"}
+        alt={alt || i18n.t("auto.noteImage_440a9", "Note image")}
         className="w-full h-auto rounded-lg"
         draggable={false}
       />

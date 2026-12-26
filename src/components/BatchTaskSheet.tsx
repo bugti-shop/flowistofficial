@@ -7,7 +7,7 @@ import { ListPlus, FolderIcon, LayoutList, Flag, Calendar } from 'lucide-react';
 import { TaskSection, Folder, Priority } from '@/types/note';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { cn } from '@/lib/utils';
 import { useHardwareBackButton } from '@/hooks/useHardwareBackButton';
 import { useTranslation } from 'react-i18next';

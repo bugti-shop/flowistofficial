@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -1210,22 +1211,22 @@ const WebClipper = () => {
                       <div className="mt-2 rounded-md border border-destructive/30 bg-background/60 p-2 text-[11px] font-mono text-foreground/90 space-y-1 break-all">
                         <div><span className="opacity-60">code:</span> {error.debug.code || '—'}</div>
                         {typeof error.debug.httpStatus === 'number' && (
-                          <div><span className="opacity-60">http status:</span> {error.debug.httpStatus}</div>
+                          <div><span className="opacity-60">{i18n.t("auto.httpStatus_a267c", "http status:")}</span> {error.debug.httpStatus}</div>
                         )}
                         {error.debug.upstreamMessage && (
                           <div><span className="opacity-60">upstream:</span> {error.debug.upstreamMessage}</div>
                         )}
                         <div><span className="opacity-60">stage:</span> {error.debug.stage || '—'}</div>
-                        <div><span className="opacity-60">requested mode:</span> {error.debug.requestedMode || '—'}</div>
-                        <div><span className="opacity-60">target url:</span> {error.debug.targetUrl || '—'}</div>
+                        <div><span className="opacity-60">{i18n.t("auto.requestedMode_fae2b", "requested mode:")}</span> {error.debug.requestedMode || '—'}</div>
+                        <div><span className="opacity-60">{i18n.t("auto.targetUrl_c2d17", "target url:")}</span> {error.debug.targetUrl || '—'}</div>
                         {error.debug.attachmentUrl && (
-                          <div><span className="opacity-60">attachment ({error.debug.attachmentType || 'unknown'}):</span> {error.debug.attachmentUrl}</div>
+                          <div><span className="opacity-60">{i18n.t("auto.attachment_369e7", "attachment ({{v0}}):", { v0: error.debug.attachmentType || 'unknown' })}</span> {error.debug.attachmentUrl}</div>
                         )}
-                        <div><span className="opacity-60">received title:</span> {error.debug.receivedTitle || '—'}</div>
-                        <div><span className="opacity-60">shared selection:</span> {error.debug.receivedSelectionChars ?? 0} chars</div>
-                        <div><span className="opacity-60">shared content:</span> {error.debug.receivedContentChars ?? 0} chars</div>
-                        <div><span className="opacity-60">article html:</span> {error.debug.articleHtmlChars ?? 0} chars</div>
-                        <div><span className="opacity-60">jina fallback used:</span> {error.debug.fallbackAttempted ? 'yes' : 'no'}</div>
+                        <div><span className="opacity-60">{i18n.t("auto.receivedTitle_24bb0", "received title:")}</span> {error.debug.receivedTitle || '—'}</div>
+                        <div><span className="opacity-60">{i18n.t("auto.sharedSelection_5a0f0", "shared selection:")}</span> {error.debug.receivedSelectionChars ?? 0} chars</div>
+                        <div><span className="opacity-60">{i18n.t("auto.sharedContent_8abce", "shared content:")}</span> {error.debug.receivedContentChars ?? 0} chars</div>
+                        <div><span className="opacity-60">{i18n.t("auto.articleHtml_1d09b", "article html:")}</span> {error.debug.articleHtmlChars ?? 0} chars</div>
+                        <div><span className="opacity-60">{i18n.t("auto.jinaFallbackUsed_eb0e0", "jina fallback used:")}</span> {error.debug.fallbackAttempted ? 'yes' : 'no'}</div>
                         <div><span className="opacity-60">at:</span> {error.debug.at || '—'}</div>
                         <button
                           type="button"

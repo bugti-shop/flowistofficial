@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, ChevronUp, Sparkles, X } from 'lucide-react';
@@ -66,6 +68,7 @@ interface OnboardingChecklistCardProps {
 }
 
 export const OnboardingChecklistCard = ({ signals }: OnboardingChecklistCardProps) => {
+  useTranslation();
   const navigate = useNavigate();
   const { start } = useFeatureTour();
   const [state, setState] = useState<ChecklistState>({ dismissed: false, collapsed: false });
@@ -95,41 +98,41 @@ export const OnboardingChecklistCard = ({ signals }: OnboardingChecklistCardProp
         id: 'tasks',
         title: 'Tasks',
         items: [
-          { id: 'task', label: 'Create your first task', done: signals.hasCreatedTask, actionLabel: 'Add a task', action: () => navigate('/todo/today') },
-          { id: 'nl', label: 'Try natural language — e.g. "Buy groceries tomorrow at 6:46 PM"', done: signals.hasUsedNaturalLanguage, actionLabel: 'Try it', action: () => navigate('/todo/today') },
-          { id: 'scan', label: 'Scan tasks from notes or screenshots (Premium + Sign-in)', done: signals.hasScannedTasks, actionLabel: 'Open', action: () => navigate('/todo/today') },
-          { id: 'priority', label: 'Set a task priority', done: signals.hasSetPriority, actionLabel: 'Show me', action: () => navigate('/todo/today') },
-          { id: 'status', label: 'Update task status', done: signals.hasUpdatedStatus, actionLabel: 'Show me', action: () => navigate('/todo/today') },
-          { id: 'section', label: 'Create your first section', done: signals.hasCreatedSection, actionLabel: 'Show me', action: () => navigate('/todo/today') },
-          { id: 'folder', label: 'Create your first folder', done: signals.hasCreatedFolder, actionLabel: 'Show me', action: () => navigate('/todo/today') },
-          { id: 'focus', label: 'Try Focus Mode', done: signals.hasUsedFocusMode, actionLabel: 'Open Focus', action: () => navigate('/focus') },
-          { id: 'view', label: 'Switch view — Timeline or Status', done: signals.hasSwitchedTaskView, actionLabel: 'Show me', action: () => start('task-views') },
-          { id: 'journey', label: 'Choose your virtual journey', done: signals.hasChosenJourney, actionLabel: 'Pick one', action: () => navigate('/todo/progress') },
-          { id: 'habit', label: 'Create your first habit', done: signals.hasCreatedHabit, actionLabel: 'Add habit', action: () => navigate('/todo/habits') },
-          { id: 'eisenhower', label: 'Add tasks via Eisenhower Matrix', done: signals.hasUsedEisenhower, actionLabel: 'Open Matrix', action: () => navigate('/todo/eisenhower') },
-          { id: 'import-tasks', label: 'Import tasks', done: signals.hasImportedTasks, actionLabel: 'Show me', action: () => navigate('/todo/today') },
-          { id: 'batch-tasks', label: 'Add batch tasks', done: signals.hasBatchAddedTasks, actionLabel: 'Show me', action: () => navigate('/todo/today') },
+          { id: 'task', label: i18n.t("auto.createYourFirstTask_6ef32", "Create your first task"), done: signals.hasCreatedTask, actionLabel: 'Add a task', action: () => navigate('/todo/today') },
+          { id: 'nl', label: i18n.t("auto.tryNaturalLanguageEG_bf092", "Try natural language — e.g. \"Buy groceries tomorrow at 6:46 PM\""), done: signals.hasUsedNaturalLanguage, actionLabel: 'Try it', action: () => navigate('/todo/today') },
+          { id: 'scan', label: i18n.t("auto.scanTasksFromNotesOr_41f00", "Scan tasks from notes or screenshots (Premium + Sign-in)"), done: signals.hasScannedTasks, actionLabel: 'Open', action: () => navigate('/todo/today') },
+          { id: 'priority', label: i18n.t("auto.setATaskPriority_bb165", "Set a task priority"), done: signals.hasSetPriority, actionLabel: 'Show me', action: () => navigate('/todo/today') },
+          { id: 'status', label: i18n.t("auto.updateTaskStatus_37f36", "Update task status"), done: signals.hasUpdatedStatus, actionLabel: 'Show me', action: () => navigate('/todo/today') },
+          { id: 'section', label: i18n.t("auto.createYourFirstSection_253da", "Create your first section"), done: signals.hasCreatedSection, actionLabel: 'Show me', action: () => navigate('/todo/today') },
+          { id: 'folder', label: i18n.t("auto.createYourFirstFolder_89810", "Create your first folder"), done: signals.hasCreatedFolder, actionLabel: 'Show me', action: () => navigate('/todo/today') },
+          { id: 'focus', label: i18n.t("auto.tryFocusMode_84dfa", "Try Focus Mode"), done: signals.hasUsedFocusMode, actionLabel: 'Open Focus', action: () => navigate('/focus') },
+          { id: 'view', label: i18n.t("auto.switchViewTimelineOrStatus_ddb2b", "Switch view — Timeline or Status"), done: signals.hasSwitchedTaskView, actionLabel: 'Show me', action: () => start('task-views') },
+          { id: 'journey', label: i18n.t("auto.chooseYourVirtualJourney_954f0", "Choose your virtual journey"), done: signals.hasChosenJourney, actionLabel: 'Pick one', action: () => navigate('/todo/progress') },
+          { id: 'habit', label: i18n.t("auto.createYourFirstHabit_f4969", "Create your first habit"), done: signals.hasCreatedHabit, actionLabel: 'Add habit', action: () => navigate('/todo/habits') },
+          { id: 'eisenhower', label: i18n.t("auto.addTasksViaEisenhowerMatrix_86c10", "Add tasks via Eisenhower Matrix"), done: signals.hasUsedEisenhower, actionLabel: 'Open Matrix', action: () => navigate('/todo/eisenhower') },
+          { id: 'import-tasks', label: i18n.t("auto.importTasks_3abed", "Import tasks"), done: signals.hasImportedTasks, actionLabel: 'Show me', action: () => navigate('/todo/today') },
+          { id: 'batch-tasks', label: i18n.t("auto.addBatchTasks_04195", "Add batch tasks"), done: signals.hasBatchAddedTasks, actionLabel: 'Show me', action: () => navigate('/todo/today') },
         ],
       },
       {
         id: 'notes',
         title: 'Notes',
         items: [
-          { id: 'notes-dash', label: 'Switch to Notes dashboard', done: signals.hasVisitedNotesDashboard, actionLabel: 'Open', action: () => navigate('/notesdashboard') },
-          { id: 'note', label: 'Create your first note', done: signals.hasCreatedNote, actionLabel: 'Show me', action: () => start('note-types') },
-          { id: 'notebook', label: 'Create your first notebook', done: signals.hasCreatedNotebook, actionLabel: 'Open Notebooks', action: () => navigate('/notebooks') },
-          { id: 'sketch', label: 'Add a sketch note', done: signals.hasCreatedSketch, actionLabel: 'Show me', action: () => start('note-types') },
-          { id: 'import-notes', label: 'Import notes', done: signals.hasImportedNotes, actionLabel: 'Show me', action: () => navigate('/notesdashboard') },
-          { id: 'scan-note', label: 'Scan notes from the editor bottom navigation', done: signals.hasScannedNote, actionLabel: 'Show me', action: () => navigate('/notesdashboard') },
-          { id: 'notes-menu', label: 'Explore all features in the Notes editor menu', done: signals.hasExploredNotesMenu, actionLabel: 'Show me', action: () => navigate('/notesdashboard') },
+          { id: 'notes-dash', label: i18n.t("auto.switchToNotesDashboard_acc42", "Switch to Notes dashboard"), done: signals.hasVisitedNotesDashboard, actionLabel: 'Open', action: () => navigate('/notesdashboard') },
+          { id: 'note', label: i18n.t("auto.createYourFirstNote_bfa6c", "Create your first note"), done: signals.hasCreatedNote, actionLabel: 'Show me', action: () => start('note-types') },
+          { id: 'notebook', label: i18n.t("auto.createYourFirstNotebook_eb05f", "Create your first notebook"), done: signals.hasCreatedNotebook, actionLabel: 'Open Notebooks', action: () => navigate('/notebooks') },
+          { id: 'sketch', label: i18n.t("auto.addASketchNote_60603", "Add a sketch note"), done: signals.hasCreatedSketch, actionLabel: 'Show me', action: () => start('note-types') },
+          { id: 'import-notes', label: i18n.t("auto.importNotes_e0824", "Import notes"), done: signals.hasImportedNotes, actionLabel: 'Show me', action: () => navigate('/notesdashboard') },
+          { id: 'scan-note', label: i18n.t("auto.scanNotesFromTheEditor_2a982", "Scan notes from the editor bottom navigation"), done: signals.hasScannedNote, actionLabel: 'Show me', action: () => navigate('/notesdashboard') },
+          { id: 'notes-menu', label: i18n.t("auto.exploreAllFeaturesInThe_2b09e", "Explore all features in the Notes editor menu"), done: signals.hasExploredNotesMenu, actionLabel: 'Show me', action: () => navigate('/notesdashboard') },
         ],
       },
       {
         id: 'personalization',
         title: 'Personalization',
         items: [
-          { id: 'theme', label: 'Personalize your theme', done: signals.hasChangedTheme, actionLabel: 'Show me', action: () => start('themes-personalize') },
-          { id: 'lock', label: 'Set up App Lock in Settings', done: signals.hasSetupAppLock, actionLabel: 'Open Settings', action: () => navigate('/settings') },
+          { id: 'theme', label: i18n.t("auto.personalizeYourTheme_fcaa0", "Personalize your theme"), done: signals.hasChangedTheme, actionLabel: 'Show me', action: () => start('themes-personalize') },
+          { id: 'lock', label: i18n.t("auto.setUpAppLockIn_d46e9", "Set up App Lock in Settings"), done: signals.hasSetupAppLock, actionLabel: 'Open Settings', action: () => navigate('/settings') },
         ],
       },
     ],
@@ -161,7 +164,7 @@ export const OnboardingChecklistCard = ({ signals }: OnboardingChecklistCardProp
           <Sparkles className="h-4 w-4 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold leading-tight">Tutorial — Get started with Flowist</p>
+          <p className="text-sm font-semibold leading-tight">{i18n.t("auto.tutorialGetStartedWithFlowist_12a88", "Tutorial — Get started with Flowist")}</p>
           <p className="text-[11px] text-muted-foreground">{doneCount}/{total} done</p>
         </div>
         <Button
@@ -169,7 +172,7 @@ export const OnboardingChecklistCard = ({ signals }: OnboardingChecklistCardProp
           variant="ghost"
           className="h-7 w-7"
           onClick={() => persist({ ...state, collapsed: !state.collapsed })}
-          aria-label={state.collapsed ? 'Expand' : 'Collapse'}
+          aria-label={state.collapsed ? i18n.t("auto.expand_9869e", "Expand") : i18n.t("auto.collapse_9cf18", "Collapse")}
         >
           {state.collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
         </Button>
@@ -178,7 +181,7 @@ export const OnboardingChecklistCard = ({ signals }: OnboardingChecklistCardProp
           variant="ghost"
           className="h-7 w-7"
           onClick={() => persist({ ...state, dismissed: true })}
-          aria-label="Dismiss"
+          aria-label={i18n.t("auto.dismiss_70afe", "Dismiss")}
         >
           <X className="h-4 w-4" />
         </Button>

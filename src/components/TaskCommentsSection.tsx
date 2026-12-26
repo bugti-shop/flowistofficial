@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef, useCallback } from 'react';
 import { genId } from '@/utils/genId';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MessageSquare, Send, Image as ImageIcon, Trash2, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { toast } from 'sonner';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import { compressImage } from '@/utils/receiptStorage';
@@ -166,7 +167,7 @@ export const TaskCommentsSection = ({
             <div className="relative inline-block">
               <img
                 src={imagePreview}
-                alt="Comment attachment preview"
+                alt={i18n.t("auto.commentAttachmentPreview_22b99", "Comment attachment preview")}
                 className="h-20 rounded-lg border border-border object-cover"
               />
               <button

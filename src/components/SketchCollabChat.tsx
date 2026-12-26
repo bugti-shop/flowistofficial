@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { memo, useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageSquare, Send, X, ChevronDown } from 'lucide-react';
@@ -75,7 +76,7 @@ export const SketchCollabChat = memo(({ messages, unreadCount, myUserId, onSend,
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-border bg-muted/30">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-4 w-4 text-primary" />
-          <span className="text-xs font-semibold text-foreground">Chat</span>
+          <span className="text-xs font-semibold text-foreground">{i18n.t("auto.chat_2ced5", "Chat")}</span>
           <span className="text-[10px] text-muted-foreground">({messages.length})</span>
         </div>
         <button onClick={handleClose} className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-muted transition-colors">
@@ -88,8 +89,8 @@ export const SketchCollabChat = memo(({ messages, unreadCount, myUserId, onSend,
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <MessageSquare className="h-8 w-8 text-muted-foreground/30 mb-2" />
-            <p className="text-[11px] text-muted-foreground">No messages yet</p>
-            <p className="text-[10px] text-muted-foreground/60">Start chatting with collaborators!</p>
+            <p className="text-[11px] text-muted-foreground">{i18n.t("auto.noMessagesYet_c0492", "No messages yet")}</p>
+            <p className="text-[10px] text-muted-foreground/60">{i18n.t("auto.startChattingWithCollaborators_9ce86", "Start chatting with collaborators!")}</p>
           </div>
         )}
         {messages.map((msg, i) => {

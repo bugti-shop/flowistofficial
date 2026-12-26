@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -155,7 +156,7 @@ export const TaskTimeTracker = ({ timeTracking, onUpdate, compact = false }: Tas
             className="h-8"
           >
             <Pause className="h-4 w-4 mr-1" />
-            Pause
+            {i18n.t("auto.pause_78196", "Pause")}
           </Button>
         ) : (
           <Button
@@ -165,7 +166,7 @@ export const TaskTimeTracker = ({ timeTracking, onUpdate, compact = false }: Tas
             className="h-8"
           >
             <Play className="h-4 w-4 mr-1" />
-            Start
+            {i18n.t("auto.start_952f3", "Start")}
           </Button>
         )}
         <Button

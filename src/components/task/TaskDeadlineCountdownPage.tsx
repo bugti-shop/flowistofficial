@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, CalendarDays, Clock, Hourglass } from 'lucide-react';
@@ -59,9 +60,9 @@ export const TaskDeadlineCountdownPage = ({ task, onClose }: { task: TodoItem; o
                 <strong className={countdown.resolvedView === 'hours' ? 'task-countdown-clock' : 'task-countdown-number'}>{countdown.resolvedView === 'hours' ? countdown.clock : number}</strong>
                 <span className="task-countdown-unit">{countdown.reached ? t('taskCountdown.now', 'Deadline reached') : countdown.overdue ? `${unit} ${t('taskCountdown.overdue', 'overdue')}` : countdown.resolvedView === 'days' && countdown.amount === 1 ? t('taskCountdown.oneDay', '1 day left') : `${unit} ${t('taskCountdown.left', 'left')}`}</span>
               </div>
-              <div className="task-countdown-value task-countdown-elapsed" role="timer" aria-label={daysPassed === null ? 'Starting day unavailable' : `${daysPassed} days passed`}>
+              <div className="task-countdown-value task-countdown-elapsed" role="timer" aria-label={daysPassed === null ? i18n.t("auto.startingDayUnavailable_33d24", "Starting day unavailable") : `${daysPassed} days passed`}>
                 <strong className="task-countdown-number">{daysPassed === null ? '—' : new Intl.NumberFormat('en').format(daysPassed)}</strong>
-                <span className="task-countdown-unit">Days passed</span>
+                <span className="task-countdown-unit">{i18n.t("auto.daysPassed_6047d", "Days passed")}</span>
               </div>
               </div>
             </> : <div className="task-countdown-empty"><CalendarDays className="h-8 w-8 text-primary" /><p>{t('taskCountdown.noDeadline', 'No deadline set')}</p><Button variant="outline" onClick={onClose}>{t('taskCountdown.setDeadline', 'Set deadline')}</Button></div>}

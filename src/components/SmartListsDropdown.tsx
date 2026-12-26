@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
@@ -246,7 +247,7 @@ export const SmartListsDropdown = ({
             <DropdownMenuSeparator />
             <div className="px-2 py-1.5">
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
-                Saved Views
+                {i18n.t("auto.savedViews_3aae7", "Saved Views")}
               </span>
             </div>
             {customViews.map((view) => (

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import type { TodoItem } from '@/types/note';
@@ -11,6 +13,7 @@ import { compactQuantity } from '@/utils/compactQuantity';
 export function TaskGoalRing({ goal, priorityColor, compact = false, onClick, onUpdate }: {
   goal: TodoItem['goal']; priorityColor: string; compact?: boolean; onClick: () => void; onUpdate?: (goal: NonNullable<TodoItem['goal']>) => void;
 }) {
+  useTranslation();
   const [open, setOpen] = useState(false);
   const valid = validateTaskGoal(goal);
   if (!valid) return null;
@@ -18,7 +21,7 @@ export function TaskGoalRing({ goal, priorityColor, compact = false, onClick, on
   const display = `${compactQuantity(valid.current)}/${compactQuantity(valid.target)}`;
   return (
     <><Button variant="ghost" size="icon"
-      aria-label={`Goal progress ${label}`} title={`Goal progress ${label}`}
+      aria-label={i18n.t("auto.goalProgress_32127", "Goal progress {{v0}}", { v0: label })} title={i18n.t("auto.goalProgress_32127", "Goal progress {{v0}}", { v0: label })}
       className={cn('task-goal-ring relative mt-0.5 shrink-0 rounded-full p-0', compact ? TASK_CIRCLE.sizeCompact : TASK_CIRCLE.size)}
       style={{ '--task-priority-color': priorityColor } as CSSProperties}
       onTouchStart={e => e.stopPropagation()} onTouchMove={e => e.stopPropagation()} onTouchEnd={e => e.stopPropagation()}

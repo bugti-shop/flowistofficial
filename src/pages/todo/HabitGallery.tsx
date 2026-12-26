@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus } from 'lucide-react';
@@ -15,10 +17,11 @@ import { saveHabit, loadHabits } from '@/utils/habitStorage';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { genId } from '@/utils/genId';
 import { DEFAULT_HABIT_SECTION_ID } from '@/utils/habitSectionsStorage';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import type { Habit } from '@/types/habit';
 
 const HabitGallery = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { requireCapacity } = useSubscription();
   const [active, setActive] = useState<HabitCategory>('Suggested');
@@ -61,7 +64,7 @@ const HabitGallery = () => {
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="text-2xl font-bold text-foreground">Gallery</h1>
+        <h1 className="text-2xl font-bold text-foreground">{i18n.t("auto.gallery_9c30a", "Gallery")}</h1>
       </header>
 
       {/* Category tabs */}
@@ -118,7 +121,7 @@ const HabitGallery = () => {
                 handleAdd(t);
               }}
               className="h-9 w-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-muted shrink-0"
-              aria-label={`Add ${t.name}`}
+              aria-label={i18n.t("auto.add_bb4b3", "Add {{v0}}", { v0: t.name })}
             >
               <Plus className="h-5 w-5" />
             </button>
@@ -138,7 +141,7 @@ const HabitGallery = () => {
         style={{ bottom: 'calc(0.75rem + var(--safe-bottom, 0px))' }}
         size="lg"
       >
-        Create a new habit
+        {i18n.t("auto.createANewHabit_0375c", "Create a new habit")}
       </Button>
     </div>
   );

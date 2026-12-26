@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Check, CloudOff, Loader2, RotateCw } from 'lucide-react';
 import {
@@ -19,6 +21,7 @@ const LABELS: Record<Exclude<SaveStatus, 'idle'>, string> = {
 
 /** Small floating indicator: Saved / Saving… / Offline / Couldn't save — Retry. */
 export const AccountSaveIndicator = () => {
+  useTranslation();
   const [status, setStatus] = useState<SaveStatus>(getSaveStatus());
   useEffect(() => subscribeSaveStatus(setStatus), []);
   if (status === 'idle') return null;
@@ -38,10 +41,10 @@ export const AccountSaveIndicator = () => {
         <span className={status === 'error' ? 'text-destructive' : undefined}>{LABELS[status]}</span>
         {status === 'error' && (
           <button type="button" onClick={retrySaving} className="ml-1 font-semibold text-primary underline-offset-2 hover:underline">
-            — Retry
+            {i18n.t("auto.retry_0df49", "— Retry")}
           </button>
         )}
-        {status === 'offline' && <span className="hidden sm:inline">— changes will save when you're back online</span>}
+        {status === 'offline' && <span className="hidden sm:inline">{i18n.t("auto.changesWillSaveWhenYou_f50c3", "— changes will save when you're back online")}</span>}
       </div>
     </div>
   );
@@ -49,6 +52,7 @@ export const AccountSaveIndicator = () => {
 
 /** One-time choice shown when an account signs in on a device that already has data. */
 export const AccountMoveDialog = () => {
+  useTranslation();
   const [summary, setSummary] = useState<LocalDataSummary | null>(null);
   const [busy, setBusy] = useState<null | 'move' | 'skip'>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -92,24 +96,21 @@ export const AccountMoveDialog = () => {
     <AlertDialog open>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Move this device's data to your account?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This device has {parts}. Move it into your account once and it will open on every phone,
-            laptop and browser you sign in to. Items your account already has won't be copied twice. Choosing account data only removes these items from this device.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{i18n.t("auto.moveThisDeviceSData_7ec45", "Move this device's data to your account?")}</AlertDialogTitle>
+          <AlertDialogDescription>{i18n.t("auto.thisDeviceHasMoveIt_b44cf", "This device has {{v0}}. Move it into your account once and it will open on every phone, laptop and browser you sign in to. Items your account already has won't be copied twice. Choosing account data only removes these items from this device.", { v0: parts })}</AlertDialogDescription>
         </AlertDialogHeader>
         {progress && (
-          <p className="text-sm text-muted-foreground">Moving {progress.done} of {progress.total}…</p>
+          <p className="text-sm text-muted-foreground">{i18n.t("auto.movingOf_2981a", "Moving {{v0}} of {{v1}}…", { v0: progress.done, v1: progress.total })}</p>
         )}
         {failed && (
-          <p className="text-sm text-destructive">Couldn't move your data. Check your connection and try again.</p>
+          <p className="text-sm text-destructive">{i18n.t("auto.couldnTMoveYourData_70438", "Couldn't move your data. Check your connection and try again.")}</p>
         )}
         <AlertDialogFooter className="gap-2">
           <Button variant="ghost" disabled={!!busy} onClick={() => run('skip')}>
-            {busy === 'skip' ? 'Opening…' : 'Use account data only'}
+            {busy === 'skip' ? i18n.t("auto.opening_b1b85", "Opening…") : i18n.t("auto.useAccountDataOnly_55762", "Use account data only")}
           </Button>
           <Button disabled={!!busy} onClick={() => run('move')}>
-            {busy === 'move' ? 'Moving…' : 'Move to my account'}
+            {busy === 'move' ? i18n.t("auto.moving_09701", "Moving…") : i18n.t("auto.moveToMyAccount_a2af8", "Move to my account")}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

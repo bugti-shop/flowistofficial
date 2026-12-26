@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Priority } from '@/types/note';
@@ -12,6 +14,7 @@ interface PrioritySelectSheetProps {
 }
 
 export const PrioritySelectSheet = ({ isOpen, onClose, onSelect }: PrioritySelectSheetProps) => {
+  useTranslation();
   const { priorities } = usePriorities();
   
   // Hardware back button support - use 'sheet' priority to close sheet before navigation
@@ -32,7 +35,7 @@ export const PrioritySelectSheet = ({ isOpen, onClose, onSelect }: PrioritySelec
         <SheetHeader className="mb-4">
           <SheetTitle className="flex items-center gap-2">
             <Flag className="h-5 w-5" />
-            Set Priority
+            {i18n.t("auto.setPriority_c8293", "Set Priority")}
           </SheetTitle>
         </SheetHeader>
 

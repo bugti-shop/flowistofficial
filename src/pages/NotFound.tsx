@@ -1,7 +1,10 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
 
 const NotFound = () => {
+  useTranslation();
   const location = useLocation();
 
   useEffect(() => {
@@ -12,9 +15,9 @@ const NotFound = () => {
     <div className="flex min-h-screen items-center justify-center bg-muted">
       <div className="text-center">
         <h1 className="mb-4 text-4xl font-bold">404</h1>
-        <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
+        <p className="mb-4 text-xl text-muted-foreground">{i18n.t("auto.oopsPageNotFound_063ac", "Oops! Page not found")}</p>
         <a href="/" className="text-primary underline hover:text-primary/90">
-          Return to Home
+          {i18n.t("auto.returnToHome_7d708", "Return to Home")}
         </a>
       </div>
     </div>

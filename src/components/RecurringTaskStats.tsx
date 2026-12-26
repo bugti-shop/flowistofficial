@@ -3,6 +3,8 @@
  * Shows streak, completion rate, weekly view, and auto-adjust suggestions
  */
 
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
 import { getCompletionRate, getWeeklyCompletionData } from '@/utils/recurringTaskIntelligence';
 import { cn } from '@/lib/utils';
@@ -13,12 +15,13 @@ interface RecurringTaskStatsProps {
 }
 
 export const RecurringTaskStats = ({ task }: RecurringTaskStatsProps) => {
+  useTranslation();
   const stats = task.recurringStats;
   if (!stats || stats.completionHistory.length === 0) {
     return (
       <div className="text-center py-3">
         <p className="text-xs text-muted-foreground">
-          Complete this task a few times to see recurring stats
+          {i18n.t("auto.completeThisTaskAFew_31cb0", "Complete this task a few times to see recurring stats")}
         </p>
       </div>
     );
@@ -34,23 +37,23 @@ export const RecurringTaskStats = ({ task }: RecurringTaskStatsProps) => {
       <div className="grid grid-cols-4 gap-2">
         <StatCard
           icon={<Flame className="h-3.5 w-3.5 text-streak" />}
-          label="Streak"
+          label={i18n.t("auto.streak_ac479", "Streak")}
           value={stats.currentStreak}
           highlight={stats.currentStreak >= 7}
         />
         <StatCard
           icon={<TrendingUp className="h-3.5 w-3.5 text-success" />}
-          label="Best"
+          label={i18n.t("auto.best_77003", "Best")}
           value={stats.bestStreak}
         />
         <StatCard
           icon={<SkipForward className="h-3.5 w-3.5 text-warning" />}
-          label="Skipped"
+          label={i18n.t("auto.skipped_5a000", "Skipped")}
           value={stats.totalSkipped}
         />
         <StatCard
           icon={<CalendarClock className="h-3.5 w-3.5 text-info" />}
-          label="Deferred"
+          label={i18n.t("auto.deferred_714ae", "Deferred")}
           value={stats.totalDeferred}
         />
       </div>
@@ -58,7 +61,7 @@ export const RecurringTaskStats = ({ task }: RecurringTaskStatsProps) => {
       {/* Completion Rate Bar */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-xs text-muted-foreground">30-day completion</span>
+          <span className="text-xs text-muted-foreground">{i18n.t("auto.30DayCompletion_e6054", "30-day completion")}</span>
           <span className={cn(
             "text-xs font-bold",
             completionPct >= 80 ? "text-success" :
@@ -81,7 +84,7 @@ export const RecurringTaskStats = ({ task }: RecurringTaskStatsProps) => {
 
       {/* Weekly Mini Heatmap */}
       <div>
-        <p className="text-xs text-muted-foreground mb-2">This week</p>
+        <p className="text-xs text-muted-foreground mb-2">{i18n.t("auto.thisWeek_7b728", "This week")}</p>
         <div className="flex gap-1.5">
           {weekData.map((day, i) => (
             <div key={i} className="flex-1 text-center">

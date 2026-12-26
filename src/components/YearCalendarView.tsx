@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { addMonths, addYears, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay, isSameMonth, startOfMonth, startOfWeek, startOfYear, subYears } from 'date-fns';
+import { addMonths, addYears, eachDayOfInterval, endOfMonth, endOfWeek, isSameDay, isSameMonth, startOfMonth, startOfWeek, startOfYear, subYears } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';

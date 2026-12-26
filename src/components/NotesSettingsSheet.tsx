@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ChevronRight, ChevronLeft, Type, Wand2, FileText, SpellCheck, Bold, Italic, Underline, Strikethrough, Highlighter, Crown, Beaker } from 'lucide-react';
@@ -96,25 +97,25 @@ const FONT_FAMILIES = [
 const FONT_SIZES = ['12', '14', '16', '18', '20', '22', '24', '28', '32', '36', '40', '48'];
 
 const FONT_COLORS = [
-  { label: 'Default', value: '#000000' },
-  { label: 'Gray', value: '#6b7280' },
-  { label: 'Red', value: '#ef4444' },
-  { label: 'Orange', value: '#f97316' },
-  { label: 'Green', value: '#22c55e' },
-  { label: 'Blue', value: '#db252d' },
-  { label: 'Purple', value: '#a855f7' },
-  { label: 'Pink', value: '#ec4899' },
+  { get label() { return i18n.t("auto.default_808d7", "Default"); }, value: '#000000' },
+  { get label() { return i18n.t("auto.gray_4f9be", "Gray"); }, value: '#6b7280' },
+  { get label() { return i18n.t("auto.red_cc9db", "Red"); }, value: '#ef4444' },
+  { get label() { return i18n.t("auto.orange_09fb6", "Orange"); }, value: '#f97316' },
+  { get label() { return i18n.t("auto.green_933bf", "Green"); }, value: '#22c55e' },
+  { get label() { return i18n.t("auto.blue_7d44b", "Blue"); }, value: '#db252d' },
+  { get label() { return i18n.t("auto.purple_32576", "Purple"); }, value: '#a855f7' },
+  { get label() { return i18n.t("auto.pink_54076", "Pink"); }, value: '#ec4899' },
 ];
 
 const HIGHLIGHT_COLORS = [
-  { label: 'None', value: 'transparent' },
-  { label: 'Yellow', value: '#FEF08A' },
-  { label: 'Green', value: '#BBF7D0' },
-  { label: 'Blue', value: '#BFDBFE' },
-  { label: 'Pink', value: '#FBCFE8' },
-  { label: 'Purple', value: '#E9D5FF' },
-  { label: 'Orange', value: '#FED7AA' },
-  { label: 'Cyan', value: '#A5F3FC' },
+  { get label() { return i18n.t("auto.none_6eef6", "None"); }, value: 'transparent' },
+  { get label() { return i18n.t("auto.yellow_3526f", "Yellow"); }, value: '#FEF08A' },
+  { get label() { return i18n.t("auto.green_933bf", "Green"); }, value: '#BBF7D0' },
+  { get label() { return i18n.t("auto.blue_7d44b", "Blue"); }, value: '#BFDBFE' },
+  { get label() { return i18n.t("auto.pink_54076", "Pink"); }, value: '#FBCFE8' },
+  { get label() { return i18n.t("auto.purple_32576", "Purple"); }, value: '#E9D5FF' },
+  { get label() { return i18n.t("auto.orange_09fb6", "Orange"); }, value: '#FED7AA' },
+  { get label() { return i18n.t("auto.cyan_8e1fe", "Cyan"); }, value: '#A5F3FC' },
 ];
 
 type SubPage = 'main' | 'defaultFont' | 'advancedEditing';
@@ -299,8 +300,8 @@ export const NotesSettingsSheet = ({ isOpen, onClose }: NotesSettingsSheetProps)
             rightElement={!isPro ? <Crown className="h-4 w-4 text-amber-500" /> : undefined}
           />
           <SettingsRow
-            label="Developer — Stress Test"
-            subtitle="Generate 100k+ notes & auto-report perf"
+            label={i18n.t("auto.developerStressTest_07af0", "Developer — Stress Test")}
+            subtitle={i18n.t("auto.generate100kNotesAutoReport_ad37a", "Generate 100k+ notes & auto-report perf")}
             onClick={() => setShowDevPerf(true)}
           />
         </div>

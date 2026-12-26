@@ -12,6 +12,8 @@
  * Consumers pipe the returned data URL into the existing AI vision extractors
  * (ai-extract-tasks-from-image / ai-extract-note-from-image).
  */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -105,10 +107,10 @@ interface Props {
 
 
 const MODES: Array<{ id: ScannerMode; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'note', label: 'Scan Note', icon: ScanLine },
+  { id: 'note', get label() { return i18n.t("auto.scanNote_83ea4", "Scan Note"); }, icon: ScanLine },
   
-  { id: 'image', label: 'Image', icon: ImagePlus },
-  { id: 'gallery', label: 'Gallery', icon: ImageIcon },
+  { id: 'image', get label() { return i18n.t("auto.image_50e19", "Image"); }, icon: ImagePlus },
+  { id: 'gallery', get label() { return i18n.t("auto.gallery_9c30a", "Gallery"); }, icon: ImageIcon },
 ];
 
 // Barcode mode removed; keep no-op stubs so any residual references stay type-safe.
@@ -131,6 +133,7 @@ export const CameraScannerScreen = ({
   hasPro = true,
   onRequestUpgrade,
 }: Props) => {
+  useTranslation();
   // Pro-gate upsell overlay state.
   const [upsell, setUpsell] = useState<null | { feature: 'burst' | 'batch' }>(null);
   const requirePro = useCallback((feature: 'burst' | 'batch') => {
@@ -323,7 +326,7 @@ export const CameraScannerScreen = ({
       setTorchOn(next);
     } catch (e) {
       console.warn('[CameraScannerScreen] torch toggle failed', e);
-      toast.error('Flash not available on this device');
+      toast.error(i18n.t("auto.flashNotAvailableOnThis_3dae0", "Flash not available on this device"));
     }
   }, [torchOn]);
 
@@ -345,12 +348,12 @@ export const CameraScannerScreen = ({
     setCapturing(true);
     try {
       if (!ready) {
-        toast.error('Camera not ready yet');
+        toast.error(i18n.t("auto.cameraNotReadyYet_286ed", "Camera not ready yet"));
         return;
       }
       const video = videoRef.current;
       if (!video || video.videoWidth === 0) {
-        toast.error('Camera not ready yet');
+        toast.error(i18n.t("auto.cameraNotReadyYet_286ed", "Camera not ready yet"));
         return;
       }
 
@@ -367,7 +370,7 @@ export const CameraScannerScreen = ({
         ? await captureSharpestBurst(video, 3, 180)
         : captureSingleFrame(video);
       if (!canvas) {
-        toast.error('Could not capture frame');
+        toast.error(i18n.t("auto.couldNotCaptureFrame_ca1f3", "Could not capture frame"));
         return;
       }
       const compressed = canvas.toDataURL('image/jpeg', 0.85);
@@ -390,7 +393,7 @@ export const CameraScannerScreen = ({
       onClose();
     } catch (e) {
       console.error('[Scanner] shutter error', e);
-      toast.error('Could not capture image');
+      toast.error(i18n.t("auto.couldNotCaptureImage_d10a6", "Could not capture image"));
     } finally {
       setCapturing(false);
     }
@@ -435,7 +438,7 @@ export const CameraScannerScreen = ({
     try {
       const dataUrl = await captureImageForAI('gallery');
       if (dataUrl) {
-        toast('🖼️ Photo picked from gallery', { duration: 1000 });
+        toast(i18n.t("auto.photoPickedFromGallery_6f163", "🖼️ Photo picked from gallery"), { duration: 1000 });
         onCapture(dataUrl);
         onClose();
       }
@@ -535,7 +538,7 @@ export const CameraScannerScreen = ({
         <button
           onClick={onClose}
           className="w-10 h-10 flex items-center justify-center active:opacity-60 transition"
-          aria-label="Close scanner"
+          aria-label={i18n.t("auto.closeScanner_c48a6", "Close scanner")}
         >
           <X className="h-6 w-6 text-white" strokeWidth={2.25} />
         </button>
@@ -547,7 +550,7 @@ export const CameraScannerScreen = ({
             'w-10 h-10 flex items-center justify-center active:opacity-60 transition',
             !torchSupported && 'opacity-40',
           )}
-          aria-label="Toggle flash"
+          aria-label={i18n.t("auto.toggleFlash_71970", "Toggle flash")}
         >
           <Zap
             className={cn('h-6 w-6', torchOn ? 'text-amber-300 fill-amber-300' : 'text-white')}
@@ -583,10 +586,10 @@ export const CameraScannerScreen = ({
           {/* Loading / error hint */}
           <div className="absolute -bottom-10 left-0 right-0 text-center text-xs text-white/70">
             {error ? (
-              <span>{error} — use Gallery</span>
+              <span>{i18n.t("auto.useGallery_50df5", "{{v0}} — use Gallery", { v0: error })}</span>
             ) : !ready ? (
               <span className="inline-flex items-center gap-2">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Starting camera…
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> {i18n.t("auto.startingCamera_c68ef", "Starting camera…")}
               </span>
             ) : null}
           </div>
@@ -602,13 +605,13 @@ export const CameraScannerScreen = ({
                 {batchPages.length} page{batchPages.length === 1 ? '' : 's'} captured
               </div>
               <div className="text-[10px] text-white/60 uppercase tracking-wider">
-                One combined note
+                {i18n.t("auto.oneCombinedNote_4f89c", "One combined note")}
               </div>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
               {batchPages.map((src, i) => (
                 <div key={i} className="relative shrink-0 w-14 h-14 rounded-lg overflow-hidden border border-white/20 bg-black/40">
-                  <img src={src} alt={`Page ${i + 1}`} className="w-full h-full object-cover" />
+                  <img src={src} alt={i18n.t("auto.page_fa1b6", "Page {{v0}}", { v0: i + 1 })} className="w-full h-full object-cover" />
                   <span className="absolute bottom-0 right-0 text-[10px] px-1 rounded-tl bg-black/70 text-white font-bold">{i + 1}</span>
                 </div>
               ))}
@@ -621,7 +624,7 @@ export const CameraScannerScreen = ({
                 disabled={batchProcessing}
                 className="flex-1 h-10 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white active:scale-95 transition disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
-                <Undo2 className="h-4 w-4" /> Undo last
+                <Undo2 className="h-4 w-4" /> {i18n.t("auto.undoLast_f0577", "Undo last")}
               </button>
               <button
                 type="button"
@@ -631,9 +634,9 @@ export const CameraScannerScreen = ({
                 className="flex-[1.4] h-10 rounded-xl bg-primary text-primary-foreground text-xs font-bold active:scale-95 transition disabled:opacity-60 flex items-center justify-center gap-1.5 shadow-[0_6px_18px_hsl(var(--primary)/0.4)]"
               >
                 {batchProcessing ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" /> Combining {batchPages.length} pages…</>
+                  <><Loader2 className="h-4 w-4 animate-spin" /> {i18n.t("auto.combining_6c3a0", "Combining")} {batchPages.length} {i18n.t("auto.pages_98901", "pages…")}</>
                 ) : (
-                  <><Check className="h-4 w-4" /> Done · Save {batchPages.length} pages</>
+                  <><Check className="h-4 w-4" /> {i18n.t("auto.doneSave_3d058", "Done · Save")} {batchPages.length} pages</>
                 )}
               </button>
             </div>
@@ -655,10 +658,10 @@ export const CameraScannerScreen = ({
               onClick={(e) => { e.stopPropagation(); e.preventDefault(); openGallery(); }}
               disabled={capturing}
               className="w-[52px] h-[52px] rounded-xl overflow-hidden border border-white/70 bg-white/5 active:scale-95 transition disabled:opacity-50 flex items-center justify-center"
-              aria-label="Pick from gallery"
+              aria-label={i18n.t("auto.pickFromGallery_847d7", "Pick from gallery")}
             >
               {lastThumb ? (
-                <img src={lastThumb} alt="Last capture" className="w-full h-full object-cover" />
+                <img src={lastThumb} alt={i18n.t("auto.lastCapture_897c8", "Last capture")} className="w-full h-full object-cover" />
               ) : (
                 <ImageIcon className="h-5 w-5 text-white/80" strokeWidth={1.75} />
               )}
@@ -676,7 +679,7 @@ export const CameraScannerScreen = ({
               disabled={capturing || !ready}
               style={{ touchAction: 'manipulation' }}
               className="relative w-[76px] h-[76px] rounded-full flex items-center justify-center active:scale-95 transition disabled:opacity-60"
-              aria-label={`Capture (${activeModeLabel})`}
+              aria-label={i18n.t("auto.capture_a84ac", "Capture ({{v0}})", { v0: activeModeLabel })}
               data-testid="scanner-shutter"
               data-mode={mode}
             >
@@ -703,7 +706,7 @@ export const CameraScannerScreen = ({
               }}
               disabled={capturing}
               className="w-[52px] h-[52px] rounded-xl flex items-center justify-center active:opacity-60 transition disabled:opacity-40"
-              aria-label="Flip camera"
+              aria-label={i18n.t("auto.flipCamera_ed114", "Flip camera")}
             >
               <SwitchCamera className="h-6 w-6 text-white" strokeWidth={1.75} />
             </button>
@@ -717,7 +720,7 @@ export const CameraScannerScreen = ({
                   if (!requirePro('batch')) return;
                   setBatchOn((v) => {
                     const next = !v;
-                    toast(next ? 'Batch scan on' : 'Batch scan off', { duration: 1000 });
+                    toast(next ? i18n.t("auto.batchScanOn_d84f1", "Batch scan on") : i18n.t("auto.batchScanOff_5167a", "Batch scan off"), { duration: 1000 });
                     if (!next) setBatchPages([]);
                     return next;
                   });
@@ -728,10 +731,10 @@ export const CameraScannerScreen = ({
                     ? 'bg-white text-black border-white'
                     : 'bg-white/10 border-white/20 text-white',
                 )}
-                aria-label="Toggle batch scan"
+                aria-label={i18n.t("auto.toggleBatchScan_4c810", "Toggle batch scan")}
               >
                 <Files className="h-3.5 w-3.5" />
-                Batch{batchPages.length > 0 ? ` · ${batchPages.length}` : ''}
+                {i18n.t("auto.batch_8bf1e", "Batch")}{batchPages.length > 0 ? ` · ${batchPages.length}` : ''}
                 {!hasPro && <Lock className="h-3 w-3 ml-0.5 opacity-80" />}
               </button>
             </div>
@@ -1022,6 +1025,7 @@ const ObjectCountReviewOverlay = ({
   onRetake: () => void;
   onConfirm: () => void;
 }) => {
+  useTranslation();
   const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
@@ -1049,7 +1053,7 @@ const ObjectCountReviewOverlay = ({
       <div ref={containerRef} className="relative flex-1 overflow-hidden">
         <img
           src={frame}
-          alt="Captured frame"
+          alt={i18n.t("auto.capturedFrame_d966c", "Captured frame")}
           className="absolute inset-0 w-full h-full object-contain"
           onLoad={(e) => {
             const t = e.currentTarget;
@@ -1094,8 +1098,8 @@ const ObjectCountReviewOverlay = ({
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
               <Loader2 className="h-8 w-8 animate-spin" />
-              <div className="text-sm font-medium">Counting objects…</div>
-              <div className="text-xs text-white/70">Analyzing with Gemini vision</div>
+              <div className="text-sm font-medium">{i18n.t("auto.countingObjects_fd892", "Counting objects…")}</div>
+              <div className="text-xs text-white/70">{i18n.t("auto.analyzingWithGeminiVision_206f8", "Analyzing with Gemini vision")}</div>
             </div>
           </div>
         )}
@@ -1138,7 +1142,7 @@ const ObjectCountReviewOverlay = ({
             onClick={onRetake}
             className="flex-1 h-12 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold active:scale-[0.98] transition"
           >
-            Retake
+            {i18n.t("auto.retake_16457", "Retake")}
           </button>
           <button
             type="button"
@@ -1146,7 +1150,7 @@ const ObjectCountReviewOverlay = ({
             disabled={loading || !result || !!error}
             className="flex-1 h-12 rounded-2xl bg-white text-black text-sm font-semibold active:scale-[0.98] transition disabled:opacity-50"
           >
-            Confirm & Create
+            {i18n.t("auto.confirmCreate_0b860", "Confirm & Create")}
           </button>
         </div>
       </div>
@@ -1170,6 +1174,7 @@ const ProUpsellOverlay = ({
   onClose: () => void;
   onSubscribe: () => void;
 }) => {
+  useTranslation();
   const copy = {
     burst: {
       title: 'Burst capture is a Pro feature',
@@ -1198,7 +1203,7 @@ const ProUpsellOverlay = ({
           <div className="flex-1">
             <div className="text-xs font-semibold tracking-wider uppercase text-primary/90 flex items-center gap-1">
               <Lock className="h-3 w-3" />
-              Pro feature
+              {i18n.t("auto.proFeature_a9c35", "Pro feature")}
             </div>
             <div className="text-base font-bold leading-tight">{copy.title}</div>
           </div>
@@ -1206,9 +1211,9 @@ const ProUpsellOverlay = ({
         <p className="mt-3 text-sm text-white/70 leading-relaxed">{copy.body}</p>
 
         <ul className="mt-3 space-y-1.5 text-[13px] text-white/80">
-          <li className="flex items-start gap-2"><Check className="h-4 w-4 text-primary mt-0.5" /> Full camera scanner suite</li>
-          <li className="flex items-start gap-2"><Check className="h-4 w-4 text-primary mt-0.5" /> Burst and Multi-page batch capture</li>
-          <li className="flex items-start gap-2"><Check className="h-4 w-4 text-primary mt-0.5" /> Unlimited AI-powered extractions</li>
+          <li className="flex items-start gap-2"><Check className="h-4 w-4 text-primary mt-0.5" /> {i18n.t("auto.fullCameraScannerSuite_affb6", "Full camera scanner suite")}</li>
+          <li className="flex items-start gap-2"><Check className="h-4 w-4 text-primary mt-0.5" /> {i18n.t("auto.burstAndMultiPageBatch_fa941", "Burst and Multi-page batch capture")}</li>
+          <li className="flex items-start gap-2"><Check className="h-4 w-4 text-primary mt-0.5" /> {i18n.t("auto.unlimitedAiPoweredExtractions_361ca", "Unlimited AI-powered extractions")}</li>
         </ul>
 
         <div className="flex gap-2 mt-5">
@@ -1217,7 +1222,7 @@ const ProUpsellOverlay = ({
             onClick={onClose}
             className="flex-1 h-11 rounded-xl bg-white/10 border border-white/15 text-sm font-semibold active:scale-[0.98]"
           >
-            Not now
+            {i18n.t("auto.notNow_e4571", "Not now")}
           </button>
           <button
             type="button"
@@ -1225,7 +1230,7 @@ const ProUpsellOverlay = ({
             className="flex-[1.5] h-11 rounded-xl bg-primary text-primary-foreground text-sm font-bold active:scale-[0.98] shadow-[0_8px_24px_hsl(var(--primary)/0.4)] flex items-center justify-center gap-1.5"
           >
             <Sparkles className="h-4 w-4" />
-            Unlock Pro
+            {i18n.t("auto.unlockPro_6fa67", "Unlock Pro")}
           </button>
         </div>
       </div>

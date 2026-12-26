@@ -1,3 +1,5 @@
+import { displayText, exampleHint } from '@/i18n/displayText';
+import i18n from '@/i18n';
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useInRouterContext } from 'react-router-dom';
 
@@ -27,7 +29,8 @@ import { triggerTripleHeavyHaptic } from '@/utils/haptics';
 import { supabase } from '@/lib/supabase';
 import { getLocalLifetimeMax } from '@/utils/lifetimeCountersCloud';
 import { loadTasksFromDB, updateTaskInDB } from '@/utils/taskStorage';
-import { format, formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
+import { formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 
 
 
@@ -243,7 +246,7 @@ function usePaywallLogic() {
 
   // Pro-feature dynamic message map
   const PRO_FEATURE_MESSAGES: Record<string, string> = {
-    pro: 'Premium unlocks every advanced tool and higher free-plan limit.',
+    pro: i18n.t("auto.premiumUnlocksEveryAdvancedTool_aeb50", "Premium unlocks every advanced tool and higher free-plan limit."),
     daily_free_reminder: 'Upgrade to Premium for unlimited access across notes, tasks, habits, and tools.',
     onboarding_skip: 'Upgrade to Premium to start with every advanced feature unlocked.',
     onboarding_complete: 'Upgrade to Premium to keep building without limits.',
@@ -383,31 +386,31 @@ function PaywallFooter({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
 const PRO_BLUE = 'hsl(var(--primary))';
 
 const FEATURE_ROWS: { label: string; free: string | 'x' | 'check'; pro: string | 'check' }[] = [
-  { label: 'Eisenhower Matrix', free: 'x', pro: 'check' },
-  { label: 'Blocks', free: 'x', pro: 'check' },
-  { label: 'App Lock', free: 'x', pro: 'check' },
-  { label: 'Batch Tasks Add', free: 'x', pro: 'check' },
-  { label: 'Countdown Timer', free: 'x', pro: 'check' },
-  { label: 'Version History', free: 'x', pro: 'check' },
-  { label: 'Reading Mode', free: 'x', pro: 'check' },
-  { label: '@ Mention', free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.eisenhowerMatrix_623ec", "Eisenhower Matrix"); }, free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.blocks_54c45", "Blocks"); }, free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.appLock_155f0", "App Lock"); }, free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.batchTasksAdd_083e7", "Batch Tasks Add"); }, free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.countdownTimer_cab73", "Countdown Timer"); }, free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.versionHistory_6974a", "Version History"); }, free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.readingMode_7f1c1", "Reading Mode"); }, free: 'x', pro: 'check' },
+  { get label() { return i18n.t("auto.mention_cce2a", "@ Mention"); }, free: 'x', pro: 'check' },
 ];
 
 const CAPACITY_ROWS: { label: string; free: string; pro: string }[] = [
-  { label: 'Notes', free: '30', pro: 'Unlimited' },
-  { label: 'Note Folders', free: '5', pro: 'Unlimited' },
-  { label: 'Task Folders', free: '5', pro: 'Unlimited' },
-  { label: 'Tasks', free: '38 per folder', pro: 'Unlimited' },
-  { label: 'Sections', free: '3 per folder', pro: 'Unlimited' },
-  { label: 'Habits', free: String(FREE_CAPACITY_LIMITS.habits), pro: 'Unlimited' },
-  { label: 'Countdowns', free: '2', pro: 'Unlimited' },
-  { label: 'Reminders', free: '1 per task', pro: 'Unlimited' },
-  { label: 'Widgets', free: 'Individual Note/Task, Add Notes, Notes List', pro: 'All widgets' },
-  { label: 'Attachments', free: '1/day', pro: '200/day' },
-  { label: 'Calendar View', free: 'Month only', pro: 'Month/Week/3-Day' },
-  { label: 'Themes', free: 'Default + Mocha Brown', pro: `All ${ACCENT_THEMES.length} accents` },
-  { label: 'Focus', free: 'Basic timer', pro: 'Timer + growing tree' },
-  { label: 'Task History', free: 'Blurred preview', pro: 'Full lifetime history' },
+  { get label() { return i18n.t("auto.notes_70440", "Notes"); }, free: '30', get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.noteFolders_fc0e8", "Note Folders"); }, free: '5', get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.taskFolders_4214a", "Task Folders"); }, free: '5', get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.tasks_090ec", "Tasks"); }, get free() { return i18n.t("auto.38PerFolder_9610f", "38 per folder"); }, get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.sections_7ff5a", "Sections"); }, get free() { return i18n.t("auto.3PerFolder_6c711", "3 per folder"); }, get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.habits_45ab3", "Habits"); }, free: String(FREE_CAPACITY_LIMITS.habits), get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.countdowns_2de64", "Countdowns"); }, free: '2', get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.reminders_ae8c3", "Reminders"); }, get free() { return i18n.t("auto.1PerTask_10984", "1 per task"); }, get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
+  { get label() { return i18n.t("auto.widgets_bf8a6", "Widgets"); }, get free() { return i18n.t("auto.individualNoteTaskAddNotes_b7183", "Individual Note/Task, Add Notes, Notes List"); }, get pro() { return i18n.t("auto.allWidgets_54f8d", "All widgets"); } },
+  { get label() { return i18n.t("auto.attachments_6771a", "Attachments"); }, free: '1/day', pro: '200/day' },
+  { get label() { return i18n.t("auto.calendarView_8b0ed", "Calendar View"); }, get free() { return i18n.t("auto.monthOnly_27d1f", "Month only"); }, get pro() { return i18n.t("auto.monthWeek3Day_6ed13", "Month/Week/3-Day"); } },
+  { get label() { return i18n.t("auto.themes_94d51", "Themes"); }, get free() { return i18n.t("auto.defaultMochaBrown_9a91d", "Default + Mocha Brown"); }, pro: `All ${ACCENT_THEMES.length} accents` },
+  { get label() { return i18n.t("auto.focus_fe7f5", "Focus"); }, get free() { return i18n.t("auto.basicTimer_cfca1", "Basic timer"); }, get pro() { return i18n.t("auto.timerGrowingTree_d887e", "Timer + growing tree"); } },
+  { get label() { return i18n.t("auto.taskHistory_e5685", "Task History"); }, get free() { return i18n.t("auto.blurredPreview_804e6", "Blurred preview"); }, get pro() { return i18n.t("auto.fullLifetimeHistory_0a66b", "Full lifetime history"); } },
 ];
 
 function Cell({ value, pro }: { value: string; pro?: boolean }) {
@@ -424,7 +427,7 @@ function Cell({ value, pro }: { value: string; pro?: boolean }) {
   return (
     <span className="block text-center text-[11.25px] font-semibold whitespace-pre-line leading-tight"
       style={{ color: pro ? PRO_BLUE : '#bdbdbd' }}>
-      {value}
+      {displayText(value)}
     </span>
   );
 }
@@ -432,6 +435,7 @@ function Cell({ value, pro }: { value: string; pro?: boolean }) {
 const TABLE_COLS = 'grid-cols-[minmax(0,1.5fr)_minmax(70px,1fr)_minmax(90px,1.2fr)]';
 
 function ComparisonTable({ rows, title, onRowClick }: { rows: { label: string; free: string; pro: string }[]; title?: string; onRowClick?: () => void }) {
+  useTranslation();
   return (
     <div className="w-full">
       {title && (
@@ -439,12 +443,12 @@ function ComparisonTable({ rows, title, onRowClick }: { rows: { label: string; f
       )}
       <div className="rounded-xl overflow-hidden w-full" style={{ background: '#161616', border: '1px solid #262626' }}>
         <div className={`grid ${TABLE_COLS} items-center px-2.5 py-2`}>
-          <span className="text-[12px] font-bold text-white">Benefits</span>
+          <span className="text-[12px] font-bold text-white">{i18n.t("auto.benefits_927f4", "Benefits")}</span>
           <span className="text-center text-[11px] font-semibold inline-flex items-center justify-center gap-1" style={{ color: '#bdbdbd' }}>
-            <Crown size={10} color="#bdbdbd" /> Free
+            <Crown size={10} color="#bdbdbd" /> {i18n.t("auto.free_75f52", "Free")}
           </span>
           <span className="text-center text-[11px] font-semibold inline-flex items-center justify-center gap-1" style={{ color: PRO_BLUE }}>
-            <Crown size={10} fill={PRO_BLUE} color={PRO_BLUE} /> Premium
+            <Crown size={10} fill={PRO_BLUE} color={PRO_BLUE} /> {i18n.t("auto.premium_6c2f2", "Premium")}
           </span>
         </div>
         {rows.map((row) => (
@@ -469,7 +473,7 @@ function ComparisonTable({ rows, title, onRowClick }: { rows: { label: string; f
 
 // Hero — single Premium Crown image (carousel disabled per design).
 const HERO_SLIDES = [
-  { title: 'Upgrade to Flowist Master Plan', subtitle: 'Unlock premium features across all platforms' },
+  { title: 'Upgrade to Flowist Master Plan', get subtitle() { return i18n.t("auto.unlockPremiumFeaturesAcrossAll_3fbcd", "Unlock premium features across all platforms"); } },
 ];
 
 const USER_COMMENTS: { tag: string; title: string; body: string }[] = [
@@ -496,8 +500,9 @@ const USER_COMMENTS: { tag: string; title: string; body: string }[] = [
 ];
 
 function Stars() {
+  useTranslation();
   return (
-    <span className="inline-flex items-center gap-[2px]" aria-label="5 out of 5 stars">
+    <span className="inline-flex items-center gap-[2px]" aria-label={i18n.t("auto.5OutOf5Stars_daf4c", "5 out of 5 stars")}>
       {Array.from({ length: 5 }).map((_, i) => (
         <svg key={i} width="12" height="12" viewBox="0 0 24 24" fill="#f5a524">
           <path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.8L5.7 21l1.7-7L2 9.5l7.1-.6L12 2z" />
@@ -508,10 +513,11 @@ function Stars() {
 }
 
 function UserComments() {
+  useTranslation();
   return (
     <div className="mt-6">
       <h2 className="text-[15.5px] font-bold mb-2 px-1" style={{ color: PRO_BLUE, fontFamily: "'Nunito', sans-serif" }}>
-        User Comments
+        {i18n.t("auto.userComments_82705", "User Comments")}
       </h2>
       <div className="flex flex-col gap-2.5">
         {USER_COMMENTS.map((c) => (
@@ -534,6 +540,7 @@ function UserComments() {
 
 
 function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> }) {
+  useTranslation();
   const { accentTheme } = useAccentTheme();
   const { isDarkMode } = useDarkMode();
   const heroCrown = themeCrownUrl(accentTheme, isDarkMode);
@@ -593,7 +600,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
         WebkitTapHighlightColor: 'rgba(0,0,0,0)',
       }}>
 
-          <button onClick={closePaywall} aria-label="Close"
+          <button onClick={closePaywall} aria-label={i18n.t("auto.close_bbfa7", "Close")}
             className="absolute z-30 h-11 w-11 rounded-full flex items-center justify-center active:scale-95"
             style={{
               top: 'calc(var(--safe-top, 0px) + 8px)',
@@ -626,7 +633,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
 
         <div className="px-3 pt-4 pb-4">
           <h2 className="text-[15.5px] font-bold mb-1.5 px-1" style={{ color: PRO_BLUE, fontFamily: "'Nunito', sans-serif" }}>
-            Premium Benefits
+            {i18n.t("auto.premiumBenefits_5fe6d", "Premium Benefits")}
           </h2>
           {capacityMessage && (
             <div className="mb-3 rounded-xl px-3.5 py-2.5 flex items-start gap-2"
@@ -638,14 +645,14 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           <ComparisonTable rows={FEATURE_ROWS as any} onRowClick={() => triggerTripleHeavyHaptic()} />
 
           <div className="mt-6">
-            <ComparisonTable rows={CAPACITY_ROWS} title="10x Capacity" onRowClick={() => triggerTripleHeavyHaptic()} />
+            <ComparisonTable rows={CAPACITY_ROWS} title={i18n.t("auto.10xCapacity_8d0fd", "10x Capacity")} onRowClick={() => triggerTripleHeavyHaptic()} />
           </div>
 
           <UserComments />
 
           {/* ── Plan Selector (monthly / yearly / lifetime) ── */}
           <h2 className="text-[17px] font-bold mb-2 mt-6" style={{ color: PRO_BLUE, fontFamily: "'Nunito', sans-serif" }}>
-            Select Your Plan
+            {i18n.t("auto.selectYourPlan_0b1dc", "Select Your Plan")}
           </h2>
           <div className="grid grid-cols-3 gap-2.5 pt-3">
             {PLANS.map((plan) => {
@@ -684,11 +691,11 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
            <p className="mt-4 text-[12px] leading-snug text-white/70">
              {currentPlan?.price
                ? isLifetime
-                 ? 'One-time purchase. Yours forever. No auto-renewal.'
+                 ? i18n.t("auto.oneTimePurchaseYoursForever_d4a20", "One-time purchase. Yours forever. No auto-renewal.")
                  : `Auto-renews at ${currentPlan.price} per ${currentPlan.period} until cancelled. Cancel anytime in ${Capacitor.getPlatform() === 'ios' ? 'App Store' : Capacitor.getPlatform() === 'android' ? 'Google Play' : 'your account'} subscription settings.`
                : logic.priceRetriesExhausted
-                 ? <button type="button" onClick={logic.retryPrices} className="underline font-semibold" style={{ color: PRO_BLUE }}>Couldn't reach the store. Tap to retry.</button>
-                 : 'Store price is loading.'}
+                 ? <button type="button" onClick={logic.retryPrices} className="underline font-semibold" style={{ color: PRO_BLUE }}>{i18n.t("auto.couldnTReachTheStore_ba1f3", "Couldn't reach the store. Tap to retry.")}</button>
+                 : i18n.t("auto.storePriceIsLoading_a360b", "Store price is loading.")}
            </p>
 
           <div className="mt-5 flex flex-col items-center gap-2">
@@ -696,7 +703,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
               <button onClick={handleRestore} disabled={isRestoring}
                 className="w-full rounded-xl py-2.5 text-[13px] font-semibold active:opacity-80"
                 style={{ background: 'transparent', border: `1.5px solid ${PRO_BLUE}`, color: PRO_BLUE }}>
-                {isRestoring ? t('onboarding.paywall.restoring') : 'Restore'}
+                {isRestoring ? t('onboarding.paywall.restoring') : i18n.t("auto.restore_3cbe6", "Restore")}
               </button>
             )}
           </div>
@@ -715,7 +722,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
             </a>
           </div>
           <p className="text-center text-[11px] font-semibold mt-2" style={{ color: '#9a9a9a' }}>
-            {isLifetime ? 'Pay Once · Yours Forever' : 'No Commitment, Cancel Anytime'}
+            {isLifetime ? i18n.t("auto.payOnceYoursForever_3b053", "Pay Once · Yours Forever") : i18n.t("auto.noCommitmentCancelAnytime_2b886", "No Commitment, Cancel Anytime")}
           </p>
         </div>
 
@@ -728,13 +735,13 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           background: 'linear-gradient(to top, #000 70%, rgba(0,0,0,0))',
         }}>
          <p className="text-[11px] font-semibold text-white/70">
-           {t(currentPlan.labelKey)} · {isLifetime ? 'Pay once' : `Billed every ${currentPlan.period}`}
+           {t(currentPlan.labelKey)} · {isLifetime ? i18n.t("auto.payOnce_59dca", "Pay once") : `Billed every ${currentPlan.period}`}
          </p>
          <p className="text-[30px] leading-tight font-black text-white" aria-live="polite">
-           {currentPlan.price ?? 'Price loading…'}
+           {currentPlan.price ?? i18n.t("auto.priceLoading_ce4aa", "Price loading…")}
          </p>
          <p className="text-[11px] text-white/70 mb-2">
-           {isLifetime ? 'One-time purchase · No auto-renewal.' : 'Auto-renews at this price until cancelled.'}
+           {isLifetime ? i18n.t("auto.oneTimePurchaseNoAuto_769db", "One-time purchase · No auto-renewal.") : i18n.t("auto.autoRenewsAtThisPrice_b7c05", "Auto-renews at this price until cancelled.")}
          </p>
         {(() => {
           const ctaLabel = isPurchasing

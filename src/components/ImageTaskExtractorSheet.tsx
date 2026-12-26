@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useAiFeatureGuard } from '@/utils/aiFeatureGuard';
 /**
  * ImageTaskExtractorSheet — Capture a paper / sticky-note photo, run AI vision
@@ -149,7 +150,7 @@ export const ImageTaskExtractorSheet = ({
   const ensureScannerAccess = async () => {
     if (!(await ensureSignedInForAi({ intent: 'scan-tasks' }))) return false;
     if (aiResolving) {
-      toast.message('Checking subscription…', { description: 'Please try again in a moment.' });
+      toast.message(i18n.t("auto.checkingSubscription_80968", "Checking subscription…"), { description: 'Please try again in a moment.' });
       return false;
     }
     if (!hasPaidAi) {
@@ -187,7 +188,7 @@ export const ImageTaskExtractorSheet = ({
       return;
     }
     if (aiResolving) {
-      toast.message('Checking subscription…', { description: 'Please try again in a moment.' });
+      toast.message(i18n.t("auto.checkingSubscription_80968", "Checking subscription…"), { description: 'Please try again in a moment.' });
       return;
     }
     if (!hasPaidAi) {

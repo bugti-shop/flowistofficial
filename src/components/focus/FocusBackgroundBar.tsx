@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Pause, Play, X, Maximize2 } from 'lucide-react';
 import { subscribeFocusBg, emitFocusBgCommand, FocusBgState } from '@/utils/focusBackgroundState';
@@ -13,6 +15,7 @@ const fmt = (sec: number) => {
 };
 
 export const FocusBackgroundBar = () => {
+  useTranslation();
   const [state, setState] = useState<FocusBgState>({ active: false, running: false });
   const [tick, setTick] = useState(0);
 
@@ -38,23 +41,23 @@ export const FocusBackgroundBar = () => {
       <button
         onClick={() => emitFocusBgCommand('toggle')}
         className="h-6 w-6 grid place-items-center rounded-full bg-background/20 hover:bg-background/30"
-        aria-label={state.running ? 'Pause' : 'Resume'}
+        aria-label={state.running ? i18n.t("auto.pause_78196", "Pause") : i18n.t("auto.resume_b3bd0", "Resume")}
       >
         {state.running ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
       </button>
       <button
         onClick={() => emitFocusBgCommand('open')}
         className="text-xs font-medium tabular-nums px-1 flex items-center gap-1.5"
-        aria-label="Reopen focus"
+        aria-label={i18n.t("auto.reopenFocus_89b15", "Reopen focus")}
         title={state.taskTitle}
       >
         <Maximize2 className="h-3 w-3 opacity-70" />
-        Focus {fmt(remaining)}
+        {i18n.t("auto.focus_fe7f5", "Focus")} {fmt(remaining)}
       </button>
       <button
         onClick={() => emitFocusBgCommand('stop')}
         className="h-6 w-6 grid place-items-center rounded-full bg-background/20 hover:bg-background/30"
-        aria-label="Stop focus"
+        aria-label={i18n.t("auto.stopFocus_e178a", "Stop focus")}
       >
         <X className="h-3 w-3" />
       </button>

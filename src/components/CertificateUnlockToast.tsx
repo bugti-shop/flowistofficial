@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Shield, Star, Award, Crown, Gem } from 'lucide-react';
@@ -10,6 +12,7 @@ interface CertificateUnlockToastProps {
 }
 
 export const CertificateUnlockToast = ({ icon, title, subtitle, accentColor }: CertificateUnlockToastProps) => {
+  useTranslation();
   return (
     <div className="flex items-center gap-3">
       {/* Animated certificate icon */}
@@ -38,7 +41,7 @@ export const CertificateUnlockToast = ({ icon, title, subtitle, accentColor }: C
           transition={{ delay: 0.15 }}
           className="font-bold text-sm text-foreground"
         >
-          🎓 Certificate Unlocked!
+          {i18n.t("auto.certificateUnlocked_ce1b4", "🎓 Certificate Unlocked!")}
         </motion.p>
         <motion.p
           initial={{ opacity: 0, x: 10 }}
@@ -54,7 +57,7 @@ export const CertificateUnlockToast = ({ icon, title, subtitle, accentColor }: C
           transition={{ delay: 0.35 }}
           className="text-[10px] text-muted-foreground/60 mt-0.5"
         >
-          Tap Certificates to view & share
+          {i18n.t("auto.tapCertificatesToViewShare_0567f", "Tap Certificates to view & share")}
         </motion.p>
       </div>
     </div>
@@ -69,6 +72,7 @@ interface AchievementUnlockToastProps {
 }
 
 export const AchievementUnlockToast = ({ icon, name, description, category }: AchievementUnlockToastProps) => {
+  useTranslation();
   const categoryColors: Record<string, string> = {
     streak: 'text-warning bg-warning/10',
     tasks: 'text-success bg-success/10',
@@ -100,7 +104,7 @@ export const AchievementUnlockToast = ({ icon, name, description, category }: Ac
           transition={{ delay: 0.15 }}
           className="font-bold text-sm text-foreground"
         >
-          🏅 Achievement Unlocked!
+          {i18n.t("auto.achievementUnlocked_d2812", "🏅 Achievement Unlocked!")}
         </motion.p>
         <motion.p
           initial={{ opacity: 0, x: 10 }}

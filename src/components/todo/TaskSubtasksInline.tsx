@@ -2,6 +2,8 @@
  * TaskSubtasksInline — Renders inline subtasks for Kanban/Progress/Timeline views.
  * Extracted from Today.tsx renderSubtasksInline function.
  */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
 import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -18,6 +20,7 @@ interface TaskSubtasksInlineProps {
 }
 
 export const TaskSubtasksInline = ({ item, expandedTasks, getPriorityColor, updateItem, onSubtaskClick }: TaskSubtasksInlineProps) => {
+  useTranslation();
   const isExpanded = expandedTasks.has(item.id);
   if (!isExpanded || !item.subtasks || item.subtasks.length === 0) return null;
 
@@ -53,7 +56,7 @@ export const TaskSubtasksInline = ({ item, expandedTasks, getPriorityColor, upda
                         {...dragProvided.dragHandleProps}
                         onClick={(e) => e.stopPropagation()}
                         className="cursor-grab active:cursor-grabbing touch-none text-muted-foreground/50 hover:text-muted-foreground flex-shrink-0"
-                        aria-label="Drag subtask"
+                        aria-label={i18n.t("auto.dragSubtask_5abbd", "Drag subtask")}
                       >
                         <GripVertical className="h-3.5 w-3.5" />
                       </div>

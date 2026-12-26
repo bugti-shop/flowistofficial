@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -283,6 +284,7 @@ export const TableContextMenu = ({
   onClose,
   onTableChange 
 }: TableContextMenuProps) => {
+  useTranslation();
   const handleAction = (action: () => void) => {
     action();
     onTableChange();
@@ -295,7 +297,7 @@ export const TableContextMenu = ({
       style={{ left: position.x, top: position.y }}
     >
       <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground border-b mb-1">
-        Table Actions
+        {i18n.t("auto.tableActions_15a89", "Table Actions")}
       </div>
       
       {/* Row Actions */}
@@ -304,14 +306,14 @@ export const TableContextMenu = ({
         onClick={() => handleAction(() => addTableRow(table, 'above', rowIndex))}
       >
         <ChevronUp className="h-4 w-4" />
-        Insert Row Above
+        {i18n.t("auto.insertRowAbove_efc16", "Insert Row Above")}
       </button>
       <button
         className="w-full px-3 py-2 text-sm text-left hover:bg-accent flex items-center gap-2"
         onClick={() => handleAction(() => addTableRow(table, 'below', rowIndex))}
       >
         <ChevronDown className="h-4 w-4" />
-        Insert Row Below
+        {i18n.t("auto.insertRowBelow_a2bcf", "Insert Row Below")}
       </button>
       
       <div className="h-px bg-border my-1" />
@@ -322,14 +324,14 @@ export const TableContextMenu = ({
         onClick={() => handleAction(() => addTableColumn(table, 'left', colIndex))}
       >
         <ChevronLeft className="h-4 w-4" />
-        Insert Column Left
+        {i18n.t("auto.insertColumnLeft_4bb4c", "Insert Column Left")}
       </button>
       <button
         className="w-full px-3 py-2 text-sm text-left hover:bg-accent flex items-center gap-2"
         onClick={() => handleAction(() => addTableColumn(table, 'right', colIndex))}
       >
         <ChevronRight className="h-4 w-4" />
-        Insert Column Right
+        {i18n.t("auto.insertColumnRight_8c938", "Insert Column Right")}
       </button>
       
       <div className="h-px bg-border my-1" />
@@ -341,7 +343,7 @@ export const TableContextMenu = ({
         disabled={table.rows.length <= 1}
       >
         <Trash2 className="h-4 w-4" />
-        Delete Row
+        {i18n.t("auto.deleteRow_f78a5", "Delete Row")}
       </button>
       <button
         className="w-full px-3 py-2 text-sm text-left hover:bg-destructive/10 text-destructive flex items-center gap-2"
@@ -349,7 +351,7 @@ export const TableContextMenu = ({
         disabled={(table.rows[0]?.cells.length || 0) <= 1}
       >
         <Trash2 className="h-4 w-4" />
-        Delete Column
+        {i18n.t("auto.deleteColumn_fd17a", "Delete Column")}
       </button>
     </div>
   );

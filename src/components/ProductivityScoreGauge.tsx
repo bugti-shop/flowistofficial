@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { m as motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -9,14 +11,15 @@ const RADIUS = (GAUGE_SIZE - STROKE_WIDTH) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const BREAKDOWN_LABELS: { key: keyof ProductivityScore['breakdown']; label: string; max: number; color: string }[] = [
-  { key: 'streak', label: 'Streak', max: 30, color: 'bg-streak' },
-  { key: 'weeklyTasks', label: 'Weekly Tasks', max: 25, color: 'bg-info' },
-  { key: 'challenges', label: 'Challenges', max: 20, color: 'bg-success' },
-  { key: 'consistency', label: 'Consistency', max: 15, color: 'bg-warning' },
-  { key: 'usage', label: 'App Usage', max: 10, color: 'bg-primary' },
+  { key: 'streak', get label() { return i18n.t("auto.streak_ac479", "Streak"); }, max: 30, color: 'bg-streak' },
+  { key: 'weeklyTasks', get label() { return i18n.t("auto.weeklyTasks_0c7ff", "Weekly Tasks"); }, max: 25, color: 'bg-info' },
+  { key: 'challenges', get label() { return i18n.t("auto.challenges_ff387", "Challenges"); }, max: 20, color: 'bg-success' },
+  { key: 'consistency', get label() { return i18n.t("auto.consistency_0ea7b", "Consistency"); }, max: 15, color: 'bg-warning' },
+  { key: 'usage', get label() { return i18n.t("auto.appUsage_b9c7b", "App Usage"); }, max: 10, color: 'bg-primary' },
 ];
 
 export const ProductivityScoreGauge = () => {
+  useTranslation();
   const [score, setScore] = useState<ProductivityScore | null>(null);
   const [animatedValue, setAnimatedValue] = useState(0);
 
@@ -59,7 +62,7 @@ export const ProductivityScoreGauge = () => {
   return (
     <div className="w-full bg-card rounded-2xl border shadow-sm p-5">
       {/* Header */}
-      <h3 className="text-sm font-semibold text-center mb-4">Productivity Score</h3>
+      <h3 className="text-sm font-semibold text-center mb-4">{i18n.t("auto.productivityScore_7213d", "Productivity Score")}</h3>
 
       {/* Circular gauge */}
       <div className="flex justify-center mb-5">
@@ -147,7 +150,7 @@ export const ProductivityScoreGauge = () => {
       </div>
 
       <p className="text-[9px] text-muted-foreground text-center mt-3">
-        Updated daily · Keep improving your score!
+        {i18n.t("auto.updatedDailyKeepImprovingYour_262ee", "Updated daily · Keep improving your score!")}
       </p>
     </div>
   );

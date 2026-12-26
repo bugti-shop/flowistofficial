@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useResumeNoteEditor } from '@/utils/lastLocation';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -25,6 +27,7 @@ import { FeatureGuideButton } from '@/components/tours/FeatureGuideModal';
 
 
 const NotebookDetail = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const { notes, setNotes } = useNotes();
@@ -141,7 +144,7 @@ const NotebookDetail = () => {
             size="icon"
             className="h-9 w-9"
             onClick={() => navigate('/notebooks')}
-            aria-label="Back to notebooks"
+            aria-label={i18n.t("auto.backToNotebooks_282e8", "Back to notebooks")}
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
@@ -152,7 +155,7 @@ const NotebookDetail = () => {
             {folder?.isDefault ? <BookOpen className="h-5 w-5" /> : <Book className="h-5 w-5" />}
           </span>
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg font-semibold truncate">{folder?.name || 'Notebook'}</h1>
+            <h1 className="text-lg font-semibold truncate">{folder?.name || i18n.t("auto.notebook_cbe15", "Notebook")}</h1>
             <p className="text-xs text-muted-foreground">
               {folderNotes.length} {folderNotes.length === 1 ? 'note' : 'notes'}
             </p>
@@ -164,8 +167,8 @@ const NotebookDetail = () => {
       <main className="px-4 pt-3">
         {folderNotes.length === 0 ? (
           <div className="text-center py-20">
-            <h2 className="text-xl font-semibold mb-2">No notes yet</h2>
-            <p className="text-muted-foreground text-sm">Tap the + button to create your first note in this notebook.</p>
+            <h2 className="text-xl font-semibold mb-2">{i18n.t("auto.noNotesYet_d2a1e", "No notes yet")}</h2>
+            <p className="text-muted-foreground text-sm">{i18n.t("auto.tapTheButtonToCreate_6b635", "Tap the + button to create your first note in this notebook.")}</p>
           </div>
         ) : (
           <NotesVirtualGrid
@@ -212,10 +215,10 @@ const NotebookDetail = () => {
       {!isEditorOpen && (
         <FloatingAddButton
           data-tour="new-note-button"
-          aria-label="New note"
+          aria-label={i18n.t("auto.newNote_2b7b0", "New note")}
           onClick={() => handleCreateNote('regular')}
         >
-          New note
+          {i18n.t("auto.newNote_2b7b0", "New note")}
         </FloatingAddButton>
       )}
 

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -63,7 +64,7 @@ export const NoteVersionHistorySheet = ({
         <SheetHeader className="pb-4">
           <SheetTitle className="flex items-center gap-2">
             <History className="h-5 w-5" />
-            Version History
+            {i18n.t("auto.versionHistory_6974a", "Version History")}
           </SheetTitle>
         </SheetHeader>
 
@@ -96,12 +97,12 @@ export const NoteVersionHistorySheet = ({
                         </span>
                         {index === 0 && (
                           <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded">
-                            Current
+                            {i18n.t("auto.current_4fc0e", "Current")}
                           </span>
                         )}
                       </div>
                       <p className="text-sm font-medium truncate">
-                        {version.title || 'Untitled'}
+                        {version.title || i18n.t("auto.untitled_62152", "Untitled")}
                       </p>
                       <p className="text-xs text-muted-foreground line-clamp-2 mt-1">
                         {version.contentPreview || getTextPreviewFromHtml(version.content, 150)}
@@ -116,7 +117,7 @@ export const NoteVersionHistorySheet = ({
                         className="shrink-0"
                       >
                         <RotateCcw className="h-3 w-3 mr-1" />
-                        Restore
+                        {i18n.t("auto.restore_3cbe6", "Restore")}
                       </Button>
                     )}
                   </div>

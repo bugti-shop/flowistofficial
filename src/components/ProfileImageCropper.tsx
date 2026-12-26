@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useCallback } from 'react';
 import Cropper, { Area } from 'react-easy-crop';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -46,6 +48,7 @@ const createCroppedImage = async (
 };
 
 export const ProfileImageCropper = ({ imageSrc, onCropComplete, onCancel, aspect = 1, cropShape = 'round', outputWidth = 400, outputHeight = 400 }: ProfileImageCropperProps) => {
+  useTranslation();
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -82,7 +85,7 @@ export const ProfileImageCropper = ({ imageSrc, onCropComplete, onCancel, aspect
           <button onClick={onCancel} className="p-2 -ml-2 rounded-lg hover:bg-muted">
             <X className="h-5 w-5 text-foreground" />
           </button>
-          <h2 className="text-sm font-semibold text-foreground">Crop Photo</h2>
+          <h2 className="text-sm font-semibold text-foreground">{i18n.t("auto.cropPhoto_2430c", "Crop Photo")}</h2>
           <Button
             size="sm"
             onClick={handleSave}
@@ -90,7 +93,7 @@ export const ProfileImageCropper = ({ imageSrc, onCropComplete, onCancel, aspect
             className="rounded-lg"
           >
             <Check className="h-4 w-4 mr-1" />
-            {isSaving ? 'Saving...' : 'Done'}
+            {isSaving ? i18n.t("auto.saving_ae7e8", "Saving...") : i18n.t("auto.done_e9b45", "Done")}
           </Button>
         </div>
 
@@ -134,7 +137,7 @@ export const ProfileImageCropper = ({ imageSrc, onCropComplete, onCancel, aspect
               className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground px-3 py-2 rounded-lg hover:bg-muted transition-colors"
             >
               <RotateCw className="h-3.5 w-3.5" />
-              Rotate
+              {i18n.t("auto.rotate_87b85", "Rotate")}
             </button>
           </div>
         </div>

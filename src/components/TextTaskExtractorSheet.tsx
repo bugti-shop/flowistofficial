@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useAiFeatureGuard } from '@/utils/aiFeatureGuard';
 /**
  * TextTaskExtractorSheet — Paste an email or any text, OR upload a PDF, and let
@@ -190,7 +191,7 @@ export const TextTaskExtractorSheet = ({
       if (aiResolving) {
         toast.dismiss(loadingToastId);
         setIsExtracting(false);
-        toast.message('Checking subscription…', { description: 'Please try again in a moment.' });
+        toast.message(i18n.t("auto.checkingSubscription_80968", "Checking subscription…"), { description: 'Please try again in a moment.' });
         return;
       }
       if (!hasPaidAi) {

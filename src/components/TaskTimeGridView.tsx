@@ -1,21 +1,9 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useRef } from 'react';
 import { TodoItem } from '@/types/note';
-import {
-  format,
-  startOfWeek,
-  addDays,
-  isSameDay,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek as sow,
-  endOfWeek,
-  eachDayOfInterval,
-  isSameMonth,
-  addWeeks,
-  subWeeks,
-  addMonths,
-  subMonths,
-} from 'date-fns';
+import { startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, startOfWeek as sow, endOfWeek, eachDayOfInterval, isSameMonth, addWeeks, subWeeks, addMonths, subMonths,  } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { ChevronLeft, ChevronRight, CalendarDays, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -135,6 +123,7 @@ export const TaskTimeGridView = ({
   onReschedule,
   onQuickAdd,
 }: Props) => {
+  useTranslation();
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverKey, setDragOverKey] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -220,7 +209,7 @@ export const TaskTimeGridView = ({
           onDragLeave={() => setDragOverKey(null)}
           onDrop={handleDropOnSlot(selectedDate, null)}
         >
-          <div className="w-14 px-2 py-1.5 text-[10px] uppercase text-muted-foreground border-r border-border/40 flex items-center">All day</div>
+          <div className="w-14 px-2 py-1.5 text-[10px] uppercase text-muted-foreground border-r border-border/40 flex items-center">{i18n.t("auto.allDay_11457", "All day")}</div>
           <div className="flex-1 p-1 flex items-center gap-1">
             <div className="flex-1 min-w-0">
               <PillStack tasks={allDayTasks} onTaskClick={onTaskClick} onDragStart={handleDragStart} maxColumns={2} />
@@ -229,7 +218,7 @@ export const TaskTimeGridView = ({
               <button
                 onClick={handleQuickAdd(selectedDate, null)}
                 className="shrink-0 h-6 w-6 rounded hover:bg-muted flex items-center justify-center text-muted-foreground"
-                aria-label="Add all-day task"
+                aria-label={i18n.t("auto.addAllDayTask_70630", "Add all-day task")}
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -267,7 +256,7 @@ export const TaskTimeGridView = ({
                     <button
                       onClick={handleQuickAdd(selectedDate, h)}
                       className="shrink-0 h-6 w-6 rounded opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-muted flex items-center justify-center text-muted-foreground transition-opacity"
-                      aria-label={`Add task at ${h}:00`}
+                      aria-label={i18n.t("auto.addTaskAt00_ddc4d", "Add task at {{v0}}:00", { v0: h })}
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -366,7 +355,7 @@ export const TaskTimeGridView = ({
                         <button
                           onClick={handleQuickAdd(d, h)}
                           className="absolute inset-0 opacity-0 group-hover:opacity-100 focus:opacity-100 flex items-center justify-center text-muted-foreground hover:bg-muted/40 transition-opacity"
-                          aria-label="Add task"
+                          aria-label={i18n.t("auto.addTask_24700", "Add task")}
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -446,7 +435,7 @@ export const TaskTimeGridView = ({
                     <button
                       onClick={handleQuickAdd(d, null)}
                       className="h-5 w-5 rounded opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-muted flex items-center justify-center text-muted-foreground transition-opacity"
-                      aria-label="Add task"
+                      aria-label={i18n.t("auto.addTask_24700", "Add task")}
                     >
                       <Plus className="h-3 w-3" />
                     </button>

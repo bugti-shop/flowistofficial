@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -180,7 +181,7 @@ export const NotificationCenter = () => {
               <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                 <Bell className="h-10 w-10 mb-3 opacity-30" />
                 <p className="text-sm">{t('common.noNotifications', 'No notifications yet')}</p>
-                <p className="text-xs mt-1 opacity-60">Your activity will appear here</p>
+                <p className="text-xs mt-1 opacity-60">{i18n.t("auto.yourActivityWillAppearHere_5aaf3", "Your activity will appear here")}</p>
               </div>
             ) : (
               <div className="divide-y divide-border/50">

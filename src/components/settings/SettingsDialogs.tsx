@@ -2,6 +2,7 @@
  * SettingsDialogs — All alert dialogs and dialogs for the Settings page.
  * Extracted from Settings.tsx to reduce file size.
  */
+import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
 import { Check, Crown, Palette } from 'lucide-react';
 import { themes, ThemeId } from '@/hooks/useDarkMode';
@@ -109,7 +110,7 @@ export const SettingsDialogs = (props: SettingsDialogsProps) => {
                   type="text"
                   value={props.deleteAccountConfirmText}
                   onChange={(e) => props.setDeleteAccountConfirmText(e.target.value)}
-                  placeholder="DELETE"
+                  placeholder={i18n.t("auto.delete_d6f56", "DELETE")}
                   className="w-full px-3 py-2 text-sm rounded-md border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-destructive"
                 />
               </div>
@@ -296,7 +297,7 @@ export const SettingsDialogs = (props: SettingsDialogsProps) => {
                 }}
               >
                 <Palette className="h-4 w-4" />
-                Custom Themes
+                {i18n.t("auto.customThemes_e2446", "Custom Themes")}
                 {!props.isProSub && <Crown className="h-3.5 w-3.5 ml-auto" fill="#FFD700" color="#FFD700" />}
               </Button>
             </div>

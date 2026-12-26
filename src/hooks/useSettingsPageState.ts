@@ -1,3 +1,4 @@
+import { selectLanguage } from '@/i18n';
 /**
  * useSettingsPageState — All state and handlers for the Settings page.
  * Extracted from Settings.tsx to reduce file size.
@@ -125,7 +126,7 @@ export const useSettingsPageState = () => {
   // ── Handlers ──
 
   const handleLanguageChange = async (langCode: string) => {
-    i18n.changeLanguage(langCode);
+    await selectLanguage(langCode);
     await setSetting('flowist_language', langCode);
     const lang = languages.find(l => l.code === langCode);
     toast({ title: t('settings.languageChanged', { language: lang?.nativeName || langCode }) });

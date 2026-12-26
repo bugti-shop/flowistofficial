@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { Crown, X, AlertTriangle, Lock } from 'lucide-react';
 import { useSubscription } from '@/contexts/SubscriptionContext';
@@ -9,6 +11,7 @@ interface BannerData {
 }
 
 export const SubscriptionExpiryBanner = () => {
+  useTranslation();
   const { openPaywall } = useSubscription();
   const [banner, setBanner] = useState<BannerData | null>(null);
   const [visible, setVisible] = useState(false);
@@ -104,7 +107,7 @@ export const SubscriptionExpiryBanner = () => {
               }`}
             >
               <Crown className="h-3 w-3" fill="#FFD700" color="#FFD700" />
-              Upgrade Now
+              {i18n.t("auto.upgradeNow_935af", "Upgrade Now")}
             </button>
           </div>
           <button

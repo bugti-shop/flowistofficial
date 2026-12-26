@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -70,8 +71,8 @@ export const DailyChallenges = () => {
             className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-warning to-streak text-warning-foreground px-6 py-3 rounded-full shadow-xl flex items-center gap-2"
           >
             <Sparkles className="h-5 w-5" />
-            <span className="font-semibold">{completedChallenge.title} Complete!</span>
-            <span className="bg-white/20 px-2 py-0.5 rounded-full text-sm">Done!</span>
+            <span className="font-semibold">{i18n.t("auto.complete_f758c", "{{v0}} Complete!", { v0: completedChallenge.title })}</span>
+            <span className="bg-white/20 px-2 py-0.5 rounded-full text-sm">{i18n.t("auto.done_55823", "Done!")}</span>
           </motion.div>
         )}
       </AnimatePresence>

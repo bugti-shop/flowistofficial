@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -98,7 +99,7 @@ export const TagManagementSheet = ({
         <SheetHeader className="pb-3">
           <SheetTitle className="flex items-center gap-2">
             <Tag className="h-5 w-5 text-primary" />
-            {selectionMode ? 'Assign Tags' : 'Manage Tags'}
+            {selectionMode ? i18n.t("auto.assignTags_9f537", "Assign Tags") : i18n.t("auto.manageTags_e5483", "Manage Tags")}
           </SheetTitle>
         </SheetHeader>
 
@@ -156,14 +157,14 @@ export const TagManagementSheet = ({
                   style={{ backgroundColor: `hsl(${newTagColor})` }}
                 >
                   {newTagIcon && <span>{newTagIcon}</span>}
-                  {newTagName || 'Preview'}
+                  {newTagName || i18n.t("auto.preview_f1fbb", "Preview")}
                 </span>
                 <div className="flex gap-2">
                   <Button size="sm" variant="ghost" onClick={() => setShowCreateForm(false)}>
-                    Cancel
+                    {i18n.t("auto.cancel_77dfd", "Cancel")}
                   </Button>
                   <Button size="sm" onClick={handleCreateTag} disabled={!newTagName.trim()}>
-                    <Check className="h-4 w-4 mr-1" /> Create
+                    <Check className="h-4 w-4 mr-1" /> {i18n.t("auto.create_6e157", "Create")}
                   </Button>
                 </div>
               </div>
@@ -174,8 +175,8 @@ export const TagManagementSheet = ({
           {tags.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Tag className="h-12 w-12 mx-auto mb-3 opacity-30" />
-              <p className="font-medium">No tags yet</p>
-              <p className="text-sm">Create your first tag to organize notes & tasks</p>
+              <p className="font-medium">{i18n.t("auto.noTagsYet_26d65", "No tags yet")}</p>
+              <p className="text-sm">{i18n.t("auto.createYourFirstTagTo_225a2", "Create your first tag to organize notes & tasks")}</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -286,9 +287,7 @@ export const TagManagementSheet = ({
 
           {/* Selection mode done button */}
           {selectionMode && (
-            <Button className="w-full mt-2" onClick={() => onOpenChange(false)}>
-              Done ({selectedTagIds.length} selected)
-            </Button>
+            <Button className="w-full mt-2" onClick={() => onOpenChange(false)}>{i18n.t("auto.doneSelected_33fd5", "Done ({{v0}} selected)", { v0: selectedTagIds.length })}</Button>
           )}
         </div>
       </SheetContent>

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useResumeNoteEditor } from '@/utils/lastLocation';
 import { makeMetadataNote } from "@/utils/noteStorage";
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -12,7 +13,8 @@ import { Button } from '@/components/ui/button';
 import { NoteEditor } from '@/components/NoteEditor';
 import { Note, Folder, NoteType } from '@/types/note';
 import { BottomNavigation } from '@/components/BottomNavigation';
-import { format, isSameDay } from 'date-fns';
+import { isSameDay } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { NoteCard } from '@/components/NoteCard';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { saveNoteToDBSingle, deleteNoteFromDB, loadNoteFromDB, isNoteContentStub } from '@/utils/noteStorage';
@@ -47,14 +49,14 @@ const stripMetadataFlags = (note: Note): Note => {
 
 const CalendarPanelFallback = () => (
   <div className="mx-4 my-4 rounded-lg border border-border bg-card p-4 text-center">
-    <p className="text-sm font-medium text-foreground">Calendar view couldn’t render.</p>
-    <p className="mt-1 text-xs text-muted-foreground">Your notes are safe. Use the notes tab while this view recovers.</p>
+    <p className="text-sm font-medium text-foreground">{i18n.t("auto.calendarViewCouldnTRender_ba22d", "Calendar view couldn’t render.")}</p>
+    <p className="mt-1 text-xs text-muted-foreground">{i18n.t("auto.yourNotesAreSafeUse_a3618", "Your notes are safe. Use the notes tab while this view recovers.")}</p>
   </div>
 );
 
 const NotesListFallback = () => (
   <div className="rounded-lg border border-border bg-card p-4 text-center text-sm text-muted-foreground">
-    Notes for this date couldn’t render.
+    {i18n.t("auto.notesForThisDateCouldn_f380a", "Notes for this date couldn’t render.")}
   </div>
 );
 

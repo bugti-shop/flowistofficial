@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useResumeNoteEditor } from '@/utils/lastLocation';
 import { useState, useEffect, useMemo, useRef, startTransition, useCallback } from 'react';
 import { genId } from '@/utils/genId';
@@ -36,7 +37,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Search, Plus, StickyNote, FileText, FileEdit, Pen, ListTodo, Bell, Clock, Repeat, FileCode, GitBranch, Receipt, Star, ArrowUpDown, MoreVertical, FolderPlus, CheckSquare, Trash2, Archive, X, RotateCcw, Copy, Folder as FolderIcon, Eye, EyeOff, Mic, Type, LayoutTemplate, Crown, PenTool } from 'lucide-react';
 
-import { format, isToday, isTomorrow, differenceInDays } from 'date-fns';
+import { isToday, isTomorrow, differenceInDays } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { NotificationCenter } from '@/components/NotificationCenter';
 import { FeatureGuideButton } from '@/components/tours/FeatureGuideModal';
@@ -461,13 +463,13 @@ const Index = () => {
 
     if (!draggedNote || !targetNote) {
       logPerfEvent('reorder', { list: 'notes-dashboard', ok: false, reason: 'missing-note' });
-      toast.error('Could not move note', { id: 'note-reorder' });
+      toast.error(i18n.t("auto.couldNotMoveNote_7e70f", "Could not move note"), { id: 'note-reorder' });
       setDraggedNoteId(null);
       return;
     }
     if (draggedNote.isPinned !== targetNote.isPinned) {
       logPerfEvent('reorder', { list: 'notes-dashboard', ok: false, reason: 'pinned-boundary' });
-      toast.error('Move notes inside the same section', { id: 'note-reorder' });
+      toast.error(i18n.t("auto.moveNotesInsideTheSame_16a1a", "Move notes inside the same section"), { id: 'note-reorder' });
       setDraggedNoteId(null);
       return;
     }
@@ -490,7 +492,7 @@ const Index = () => {
 
       updatedNotes.filter((n) => n.isPinned).forEach((n) => saveNoteToDBSingle(n));
       logPerfEvent('reorder', { list: 'notes-dashboard', ok: true, count: prev.length, ms: Math.round(performance.now() - started) });
-      toast.success('Note moved', { id: 'note-reorder', duration: 900 });
+      toast.success(i18n.t("auto.noteMoved_5bb6d", "Note moved"), { id: 'note-reorder', duration: 900 });
       return updatedNotes;
     });
     setDraggedNoteId(null);
@@ -1246,7 +1248,7 @@ const Index = () => {
                     className="shrink-0"
                   >
                     <FolderIcon className="h-4 w-4 mr-1" />
-                    Move
+                    {i18n.t("auto.move_76cdb", "Move")}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-48">
@@ -1275,7 +1277,7 @@ const Index = () => {
                 className="shrink-0"
               >
                 <Star className="h-4 w-4 mr-1" />
-                Favorite
+                {i18n.t("auto.favorite_6b90b", "Favorite")}
               </Button>
               
               {/* Duplicate */}
@@ -1287,7 +1289,7 @@ const Index = () => {
                 className="shrink-0"
               >
                 <Copy className="h-4 w-4 mr-1" />
-                Duplicate
+                {i18n.t("auto.duplicate_972d5", "Duplicate")}
               </Button>
               
               {/* Archive */}

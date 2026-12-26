@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -28,6 +30,7 @@ import { cancelCountdownReminders, scheduleCountdownReminders } from '@/utils/co
 type UnitMode = 'days' | 'weeks' | 'months';
 
 const CountdownDetail = () => {
+  useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [item, setItem] = useState<CountdownEvent | null>(null);
@@ -70,7 +73,7 @@ const CountdownDetail = () => {
     if (!item) return;
     await cancelCountdownReminders(item.id);
     await deleteCountdown(item.id);
-    toast.success('Countdown deleted');
+    toast.success(i18n.t("auto.countdownDeleted_4b27f", "Countdown deleted"));
     navigate('/todo/countdown');
   };
 
@@ -82,21 +85,21 @@ const CountdownDetail = () => {
     else await scheduleCountdownReminders({ ...item, completed: false });
     const list = await loadCountdowns();
     setItem(list.find((c) => c.id === item.id) || null);
-    toast.success(nextDone ? 'Marked done' : 'Reopened');
+    toast.success(nextDone ? i18n.t("auto.markedDone_43216", "Marked done") : i18n.t("auto.reopened_063f1", "Reopened"));
   };
 
   if (loading) {
     return (
       <div className="min-h-[100dvh] flex items-center justify-center text-muted-foreground">
-        Loading…
+        {i18n.t("auto.loading_33ce4", "Loading…")}
       </div>
     );
   }
   if (!item || !next) {
     return (
       <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-3">
-        <p className="text-muted-foreground">Countdown not found</p>
-        <Button onClick={() => navigate('/todo/countdown')}>Back to list</Button>
+        <p className="text-muted-foreground">{i18n.t("auto.countdownNotFound_1c70e", "Countdown not found")}</p>
+        <Button onClick={() => navigate('/todo/countdown')}>{i18n.t("auto.backToList_747f5", "Back to list")}</Button>
       </div>
     );
   }
@@ -132,13 +135,13 @@ const CountdownDetail = () => {
           variant="ghost"
           size="icon"
           onClick={() => navigate('/todo/countdown')}
-          aria-label="Back"
+          aria-label={i18n.t("auto.back_b52b3", "Back")}
         >
           <ArrowLeft className="h-6 w-6" />
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="More">
+            <Button variant="ghost" size="icon" aria-label={i18n.t("auto.more_4bab2", "More")}>
               <MoreVertical className="h-6 w-6" />
             </Button>
           </DropdownMenuTrigger>
@@ -146,11 +149,11 @@ const CountdownDetail = () => {
             <DropdownMenuItem onClick={handleToggleDone}>
               {item.completed ? (
                 <>
-                  <RotateCcw className="h-4 w-4 mr-2" /> Reopen
+                  <RotateCcw className="h-4 w-4 mr-2" /> {i18n.t("auto.reopen_61e05", "Reopen")}
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="h-4 w-4 mr-2" /> Mark done
+                  <CheckCircle2 className="h-4 w-4 mr-2" /> {i18n.t("auto.markDone_0911c", "Mark done")}
                 </>
               )}
             </DropdownMenuItem>
@@ -159,7 +162,7 @@ const CountdownDetail = () => {
               onClick={handleDelete}
               className="text-destructive focus:text-destructive"
             >
-              <Trash2 className="h-4 w-4 mr-2" /> Delete
+              <Trash2 className="h-4 w-4 mr-2" /> {i18n.t("auto.delete_f6fdb", "Delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -194,11 +197,11 @@ const CountdownDetail = () => {
               <button
                 onClick={cycleUnit}
                 className="text-foreground dark:text-foreground font-extrabold leading-none select-none"
-                aria-label="Toggle unit"
+                aria-label={i18n.t("auto.toggleUnit_23d2b", "Toggle unit")}
               >
                 {unit === 'days' && (
                   showToday ? (
-                    <span className="text-7xl tracking-tight">Today</span>
+                    <span className="text-7xl tracking-tight">{i18n.t("auto.today_24345", "Today")}</span>
                   ) : (
                     <span className="text-7xl tracking-tight">{absDays}</span>
                   )
@@ -254,16 +257,16 @@ const CountdownDetail = () => {
         style={{ paddingBottom: 'calc(1.5rem + var(--safe-bottom, 0px))' }}
       >
         <button
-          onClick={() => toast.info('Notes coming soon')}
+          onClick={() => toast.info(i18n.t("auto.notesComingSoon_d4dbe", "Notes coming soon"))}
           className="h-12 w-12 rounded-full bg-white/60 flex items-center justify-center"
-          aria-label="Note"
+          aria-label={i18n.t("auto.note_2c924", "Note")}
         >
           <StickyNote className="h-5 w-5 text-foreground/70" />
         </button>
         <button
-          onClick={() => toast.info('More styles coming soon')}
+          onClick={() => toast.info(i18n.t("auto.moreStylesComingSoon_d86bd", "More styles coming soon"))}
           className="h-12 w-12 rounded-full bg-white/60 flex items-center justify-center"
-          aria-label="Style"
+          aria-label={i18n.t("auto.style_99a0e", "Style")}
         >
           <Shirt className="h-5 w-5 text-foreground/70" />
         </button>
@@ -276,12 +279,12 @@ const CountdownDetail = () => {
                   text: `${absDays} ${headerLabel.toLowerCase()} ${datePretty}`,
                 });
               } else {
-                toast.info('Sharing not supported');
+                toast.info(i18n.t("auto.sharingNotSupported_f11a5", "Sharing not supported"));
               }
             } catch {}
           }}
           className="h-12 w-12 rounded-full bg-white/60 flex items-center justify-center"
-          aria-label="Share"
+          aria-label={i18n.t("auto.share_09ca5", "Share")}
         >
           <Share2 className="h-5 w-5 text-foreground/70" />
         </button>

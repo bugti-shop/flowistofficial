@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { genId } from '@/utils/genId';
 import { recordCompletion, TASK_STREAK_KEY } from '@/utils/streakStorage';
@@ -28,7 +29,8 @@ import { SubtaskDetailSheet } from '@/components/SubtaskDetailSheet';
 import { usePriorities } from '@/hooks/usePriorities';
 
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
-import { isSameDay, format, addDays, addWeeks, addMonths, isToday, isTomorrow, isThisWeek, isBefore, startOfDay, isYesterday } from 'date-fns';
+import { isSameDay, addDays, addWeeks, addMonths, isToday, isTomorrow, isThisWeek, isBefore, startOfDay, isYesterday } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { createNextRecurringTask } from '@/utils/recurringTasks';
 import { playCompletionSound } from '@/utils/taskSounds';
 import { archiveCompletedTasks } from '@/utils/taskCleanup';
@@ -1110,7 +1112,7 @@ const TodoCalendar = () => {
                     <TaskItem item={task} onUpdate={handleUpdateTask} onDelete={handleDeleteTask} onTaskClick={handleTaskClick} onImageClick={handleImageClick} allTasks={items} hideDetails hidePriorityBorder />
                   </div>
                 ))}
-                {group.tasks.length === 0 && <div className="py-4 text-center text-sm text-muted-foreground">No tasks</div>}
+                {group.tasks.length === 0 && <div className="py-4 text-center text-sm text-muted-foreground">{i18n.t("auto.noTasks_e5426", "No tasks")}</div>}
               </div>
             )}
           </div>
@@ -1216,7 +1218,7 @@ const TodoCalendar = () => {
 
         <ErrorBoundary fallback={(
           <div className="mx-4 my-4 rounded-lg border border-border bg-card p-4 text-center text-sm text-muted-foreground">
-            This layout couldn’t render.
+            {i18n.t("auto.thisLayoutCouldnTRender_b36e5", "This layout couldn’t render.")}
           </div>
         )}>
           <NotesCalendarDayWeekMonth itemLabel="Tasks"

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles, Loader2, Check, AlertTriangle, Zap } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -21,6 +23,7 @@ type Phase = 'idle' | 'running' | 'done' | 'cap' | 'empty' | 'error';
  * Runs immediately when opened; writes calendar events + task updates.
  */
 export const AutoScheduleSheet = ({ isOpen, onClose, tasks, onApply }: AutoScheduleSheetProps) => {
+  useTranslation();
   const { run, freeDailyLimit, isPro } = useAutoSchedule();
   const [phase, setPhase] = useState<Phase>('idle');
   const [count, setCount] = useState(0);
@@ -63,7 +66,7 @@ export const AutoScheduleSheet = ({ isOpen, onClose, tasks, onApply }: AutoSched
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" />
-            Smart Auto-Schedule
+            {i18n.t("auto.smartAutoSchedule_e519a", "Smart Auto-Schedule")}
           </SheetTitle>
         </SheetHeader>
 
@@ -72,10 +75,10 @@ export const AutoScheduleSheet = ({ isOpen, onClose, tasks, onApply }: AutoSched
             <>
               <Loader2 className="h-10 w-10 text-primary animate-spin" />
               <p className="text-sm text-muted-foreground">
-                Packing tasks into your free time blocks…
+                {i18n.t("auto.packingTasksIntoYourFree_47087", "Packing tasks into your free time blocks…")}
               </p>
               <p className="text-xs text-muted-foreground/70">
-                9 AM–5 PM · 25-min blocks · avoiding your calendar events
+                {i18n.t("auto.9Am5Pm25_dd64b", "9 AM–5 PM · 25-min blocks · avoiding your calendar events")}
               </p>
             </>
           )}
@@ -86,12 +89,11 @@ export const AutoScheduleSheet = ({ isOpen, onClose, tasks, onApply }: AutoSched
                 <Check className="h-6 w-6 text-primary" />
               </div>
               <p className="text-base font-medium">
-                Scheduled {count} task{count === 1 ? '' : 's'}
+                {i18n.t("auto.scheduled_1cd1b", "Scheduled")} {count} task{count === 1 ? '' : 's'}
               </p>
               {unfit > 0 && (
                 <Badge variant="outline" className="text-xs">
-                  {unfit} couldn't fit — try again tomorrow
-                </Badge>
+                  {i18n.t("auto.couldnTFitTryAgain_7d070", "{{v0}} couldn't fit — try again tomorrow", { v0: unfit })}</Badge>
               )}
             </>
           )}
@@ -102,12 +104,12 @@ export const AutoScheduleSheet = ({ isOpen, onClose, tasks, onApply }: AutoSched
                 <Sparkles className="h-6 w-6 text-muted-foreground" />
               </div>
               <p className="text-sm text-muted-foreground">
-                Nothing to schedule right now.
+                {i18n.t("auto.nothingToScheduleRightNow_b9e46", "Nothing to schedule right now.")}
               </p>
               <p className="text-xs text-muted-foreground/70">
-                Add tasks without due dates and try again.
+                {i18n.t("auto.addTasksWithoutDueDates_37ed2", "Add tasks without due dates and try again.")}
               </p>
-              <Button variant="outline" onClick={onClose} className="mt-2">Close</Button>
+              <Button variant="outline" onClick={onClose} className="mt-2">{i18n.t("auto.close_bbfa7", "Close")}</Button>
             </>
           )}
 
@@ -116,16 +118,13 @@ export const AutoScheduleSheet = ({ isOpen, onClose, tasks, onApply }: AutoSched
               <div className="h-12 w-12 rounded-full bg-warning/10 flex items-center justify-center">
                 <Zap className="h-6 w-6 text-warning" />
               </div>
-              <p className="text-base font-medium">Daily limit reached</p>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                Free plan includes {freeDailyLimit} auto-schedule runs per day.
-                Upgrade to Pro for unlimited scheduling.
-              </p>
+              <p className="text-base font-medium">{i18n.t("auto.dailyLimitReached_9bdf2", "Daily limit reached")}</p>
+              <p className="text-xs text-muted-foreground max-w-xs">{i18n.t("auto.freePlanIncludesAutoSchedule_47535", "Free plan includes {{v0}} auto-schedule runs per day. Upgrade to Pro for unlimited scheduling.", { v0: freeDailyLimit })}</p>
               <div className="flex gap-2 mt-2">
-                <Button variant="outline" onClick={onClose}>Later</Button>
+                <Button variant="outline" onClick={onClose}>{i18n.t("auto.later_56e2f", "Later")}</Button>
                 {!isPro && (
                   <Button onClick={() => { onClose(); window.dispatchEvent(new CustomEvent('openPremiumPaywall')); }}>
-                    Upgrade
+                    {i18n.t("auto.upgrade_a6f47", "Upgrade")}
                   </Button>
                 )}
               </div>
@@ -138,9 +137,9 @@ export const AutoScheduleSheet = ({ isOpen, onClose, tasks, onApply }: AutoSched
                 <AlertTriangle className="h-6 w-6 text-destructive" />
               </div>
               <p className="text-sm text-muted-foreground">
-                Something went wrong. Please try again.
+                {i18n.t("auto.somethingWentWrongPleaseTry_9a3ea", "Something went wrong. Please try again.")}
               </p>
-              <Button variant="outline" onClick={onClose} className="mt-2">Close</Button>
+              <Button variant="outline" onClick={onClose} className="mt-2">{i18n.t("auto.close_bbfa7", "Close")}</Button>
             </>
           )}
         </div>

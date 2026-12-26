@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useMemo, useCallback, useTransition, useDeferredValue } from 'react';
 import { genId } from '@/utils/genId';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
@@ -12,7 +13,8 @@ import { useSubscription, FREE_LIMITS } from '@/contexts/SubscriptionContext';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { FloatingAddButton } from '@/components/FloatingAddButton';
-import { format, isAfter, startOfDay, startOfWeek, endOfWeek, addDays, isTomorrow, isThisWeek } from 'date-fns';
+import { isAfter, startOfDay, startOfWeek, endOfWeek, addDays, isTomorrow, isThisWeek } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { TaskInputSheet } from '@/components/TaskInputSheet';
 import { TaskDetailPage } from '@/components/TaskDetailPage';
 import { TaskFilterSheet, DateFilter, PriorityFilter, StatusFilter } from '@/components/TaskFilterSheet';
@@ -317,7 +319,7 @@ const Upcoming = () => {
           setIsSelectionMode(false);
           toast.success(t('todayPage.convertedToNotes', { count: selectedItems.length }));
         } catch {
-          toast.error('Failed to convert');
+          toast.error(i18n.t("auto.failedToConvert_77f83", "Failed to convert"));
         }
         break;
       case 'setDueDate':

@@ -4,7 +4,7 @@ import { Capacitor } from "@capacitor/core";
 import { SplashScreen } from "@capacitor/splash-screen";
 import App from "./App.tsx";
 import "./index.css";
-import "./i18n";
+import { i18nReady } from "./i18n";
 import { initializeTheme, getCurrentTheme } from "@/hooks/useDarkMode";
 import { initAppZoom } from "@/utils/appZoom";
 

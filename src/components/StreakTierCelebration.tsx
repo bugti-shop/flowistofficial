@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { LazyConfetti as Confetti } from '@/components/LazyConfetti';
@@ -8,6 +10,7 @@ import { triggerTripleHeavyHaptic } from '@/utils/haptics';
 import { cn } from '@/lib/utils';
 
 export const StreakTierCelebration = () => {
+  useTranslation();
   const [tier, setTier] = useState<StreakTier | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
 
@@ -100,11 +103,9 @@ export const StreakTierCelebration = () => {
                 transition={{ delay: 0.7 }}
                 className="text-center"
               >
-                <p className="text-lg font-black text-warning">Tier Up!</p>
+                <p className="text-lg font-black text-warning">{i18n.t("auto.tierUp_c1eeb", "Tier Up!")}</p>
                 <p className={cn("text-xl font-bold mt-1", tier.color)}>{tier.name}</p>
-                <p className="text-xs text-muted-foreground mt-1.5">
-                  You've joined the {tier.name} tier of the Streak Society! 🔥
-                </p>
+                <p className="text-xs text-muted-foreground mt-1.5">{i18n.t("auto.youVeJoinedTheTier_04966", "You've joined the {{v0}} tier of the Streak Society! 🔥", { v0: tier.name })}</p>
               </motion.div>
 
               <motion.button
@@ -118,7 +119,7 @@ export const StreakTierCelebration = () => {
                   "hover:opacity-80"
                 )}
               >
-                Let's go!
+                {i18n.t("auto.letSGo_20861", "Let's go!")}
               </motion.button>
             </motion.div>
           </motion.div>

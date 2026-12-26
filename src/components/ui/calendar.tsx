@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { dateLocale } from '@/i18n/dateFormat';
 import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DayPicker } from "react-day-picker";
@@ -11,8 +13,10 @@ export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
 };
 
 function Calendar({ className, classNames, showOutsideDays = true, showWeekNumbers = false, ...props }: CalendarProps) {
+  useTranslation();
   return (
     <DayPicker
+      locale={dateLocale()}
       showOutsideDays={showOutsideDays}
       showWeekNumber={showWeekNumbers}
       className={cn("p-3 pointer-events-auto", className)}

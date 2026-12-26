@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -331,7 +332,7 @@ export const FolderManageSheet = ({
                                   <Button size="icon" variant="ghost" onClick={() => startEdit(folder)}>
                                     <Edit2 className="h-4 w-4" />
                                   </Button>
-                                  <Button size="icon" variant="ghost" onClick={() => setFolderToDelete(folder)} title="Delete folder">
+                                  <Button size="icon" variant="ghost" onClick={() => setFolderToDelete(folder)} title={i18n.t("auto.deleteFolder_5ee46", "Delete folder")}>
                                     <Trash2 className="h-4 w-4 text-destructive" />
                                   </Button>
                                 </div>

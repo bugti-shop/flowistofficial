@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
@@ -169,6 +171,7 @@ const writeSession = (s: ActiveSession | null) => {
 
 // ---- Focus audio: either an HTML <audio> URL or synthesized white noise ----
 const useFocusAudio = () => {
+  useTranslation();
   const ctxRef = useRef<AudioContext | null>(null);
   const srcRef = useRef<AudioBufferSourceNode | null>(null);
   const gainRef = useRef<GainNode | null>(null);
@@ -241,7 +244,7 @@ const useFocusAudio = () => {
       });
       audioRef.current = a;
       a.addEventListener('stalled', () => { if (canResume()) { try { void a.play(); } catch {} } });
-      a.play().catch(() => { if (canResume()) toast.message('Audio blocked — tap Play again'); });
+      a.play().catch(() => { if (canResume()) toast.message(i18n.t("auto.audioBlockedTapPlayAgain_09921", "Audio blocked — tap Play again")); });
     } catch {}
   }, []);
 
@@ -266,6 +269,7 @@ const useFocusAudio = () => {
 
 // ---- Component -------------------------------------------------------------
 export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCompleted = false, autoStart = false }: FocusModeProps) => {
+  useTranslation();
   const { isPro, requireProFeature } = useSubscription();
   const [prefs, setPrefs] = useState<FocusPrefs>(() => loadPrefs());
   const [remaining, setRemaining] = useState(prefs.durationMin * 60);
@@ -332,7 +336,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
           if (prefs.whiteNoise && !prefs.whiteNoiseMuted) {
             noise.start(currentTrack, prefs.whiteNoiseVolume);
           }
-          toast.message('Resumed your focus session');
+          toast.message(i18n.t("auto.resumedYourFocusSession_039ce", "Resumed your focus session"));
           return;
         }
         // Session would have completed while we were away — log it
@@ -500,7 +504,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
     setRemaining(0);
     noise.stop();
     void hideFocusOngoing();
-    toast.success('Focus session complete 🎯');
+    toast.success(i18n.t("auto.focusSessionComplete_be5b9", "Focus session complete 🎯"));
     notifyFocus(prefs.notifications, 'complete', { taskTitle: completedTaskTitle, durationMin: completedDurationMin });
   }, [prefs.durationMin, prefs.notifications, noise]);
 
@@ -562,7 +566,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
     const enqueue = (active: boolean) => {
       fullscreenQueue.current = fullscreenQueue.current.catch(() => {})
         .then(() => setNativeFocusFullscreen(active))
-        .catch(() => { if (active) toast.error('Fullscreen unavailable on this device'); });
+        .catch(() => { if (active) toast.error(i18n.t("auto.fullscreenUnavailableOnThisDevice_5b3b0", "Fullscreen unavailable on this device")); });
     };
     enqueue(true);
     return () => enqueue(false);
@@ -723,7 +727,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
       className={cn("fixed inset-0 z-[100] focus-screen", prefs.fullScreen && "focus-fullscreen")}
       role="dialog"
       aria-modal="true"
-      aria-label="Focus timer"
+      aria-label={i18n.t("auto.focusTimer_f93b8", "Focus timer")}
       onClick={(e) => {
         if (!(e.target as HTMLElement).closest('button, input')) revealControls();
       }}
@@ -741,12 +745,12 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
       )}
 
       <div className="relative h-full w-full flex flex-col" style={{ paddingTop: 'max(env(safe-area-inset-top), 16px)', paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
-        {!isPro && !prefs.fullScreen && <Button variant="ghost" aria-label="Unlock growing tree" onClick={() => requireProFeature('focus_garden')} className="absolute top-20 right-4 z-10 gap-2"><PremiumCrown size={20} />Growing tree</Button>}
+        {!isPro && !prefs.fullScreen && <Button variant="ghost" aria-label={i18n.t("auto.unlockGrowingTree_d96d0", "Unlock growing tree")} onClick={() => requireProFeature('focus_garden')} className="absolute top-20 right-4 z-10 gap-2"><PremiumCrown size={20} />{i18n.t("auto.growingTree_36279", "Growing tree")}</Button>}
         <div className={cn("relative z-10 flex items-center justify-between px-4", controlVisibility)}>
-          <button onClick={attemptClose} className="h-10 w-10 grid place-items-center rounded-full hover:bg-white/10" aria-label="Close">
+          <button onClick={attemptClose} className="h-10 w-10 grid place-items-center rounded-full hover:bg-white/10" aria-label={i18n.t("auto.close_bbfa7", "Close")}>
             <ChevronDown className="h-6 w-6" />
           </button>
-          <button onClick={() => setShowMenu(v => !v)} className="h-10 w-10 grid place-items-center rounded-full hover:bg-white/10" aria-label="More">
+          <button onClick={() => setShowMenu(v => !v)} className="h-10 w-10 grid place-items-center rounded-full hover:bg-white/10" aria-label={i18n.t("auto.more_4bab2", "More")}>
             <MoreHorizontal className="h-6 w-6" />
           </button>
         </div>
@@ -767,7 +771,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
             <Button variant="ghost"
               onClick={() => { if (controlsHidden) revealControls(); else if (!running) setShowDurations(true); }}
               className="focus-clock-trigger hover:bg-transparent hover:text-inherit"
-              aria-label="Change duration"
+              aria-label={i18n.t("auto.changeDuration_490c5", "Change duration")}
             >
               <FocusFlipClock hours={hh} minutes={mm} seconds={ss} showHours />
             </Button>
@@ -780,13 +784,12 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
           )}
           {!prefs.fullScreen && !running && remaining === total && !controlsHidden && (
             <button onClick={() => setShowDurations(true)} className="mt-3 text-xs uppercase tracking-widest text-white/70 hover:text-white">
-              {prefs.durationMin} min · tap to change
-            </button>
+              {i18n.t("auto.minTapToChange_96f84", "{{v0}} min · tap to change", { v0: prefs.durationMin })}</button>
           )}
 
           {/* Sound selection + volume — visible only when sound is on */}
-          <Button variant="secondary" className={cn('mt-3 gap-2', controlVisibility)} aria-pressed={prefs.clockTick} onClick={() => updatePrefs({ clockTick: !prefs.clockTick })}><TimerIcon className="h-4 w-4" />Clock Ticking {prefs.clockTick ? 'On' : 'Off'}</Button>
-          {prefs.clockTick && !prefs.whiteNoise && <div className={cn('mt-3 flex items-center gap-3 max-w-xs w-full px-6', controlVisibility)}><Button variant="secondary" size="icon" aria-label={prefs.whiteNoiseMuted ? 'Unmute ticking' : 'Mute ticking'} onClick={() => updatePrefs({ whiteNoiseMuted: !prefs.whiteNoiseMuted })}>{prefs.whiteNoiseMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</Button><input type="range" aria-label="Ticking volume" min="0" max="100" value={Math.round(prefs.whiteNoiseVolume * 100)} onChange={e => updatePrefs({ whiteNoiseVolume: Number(e.target.value) / 100, whiteNoiseMuted: false })} className="w-full accent-primary" /></div>}
+          <Button variant="secondary" className={cn('mt-3 gap-2', controlVisibility)} aria-pressed={prefs.clockTick} onClick={() => updatePrefs({ clockTick: !prefs.clockTick })}><TimerIcon className="h-4 w-4" />{i18n.t("auto.clockTicking_760c3", "Clock Ticking")} {prefs.clockTick ? i18n.t("auto.on_e0049", "On") : i18n.t("auto.off_e3de5", "Off")}</Button>
+          {prefs.clockTick && !prefs.whiteNoise && <div className={cn('mt-3 flex items-center gap-3 max-w-xs w-full px-6', controlVisibility)}><Button variant="secondary" size="icon" aria-label={prefs.whiteNoiseMuted ? i18n.t("auto.unmuteTicking_278f8", "Unmute ticking") : i18n.t("auto.muteTicking_ebbb1", "Mute ticking")} onClick={() => updatePrefs({ whiteNoiseMuted: !prefs.whiteNoiseMuted })}>{prefs.whiteNoiseMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</Button><input type="range" aria-label={i18n.t("auto.tickingVolume_9a06a", "Ticking volume")} min="0" max="100" value={Math.round(prefs.whiteNoiseVolume * 100)} onChange={e => updatePrefs({ whiteNoiseVolume: Number(e.target.value) / 100, whiteNoiseMuted: false })} className="w-full accent-primary" /></div>}
           {prefs.whiteNoise && (
             <div className="mt-6 w-full max-w-xs px-6 space-y-2">
               <button
@@ -794,13 +797,13 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
                 className="w-full text-xs text-white/80 hover:text-white flex items-center justify-center gap-1.5"
               >
                 <Music2 className="h-3.5 w-3.5" />
-                {currentTrack ? `${currentTrack.emoji} ${currentTrack.name}` : 'White Noise (synth)'} · change
+                {currentTrack ? `${currentTrack.emoji} ${currentTrack.name}` : i18n.t("auto.whiteNoiseSynth_5afba", "White Noise (synth)")} {i18n.t("auto.change_69f43", "· change")}
               </button>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => updatePrefs({ whiteNoiseMuted: !prefs.whiteNoiseMuted })}
                   className="h-9 w-9 grid place-items-center rounded-full bg-white/15 hover:bg-white/25"
-                  aria-label={prefs.whiteNoiseMuted ? 'Unmute' : 'Mute'}
+                  aria-label={prefs.whiteNoiseMuted ? i18n.t("auto.unmute_7044c", "Unmute") : i18n.t("auto.mute_0f097", "Mute")}
                 >
                   {prefs.whiteNoiseMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                 </button>
@@ -809,7 +812,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
                   value={Math.round(prefs.whiteNoiseVolume * 100)}
                   onChange={(e) => updatePrefs({ whiteNoiseVolume: Number(e.target.value) / 100, whiteNoiseMuted: false })}
                   className="flex-1 accent-white"
-                  aria-label="Volume"
+                  aria-label={i18n.t("auto.volume_3b18e", "Volume")}
                 />
                 <span className="text-xs tabular-nums w-8 text-right text-white/80">
                   {prefs.whiteNoiseMuted ? 0 : Math.round(prefs.whiteNoiseVolume * 100)}
@@ -825,16 +828,16 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
             if (remaining === 0) {
               return (
                 <div className="flex flex-wrap justify-center gap-3 px-4">
-                  {onComplete && pinnedTask.id === taskId && !taskCompleted && <Button onClick={onComplete} className="gap-2"><Check className="h-4 w-4" />Task Complete</Button>}
-                  <Button variant="secondary" onClick={() => { updatePrefs({ durationMin: FOCUS_EXTENSION_MINUTES }, false); startSession(FOCUS_EXTENSION_MINUTES, pinnedTask); }} className="gap-2"><Play className="h-4 w-4" />Extend 5 mins</Button>
-                  <Button variant="secondary" onClick={() => discardSession(false)}>Restart</Button>
+                  {onComplete && pinnedTask.id === taskId && !taskCompleted && <Button onClick={onComplete} className="gap-2"><Check className="h-4 w-4" />{i18n.t("auto.taskComplete_08e71", "Task Complete")}</Button>}
+                  <Button variant="secondary" onClick={() => { updatePrefs({ durationMin: FOCUS_EXTENSION_MINUTES }, false); startSession(FOCUS_EXTENSION_MINUTES, pinnedTask); }} className="gap-2"><Play className="h-4 w-4" />{i18n.t("auto.extend5Mins_20aa8", "Extend 5 mins")}</Button>
+                  <Button variant="secondary" onClick={() => discardSession(false)}>{i18n.t("auto.restart_b134b", "Restart")}</Button>
                 </div>
               );
             }
             if (!hasSession && !running) {
               return (
                 <button onClick={() => startSession()} className="px-12 py-3 rounded-full border border-white/80 text-white text-lg font-medium hover:bg-white/10 transition active:scale-95 inline-flex items-center gap-2">
-                  <Play className="h-5 w-5" /> Start
+                  <Play className="h-5 w-5" /> {i18n.t("auto.start_952f3", "Start")}
                 </button>
               );
             }
@@ -845,14 +848,14 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
                   className="px-8 py-3 rounded-full border border-white/80 text-white text-base font-medium hover:bg-white/10 transition active:scale-95 inline-flex items-center gap-2"
                 >
                   {running ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
-                  {running ? 'Pause' : 'Resume'}
+                  {running ? i18n.t("auto.pause_78196", "Pause") : i18n.t("auto.resume_b3bd0", "Resume")}
                 </button>
                 <button
                   onClick={() => { discardSession(true); }}
                   className="px-8 py-3 rounded-full bg-red-500/90 border border-red-400 text-white text-base font-medium hover:bg-red-500 transition active:scale-95 inline-flex items-center gap-2"
-                  aria-label="Stop focus"
+                  aria-label={i18n.t("auto.stopFocus_e178a", "Stop focus")}
                 >
-                  <Square className="h-5 w-5 fill-white" /> Stop
+                  <Square className="h-5 w-5 fill-white" /> {i18n.t("auto.stop_9e253", "Stop")}
                 </button>
               </>
             );
@@ -860,9 +863,9 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
         </div>
 
         <div className={cn("relative z-10 flex justify-center px-4", controlVisibility)}>
-          <Button variant="ghost" onClick={toggleFullscreen} aria-label="Full Screen"
+          <Button variant="ghost" onClick={toggleFullscreen} aria-label={i18n.t("auto.fullScreen_cb715", "Full Screen")}
             className="text-inherit hover:text-inherit bg-transparent hover:bg-transparent gap-2">
-            <Maximize2 className="h-5 w-5" /> Full Screen
+            <Maximize2 className="h-5 w-5" /> {i18n.t("auto.fullScreen_cb715", "Full Screen")}
           </Button>
         </div>
       </div>
@@ -871,7 +874,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-end z-10" onClick={() => setShowDurations(false)}>
           <div className="w-full bg-background text-foreground rounded-t-3xl p-5 space-y-2 max-h-[70vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-base font-semibold">Set duration</h3>
+              <h3 className="text-base font-semibold">{i18n.t("auto.setDuration_1b6bc", "Set duration")}</h3>
               <button onClick={() => setShowDurations(false)} className="text-muted-foreground"><X className="h-5 w-5" /></button>
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -891,7 +894,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
               ))}
             </div>
             <div className="pt-2">
-              <label className="text-xs text-muted-foreground">Custom minutes</label>
+              <label className="text-xs text-muted-foreground">{i18n.t("auto.customMinutes_a4732", "Custom minutes")}</label>
               <input
                 type="number"
                 min={1}
@@ -907,9 +910,9 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
 
       {showMenu && (
         <div className="absolute top-14 right-4 z-10 min-w-[200px] rounded-lg bg-background text-foreground border shadow-lg overflow-y-auto max-h-[75dvh]">
-          <MenuRow label="Change Duration" icon={<TimerIcon className="h-4 w-4" />} onClick={() => { setShowDurations(true); setShowMenu(false); }} />
-          <MenuRow label="Toggle Full Screen" icon={<Maximize2 className="h-4 w-4" />} onClick={() => { toggleFullscreen(); setShowMenu(false); }} />
-          <div className="border-t border-border p-1" role="group" aria-label="Focus scenes">
+          <MenuRow label={i18n.t("auto.changeDuration_9ebd4", "Change Duration")} icon={<TimerIcon className="h-4 w-4" />} onClick={() => { setShowDurations(true); setShowMenu(false); }} />
+          <MenuRow label={i18n.t("auto.toggleFullScreen_5b4ca", "Toggle Full Screen")} icon={<Maximize2 className="h-4 w-4" />} onClick={() => { toggleFullscreen(); setShowMenu(false); }} />
+          <div className="border-t border-border p-1" role="group" aria-label={i18n.t("auto.focusScenes_58dea", "Focus scenes")}>
             {FOCUS_SCENES.map(scene => {
               const Icon = { tree: TreePine, mountain: Mountain, campfire: Flame }[scene];
               const label = { tree: 'Tree', mountain: 'Mountain', campfire: 'Campfire' }[scene];
@@ -923,7 +926,7 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
             })}
           </div>
           {onComplete && pinnedTask.id === taskId && !taskCompleted && (
-            <MenuRow label="Mark Task Done" icon={<Check className="h-4 w-4" />} onClick={() => { onComplete(); setShowMenu(false); }} />
+            <MenuRow label={i18n.t("auto.markTaskDone_7f966", "Mark Task Done")} icon={<Check className="h-4 w-4" />} onClick={() => { onComplete(); setShowMenu(false); }} />
           )}
         </div>
       )}
@@ -931,11 +934,11 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
       {confirmExit && (
         <div className="absolute inset-0 bg-black/70 flex items-center justify-center z-20 px-6">
           <div className="bg-background text-foreground rounded-2xl p-5 w-full max-w-sm space-y-3">
-            <h3 className="text-base font-semibold">Exit Strict Focus?</h3>
-            <p className="text-sm text-muted-foreground">You enabled Strict Mode. Exiting now will end your focus session early. Time spent so far will still be counted.</p>
+            <h3 className="text-base font-semibold">{i18n.t("auto.exitStrictFocus_87038", "Exit Strict Focus?")}</h3>
+            <p className="text-sm text-muted-foreground">{i18n.t("auto.youEnabledStrictModeExiting_e9085", "You enabled Strict Mode. Exiting now will end your focus session early. Time spent so far will still be counted.")}</p>
             <div className="flex gap-2 justify-end pt-2">
-              <button onClick={() => setConfirmExit(false)} className="px-4 py-2 rounded-lg text-sm hover:bg-muted">Stay</button>
-              <button onClick={() => { setConfirmExit(false); discardSession(true); onClose(); }} className="px-4 py-2 rounded-lg text-sm bg-destructive text-destructive-foreground">Exit anyway</button>
+              <button onClick={() => setConfirmExit(false)} className="px-4 py-2 rounded-lg text-sm hover:bg-muted">{i18n.t("auto.stay_ae768", "Stay")}</button>
+              <button onClick={() => { setConfirmExit(false); discardSession(true); onClose(); }} className="px-4 py-2 rounded-lg text-sm bg-destructive text-destructive-foreground">{i18n.t("auto.exitAnyway_0aeb5", "Exit anyway")}</button>
             </div>
           </div>
         </div>
@@ -956,12 +959,12 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
       {showBackgroundPrompt && (
         <div className="absolute inset-0 bg-black/70 flex items-end sm:items-center justify-center z-20 px-4" onClick={() => setShowBackgroundPrompt(false)}>
           <div className="bg-background text-foreground rounded-2xl p-5 w-full max-w-sm space-y-3" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-base font-semibold">Exit focus session?</h3>
-            <p className="text-sm text-muted-foreground">Timer aur sounds dono background mein chalte rahenge. Top bar mein remaining time dikhega.</p>
+            <h3 className="text-base font-semibold">{i18n.t("auto.exitFocusSession_2b17c", "Exit focus session?")}</h3>
+            <p className="text-sm text-muted-foreground">{i18n.t("auto.timerAurSoundsDonoBackground_cc2ad", "Timer aur sounds dono background mein chalte rahenge. Top bar mein remaining time dikhega.")}</p>
             <div className="flex flex-col gap-2 pt-2">
-              <button onClick={continueInBackground} className="w-full py-2.5 rounded-lg text-sm bg-primary text-primary-foreground font-medium">Run in Background</button>
-              <button onClick={exitFully} className="w-full py-2.5 rounded-lg text-sm bg-destructive text-destructive-foreground font-medium">End session</button>
-              <button onClick={() => setShowBackgroundPrompt(false)} className="w-full py-2.5 rounded-lg text-sm hover:bg-muted">Cancel</button>
+              <button onClick={continueInBackground} className="w-full py-2.5 rounded-lg text-sm bg-primary text-primary-foreground font-medium">{i18n.t("auto.runInBackground_02928", "Run in Background")}</button>
+              <button onClick={exitFully} className="w-full py-2.5 rounded-lg text-sm bg-destructive text-destructive-foreground font-medium">{i18n.t("auto.endSession_8c0f4", "End session")}</button>
+              <button onClick={() => setShowBackgroundPrompt(false)} className="w-full py-2.5 rounded-lg text-sm hover:bg-muted">{i18n.t("auto.cancel_77dfd", "Cancel")}</button>
             </div>
           </div>
         </div>

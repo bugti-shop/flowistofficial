@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -56,6 +58,7 @@ const notify = (title: string, body: string) => {
 };
 
 export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTimerProps) => {
+  useTranslation();
   const [settings, setSettings] = useState<PomodoroSettings>(loadPomodoroSettings());
   const [phase, setPhase] = useState<Phase>('focus');
   const [remaining, setRemaining] = useState<number>(loadPomodoroSettings().focusMinutes * 60);
@@ -119,7 +122,7 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
       });
       if (settings.soundEnabled) playBeep();
       notify('Break over ☕', 'Back to focus!');
-      toast.success('Break over — back to focus!');
+      toast.success(i18n.t("auto.breakOverBackToFocus_2b366", "Break over — back to focus!"));
       setPhase('focus');
     }
     setIsRunning(false);
@@ -191,7 +194,7 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
         <SheetHeader className="px-5 pt-5 pb-2">
           <SheetTitle className="flex items-center gap-2">
             <Timer className="h-5 w-5" />
-            Pomodoro Timer
+            {i18n.t("auto.pomodoroTimer_f603e", "Pomodoro Timer")}
           </SheetTitle>
           {taskTitle && (
             <p className="text-sm text-muted-foreground truncate">{taskTitle}</p>
@@ -245,19 +248,19 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
 
           {/* Controls */}
           <div className="flex items-center justify-center gap-3">
-            <Button variant="outline" size="icon" onClick={reset} aria-label="Reset">
+            <Button variant="outline" size="icon" onClick={reset} aria-label={i18n.t("auto.reset_44c57", "Reset")}>
               <RotateCcw className="h-4 w-4" />
             </Button>
             {isRunning ? (
               <Button size="lg" onClick={pause} className="min-w-[140px]">
-                <Pause className="h-5 w-5 mr-2" /> Pause
+                <Pause className="h-5 w-5 mr-2" /> {i18n.t("auto.pause_78196", "Pause")}
               </Button>
             ) : (
               <Button size="lg" onClick={start} className="min-w-[140px]">
-                <Play className="h-5 w-5 mr-2" /> Start
+                <Play className="h-5 w-5 mr-2" /> {i18n.t("auto.start_952f3", "Start")}
               </Button>
             )}
-            <Button variant="outline" size="icon" onClick={skip} aria-label="Skip">
+            <Button variant="outline" size="icon" onClick={skip} aria-label={i18n.t("auto.skip_3da47", "Skip")}>
               <SkipForward className="h-4 w-4" />
             </Button>
           </div>
@@ -265,12 +268,12 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
           {/* Stats */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-muted/40 p-3">
-              <div className="text-xs text-muted-foreground">Today focused</div>
+              <div className="text-xs text-muted-foreground">{i18n.t("auto.todayFocused_b5af9", "Today focused")}</div>
               <div className="text-lg font-semibold">{formatPomodoroDuration(stats.todayFocusedSec)}</div>
               <div className="text-xs text-muted-foreground">{stats.todayPomodoros} pomodoros</div>
             </div>
             <div className="rounded-xl bg-muted/40 p-3">
-              <div className="text-xs text-muted-foreground">This task</div>
+              <div className="text-xs text-muted-foreground">{i18n.t("auto.thisTask_fe421", "This task")}</div>
               <div className="text-lg font-semibold">{stats.taskPomodoros} pomodoros</div>
               <div className="text-xs text-muted-foreground">{formatPomodoroDuration(stats.taskFocusedSec)} focused</div>
             </div>
@@ -278,10 +281,10 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
 
           {/* Settings */}
           <div className="space-y-3 border-t pt-4">
-            <div className="text-sm font-medium">Custom durations (minutes)</div>
+            <div className="text-sm font-medium">{i18n.t("auto.customDurationsMinutes_ce0f2", "Custom durations (minutes)")}</div>
             <div className="grid grid-cols-3 gap-2">
               <label className="text-xs text-muted-foreground">
-                Focus
+                {i18n.t("auto.focus_fe7f5", "Focus")}
                 <Input
                   type="number"
                   min={1}
@@ -292,7 +295,7 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
                 />
               </label>
               <label className="text-xs text-muted-foreground">
-                Short break
+                {i18n.t("auto.shortBreak_6a611", "Short break")}
                 <Input
                   type="number"
                   min={1}
@@ -303,7 +306,7 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
                 />
               </label>
               <label className="text-xs text-muted-foreground">
-                Long break
+                {i18n.t("auto.longBreak_b189c", "Long break")}
                 <Input
                   type="number"
                   min={1}
@@ -316,8 +319,8 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm">Long break every</div>
-                <div className="text-xs text-muted-foreground">After N focus sessions</div>
+                <div className="text-sm">{i18n.t("auto.longBreakEvery_757ff", "Long break every")}</div>
+                <div className="text-xs text-muted-foreground">{i18n.t("auto.afterNFocusSessions_c29d7", "After N focus sessions")}</div>
               </div>
               <Input
                 type="number"
@@ -329,7 +332,7 @@ export const PomodoroTimer = ({ open, onClose, taskId, taskTitle }: PomodoroTime
               />
             </div>
             <div className="flex items-center justify-between">
-              <div className="text-sm">Sound on complete</div>
+              <div className="text-sm">{i18n.t("auto.soundOnComplete_c049d", "Sound on complete")}</div>
               <Switch
                 checked={settings.soundEnabled}
                 onCheckedChange={(v) => updateSetting('soundEnabled', v)}

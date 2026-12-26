@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Note } from '@/types/note';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { cn } from '@/lib/utils';
 import { Trash2, Archive } from 'lucide-react';
 

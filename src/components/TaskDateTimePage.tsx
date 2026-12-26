@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, getDay, addMonths, addDays, startOfWeek, addWeeks } from 'date-fns';
+import { isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, getDay, addMonths, addDays, startOfWeek, addWeeks } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { ChevronLeft, ChevronRight, X, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { RefreshCw, CloudDownload } from 'lucide-react';
 import { useGoogleDriveSync } from '@/hooks/useGoogleDriveSync';
@@ -297,7 +298,7 @@ export default function Profile() {
       {/* Cover Image Area */}
       <div className="relative h-40 overflow-hidden">
         {profile.coverUrl ? (
-          <img src={profile.coverUrl} alt="Profile cover photo" className="w-full h-full object-cover" />
+          <img src={profile.coverUrl} alt={i18n.t("auto.profileCoverPhoto_cfe3d", "Profile cover photo")} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-primary via-primary/80 to-primary/60">
             <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZG90cyIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48Y2lyY2xlIGN4PSIxMCIgY3k9IjEwIiByPSIxLjUiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNkb3RzKSIvPjwvc3ZnPg==')] opacity-60" />

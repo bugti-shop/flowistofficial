@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSubscription } from '@/contexts/SubscriptionContext';
@@ -59,25 +61,25 @@ const TYPE_META: Record<
   { label: string; Icon: typeof Hourglass; color: string; bg: string }
 > = {
   countdown: {
-    label: 'Countdown',
+    get label() { return i18n.t("auto.countdown_b307e", "Countdown"); },
     Icon: Hourglass,
     color: 'text-sky-600 dark:text-sky-400',
     bg: 'bg-sky-100 dark:bg-sky-950/40',
   },
   anniversary: {
-    label: 'Anniversary',
+    get label() { return i18n.t("auto.anniversary_bc61a", "Anniversary"); },
     Icon: Heart,
     color: 'text-pink-600 dark:text-pink-400',
     bg: 'bg-pink-100 dark:bg-pink-950/40',
   },
   birthday: {
-    label: 'Birthday',
+    get label() { return i18n.t("auto.birthday_a6b9d", "Birthday"); },
     Icon: Cake,
     color: 'text-rose-600 dark:text-rose-400',
     bg: 'bg-rose-100 dark:bg-rose-950/40',
   },
   holiday: {
-    label: 'Holiday',
+    get label() { return i18n.t("auto.holiday_a15e4", "Holiday"); },
     Icon: PartyPopper,
     color: 'text-emerald-600 dark:text-emerald-400',
     bg: 'bg-emerald-100 dark:bg-emerald-950/40',
@@ -96,27 +98,27 @@ export const COUNTDOWN_THEMES: Array<{
   iconBg: string;        // row icon circle
   iconColor: string;     // row icon color
 }> = [
-  { id: 'blue',   label: 'Sky',     swatch: '#6F87E4',
+  { id: 'blue',   get label() { return i18n.t("auto.sky_b3d97", "Sky"); },     swatch: '#6F87E4',
     cardBg: 'bg-[hsl(220_80%_92%)] dark:bg-[hsl(220_30%_18%)]',
     headerBg: 'bg-[#6F87E4]', accentText: 'text-[#4567E0]',
     iconBg: 'bg-sky-100 dark:bg-sky-950/40', iconColor: 'text-sky-600 dark:text-sky-400' },
-  { id: 'rose',   label: 'Rose',    swatch: '#F472B6',
+  { id: 'rose',   get label() { return i18n.t("auto.rose_51ad0", "Rose"); },    swatch: '#F472B6',
     cardBg: 'bg-rose-100 dark:bg-rose-950/30',
     headerBg: 'bg-rose-400', accentText: 'text-rose-600 dark:text-rose-400',
     iconBg: 'bg-rose-100 dark:bg-rose-950/40', iconColor: 'text-rose-600 dark:text-rose-400' },
-  { id: 'amber',  label: 'Amber',   swatch: '#F59E0B',
+  { id: 'amber',  get label() { return i18n.t("auto.amber_27a01", "Amber"); },   swatch: '#F59E0B',
     cardBg: 'bg-amber-100 dark:bg-amber-950/30',
     headerBg: 'bg-amber-400', accentText: 'text-amber-600 dark:text-amber-400',
     iconBg: 'bg-amber-100 dark:bg-amber-950/40', iconColor: 'text-amber-600 dark:text-amber-400' },
-  { id: 'emerald',label: 'Emerald', swatch: '#10B981',
+  { id: 'emerald',get label() { return i18n.t("auto.emerald_da32e", "Emerald"); }, swatch: '#10B981',
     cardBg: 'bg-emerald-100 dark:bg-emerald-950/30',
     headerBg: 'bg-emerald-500', accentText: 'text-emerald-600 dark:text-emerald-400',
     iconBg: 'bg-emerald-100 dark:bg-emerald-950/40', iconColor: 'text-emerald-600 dark:text-emerald-400' },
-  { id: 'violet', label: 'Violet',  swatch: '#8B5CF6',
+  { id: 'violet', get label() { return i18n.t("auto.violet_ddcd2", "Violet"); },  swatch: '#8B5CF6',
     cardBg: 'bg-violet-100 dark:bg-violet-950/30',
     headerBg: 'bg-violet-500', accentText: 'text-violet-600 dark:text-violet-400',
     iconBg: 'bg-violet-100 dark:bg-violet-950/40', iconColor: 'text-violet-600 dark:text-violet-400' },
-  { id: 'slate',  label: 'Slate',   swatch: '#64748B',
+  { id: 'slate',  get label() { return i18n.t("auto.slate_26d7b", "Slate"); },   swatch: '#64748B',
     cardBg: 'bg-slate-100 dark:bg-slate-900/60',
     headerBg: 'bg-slate-500', accentText: 'text-slate-700 dark:text-slate-300',
     iconBg: 'bg-slate-200 dark:bg-slate-800', iconColor: 'text-slate-600 dark:text-slate-300' },
@@ -152,6 +154,7 @@ interface EditorState {
 }
 
 const Countdown = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { requireCapacity } = useSubscription();
   const [items, setItems] = useState<CountdownEvent[]>([]);
@@ -195,7 +198,7 @@ const Countdown = () => {
   const handleDelete = async (item: CountdownEvent) => {
     await cancelCountdownReminders(item.id);
     await deleteCountdown(item.id);
-    toast.success('Countdown deleted');
+    toast.success(i18n.t("auto.countdownDeleted_4b27f", "Countdown deleted"));
     reload();
   };
 
@@ -204,7 +207,7 @@ const Countdown = () => {
     await markCountdownDone(item.id, next);
     if (next) await cancelCountdownReminders(item.id);
     else await scheduleCountdownReminders({ ...item, completed: false });
-    toast.success(next ? 'Marked done' : 'Reopened');
+    toast.success(next ? i18n.t("auto.markedDone_43216", "Marked done") : i18n.t("auto.reopened_063f1", "Reopened"));
     reload();
   };
 
@@ -230,7 +233,7 @@ const Countdown = () => {
   const fabTypes: CountdownType[] = ['holiday', 'birthday', 'anniversary', 'countdown'];
 
   return (
-    <TodoLayout title="Countdown" searchValue={search} onSearchChange={setSearch}>
+    <TodoLayout title={i18n.t("auto.countdown_b307e", "Countdown")} searchValue={search} onSearchChange={setSearch}>
       <div className="container mx-auto px-3 sm:px-4 py-3 max-w-screen-md">
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs text-muted-foreground">
@@ -240,7 +243,7 @@ const Countdown = () => {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="h-7 px-2 text-xs">
                 <Settings2 className="h-3.5 w-3.5 mr-1" />
-                View
+                {i18n.t("auto.view_69bd4", "View")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -248,7 +251,7 @@ const Countdown = () => {
                 checked={showCompleted}
                 onCheckedChange={toggleShowCompleted}
               >
-                Show completed
+                {i18n.t("auto.showCompleted_20003", "Show completed")}
               </DropdownMenuCheckboxItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -258,8 +261,8 @@ const Countdown = () => {
           {filtered.length === 0 ? (
             <div className="text-center py-16 text-muted-foreground">
               <Hourglass className="h-12 w-12 mx-auto mb-3 opacity-40" />
-              <p className="text-sm">No countdowns yet</p>
-              <p className="text-xs mt-1">Tap + to add your first one</p>
+              <p className="text-sm">{i18n.t("auto.noCountdownsYet_f4818", "No countdowns yet")}</p>
+              <p className="text-xs mt-1">{i18n.t("auto.tapToAddYourFirst_6b020", "Tap + to add your first one")}</p>
             </div>
           ) : (
             filtered.map((item) => (
@@ -284,7 +287,7 @@ const Countdown = () => {
             size="icon"
             className="fixed right-4 h-14 w-14 rounded-full shadow-lg z-30"
             style={{ bottom: 'calc(4.5rem + var(--safe-bottom, 0px))' }}
-            aria-label="Add countdown"
+            aria-label={i18n.t("auto.addCountdown_fd9a0", "Add countdown")}
           >
             {fabOpen ? <X className="h-6 w-6" /> : <Plus className="h-6 w-6" />}
           </Button>
@@ -344,6 +347,7 @@ interface RowProps {
 }
 
 const CountdownRow = ({ item, onOpen, onEdit, onDelete, onToggleDone, onSnooze }: RowProps) => {
+  useTranslation();
   const meta = TYPE_META[item.type];
   const theme = getCountdownTheme(item.colorId);
   const days = getDaysUntil(item);
@@ -365,7 +369,7 @@ const CountdownRow = ({ item, onOpen, onEdit, onDelete, onToggleDone, onSnooze }
           'h-11 w-11 rounded-full flex items-center justify-center flex-shrink-0',
           completed ? 'bg-muted' : (item.colorId ? theme.iconBg : meta.bg)
         )}
-        aria-label={`Open ${item.name}`}
+        aria-label={i18n.t("auto.open_2c241", "Open {{v0}}", { v0: item.name })}
       >
         {completed ? (
           <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
@@ -413,7 +417,7 @@ const CountdownRow = ({ item, onOpen, onEdit, onDelete, onToggleDone, onSnooze }
               : 'text-emerald-600 dark:text-emerald-400'
           )}
         >
-          {days === 0 ? 'Today' : isFuture ? 'Days Left' : 'Days Since'}
+          {days === 0 ? i18n.t("auto.today_24345", "Today") : isFuture ? i18n.t("auto.daysLeft_c27b0", "Days Left") : i18n.t("auto.daysSince_f8e06", "Days Since")}
         </p>
       </button>
 
@@ -423,7 +427,7 @@ const CountdownRow = ({ item, onOpen, onEdit, onDelete, onToggleDone, onSnooze }
             variant="ghost"
             size="icon"
             className="h-8 w-8 flex-shrink-0"
-            aria-label="More actions"
+            aria-label={i18n.t("auto.moreActions_a1e34", "More actions")}
           >
             <MoreVertical className="h-4 w-4" />
           </Button>
@@ -432,39 +436,39 @@ const CountdownRow = ({ item, onOpen, onEdit, onDelete, onToggleDone, onSnooze }
           <DropdownMenuItem onClick={onToggleDone}>
             {completed ? (
               <>
-                <RotateCcw className="h-4 w-4 mr-2" /> Reopen
+                <RotateCcw className="h-4 w-4 mr-2" /> {i18n.t("auto.reopen_61e05", "Reopen")}
               </>
             ) : (
               <>
-                <CheckCircle2 className="h-4 w-4 mr-2" /> Mark done
+                <CheckCircle2 className="h-4 w-4 mr-2" /> {i18n.t("auto.markDone_0911c", "Mark done")}
               </>
             )}
           </DropdownMenuItem>
           {!completed && (
             <>
               <DropdownMenuLabel className="text-[11px] text-muted-foreground pt-2">
-                Snooze
+                {i18n.t("auto.snooze_e2b51", "Snooze")}
               </DropdownMenuLabel>
               <DropdownMenuItem onClick={() => onSnooze(1)}>
-                <BellOff className="h-4 w-4 mr-2" /> 1 day
+                <BellOff className="h-4 w-4 mr-2" /> {i18n.t("auto.1Day_2d8a6", "1 day")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onSnooze(7)}>
-                <BellOff className="h-4 w-4 mr-2" /> 1 week
+                <BellOff className="h-4 w-4 mr-2" /> {i18n.t("auto.1Week_fdb8d", "1 week")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => onSnooze(30)}>
-                <BellOff className="h-4 w-4 mr-2" /> 1 month
+                <BellOff className="h-4 w-4 mr-2" /> {i18n.t("auto.1Month_42fa5", "1 month")}
               </DropdownMenuItem>
             </>
           )}
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="h-4 w-4 mr-2" /> Edit
+            <Pencil className="h-4 w-4 mr-2" /> {i18n.t("auto.edit_53016", "Edit")}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={onDelete}
             className="text-destructive focus:text-destructive"
           >
-            <Trash2 className="h-4 w-4 mr-2" /> Delete
+            <Trash2 className="h-4 w-4 mr-2" /> {i18n.t("auto.delete_f6fdb", "Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -479,6 +483,7 @@ interface EditorProps {
 }
 
 const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
+  useTranslation();
   const editing = state.editing;
   const [name, setName] = useState(editing?.name || '');
   const [date, setDate] = useState(editing?.date || todayISO());
@@ -523,11 +528,11 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
   const handleSave = async () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      toast.error('Please enter a name');
+      toast.error(i18n.t("auto.pleaseEnterAName_e948e", "Please enter a name"));
       return;
     }
     if (!date) {
-      toast.error('Please pick a date');
+      toast.error(i18n.t("auto.pleasePickADate_efa8e", "Please pick a date"));
       return;
     }
     const saved = await upsertCountdown({
@@ -560,7 +565,7 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
       } catch {}
     }
     await scheduleCountdownReminders(saved);
-    toast.success(editing ? 'Countdown updated' : 'Countdown added');
+    toast.success(editing ? i18n.t("auto.countdownUpdated_2d73e", "Countdown updated") : i18n.t("auto.countdownAdded_91e77", "Countdown added"));
     onSaved();
   };
 
@@ -590,10 +595,10 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-4 pt-4 pb-2">
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={i18n.t("auto.close_bbfa7", "Close")}>
             <X className="h-5 w-5" />
           </Button>
-          <h2 className="text-2xl font-bold">{editing ? 'Edit' : 'Add'}</h2>
+          <h2 className="text-2xl font-bold">{editing ? i18n.t("auto.edit_53016", "Edit") : i18n.t("auto.add_61cc5", "Add")}</h2>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 pb-32">
@@ -611,10 +616,10 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
                 </div>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="countdown">Countdown</SelectItem>
-                <SelectItem value="anniversary">Anniversary</SelectItem>
-                <SelectItem value="birthday">Birthday</SelectItem>
-                <SelectItem value="holiday">Holiday</SelectItem>
+                <SelectItem value="countdown">{i18n.t("auto.countdown_b307e", "Countdown")}</SelectItem>
+                <SelectItem value="anniversary">{i18n.t("auto.anniversary_bc61a", "Anniversary")}</SelectItem>
+                <SelectItem value="birthday">{i18n.t("auto.birthday_a6b9d", "Birthday")}</SelectItem>
+                <SelectItem value="holiday">{i18n.t("auto.holiday_a15e4", "Holiday")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -624,7 +629,7 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Name"
+              placeholder={i18n.t("auto.name_709a2", "Name")}
               className="h-14 text-base bg-muted/50 border-0 rounded-xl"
               autoFocus
             />
@@ -633,7 +638,7 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
           {/* Card 1: Date / Reminder / Repeat */}
           <div className="rounded-2xl bg-card border border-border/50 divide-y divide-border/50 mb-4">
             <label className="flex items-center justify-between px-4 py-4 cursor-pointer">
-              <span className="font-medium">Date</span>
+              <span className="font-medium">{i18n.t("auto.date_eb9a4", "Date")}</span>
               <span className="flex items-center gap-1 text-muted-foreground">
                 <input
                   type="date"
@@ -647,7 +652,7 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
 
             <div className="px-4 py-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="font-medium">Reminder</span>
+                <span className="font-medium">{i18n.t("auto.reminder_b87a1", "Reminder")}</span>
                 <Switch checked={remindersOn} onCheckedChange={setRemindersOn} />
               </div>
               {remindersOn && (
@@ -688,17 +693,17 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
             </div>
 
             <div className="flex items-center justify-between px-4 py-4">
-              <span className="font-medium">Repeat</span>
+              <span className="font-medium">{i18n.t("auto.repeat_659eb", "Repeat")}</span>
               <Select value={repeat} onValueChange={(v) => setRepeat(v as CountdownRepeat)}>
                 <SelectTrigger className="w-auto h-auto p-0 border-0 bg-transparent shadow-none focus:ring-0 text-muted-foreground">
                   <SelectValue>{repeatLabel[repeat]}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Never</SelectItem>
-                  <SelectItem value="daily">Every Day</SelectItem>
-                  <SelectItem value="weekly">Every Week</SelectItem>
-                  <SelectItem value="monthly">Every Month</SelectItem>
-                  <SelectItem value="yearly">Every Year</SelectItem>
+                  <SelectItem value="none">{i18n.t("auto.never_80c30", "Never")}</SelectItem>
+                  <SelectItem value="daily">{i18n.t("auto.everyDay_15006", "Every Day")}</SelectItem>
+                  <SelectItem value="weekly">{i18n.t("auto.everyWeek_bdbb4", "Every Week")}</SelectItem>
+                  <SelectItem value="monthly">{i18n.t("auto.everyMonth_66e8b", "Every Month")}</SelectItem>
+                  <SelectItem value="yearly">{i18n.t("auto.everyYear_a425e", "Every Year")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -707,41 +712,41 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
           {/* Card 2: Type / Show Age / Smart List */}
           <div className="rounded-2xl bg-card border border-border/50 divide-y divide-border/50 mb-4">
             <div className="flex items-center justify-between px-4 py-4">
-              <span className="font-medium">Type</span>
+              <span className="font-medium">{i18n.t("auto.type_3deb7", "Type")}</span>
               <Select value={type} onValueChange={(v) => setType(v as CountdownType)}>
                 <SelectTrigger className="w-auto h-auto p-0 border-0 bg-transparent shadow-none focus:ring-0 text-muted-foreground">
                   <SelectValue>{TYPE_META[type].label}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="countdown">Countdown</SelectItem>
-                  <SelectItem value="anniversary">Anniversary</SelectItem>
-                  <SelectItem value="birthday">Birthday</SelectItem>
-                  <SelectItem value="holiday">Holiday</SelectItem>
+                  <SelectItem value="countdown">{i18n.t("auto.countdown_b307e", "Countdown")}</SelectItem>
+                  <SelectItem value="anniversary">{i18n.t("auto.anniversary_bc61a", "Anniversary")}</SelectItem>
+                  <SelectItem value="birthday">{i18n.t("auto.birthday_a6b9d", "Birthday")}</SelectItem>
+                  <SelectItem value="holiday">{i18n.t("auto.holiday_a15e4", "Holiday")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {(type === 'birthday' || type === 'anniversary') && (
               <div className="flex items-center justify-between px-4 py-4">
-                <span className="font-medium">Show Age</span>
+                <span className="font-medium">{i18n.t("auto.showAge_1980d", "Show Age")}</span>
                 <Switch checked={showAge} onCheckedChange={setShowAge} />
               </div>
             )}
 
             <div className="flex items-center justify-between px-4 py-4">
-              <span className="font-medium">Show in Smart List</span>
+              <span className="font-medium">{i18n.t("auto.showInSmartList_309eb", "Show in Smart List")}</span>
               <Select
                 value={smartListMode}
                 onValueChange={(v) => setSmartListMode(v as 'always' | 'on-day')}
               >
                 <SelectTrigger className="w-auto h-auto p-0 border-0 bg-transparent shadow-none focus:ring-0 text-muted-foreground">
                   <SelectValue>
-                    {smartListMode === 'always' ? 'Always' : 'On the day'}
+                    {smartListMode === 'always' ? i18n.t("auto.always_a91bc", "Always") : i18n.t("auto.onTheDay_7066a", "On the day")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="on-day">On the day</SelectItem>
-                  <SelectItem value="always">Always</SelectItem>
+                  <SelectItem value="on-day">{i18n.t("auto.onTheDay_7066a", "On the day")}</SelectItem>
+                  <SelectItem value="always">{i18n.t("auto.always_a91bc", "Always")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -749,7 +754,7 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
 
           {/* Theme / Color */}
           <div className="rounded-2xl bg-card border border-border/50 mb-4 px-4 py-4">
-            <p className="font-medium mb-3">Theme</p>
+            <p className="font-medium mb-3">{i18n.t("auto.theme_a797e", "Theme")}</p>
             <div className="flex flex-wrap gap-2">
               {COUNTDOWN_THEMES.map((t) => (
                 <button
@@ -773,7 +778,7 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
           <div className="mb-4">
 
             <Label htmlFor="cd-notes" className="text-xs text-muted-foreground">
-              Notes (optional)
+              {i18n.t("auto.notesOptional_4d56c", "Notes (optional)")}
             </Label>
             <Textarea
               id="cd-notes"
@@ -789,12 +794,12 @@ const CountdownEditorSheet = ({ state, onClose, onSaved }: EditorProps) => {
         <div className="border-t border-border/50 bg-background px-4 pt-3 pb-[calc(1rem+var(--safe-bottom,0px))] space-y-3">
           {daysPreview !== null && (
             <p className="text-center text-sm text-muted-foreground">
-              {Math.abs(daysPreview)} days {daysPreview >= 0 ? 'left until' : 'since'}{' '}
+              {Math.abs(daysPreview)} days {daysPreview >= 0 ? i18n.t("auto.leftUntil_1d77a", "left until") : 'since'}{' '}
               {datePretty}
             </p>
           )}
           <Button onClick={handleSave} className="w-full h-12 text-base rounded-xl">
-            {editing ? 'Save' : 'Add'}
+            {editing ? i18n.t("auto.save_efc00", "Save") : i18n.t("auto.add_61cc5", "Add")}
           </Button>
         </div>
       </SheetContent>

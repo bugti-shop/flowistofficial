@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useRef, useState } from 'react';
 import { Paperclip, X, FileText, Download, Plus } from 'lucide-react';
 import { toast } from 'sonner';
@@ -141,7 +142,7 @@ export const NoteAttachmentsSection = ({ attachments, onChange }: NoteAttachment
                 type="button"
                 onClick={() => handleOpen(att)}
                 className="p-1 rounded hover:bg-accent"
-                aria-label="Open"
+                aria-label={i18n.t("auto.open_cf9b7", "Open")}
               >
                 <Download className="h-4 w-4" />
               </button>
@@ -149,7 +150,7 @@ export const NoteAttachmentsSection = ({ attachments, onChange }: NoteAttachment
                 type="button"
                 onClick={() => handleRemove(att.id)}
                 className="p-1 rounded hover:bg-destructive/10 text-destructive"
-                aria-label="Remove"
+                aria-label={i18n.t("auto.remove_e9639", "Remove")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -173,7 +174,7 @@ export const NoteAttachmentsSection = ({ attachments, onChange }: NoteAttachment
             style={{ paddingTop: 'calc(var(--safe-top, 0px) + 12px)' }}
           >
             <p className="text-white text-sm font-medium truncate flex-1">{preview.name}</p>
-            <button onClick={() => setPreview(null)} className="p-2 text-white" aria-label="Close">
+            <button onClick={() => setPreview(null)} className="p-2 text-white" aria-label={i18n.t("auto.close_bbfa7", "Close")}>
               <X className="h-6 w-6" />
             </button>
           </div>

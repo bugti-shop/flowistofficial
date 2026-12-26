@@ -1,9 +1,12 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import type { Habit } from '@/types/habit';
 import { Button } from '@/components/ui/button';
 import { habitQuantityGoal } from '@/utils/habitGoal';
 import { compactQuantity } from '@/utils/compactQuantity';
 
 export function HabitGoalRing({ habit, date, onClick, onLongPress }: { habit: Habit; date: Date; onClick: () => void; onLongPress?: () => void }) {
+  useTranslation();
   const goal = habitQuantityGoal(habit, date);
   if (!goal) return null;
   const label = `${goal.current}/${goal.target}`;
@@ -12,7 +15,7 @@ export function HabitGoalRing({ habit, date, onClick, onLongPress }: { habit: Ha
   let longFired = false;
   const start = () => { longFired = false; if (onLongPress) timer = setTimeout(() => { longFired = true; onLongPress(); }, 500); };
   const cancel = () => { if (timer) clearTimeout(timer); };
-  return <Button variant="ghost" size="icon" className="habit-goal-ring" aria-label={`Goal progress ${label} for ${habit.name}`}
+  return <Button variant="ghost" size="icon" className="habit-goal-ring" aria-label={i18n.t("auto.goalProgressFor_19b4c", "Goal progress {{v0}} for {{v1}}", { v0: label, v1: habit.name })}
     onPointerDown={start} onPointerUp={cancel} onPointerLeave={cancel}
     onContextMenu={e => { e.preventDefault(); }}
     onClick={() => { if (longFired) { longFired = false; return; } onClick(); }}>

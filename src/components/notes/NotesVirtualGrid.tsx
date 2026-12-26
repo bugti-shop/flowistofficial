@@ -1,7 +1,9 @@
 /** Single-column, date-grouped virtual notes list shared by dashboard and notebooks. */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import type { Note } from '@/types/note';
 import { logPerfEvent, startScopedScrollFpsMonitor } from '@/utils/perfLogger';
 import { getAdaptiveOverscan, useVirtualizationSettings } from '@/utils/virtualizationSettings';
@@ -20,13 +22,13 @@ type SectionRow = { kind: 'heading'; label: string; key: string } | { kind: 'not
 
 export function getNotesDateGroup(value: Date | string, now = new Date()): { key: string; label: string } {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return { key: 'unknown', label: 'Earlier' };
+  if (Number.isNaN(date.getTime())) return { key: 'unknown', label: i18n.t("auto.earlier_13f7a", "Earlier") };
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
   const weekStart = new Date(today); weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  if (date >= today) return { key: 'today', label: 'Today' };
-  if (date >= yesterday) return { key: 'yesterday', label: 'Yesterday' };
-  if (date >= weekStart) return { key: 'week', label: 'This week' };
+  if (date >= today) return { key: 'today', label: i18n.t("auto.today_24345", "Today") };
+  if (date >= yesterday) return { key: 'yesterday', label: i18n.t("auto.yesterday_da248", "Yesterday") };
+  if (date >= weekStart) return { key: 'week', label: i18n.t("auto.thisWeek_7b728", "This week") };
   const key = format(date, 'yyyy-MM');
   return { key, label: date.getFullYear() === now.getFullYear() ? format(date, 'MMMM') : format(date, 'MMMM yyyy') };
 }
@@ -41,6 +43,7 @@ export function NotesVirtualGrid({
   estimatedRowHeight,
   useWindowing,
 }: NotesVirtualGridProps) {
+  useTranslation();
   const [virtualizationSettings] = useVirtualizationSettings();
   const parentRef = useRef<HTMLDivElement>(null);
   const resolvedRowHeight = estimatedRowHeight ?? 46;
@@ -114,7 +117,7 @@ export function NotesVirtualGrid({
 
   useEffect(() => {
     logPerfEvent('render', {
-      label: 'NotesVirtualGrid',
+      label: i18n.t("auto.notesvirtualgrid_386c8", "NotesVirtualGrid"),
       itemCount: notes.length,
       rows: rowCount,
       columns: 1,

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Folder as FolderType } from '@/types/note';
@@ -51,7 +52,7 @@ export const MoveToFolderSheet = ({
           >
             <span className="flex items-center gap-2">
               <FolderIcon className="h-4 w-4" />
-              All Tasks (No folder)
+              {i18n.t("auto.allTasksNoFolder_8e161", "All Tasks (No folder)")}
             </span>
             {currentFolderId === null && <Check className="h-4 w-4" />}
           </Button>
@@ -75,7 +76,7 @@ export const MoveToFolderSheet = ({
           ))}
 
           {folders.length === 0 && (
-            <p className="text-center text-muted-foreground py-8">No folders created yet</p>
+            <p className="text-center text-muted-foreground py-8">{i18n.t("auto.noFoldersCreatedYet_86f6f", "No folders created yet")}</p>
           )}
         </div>
       </SheetContent>

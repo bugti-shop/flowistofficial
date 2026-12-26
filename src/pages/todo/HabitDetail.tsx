@@ -1,17 +1,9 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-  format,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  addDays,
-  isSameMonth,
-  isSameDay,
-  addMonths,
-  subMonths,
-} from 'date-fns';
+import { startOfMonth, endOfMonth, startOfWeek, endOfWeek, addDays, isSameMonth, isSameDay, addMonths, subMonths,  } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import {
   ArrowLeft, MoreVertical, ChevronLeft, ChevronRight,
   CheckCircle2, CalendarCheck, Percent, Activity, Trash2, Check, Share2, ChevronUp,
@@ -49,6 +41,7 @@ import { useSearchParams } from 'react-router-dom';
 
 
 const LegacyHabitDetail = () => {
+  useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [habit, setHabit] = useState<Habit | null>(null);
@@ -116,7 +109,7 @@ const LegacyHabitDetail = () => {
     const key = format(new Date(), 'yyyy-MM-dd');
     const rec = h.completions.find((c) => c.date === key);
     if (rec?.completed) {
-      toast.success('🎯 Focus Complete · Habit already checked in');
+      toast.success(i18n.t("auto.focusCompleteHabitAlreadyChecked_c5826", "🎯 Focus Complete · Habit already checked in"));
       return;
     }
     const updated: Habit = {
@@ -138,9 +131,9 @@ const LegacyHabitDetail = () => {
     try {
       await saveHabit(final);
       setHabit(final);
-      toast.success('🎯 Focus Complete · Habit Checked In!');
+      toast.success(i18n.t("auto.focusCompleteHabitCheckedIn_b2069", "🎯 Focus Complete · Habit Checked In!"));
     } catch {
-      toast.error('Could not save check-in. Please try again.');
+      toast.error(i18n.t("auto.couldNotSaveCheckIn_bbca4", "Could not save check-in. Please try again."));
     }
   };
 
@@ -212,7 +205,7 @@ const LegacyHabitDetail = () => {
   if (!habit) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted/30">
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">{i18n.t("auto.loading_33ce4", "Loading…")}</p>
       </div>
     );
   }
@@ -249,7 +242,7 @@ const LegacyHabitDetail = () => {
       }
     } catch {
       setHabit(previous);
-      toast.error('Could not save check-in. Please try again.');
+      toast.error(i18n.t("auto.couldNotSaveCheckIn_bbca4", "Could not save check-in. Please try again."));
     } finally {
       setSaving(false);
     }
@@ -313,7 +306,7 @@ const LegacyHabitDetail = () => {
       updatedAt: new Date().toISOString(),
     };
     setHabit(updated);
-    try { await saveHabit(updated); } catch { toast.error('Could not save note.'); }
+    try { await saveHabit(updated); } catch { toast.error(i18n.t("auto.couldNotSaveNote_5ffd3", "Could not save note.")); }
   };
 
 
@@ -375,7 +368,7 @@ const LegacyHabitDetail = () => {
         await (navigator as any).share({ title: habit.name, text });
       } else {
         await navigator.clipboard.writeText(text);
-        toast.success('Copied to clipboard');
+        toast.success(i18n.t("auto.copiedToClipboard_0e738", "Copied to clipboard"));
       }
     } catch {}
   };
@@ -410,7 +403,7 @@ const LegacyHabitDetail = () => {
         `${pauseReason === 'sick' ? 'Sick day' : pauseReason === 'other' ? 'Paused' : 'Vacation'} set for ${pauseDays} day${pauseDays === 1 ? '' : 's'}`
       );
     } catch {
-      toast.error('Could not save. Please try again.');
+      toast.error(i18n.t("auto.couldNotSavePleaseTry_982fc", "Could not save. Please try again."));
     }
   };
 
@@ -420,9 +413,9 @@ const LegacyHabitDetail = () => {
     setHabit(updated);
     try {
       await saveHabit(updated);
-      toast.success('Back on track — pause ended');
+      toast.success(i18n.t("auto.backOnTrackPauseEnded_c1366", "Back on track — pause ended"));
     } catch {
-      toast.error('Could not save. Please try again.');
+      toast.error(i18n.t("auto.couldNotSavePleaseTry_982fc", "Could not save. Please try again."));
     }
   };
 
@@ -450,7 +443,7 @@ const LegacyHabitDetail = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25, duration: 0.25 }}
               >
-                ACHIEVED
+                {i18n.t("auto.achieved_c6bd5", "ACHIEVED")}
               </motion.span>
             </motion.div>
           )}
@@ -471,28 +464,28 @@ const LegacyHabitDetail = () => {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem onClick={handleEdit}>
-              <Pencil className="h-4 w-4 mr-2" /> Edit
+              <Pencil className="h-4 w-4 mr-2" /> {i18n.t("auto.edit_53016", "Edit")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleStartFocus}>
-              <Target className="h-4 w-4 mr-2" /> Start Focus
+              <Target className="h-4 w-4 mr-2" /> {i18n.t("auto.startFocus_ad2ee", "Start Focus")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleShare}>
-              <Share2 className="h-4 w-4 mr-2" /> Share
+              <Share2 className="h-4 w-4 mr-2" /> {i18n.t("auto.share_09ca5", "Share")}
             </DropdownMenuItem>
             {activePause ? (
               <DropdownMenuItem onClick={resumeNow}>
-                <XIcon className="h-4 w-4 mr-2" /> End vacation / resume
+                <XIcon className="h-4 w-4 mr-2" /> {i18n.t("auto.endVacationResume_68cf6", "End vacation / resume")}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem onClick={openPauseDialog}>
-                <Palmtree className="h-4 w-4 mr-2" /> Vacation / Sick day
+                <Palmtree className="h-4 w-4 mr-2" /> {i18n.t("auto.vacationSickDay_32b17", "Vacation / Sick day")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onClick={handleArchive}>
-              <Archive className="h-4 w-4 mr-2" /> {habit.isArchived ? 'Unarchive' : 'Archive'}
+              <Archive className="h-4 w-4 mr-2" /> {habit.isArchived ? i18n.t("auto.unarchive_35e71", "Unarchive") : i18n.t("auto.archive_2621c", "Archive")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleDelete} className="text-destructive">
-              <Trash2 className="h-4 w-4 mr-2" /> Delete
+              <Trash2 className="h-4 w-4 mr-2" /> {i18n.t("auto.delete_f6fdb", "Delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
 
@@ -509,11 +502,10 @@ const LegacyHabitDetail = () => {
         <p className="mt-2 text-white/85 text-[15px]">
           {isAvoid
             ? `Days clean: ${streak} · Best clean streak: ${bestStreak}`
-            : habit.quote || 'Keep going, one day at a time'}
+            : habit.quote || i18n.t("auto.keepGoingOneDayAt_b570b", "Keep going, one day at a time")}
         </p>
         {parentHabit && (
-          <p className="mt-2 text-white/75 text-[12px]">
-            After: {parentHabit.emoji || '✨'} {parentHabit.name}
+          <p className="mt-2 text-white/75 text-[12px]">{i18n.t("auto.after_884a2", "After: {{v0}}{{v1}}", { v0: parentHabit.emoji || '✨', v1: parentHabit.name })}
           </p>
         )}
         {activePause && (
@@ -524,15 +516,14 @@ const LegacyHabitDetail = () => {
               onClick={resumeNow}
               className="ml-1 underline text-white/90 hover:text-white"
             >
-              End
+              {i18n.t("auto.end_a2bb9", "End")}
             </button>
           </div>
         )}
         {(habit.goalDays ?? 0) > 0 && (
           <div className="mt-4 max-w-sm mx-auto">
             <Progress value={Math.min(100, Math.round((totalCheckins / (habit.goalDays || 1)) * 100))} className="h-2 bg-white/30" />
-            <p className="text-white/80 text-[12px] mt-1.5">
-              Day {Math.min(totalCheckins, habit.goalDays || 0)} of {habit.goalDays}
+            <p className="text-white/80 text-[12px] mt-1.5">{i18n.t("auto.dayOf_72aff", "Day {{v0}} of {{v1}}", { v0: Math.min(totalCheckins, habit.goalDays || 0), v1: habit.goalDays })}
             </p>
           </div>
         )}
@@ -560,7 +551,7 @@ const LegacyHabitDetail = () => {
                 whileTap={{ scale: 0.97 }}
                 className="relative w-full h-16 rounded-full overflow-hidden select-none flex items-center justify-center gap-3 text-white font-semibold text-[15px] tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent disabled:opacity-70 disabled:cursor-not-allowed"
                 style={{ background: 'rgba(255,255,255,0.28)' }}
-                aria-label={saving ? 'Saving check-in' : 'Check in'}
+                aria-label={saving ? i18n.t("auto.savingCheckIn_378fb", "Saving check-in") : i18n.t("auto.checkIn_81a3e", "Check in")}
                 aria-busy={saving}
               >
                 <motion.span
@@ -573,10 +564,10 @@ const LegacyHabitDetail = () => {
                 </motion.span>
                 <span>
                   {saving
-                    ? 'Saving…'
+                    ? i18n.t("auto.saving_56a22", "Saving…")
                     : isAvoid
-                    ? 'I avoided it today'
-                    : 'Tap to check in'}
+                    ? i18n.t("auto.iAvoidedItToday_902bf", "I avoided it today")
+                    : i18n.t("auto.tapToCheckIn_f0b48", "Tap to check in")}
                 </span>
               </motion.button>
             ) : (
@@ -588,15 +579,15 @@ const LegacyHabitDetail = () => {
                 <div className="grid grid-cols-3 text-center">
                   <div>
                     <div className="text-[32px] font-bold text-foreground leading-none">{totalCheckins}</div>
-                    <div className="text-xs text-muted-foreground mt-2">Total check-ins</div>
+                    <div className="text-xs text-muted-foreground mt-2">{i18n.t("auto.totalCheckIns_3279d", "Total check-ins")}</div>
                   </div>
                   <div>
                     <div className="text-[32px] font-bold text-foreground leading-none">{bestStreak}</div>
-                    <div className="text-xs text-muted-foreground mt-2">Best Streak</div>
+                    <div className="text-xs text-muted-foreground mt-2">{i18n.t("auto.bestStreak_3b03f", "Best Streak")}</div>
                   </div>
                   <div>
                     <div className="text-[32px] font-bold text-foreground leading-none">{streak}</div>
-                    <div className="text-xs text-muted-foreground mt-2">{isAvoid ? 'Clean Streak' : 'Streak'}</div>
+                    <div className="text-xs text-muted-foreground mt-2">{isAvoid ? i18n.t("auto.cleanStreak_e3ed7", "Clean Streak") : i18n.t("auto.streak_ac479", "Streak")}</div>
                   </div>
                 </div>
                 <button
@@ -604,13 +595,13 @@ const LegacyHabitDetail = () => {
                   className="mt-4 w-full h-12 rounded-full text-white font-semibold text-[15px]"
                   style={{ background: headerColor, opacity: 0.85 }}
                 >
-                  <Share2 className="inline-block h-4 w-4 mr-2 -mt-0.5" /> Share
+                  <Share2 className="inline-block h-4 w-4 mr-2 -mt-0.5" /> {i18n.t("auto.share_09ca5", "Share")}
                 </button>
                 <button
                   onClick={toggleToday}
                   className="mt-2 w-full text-[12px] text-muted-foreground underline"
                 >
-                  Undo today's check-in
+                  {i18n.t("auto.undoTodaySCheckIn_3ad26", "Undo today's check-in")}
                 </button>
               </motion.div>
             )}
@@ -627,7 +618,7 @@ const LegacyHabitDetail = () => {
           className="mt-3 w-full flex items-center justify-center gap-2 text-white/90 text-[13px] font-medium py-2"
         >
           <NotebookPen className="h-4 w-4" />
-          {todayRecord?.note ? 'Edit reflection' : 'Add reflection'}
+          {todayRecord?.note ? i18n.t("auto.editReflection_7a17e", "Edit reflection") : i18n.t("auto.addReflection_23afd", "Add reflection")}
         </button>
       </div>
 
@@ -637,7 +628,7 @@ const LegacyHabitDetail = () => {
         <button
           onClick={() => setExpanded((v) => !v)}
           className="text-white/90 active:scale-95"
-          aria-label={expanded ? 'Collapse details' : 'Expand details'}
+          aria-label={expanded ? i18n.t("auto.collapseDetails_54e24", "Collapse details") : i18n.t("auto.expandDetails_6f925", "Expand details")}
         >
           {expanded ? <ChevronUp className="h-7 w-7" /> : <ChevronUp className="h-7 w-7 rotate-180" />}
         </button>
@@ -709,12 +700,12 @@ const LegacyHabitDetail = () => {
               </div>
 
               <div className="bg-background rounded-2xl p-4">
-                <h2 className="text-lg font-bold mb-3">Check-ins Statistics</h2>
+                <h2 className="text-lg font-bold mb-3">{i18n.t("auto.checkInsStatistics_60cdc", "Check-ins Statistics")}</h2>
                 <div className="grid grid-cols-2 gap-3">
-                  <StatCard icon={<CheckCircle2 className="h-4 w-4 text-emerald-500" />} label="Monthly check-ins" value={String(monthlyCheckins)} unit="Days" />
-                  <StatCard icon={<CalendarCheck className="h-4 w-4 text-teal-500" />} label="Total check-ins" value={String(totalCheckins)} unit="Days" />
-                  <StatCard icon={<Percent className="h-4 w-4 text-amber-500" />} label="Monthly %" value={String(monthlyPct)} unit="%" />
-                  <StatCard icon={<Activity className="h-4 w-4 text-indigo-500" />} label="Streak" value={String(streak)} unit="Days" />
+                  <StatCard icon={<CheckCircle2 className="h-4 w-4 text-emerald-500" />} label={i18n.t("auto.monthlyCheckIns_b55ca", "Monthly check-ins")} value={String(monthlyCheckins)} unit="Days" />
+                  <StatCard icon={<CalendarCheck className="h-4 w-4 text-teal-500" />} label={i18n.t("auto.totalCheckIns_3279d", "Total check-ins")} value={String(totalCheckins)} unit="Days" />
+                  <StatCard icon={<Percent className="h-4 w-4 text-amber-500" />} label={i18n.t("auto.monthly_c143b", "Monthly %")} value={String(monthlyPct)} unit="%" />
+                  <StatCard icon={<Activity className="h-4 w-4 text-indigo-500" />} label={i18n.t("auto.streak_ac479", "Streak")} value={String(streak)} unit="Days" />
                 </div>
               </div>
             </div>
@@ -726,7 +717,7 @@ const LegacyHabitDetail = () => {
       <Dialog open={focusOpen} onOpenChange={(o) => { setFocusOpen(o); }}>
         <DialogContent className="rounded-2xl max-w-xs">
           <DialogHeader>
-            <DialogTitle className="text-center">Focus on {habit.name}</DialogTitle>
+            <DialogTitle className="text-center">{i18n.t("auto.focusOn_30bfb", "Focus on {{v0}}", { v0: habit.name })}</DialogTitle>
           </DialogHeader>
           <div className="py-6 flex flex-col items-center gap-4">
             <div className="text-6xl font-bold tabular-nums">
@@ -751,10 +742,10 @@ const LegacyHabitDetail = () => {
               variant="outline"
               onClick={() => { setFocusRunning(false); setFocusSecs(25 * 60); }}
             >
-              Reset
+              {i18n.t("auto.reset_44c57", "Reset")}
             </Button>
             <Button onClick={() => setFocusRunning((r) => !r)} disabled={focusSecs === 0}>
-              {focusRunning ? 'Pause' : 'Start'}
+              {focusRunning ? i18n.t("auto.pause_78196", "Pause") : i18n.t("auto.start_952f3", "Start")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -764,11 +755,11 @@ const LegacyHabitDetail = () => {
       <Dialog open={pauseOpen} onOpenChange={setPauseOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Take a break</DialogTitle>
+            <DialogTitle>{i18n.t("auto.takeABreak_8d607", "Take a break")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <div className="text-sm font-medium mb-2">Reason</div>
+              <div className="text-sm font-medium mb-2">{i18n.t("auto.reason_f219c", "Reason")}</div>
               <div className="grid grid-cols-3 gap-2">
                 {(['vacation', 'sick', 'other'] as HabitPauseReason[]).map((r) => (
                   <button
@@ -779,13 +770,13 @@ const LegacyHabitDetail = () => {
                       pauseReason === r ? 'bg-primary text-primary-foreground border-primary' : 'bg-background text-foreground border-border'
                     )}
                   >
-                    {r === 'sick' ? '🤒 Sick' : r === 'other' ? 'Paused' : '🌴 Vacation'}
+                    {r === 'sick' ? i18n.t("auto.sick_d47a1", "🤒 Sick") : r === 'other' ? i18n.t("auto.paused_c7dfb", "Paused") : i18n.t("auto.vacation_1f4b8", "🌴 Vacation")}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <div className="text-sm font-medium mb-2">How many days?</div>
+              <div className="text-sm font-medium mb-2">{i18n.t("auto.howManyDays_18364", "How many days?")}</div>
               <div className="grid grid-cols-4 gap-2">
                 {[1, 3, 7, 14].map((n) => (
                   <button
@@ -796,12 +787,12 @@ const LegacyHabitDetail = () => {
                       pauseDays === n ? 'bg-primary text-primary-foreground border-primary' : 'bg-background text-foreground border-border'
                     )}
                   >
-                    {n === 1 ? 'Today' : `${n} days`}
+                    {n === 1 ? i18n.t("auto.today_24345", "Today") : `${n} days`}
                   </button>
                 ))}
               </div>
               <div className="mt-3 flex items-center gap-2">
-                <label className="text-xs text-muted-foreground">Custom</label>
+                <label className="text-xs text-muted-foreground">{i18n.t("auto.custom_081ae", "Custom")}</label>
                 <input
                   type="number"
                   min={1}
@@ -814,22 +805,22 @@ const LegacyHabitDetail = () => {
               </div>
             </div>
             <div>
-              <div className="text-sm font-medium mb-2">Note (optional)</div>
+              <div className="text-sm font-medium mb-2">{i18n.t("auto.noteOptional_4e395", "Note (optional)")}</div>
               <input
                 type="text"
                 value={pauseNote}
                 onChange={(e) => setPauseNote(e.target.value)}
-                placeholder="e.g. Trip to Kyoto"
+                placeholder={i18n.t("auto.eGTripToKyoto_5b9aa", "e.g. Trip to Kyoto")}
                 className="w-full h-9 rounded-md border border-border bg-background px-3 text-sm"
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Your streak stays safe. Skipped days won't count as missed and this habit will hide from Today's list until the pause ends.
+              {i18n.t("auto.yourStreakStaysSafeSkipped_a2a17", "Your streak stays safe. Skipped days won't count as missed and this habit will hide from Today's list until the pause ends.")}
             </p>
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setPauseOpen(false)}>Cancel</Button>
-            <Button onClick={applyPause}>Start pause</Button>
+            <Button variant="outline" onClick={() => setPauseOpen(false)}>{i18n.t("auto.cancel_77dfd", "Cancel")}</Button>
+            <Button onClick={applyPause}>{i18n.t("auto.startPause_5974b", "Start pause")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -863,7 +854,7 @@ const LegacyHabitDetail = () => {
               updatedAt: new Date().toISOString(),
             };
             setHabit(updated);
-            saveHabit(updated).catch(() => toast.error('Could not save note.'));
+            saveHabit(updated).catch(() => toast.error(i18n.t("auto.couldNotSaveNote_5ffd3", "Could not save note.")));
           }
         }}
       />

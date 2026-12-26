@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { FileText, Calendar, Lightbulb, ClipboardList } from 'lucide-react';
@@ -113,6 +115,7 @@ interface TemplateSelectorProps {
 }
 
 export const TemplateSelector = ({ isOpen, onClose, onSelectTemplate }: TemplateSelectorProps) => {
+  useTranslation();
   const handleSelect = (template: Template) => {
     onSelectTemplate(template.content);
     onClose();
@@ -122,7 +125,7 @@ export const TemplateSelector = ({ isOpen, onClose, onSelectTemplate }: Template
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Choose a Template</DialogTitle>
+          <DialogTitle>{i18n.t("auto.chooseATemplate_71b9b", "Choose a Template")}</DialogTitle>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3 pt-4">
           {TEMPLATES.map((template) => {

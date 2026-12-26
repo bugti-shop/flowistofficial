@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { genId } from '@/utils/genId';
 import { randomTaskPlaceholder, formatTaskPlaceholder, placeholderNeedsExtraLine } from '@/utils/randomTaskPlaceholder';
@@ -62,7 +63,7 @@ import { WaveformProgressBar } from './WaveformProgressBar';
 
 import { cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { TaskDateTimePage, RepeatSettings } from './TaskDateTimePage';
@@ -996,7 +997,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
         <div className="task-composer-body">
           {quadrantOptions && onQuadrantChange && (
             <Select value={selectedQuadrant} onValueChange={onQuadrantChange}>
-              <SelectTrigger className="mb-3" aria-label="Quadrant"><SelectValue placeholder="Choose quadrant" /></SelectTrigger>
+              <SelectTrigger className="mb-3" aria-label={i18n.t("auto.quadrant_acf7e", "Quadrant")}><SelectValue placeholder={i18n.t("auto.chooseQuadrant_5d515", "Choose quadrant")} /></SelectTrigger>
               <SelectContent className="z-[90]">
                 {quadrantOptions.map(option => <SelectItem key={option.id} value={option.id}>{option.label}</SelectItem>)}
               </SelectContent>
@@ -1151,7 +1152,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
               <button
                 onClick={() => setScheduledDate(undefined)}
                 className="ml-auto"
-                aria-label="Clear scheduled date"
+                aria-label={i18n.t("auto.clearScheduledDate_2bb51", "Clear scheduled date")}
               >
                 <X className="h-4 w-4 text-violet-500 hover:text-violet-700" />
               </button>
@@ -1209,8 +1210,8 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
           {/* Urgent indicator removed — urgent action no longer exists */}
 
           <div className="task-composer-more" hidden={!showMoreActions}>
-            <Button variant="outline" className="task-composer-chip" aria-label="Goal" onClick={() => { setShowMoreActions(false); setShowGoalForm(true); }}>
-              <Target /><span>{liveGoal ? `${liveGoal.target} ${liveGoal.unit ?? 'Count'}` : 'Goal'}</span>
+            <Button variant="outline" className="task-composer-chip" aria-label={i18n.t("auto.goal_9fe00", "Goal")} onClick={() => { setShowMoreActions(false); setShowGoalForm(true); }}>
+              <Target /><span>{liveGoal ? `${liveGoal.target} ${liveGoal.unit ?? 'Count'}` : i18n.t("auto.goal_9fe00", "Goal")}</span>
             </Button>
             <div className="relative min-w-0">
               <Button variant="outline" className="task-composer-chip" tabIndex={-1} aria-hidden="true">

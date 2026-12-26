@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -135,7 +136,7 @@ export const EmojiPicker = ({ onEmojiSelect, className }: EmojiPickerProps) => {
           </div>
           {filteredEmojis.length === 0 && (
             <div className="text-center text-sm text-muted-foreground py-8">
-              No emojis found
+              {i18n.t("auto.noEmojisFound_1f4c8", "No emojis found")}
             </div>
           )}
         </div>

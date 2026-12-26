@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { lazy, Suspense, useState, useEffect, startTransition } from 'react';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { useTranslation } from 'react-i18next';
@@ -178,10 +179,10 @@ const Progress = () => {
   };
 
   const milestones = [
-    { value: 3, icon: Zap, label: '3 days', color: 'text-warning' },
-    { value: 7, icon: Trophy, label: '1 week', color: 'text-info' },
-    { value: 14, icon: TrendingUp, label: '2 weeks', color: 'text-success' },
-    { value: 30, icon: Flame, label: '1 month', color: 'text-streak' },
+    { value: 3, icon: Zap, label: i18n.t("auto.3Days_09ad9", "3 days"), color: 'text-warning' },
+    { value: 7, icon: Trophy, label: i18n.t("auto.1Week_fdb8d", "1 week"), color: 'text-info' },
+    { value: 14, icon: TrendingUp, label: i18n.t("auto.2Weeks_8c866", "2 weeks"), color: 'text-success' },
+    { value: 30, icon: Flame, label: i18n.t("auto.1Month_42fa5", "1 month"), color: 'text-streak' },
   ];
 
   const TASKS_FOR_FREEZE = 5;
@@ -358,7 +359,7 @@ const Progress = () => {
               <span className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-destructive animate-pulse shadow-sm" />
             )}
             <Award className="h-6 w-6" style={{ color: '#D97706' }} strokeWidth={2.25} />
-            <span className="text-sm font-semibold" style={{ color: '#D97706' }}>Certificates</span>
+            <span className="text-sm font-semibold" style={{ color: '#D97706' }}>{i18n.t("auto.certificates_b3e4e", "Certificates")}</span>
           </button>
         </div>
 

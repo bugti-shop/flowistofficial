@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { useTranslation } from 'react-i18next';
@@ -28,34 +29,34 @@ interface VirtualizedCodeEditorProps {
 }
 
 const LANGUAGES = [
-  { value: 'auto', label: 'Auto Detect' },
-  { value: 'javascript', label: 'JavaScript' },
-  { value: 'typescript', label: 'TypeScript' },
-  { value: 'python', label: 'Python' },
-  { value: 'java', label: 'Java' },
+  { value: 'auto', get label() { return i18n.t("auto.autoDetect_5bcdd", "Auto Detect"); } },
+  { value: 'javascript', get label() { return i18n.t("auto.javascript_ee620", "JavaScript"); } },
+  { value: 'typescript', get label() { return i18n.t("auto.typescript_d4a86", "TypeScript"); } },
+  { value: 'python', get label() { return i18n.t("auto.python_6e360", "Python"); } },
+  { value: 'java', get label() { return i18n.t("auto.java_e027e", "Java"); } },
   { value: 'cpp', label: 'C++' },
   { value: 'c', label: 'C' },
   { value: 'csharp', label: 'C#' },
-  { value: 'go', label: 'Go' },
-  { value: 'rust', label: 'Rust' },
-  { value: 'php', label: 'PHP' },
-  { value: 'ruby', label: 'Ruby' },
-  { value: 'swift', label: 'Swift' },
-  { value: 'kotlin', label: 'Kotlin' },
-  { value: 'dart', label: 'Dart' },
-  { value: 'sql', label: 'SQL' },
-  { value: 'html', label: 'HTML' },
-  { value: 'css', label: 'CSS' },
-  { value: 'scss', label: 'SCSS' },
+  { value: 'go', get label() { return i18n.t("auto.go_2e0b4", "Go"); } },
+  { value: 'rust', get label() { return i18n.t("auto.rust_e2ae2", "Rust"); } },
+  { value: 'php', get label() { return i18n.t("auto.php_7daf4", "PHP"); } },
+  { value: 'ruby', get label() { return i18n.t("auto.ruby_b217e", "Ruby"); } },
+  { value: 'swift', get label() { return i18n.t("auto.swift_112ab", "Swift"); } },
+  { value: 'kotlin', get label() { return i18n.t("auto.kotlin_4b97a", "Kotlin"); } },
+  { value: 'dart', get label() { return i18n.t("auto.dart_854d2", "Dart"); } },
+  { value: 'sql', get label() { return i18n.t("auto.sql_2064c", "SQL"); } },
+  { value: 'html', get label() { return i18n.t("auto.html_9f738", "HTML"); } },
+  { value: 'css', get label() { return i18n.t("auto.css_194e1", "CSS"); } },
+  { value: 'scss', get label() { return i18n.t("auto.scss_0e502", "SCSS"); } },
   { value: 'json', label: 'JSON' },
-  { value: 'yaml', label: 'YAML' },
-  { value: 'xml', label: 'XML' },
-  { value: 'markdown', label: 'Markdown' },
-  { value: 'bash', label: 'Bash' },
-  { value: 'shell', label: 'Shell' },
-  { value: 'powershell', label: 'PowerShell' },
-  { value: 'dockerfile', label: 'Dockerfile' },
-  { value: 'plaintext', label: 'Plain Text' },
+  { value: 'yaml', get label() { return i18n.t("auto.yaml_ffbcb", "YAML"); } },
+  { value: 'xml', get label() { return i18n.t("auto.xml_c0aa9", "XML"); } },
+  { value: 'markdown', get label() { return i18n.t("auto.markdown_23e67", "Markdown"); } },
+  { value: 'bash', get label() { return i18n.t("auto.bash_f620c", "Bash"); } },
+  { value: 'shell', get label() { return i18n.t("auto.shell_bdc1f", "Shell"); } },
+  { value: 'powershell', get label() { return i18n.t("auto.powershell_5c34f", "PowerShell"); } },
+  { value: 'dockerfile', get label() { return i18n.t("auto.dockerfile_6651d", "Dockerfile"); } },
+  { value: 'plaintext', get label() { return i18n.t("auto.plainText_bbb40", "Plain Text"); } },
 ];
 
 const DEFAULT_FONT_SIZE = 11;
@@ -298,7 +299,7 @@ export const VirtualizedCodeEditor = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-8 px-2 text-xs text-gray-300 hover:text-white hover:bg-[#30363d] gap-1">
-                {LANGUAGES.find(l => l.value === language)?.label || 'Auto Detect'}
+                {LANGUAGES.find(l => l.value === language)?.label || i18n.t("auto.autoDetect_5bcdd", "Auto Detect")}
                 {language === 'auto' && detectedLanguage !== 'plaintext' && (
                   <span className="text-[#58a6ff]">({detectedLanguage})</span>
                 )}
@@ -414,13 +415,13 @@ export const VirtualizedCodeEditor = ({
 
       {/* Footer */}
       <div className="flex items-center justify-between px-3 py-1.5 border-t border-[#30363d] bg-[#161b22] text-xs text-gray-500 gap-3">
-        <span className="flex-shrink-0">Ln {currentLine}, Col {(() => {
+        <span className="flex-shrink-0">{i18n.t("auto.lnCol_70382", "Ln {{v0}}, Col {{v1}}", { v0: currentLine, v1: (() => {
           if (!textareaRef.current) return 1;
           const cursorPos = textareaRef.current.selectionStart;
           const textBeforeCursor = code.substring(0, cursorPos);
           const lastNewline = textBeforeCursor.lastIndexOf('\n');
           return cursorPos - lastNewline;
-        })()}</span>
+        })() })}</span>
 
         <div className="flex items-center gap-2 flex-1 max-w-[200px]">
           <ZoomOut className="h-3 w-3 text-gray-500" />

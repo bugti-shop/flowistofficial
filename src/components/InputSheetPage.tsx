@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +29,7 @@ export const InputSheetPage = ({
   multiline = false,
   maxLength,
 }: InputSheetPageProps) => {
+  useTranslation();
   const [value, setValue] = useState(defaultValue);
   const inputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -69,7 +72,7 @@ export const InputSheetPage = ({
           className="gap-1"
         >
           <X className="h-4 w-4" />
-          Cancel
+          {i18n.t("auto.cancel_77dfd", "Cancel")}
         </Button>
         <h2 className="text-base font-semibold">{title}</h2>
         <Button
@@ -79,7 +82,7 @@ export const InputSheetPage = ({
           className="gap-1 text-primary"
         >
           <Check className="h-4 w-4" />
-          Save
+          {i18n.t("auto.save_efc00", "Save")}
         </Button>
       </div>
 

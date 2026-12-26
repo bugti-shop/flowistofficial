@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useRef, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -12,13 +14,14 @@ interface Props {
 }
 
 const SOURCES: { id: Exclude<HabitImportSource, 'auto'>; label: string; hint: string }[] = [
-  { id: 'loop', label: 'Loop Habit Tracker', hint: 'CSV export (Date, Habit1, Habit2…)' },
-  { id: 'habitnow', label: 'HabitNow', hint: 'JSON backup file' },
-  { id: 'streaks', label: 'Streaks', hint: 'CSV export' },
-  { id: 'generic-csv', label: 'Generic CSV', hint: 'Columns: name, emoji, color, frequency, difficulty' },
+  { id: 'loop', get label() { return i18n.t("auto.loopHabitTracker_62c5b", "Loop Habit Tracker"); }, hint: 'CSV export (Date, Habit1, Habit2…)' },
+  { id: 'habitnow', get label() { return i18n.t("auto.habitnow_330c6", "HabitNow"); }, hint: 'JSON backup file' },
+  { id: 'streaks', get label() { return i18n.t("auto.streaks_0de6a", "Streaks"); }, hint: 'CSV export' },
+  { id: 'generic-csv', get label() { return i18n.t("auto.genericCsv_ee35f", "Generic CSV"); }, hint: 'Columns: name, emoji, color, frequency, difficulty' },
 ];
 
 export const HabitImportSheet = ({ open, onOpenChange }: Props) => {
+  useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [forcedSource, setForcedSource] = useState<HabitImportSource>('auto');
   const [busy, setBusy] = useState(false);
@@ -63,17 +66,17 @@ export const HabitImportSheet = ({ open, onOpenChange }: Props) => {
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-2xl">
         <SheetHeader>
-          <SheetTitle>Import Habits</SheetTitle>
+          <SheetTitle>{i18n.t("auto.importHabits_cebad", "Import Habits")}</SheetTitle>
         </SheetHeader>
 
         <div className="space-y-4 mt-4">
           <p className="text-sm text-muted-foreground">
-            Bring habits in from Loop, HabitNow, Streaks, or any CSV file.
+            {i18n.t("auto.bringHabitsInFromLoop_e92b3", "Bring habits in from Loop, HabitNow, Streaks, or any CSV file.")}
           </p>
 
           <div className="space-y-2">
             <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Source
+              {i18n.t("auto.source_6da13", "Source")}
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -85,8 +88,8 @@ export const HabitImportSheet = ({ open, onOpenChange }: Props) => {
                     : 'border-border bg-background'
                 }`}
               >
-                <div className="font-semibold">Auto-detect</div>
-                <div className="text-[11px] text-muted-foreground">Guess from file</div>
+                <div className="font-semibold">{i18n.t("auto.autoDetect_7dbca", "Auto-detect")}</div>
+                <div className="text-[11px] text-muted-foreground">{i18n.t("auto.guessFromFile_d661d", "Guess from file")}</div>
               </button>
               {SOURCES.map((s) => (
                 <button
@@ -124,7 +127,7 @@ export const HabitImportSheet = ({ open, onOpenChange }: Props) => {
             className="w-full h-12"
           >
             <Upload className="h-4 w-4 mr-2" />
-            {busy ? 'Importing…' : 'Choose file'}
+            {busy ? i18n.t("auto.importing_82059", "Importing…") : i18n.t("auto.chooseFile_eb7eb", "Choose file")}
           </Button>
 
           {result && (
@@ -136,7 +139,7 @@ export const HabitImportSheet = ({ open, onOpenChange }: Props) => {
                   <AlertTriangle className="h-4 w-4 text-amber-500" />
                 )}
                 <span>
-                  {result.count} habit{result.count === 1 ? '' : 's'} imported from{' '}
+                  {result.count} habit{result.count === 1 ? '' : 's'} {i18n.t("auto.importedFrom_66086", "imported from")}{' '}
                   <span className="font-semibold">{result.source}</span>.
                 </span>
               </div>
@@ -153,8 +156,7 @@ export const HabitImportSheet = ({ open, onOpenChange }: Props) => {
           <div className="text-xs text-muted-foreground flex gap-2">
             <FileText className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             <span>
-              Loop exports a CSV called <em>Habits.csv</em> from the in-app backup.
-              HabitNow ships a JSON backup. Streaks uses a wide CSV similar to Loop.
+              {i18n.t("auto.loopExportsACsvCalled_dd661", "Loop exports a CSV called")} <em>{i18n.t("auto.habitsCsv_1df3c", "Habits.csv")}</em> {i18n.t("auto.fromTheInAppBackup_49776", "from the in-app backup. HabitNow ships a JSON backup. Streaks uses a wide CSV similar to Loop.")}
             </span>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,7 @@ export const HabitReflectionSheet = ({
   readOnly,
   onSave,
 }: Props) => {
+  useTranslation();
   const [text, setText] = useState(initialNote ?? '');
   useEffect(() => { setText(initialNote ?? ''); }, [initialNote, open]);
 
@@ -31,12 +34,12 @@ export const HabitReflectionSheet = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl">
         <DialogHeader>
-          <DialogTitle>Reflection — {date}</DialogTitle>
+          <DialogTitle>{i18n.t("auto.reflection_62ae6", "Reflection — {{v0}}", { v0: date })}</DialogTitle>
         </DialogHeader>
         <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="How did it go? What did you notice?"
+          placeholder={i18n.t("auto.howDidItGoWhat_253c1", "How did it go? What did you notice?")}
           rows={6}
           readOnly={readOnly}
           className="resize-none"
@@ -44,7 +47,7 @@ export const HabitReflectionSheet = ({
         />
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)} className="text-primary">
-            {readOnly ? 'Close' : 'Cancel'}
+            {readOnly ? i18n.t("auto.close_bbfa7", "Close") : i18n.t("auto.cancel_77dfd", "Cancel")}
           </Button>
           {!readOnly && (
             <Button
@@ -53,7 +56,7 @@ export const HabitReflectionSheet = ({
                 onOpenChange(false);
               }}
             >
-              Save
+              {i18n.t("auto.save_efc00", "Save")}
             </Button>
           )}
         </DialogFooter>

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -105,7 +106,7 @@ export const SketchCollabToolbar = ({ collaboration }: SketchCollabToolbarProps)
               className="h-7 text-xs gap-1.5"
             >
               {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Crown className="w-3.5 h-3.5 text-amber-500" />}
-              Create
+              {i18n.t("auto.create_6e157", "Create")}
             </Button>
           </div>
         </div>
@@ -129,7 +130,7 @@ export const SketchCollabToolbar = ({ collaboration }: SketchCollabToolbarProps)
                 className="h-7 text-xs gap-1.5"
               >
                 {joining ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
-                Join
+                {i18n.t("auto.join_e0d73", "Join")}
               </Button>
             </div>
             {/* Role selection */}
@@ -183,7 +184,7 @@ export const SketchCollabToolbar = ({ collaboration }: SketchCollabToolbarProps)
         )}
         {isRoomCreator && (
           <span className="text-[10px] bg-amber-500/10 text-amber-600 px-2 py-0.5 rounded-full flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3" /> Host
+            <ShieldCheck className="w-3 h-3" /> {i18n.t("auto.host_3960e", "Host")}
           </span>
         )}
       </div>
@@ -198,7 +199,7 @@ export const SketchCollabToolbar = ({ collaboration }: SketchCollabToolbarProps)
               level="M"
             />
           </div>
-          <span className="text-[10px] text-muted-foreground">Scan to join room</span>
+          <span className="text-[10px] text-muted-foreground">{i18n.t("auto.scanToJoinRoom_08ebc", "Scan to join room")}</span>
         </div>
       )}
 
@@ -238,7 +239,7 @@ export const SketchCollabToolbar = ({ collaboration }: SketchCollabToolbarProps)
             className="h-7 text-xs gap-1.5 text-destructive hover:text-destructive"
           >
             <LogOut className="w-3.5 h-3.5" />
-            Leave
+            {i18n.t("auto.leave_7e352", "Leave")}
           </Button>
         </div>
       </div>

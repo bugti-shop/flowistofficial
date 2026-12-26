@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef, useCallback, useMemo, useEffect, startTransition, useDeferredValue, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
@@ -715,7 +716,7 @@ const Today = () => {
             <TaskGoalRing goal={item.goal} priorityColor={getPriorityColor(item.priority || 'none')} compact={compactMode} onClick={() => setSelectedTask(item)} onUpdate={goal => updateItem(item.id, { goal })} />
             {item.imageUrl && (
               <div className={cn("rounded-full overflow-hidden border-2 border-border flex-shrink-0 cursor-pointer hover:border-primary transition-colors", compactMode ? "w-7 h-7" : "w-10 h-10")} onClick={(e) => { e.stopPropagation(); setSelectedImage(item.imageUrl!); }}>
-                <ResolvedTaskImage srcRef={item.imageUrl} alt="Task attachment" className="w-full h-full object-cover" />
+                <ResolvedTaskImage srcRef={item.imageUrl} alt={i18n.t("auto.taskAttachment_f9b80", "Task attachment")} className="w-full h-full object-cover" />
               </div>
             )}
             {hasSubtasks && (
@@ -838,7 +839,7 @@ const Today = () => {
       <div className="bg-muted/30 rounded-xl border border-border/30 overflow-hidden mt-6">
         <button onClick={() => toggleViewSectionCollapse('view-completed')} className="w-full flex items-center gap-2 px-4 py-3 border-b border-border/30 hover:bg-muted/20 transition-colors" style={{ borderLeft: `4px solid #10b981` }}>
           <CheckCircle2 className="h-4 w-4 text-success" />
-          <span className="text-sm font-semibold flex-1 text-left text-muted-foreground uppercase tracking-wide">Completed</span>
+          <span className="text-sm font-semibold flex-1 text-left text-muted-foreground uppercase tracking-wide">{i18n.t("auto.completed_1798b", "Completed")}</span>
           <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">{completedItems.length}</span>
           {isCollapsed ? <ChevronRight className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
         </button>
@@ -862,7 +863,7 @@ const Today = () => {
   };
 
   return (
-    <TodoLayout title={folders.find((f) => f.id === selectedFolderId)?.name || 'All Tasks'} inboxDashboard>
+    <TodoLayout title={folders.find((f) => f.id === selectedFolderId)?.name || i18n.t("auto.allTasks_7b9ff", "All Tasks")} inboxDashboard>
       <TodayTourTrigger />
       <main className="pt-0 pb-32">
         <h1 className="sr-only">Flowist — Today's Tasks &amp; Daily Planner</h1>

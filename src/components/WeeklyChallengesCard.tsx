@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -79,7 +80,7 @@ export const WeeklyChallengesCard = () => {
           >
             <span className="text-2xl">{celebratingChallenge.icon}</span>
             <div>
-              <p className="text-sm font-bold text-success">Weekly Challenge Complete!</p>
+              <p className="text-sm font-bold text-success">{i18n.t("auto.weeklyChallengeComplete_74a22", "Weekly Challenge Complete!")}</p>
               <p className="text-xs text-muted-foreground">{celebratingChallenge.title}</p>
             </div>
           </motion.div>
@@ -91,7 +92,7 @@ export const WeeklyChallengesCard = () => {
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-semibold flex items-center gap-2">
           <Trophy className="h-4 w-4 text-warning" />
-          Weekly Challenges
+          {i18n.t("auto.weeklyChallenges_57ad3", "Weekly Challenges")}
         </h3>
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="h-3.5 w-3.5" />
@@ -100,7 +101,7 @@ export const WeeklyChallengesCard = () => {
             deadline.daysLeft <= 1 && "text-destructive"
           )}>
             {deadline.daysLeft <= 0
-              ? 'Ends today!'
+              ? i18n.t("auto.endsToday_33eb8", "Ends today!")
               : deadline.daysLeft === 1
                 ? `${deadline.hoursLeft}h left`
                 : `${deadline.daysLeft}d left`}
@@ -188,14 +189,14 @@ export const WeeklyChallengesCard = () => {
         >
           <Sparkles className="h-4 w-4 text-warning" />
           <span className="text-sm font-semibold text-warning">
-            All weekly challenges completed! 🏆
+            {i18n.t("auto.allWeeklyChallengesCompleted_1a523", "All weekly challenges completed! 🏆")}
           </span>
         </motion.div>
       )}
 
       {!data.allCompleted && (
         <p className="text-[10px] text-muted-foreground text-center mt-3">
-          Resets every Saturday
+          {i18n.t("auto.resetsEverySaturday_8c1e0", "Resets every Saturday")}
         </p>
       )}
     </div>

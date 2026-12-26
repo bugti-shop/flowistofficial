@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, Folder as FolderIcon, Plus, Edit2, Trash2, FolderOpen, FolderPlus, FolderMinus, MoreHorizontal, Star, ArrowUpDown, Clock, FileText, StickyNote, CheckSquare, Filter, Code, Palette, Receipt, Archive, LayoutGrid, List, PenTool, Upload, Download } from 'lucide-react';
@@ -359,7 +360,7 @@ export const FolderManager = ({
             {/* Import Notes */}
             <DropdownMenuItem onClick={() => setIsImportOpen(true)}>
               <Upload className="h-4 w-4 mr-2" />
-              Import Notes
+              {i18n.t("auto.importNotes_6d3d1", "Import Notes")}
             </DropdownMenuItem>
 
             {/* Export Notes (CSV) */}
@@ -368,19 +369,19 @@ export const FolderManager = ({
                 try {
                   const notes = await loadNotesFromDB();
                   if (!notes || notes.length === 0) {
-                    toast.info('No notes to export');
+                    toast.info(i18n.t("auto.noNotesToExport_28fa3", "No notes to export"));
                     return;
                   }
                   const { filename, count } = exportNotesCsv(notes);
                   toast.success(`Exported ${count} notes → ${filename}`);
                 } catch (err) {
                   console.error('[ExportNotes] failed', err);
-                  toast.error('Export failed');
+                  toast.error(i18n.t("auto.exportFailed_d6c17", "Export failed"));
                 }
               }}
             >
               <Download className="h-4 w-4 mr-2" />
-              Export Notes (CSV)
+              {i18n.t("auto.exportNotesCsv_0bc14", "Export Notes (CSV)")}
             </DropdownMenuItem>
             
             
@@ -434,11 +435,11 @@ export const FolderManager = ({
       <Dialog open={isAddNotesOpen} onOpenChange={setIsAddNotesOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Notes to "{selectedFolder?.name}"</DialogTitle>
+            <DialogTitle>{i18n.t("auto.addNotesTo_5ff55", "Add Notes to \"{{v0}}\"", { v0: selectedFolder?.name })}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <p className="text-sm text-muted-foreground">
-              Select notes to add to this folder:
+              {i18n.t("auto.selectNotesToAddTo_fd000", "Select notes to add to this folder:")}
             </p>
             <ScrollArea className="h-[300px] pr-4">
               <div className="space-y-2">
@@ -453,7 +454,7 @@ export const FolderManager = ({
                       onCheckedChange={() => handleToggleNoteSelection(note.id)}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{note.title || 'Untitled'}</p>
+                      <p className="font-medium truncate">{note.title || i18n.t("auto.untitled_62152", "Untitled")}</p>
                       <p className="text-xs text-muted-foreground capitalize">{note.type} note</p>
                     </div>
                   </div>
@@ -465,7 +466,7 @@ export const FolderManager = ({
               className="w-full"
               disabled={selectedNoteIds.length === 0}
             >
-              Add {selectedNoteIds.length} Note{selectedNoteIds.length !== 1 ? 's' : ''} to Folder
+              {i18n.t("auto.add_61cc5", "Add")} {selectedNoteIds.length} {i18n.t("auto.note_2c924", "Note")}{selectedNoteIds.length !== 1 ? 's' : ''} {i18n.t("auto.toFolder_6a64e", "to Folder")}
             </Button>
           </div>
         </DialogContent>
@@ -475,11 +476,11 @@ export const FolderManager = ({
       <Dialog open={isRemoveNotesOpen} onOpenChange={setIsRemoveNotesOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Remove Notes from "{selectedFolder?.name}"</DialogTitle>
+            <DialogTitle>{i18n.t("auto.removeNotesFrom_cd5a5", "Remove Notes from \"{{v0}}\"", { v0: selectedFolder?.name })}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 pt-2">
             <p className="text-sm text-muted-foreground">
-              Select notes to move back to All Notes:
+              {i18n.t("auto.selectNotesToMoveBack_46ca0", "Select notes to move back to All Notes:")}
             </p>
             <ScrollArea className="h-[300px] pr-4">
               <div className="space-y-2">
@@ -494,7 +495,7 @@ export const FolderManager = ({
                       onCheckedChange={() => handleToggleRemoveNoteSelection(note.id)}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">{note.title || 'Untitled'}</p>
+                      <p className="font-medium truncate">{note.title || i18n.t("auto.untitled_62152", "Untitled")}</p>
                       <p className="text-xs text-muted-foreground capitalize">{note.type} note</p>
                     </div>
                   </div>

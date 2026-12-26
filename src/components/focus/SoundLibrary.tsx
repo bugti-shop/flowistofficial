@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { X, Music2, Waves, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -17,6 +19,7 @@ interface SoundLibraryProps {
 export const SoundLibrary = ({
   open, onClose, selectedId, onSelect, volume, muted, onVolumeChange, onMuteToggle,
 }: SoundLibraryProps) => {
+  useTranslation();
   const [tab, setTab] = useState<'music' | 'sound'>('sound');
   if (!open) return null;
   const list = tab === 'music' ? FOCUS_MUSIC : FOCUS_SOUNDS;
@@ -28,7 +31,7 @@ export const SoundLibrary = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-semibold">Sound Library</h3>
+          <h3 className="text-base font-semibold">{i18n.t("auto.soundLibrary_c727d", "Sound Library")}</h3>
           <button onClick={onClose} className="text-muted-foreground"><X className="h-5 w-5" /></button>
         </div>
 
@@ -40,21 +43,21 @@ export const SoundLibrary = ({
               className={cn('flex-1 py-2 text-xs font-medium rounded-lg flex items-center justify-center gap-1.5',
                 tab === 'sound' ? 'bg-background shadow-sm' : 'text-muted-foreground')}
             >
-              <Waves className="h-4 w-4" /> Sounds ({FOCUS_SOUNDS.length})
+              <Waves className="h-4 w-4" /> {i18n.t("auto.sounds_0e1a4", "Sounds (")}{FOCUS_SOUNDS.length})
             </button>
             <button
               onClick={() => setTab('music')}
               className={cn('flex-1 py-2 text-xs font-medium rounded-lg flex items-center justify-center gap-1.5',
                 tab === 'music' ? 'bg-background shadow-sm' : 'text-muted-foreground')}
             >
-              <Music2 className="h-4 w-4" /> Music ({FOCUS_MUSIC.length})
+              <Music2 className="h-4 w-4" /> {i18n.t("auto.music_6fc1a", "Music (")}{FOCUS_MUSIC.length})
             </button>
           </div>
         )}
 
         {/* Volume */}
         <div className="flex items-center gap-3 mb-4 px-1">
-          <button onClick={onMuteToggle} className="h-9 w-9 grid place-items-center rounded-full bg-muted hover:bg-muted/70" aria-label={muted ? 'Unmute' : 'Mute'}>
+          <button onClick={onMuteToggle} className="h-9 w-9 grid place-items-center rounded-full bg-muted hover:bg-muted/70" aria-label={muted ? i18n.t("auto.unmute_7044c", "Unmute") : i18n.t("auto.mute_0f097", "Mute")}>
             {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
           </button>
           <input
@@ -74,7 +77,7 @@ export const SoundLibrary = ({
             !selectedId ? 'bg-primary text-primary-foreground border-primary' : 'bg-muted border-transparent hover:bg-muted/70'
           )}
         >
-          🔇 No sound (off)
+          {i18n.t("auto.noSoundOff_51b9e", "🔇 No sound (off)")}
         </button>
 
         {/* Grid */}

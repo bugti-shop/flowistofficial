@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useCallback, useEffect, useDeferredValue, useTransition, useMemo, startTransition } from 'react';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { Note } from '@/types/note';
@@ -337,14 +338,14 @@ const Notes = () => {
 
     if (!draggedNote || !targetNote) {
       logPerfEvent('reorder', { list: 'notes', ok: false, reason: 'missing-note' });
-      toast.error('Could not move note', { id: 'note-reorder' });
+      toast.error(i18n.t("auto.couldNotMoveNote_7e70f", "Could not move note"), { id: 'note-reorder' });
       return;
     }
 
     // Only allow reordering within pinned or unpinned sections
     if (draggedNote.isPinned !== targetNote.isPinned) {
       logPerfEvent('reorder', { list: 'notes', ok: false, reason: 'pinned-boundary' });
-      toast.error('Move notes inside the same section', { id: 'note-reorder' });
+      toast.error(i18n.t("auto.moveNotesInsideTheSame_16a1a", "Move notes inside the same section"), { id: 'note-reorder' });
       return;
     }
 
@@ -369,7 +370,7 @@ const Notes = () => {
       .filter((n) => n.isPinned)
       .forEach((n) => saveNoteToDBSingle(n));
     logPerfEvent('reorder', { list: 'notes', ok: true, count: notes.length, ms: Math.round(performance.now() - started) });
-    toast.success('Note moved', { id: 'note-reorder', duration: 900 });
+    toast.success(i18n.t("auto.noteMoved_5bb6d", "Note moved"), { id: 'note-reorder', duration: 900 });
   };
 
   // Filter notes using lightweight metadata for instant performance
@@ -494,7 +495,7 @@ const Notes = () => {
           <div className="flex items-center justify-between gap-1 xs:gap-2">
             <div className="flex items-center gap-1.5 xs:gap-2 min-w-0">
               <AppLogo size="header" />
-              <h1 className="text-base xs:text-lg sm:text-xl font-bold" aria-label="Flowist — Your Personal Notes">{t('notes.title')}</h1>
+              <h1 className="text-base xs:text-lg sm:text-xl font-bold" aria-label={i18n.t("auto.flowistYourPersonalNotes_d64fe", "Flowist — Your Personal Notes")}>{t('notes.title')}</h1>
               
             </div>
             <div className="flex items-center gap-0.5 xs:gap-1 sm:gap-2 flex-shrink-0">
@@ -575,7 +576,7 @@ const Notes = () => {
             <div className="relative flex-1">
               <input
                 type="text"
-                placeholder={semanticMode ? 'Ask in plain language…' : t('notes.searchNotes')}
+                placeholder={semanticMode ? i18n.t("auto.askInPlainLanguage_38fce", "Ask in plain language…") : t('notes.searchNotes')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-4 py-2 pl-10 pr-9 rounded-lg border-none bg-secondary text-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-sm"
@@ -596,7 +597,7 @@ const Notes = () => {
             </div>
             <button
               onClick={() => setSemanticMode((v) => !v)}
-              title={semanticMode ? 'Semantic AI search on' : 'Turn on semantic AI search'}
+              title={semanticMode ? i18n.t("auto.semanticAiSearchOn_02eb9", "Semantic AI search on") : i18n.t("auto.turnOnSemanticAiSearch_45162", "Turn on semantic AI search")}
               className={cn(
                 'h-9 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors shrink-0',
                 semanticMode
@@ -609,15 +610,15 @@ const Notes = () => {
             </button>
             <button
               onClick={() => setAskOpen(true)}
-              title="Ask your notes"
+              title={i18n.t("auto.askYourNotes_c743d", "Ask your notes")}
               className="h-9 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 bg-secondary hover:bg-accent text-foreground shrink-0"
             >
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              Ask
+              {i18n.t("auto.ask_35627", "Ask")}
             </button>
           </div>
           {semanticMode && deferredSearchQuery.trim() && !semanticLoading && semanticHits && semanticHits.length === 0 && (
-            <p className="text-xs text-muted-foreground mt-2">No semantically related notes found.</p>
+            <p className="text-xs text-muted-foreground mt-2">{i18n.t("auto.noSemanticallyRelatedNotesFound_27360", "No semantically related notes found.")}</p>
           )}
           <div className="h-[1px] bg-border mt-3" />
         </div>
@@ -693,7 +694,7 @@ const Notes = () => {
                 </p>
                 <EmptyStateHint
                   tourId="note-types"
-                  message="Flowist has 6 note types — Sticky, Lined, Regular, Code, Sketch, and LinkedIn Formatter."
+                  message={i18n.t("auto.flowistHas6NoteTypes_b6f63", "Flowist has 6 note types — Sticky, Lined, Regular, Code, Sketch, and LinkedIn Formatter.")}
                 />
               </>
             )}

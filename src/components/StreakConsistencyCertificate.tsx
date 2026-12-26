@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -246,7 +247,7 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
           position: 'relative',
           zIndex: 1,
         }}>
-          I'm on a
+          {i18n.t("auto.iMOnA_18683", "I'm on a")}
         </p>
 
         {/* Big streak number */}
@@ -321,7 +322,7 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
           position: 'relative',
           zIndex: 1,
         }}>
-          {currentStreak === 1 ? 'day' : 'days'} productivity streak
+          {currentStreak === 1 ? 'day' : 'days'} {i18n.t("auto.productivityStreak_8ccc2", "productivity streak")}
         </p>
 
         {/* User name */}
@@ -353,12 +354,12 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
         }}>
           <div>
             <p style={{ color: '#ffffff', fontSize: s(28), fontWeight: 800, margin: 0, lineHeight: 1.25 }}>{totalCompletions}</p>
-            <p style={{ color: '#ffffffcc', fontSize: s(10), margin: `${s(6)}px 0 0`, fontWeight: 700, letterSpacing: '0.08em' }}>TASKS DONE</p>
+            <p style={{ color: '#ffffffcc', fontSize: s(10), margin: `${s(6)}px 0 0`, fontWeight: 700, letterSpacing: '0.08em' }}>{i18n.t("auto.tasksDone_b587b", "TASKS DONE")}</p>
           </div>
           <div style={{ width: 1, height: s(38), background: '#ffffff55' }} />
           <div>
             <p style={{ color: '#ffffff', fontSize: s(28), fontWeight: 800, margin: 0, lineHeight: 1.25 }}>{longestStreak}</p>
-            <p style={{ color: '#ffffffcc', fontSize: s(10), margin: `${s(6)}px 0 0`, fontWeight: 700, letterSpacing: '0.08em' }}>BEST STREAK</p>
+            <p style={{ color: '#ffffffcc', fontSize: s(10), margin: `${s(6)}px 0 0`, fontWeight: 700, letterSpacing: '0.08em' }}>{i18n.t("auto.bestStreak_1cf89", "BEST STREAK")}</p>
           </div>
 
         </div>
@@ -414,13 +415,13 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
             {/* Name input */}
             <div className="bg-card border rounded-xl p-3">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-semibold text-muted-foreground">Your Name</span>
+                <span className="text-xs font-semibold text-muted-foreground">{i18n.t("auto.yourName_f48db", "Your Name")}</span>
                 <button
                   onClick={() => setIsEditing(!isEditing)}
                   className="text-xs text-primary flex items-center gap-1"
                 >
                   <Edit3 className="h-3 w-3" />
-                  {isEditing ? 'Done' : 'Edit'}
+                  {isEditing ? i18n.t("auto.done_e9b45", "Done") : i18n.t("auto.edit_53016", "Edit")}
                 </button>
               </div>
               {isEditing ? (
@@ -451,7 +452,7 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
                 ) : (
                   <Share2 className="h-4 w-4" />
                 )}
-                {isSharing ? 'Exporting...' : 'Share'}
+                {isSharing ? i18n.t("auto.exporting_d16ad", "Exporting...") : i18n.t("auto.share_09ca5", "Share")}
               </motion.button>
 
               <motion.button
@@ -465,7 +466,7 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
                 ) : (
                   <Download className="h-4 w-4 text-muted-foreground" />
                 )}
-                {isDownloading ? 'Preparing...' : 'PDF'}
+                {isDownloading ? i18n.t("auto.preparing_f440b", "Preparing...") : 'PDF'}
               </motion.button>
 
               <motion.button
@@ -474,7 +475,7 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
                 className="bg-card border rounded-xl px-4 py-3 text-sm flex items-center gap-2"
               >
                 {copiedText ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4 text-muted-foreground" />}
-                {copiedText ? 'Copied!' : 'Copy'}
+                {copiedText ? i18n.t("auto.copied_b7c3c", "Copied!") : i18n.t("auto.copy_af74f", "Copy")}
               </motion.button>
             </div>
           </div>

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Menu, Plus, Trash2 } from 'lucide-react';
@@ -27,6 +29,7 @@ import { HabitSection } from '@/types/habit';
 import { cn } from '@/lib/utils';
 
 const HabitSections = () => {
+  useTranslation();
   const navigate = useNavigate();
   const [sections, setSections] = useState<HabitSection[]>([]);
   const [showAdd, setShowAdd] = useState(false);
@@ -69,7 +72,7 @@ const HabitSections = () => {
         <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="text-2xl font-bold text-foreground">Manage Section</h1>
+        <h1 className="text-2xl font-bold text-foreground">{i18n.t("auto.manageSection_82209", "Manage Section")}</h1>
       </header>
 
       <div className="px-3">
@@ -101,7 +104,7 @@ const HabitSections = () => {
                             <Button
                               variant="ghost"
                               size="icon"
-                              aria-label={`Delete section ${s.name}`}
+                              aria-label={i18n.t("auto.deleteSection_14ed6", "Delete section {{v0}}", { v0: s.name })}
                               onClick={() => {
                                 if (confirm(`Delete section "${s.name}"?`)) {
                                   deleteHabitSection(s.id);
@@ -129,7 +132,7 @@ const HabitSections = () => {
             className="w-full flex items-center gap-2 px-3 py-4 text-primary"
           >
             <Plus className="h-5 w-5" />
-            <span className="text-base font-medium">Add Section</span>
+            <span className="text-base font-medium">{i18n.t("auto.addSection_b639d", "Add Section")}</span>
           </button>
         </div>
       </div>
@@ -137,20 +140,20 @@ const HabitSections = () => {
       <Dialog open={showAdd} onOpenChange={setShowAdd}>
         <DialogContent className="rounded-2xl">
           <DialogHeader>
-            <DialogTitle>New Section</DialogTitle>
+            <DialogTitle>{i18n.t("auto.newSection_09100", "New Section")}</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Section name"
+            placeholder={i18n.t("auto.sectionName_75e2b", "Section name")}
             className="h-11"
           />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowAdd(false)} className="text-primary">
-              Cancel
+              {i18n.t("auto.cancel_77dfd", "Cancel")}
             </Button>
-            <Button onClick={submitAdd}>Add</Button>
+            <Button onClick={submitAdd}>{i18n.t("auto.add_61cc5", "Add")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -158,7 +161,7 @@ const HabitSections = () => {
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="rounded-2xl">
           <DialogHeader>
-            <DialogTitle>Rename Section</DialogTitle>
+            <DialogTitle>{i18n.t("auto.renameSection_e97ea", "Rename Section")}</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
@@ -168,9 +171,9 @@ const HabitSections = () => {
           />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setEditing(null)} className="text-primary">
-              Cancel
+              {i18n.t("auto.cancel_77dfd", "Cancel")}
             </Button>
-            <Button onClick={submitRename}>Save</Button>
+            <Button onClick={submitRename}>{i18n.t("auto.save_efc00", "Save")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

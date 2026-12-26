@@ -131,7 +131,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
           {this.state.error?.message && (
             <details className="mb-4 text-left max-w-sm w-full">
-              <summary className="text-xs text-muted-foreground cursor-pointer">Details</summary>
+              <summary className="text-xs text-muted-foreground cursor-pointer">{i18n.t("auto.details_dc3de", "Details")}</summary>
               <pre className="mt-2 text-[10px] leading-snug whitespace-pre-wrap break-all bg-muted/50 rounded p-2 max-h-40 overflow-auto">
                 {this.state.error.message}
               </pre>

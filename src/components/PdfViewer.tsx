@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Loader2,
@@ -36,6 +38,7 @@ interface PdfViewerProps {
  * pdfjs-dist so it works on mobile WebViews where iframes can't show data: PDFs.
  */
 export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
+  useTranslation();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const singleCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const continuousContainerRef = useRef<HTMLDivElement | null>(null);
@@ -361,7 +364,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
     try {
       const blob = new Blob([pdfBufferRef.current.slice(0)], { type: 'application/pdf' });
       await triggerDownload(blob, safeFileName);
-      toast.success('PDF downloaded');
+      toast.success(i18n.t("auto.pdfDownloaded_997b8", "PDF downloaded"));
     } catch (e: any) {
       toast.error(e?.message || 'Download failed');
     } finally {
@@ -487,7 +490,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={goPrev}
             disabled={page <= 1 || loading}
-            aria-label="Previous page"
+            aria-label={i18n.t("auto.previousPage_81f54", "Previous page")}
             className="p-1.5 rounded disabled:opacity-40 hover:bg-white/10"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -504,7 +507,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
               onChange={(e) => setPageInput(e.target.value)}
               onBlur={commitPageInput}
               disabled={loading || numPages === 0}
-              aria-label="Jump to page"
+              aria-label={i18n.t("auto.jumpToPage_8a8de", "Jump to page")}
               className="w-12 text-center text-xs tabular-nums bg-white/10 rounded px-1 py-0.5 outline-none focus:bg-white/20 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <span className="text-xs tabular-nums text-white/70">/ {numPages || '–'}</span>
@@ -513,7 +516,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={goNext}
             disabled={page >= numPages || loading}
-            aria-label="Next page"
+            aria-label={i18n.t("auto.nextPage_4bfc1", "Next page")}
             className="p-1.5 rounded disabled:opacity-40 hover:bg-white/10"
           >
             <ChevronRight className="h-4 w-4" />
@@ -525,9 +528,9 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={() => setContinuous((v) => !v)}
             disabled={loading || numPages === 0}
-            aria-label="Toggle continuous scroll"
+            aria-label={i18n.t("auto.toggleContinuousScroll_06c04", "Toggle continuous scroll")}
             aria-pressed={continuous}
-            title={continuous ? 'Switch to single page' : 'Continuous scrolling'}
+            title={continuous ? i18n.t("auto.switchToSinglePage_ae412", "Switch to single page") : i18n.t("auto.continuousScrolling_b385b", "Continuous scrolling")}
             className={`p-1.5 rounded disabled:opacity-40 hover:bg-white/10 ${continuous ? 'bg-white/15' : ''}`}
           >
             <Rows3 className="h-4 w-4" />
@@ -536,7 +539,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={() => setShowThumbs((v) => !v)}
             disabled={loading || numPages === 0}
-            aria-label="Toggle thumbnails"
+            aria-label={i18n.t("auto.toggleThumbnails_2ef9b", "Toggle thumbnails")}
             aria-pressed={showThumbs}
             className={`p-1.5 rounded disabled:opacity-40 hover:bg-white/10 ${showThumbs ? 'bg-white/15' : ''}`}
           >
@@ -546,7 +549,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={zoomOut}
             disabled={zoom <= 0.5 || loading}
-            aria-label="Zoom out"
+            aria-label={i18n.t("auto.zoomOut_a4ae4", "Zoom out")}
             className="p-1.5 rounded disabled:opacity-40 hover:bg-white/10"
           >
             <ZoomOut className="h-4 w-4" />
@@ -556,7 +559,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             onClick={resetZoom}
             disabled={loading}
             className="text-xs tabular-nums min-w-[44px] text-center px-1 rounded hover:bg-white/10"
-            aria-label="Reset zoom"
+            aria-label={i18n.t("auto.resetZoom_e5737", "Reset zoom")}
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -564,7 +567,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={zoomIn}
             disabled={zoom >= 4 || loading}
-            aria-label="Zoom in"
+            aria-label={i18n.t("auto.zoomIn_4fc05", "Zoom in")}
             className="p-1.5 rounded disabled:opacity-40 hover:bg-white/10"
           >
             <ZoomIn className="h-4 w-4" />
@@ -573,7 +576,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={rotate}
             disabled={loading}
-            aria-label="Rotate"
+            aria-label={i18n.t("auto.rotate_87b85", "Rotate")}
             className="p-1.5 rounded disabled:opacity-40 hover:bg-white/10"
           >
             <RotateCw className="h-4 w-4" />
@@ -582,8 +585,8 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             type="button"
             onClick={printPdf}
             disabled={loading || !!busyAction}
-            aria-label="Print PDF"
-            title="Print"
+            aria-label={i18n.t("auto.printPdf_c79c4", "Print PDF")}
+            title={i18n.t("auto.print_5b221", "Print")}
             className="p-1.5 rounded disabled:opacity-40 hover:bg-white/10"
           >
             {busyAction === 'print' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}
@@ -593,8 +596,8 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
               <button
                 type="button"
                 disabled={loading || !!busyAction}
-                aria-label="Export options"
-                title="Export"
+                aria-label={i18n.t("auto.exportOptions_b5fd8", "Export options")}
+                title={i18n.t("auto.export_f3e4f", "Export")}
                 className="p-1.5 rounded disabled:opacity-40 hover:bg-white/10"
               >
                 {busyAction?.startsWith('download') ? (
@@ -607,23 +610,23 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
             <DropdownMenuContent align="end" className="z-[10001]">
               <DropdownMenuItem onClick={downloadFullPdf} disabled={!!busyAction}>
                 <Download className="h-4 w-4 mr-2" />
-                Download full PDF
+                {i18n.t("auto.downloadFullPdf_58b94", "Download full PDF")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={downloadCurrentPagePdf} disabled={!!busyAction}>
                 <FileText className="h-4 w-4 mr-2" />
-                Save page {page} as PDF
+                {i18n.t("auto.savePage_77226", "Save page")} {page} {i18n.t("auto.asPdf_8c44c", "as PDF")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={downloadCurrentPagePng} disabled={!!busyAction}>
                 <Download className="h-4 w-4 mr-2" />
-                Save page {page} as PNG
+                {i18n.t("auto.savePage_77226", "Save page")} {page} {i18n.t("auto.asPng_fd1a7", "as PNG")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            aria-label={isFullscreen ? i18n.t("auto.exitFullscreen_1302d", "Exit fullscreen") : i18n.t("auto.fullscreen_bb08d", "Fullscreen")}
             className="p-1.5 rounded hover:bg-white/10"
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -657,7 +660,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
                   setPage(n);
                   if (continuous) scrollToPage(n);
                 }}
-                aria-label={`Go to page ${n}`}
+                aria-label={i18n.t("auto.goToPage_7f02e", "Go to page {{v0}}", { v0: n })}
                 aria-current={active}
                 style={{
                   flex: '0 0 auto',
@@ -712,7 +715,7 @@ export const PdfViewer = ({ src, className, fileName }: PdfViewerProps) => {
         {loading && (
           <div className="flex items-center gap-2 text-white py-8">
             <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="text-sm">Loading PDF…</span>
+            <span className="text-sm">{i18n.t("auto.loadingPdf_cc18c", "Loading PDF…")}</span>
           </div>
         )}
         {error && !loading && (

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, ListTodo, Loader2 } from 'lucide-react';
 import { loadNotesMetadataFromDB } from '@/utils/noteStorage';
@@ -24,6 +26,7 @@ interface MentionMenuProps {
 export const MentionMenu = ({
   open, position, query, activeIndex, onActiveIndexChange, onSelect, onClose, onItemsCountChange,
 }: MentionMenuProps) => {
+  useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const selectLockRef = useRef(false);
   const pointerStartRef = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -88,11 +91,11 @@ export const MentionMenu = ({
       onTouchMove={(e) => e.stopPropagation()}
     >
       <div className="px-3 py-2 text-[10px] uppercase tracking-wide text-muted-foreground border-b border-border flex items-center justify-between">
-        <span>Link a note or task</span>
+        <span>{i18n.t("auto.linkANoteOrTask_d7e61", "Link a note or task")}</span>
         {loading && <Loader2 size={12} className="animate-spin" />}
       </div>
       {!loading && filtered.length === 0 && (
-        <div className="px-3 py-6 text-center text-xs text-muted-foreground">No matches</div>
+        <div className="px-3 py-6 text-center text-xs text-muted-foreground">{i18n.t("auto.noMatches_cd0af", "No matches")}</div>
       )}
       {filtered.map((item, i) => {
         const active = i === Math.min(activeIndex, filtered.length - 1);

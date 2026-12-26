@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -207,7 +208,7 @@ interface FontCategory {
 
 const FONT_CATEGORIES: FontCategory[] = [
   {
-    label: '✨ Popular',
+    get label() { return i18n.t("auto.popular_d5721", "✨ Popular"); },
     fonts: [
       { name: 'Default', value: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
       { name: 'Inter', value: '"Inter", sans-serif' },
@@ -222,7 +223,7 @@ const FONT_CATEGORIES: FontCategory[] = [
     ],
   },
   {
-    label: '🔤 Sans Serif',
+    get label() { return i18n.t("auto.sansSerif_39d34", "🔤 Sans Serif"); },
     fonts: [
       { name: 'Roboto', value: '"Roboto", sans-serif' },
       { name: 'Open Sans', value: '"Open Sans", sans-serif' },
@@ -244,7 +245,7 @@ const FONT_CATEGORIES: FontCategory[] = [
     ],
   },
   {
-    label: '📜 Serif',
+    get label() { return i18n.t("auto.serif_6b917", "📜 Serif"); },
     fonts: [
       { name: 'Playfair Display', value: '"Playfair Display", serif' },
       { name: 'Merriweather', value: '"Merriweather", serif' },
@@ -262,7 +263,7 @@ const FONT_CATEGORIES: FontCategory[] = [
     ],
   },
   {
-    label: '✍️ Handwriting',
+    get label() { return i18n.t("auto.handwriting_9cd5c", "✍️ Handwriting"); },
     fonts: [
       { name: 'Caveat', value: '"Caveat", cursive' },
       { name: 'Dancing Script', value: '"Dancing Script", cursive' },
@@ -292,7 +293,7 @@ const FONT_CATEGORIES: FontCategory[] = [
     ],
   },
   {
-    label: '🖋️ Calligraphy',
+    get label() { return i18n.t("auto.calligraphy_e77d0", "🖋️ Calligraphy"); },
     fonts: [
       { name: 'Great Vibes', value: '"Great Vibes", cursive' },
       { name: 'Sacramento', value: '"Sacramento", cursive' },
@@ -311,7 +312,7 @@ const FONT_CATEGORIES: FontCategory[] = [
     ],
   },
   {
-    label: '💻 Monospace',
+    get label() { return i18n.t("auto.monospace_3f1a5", "💻 Monospace"); },
     fonts: [
       { name: 'JetBrains Mono', value: '"JetBrains Mono", monospace' },
       { name: 'Fira Code', value: '"Fira Code", monospace' },
@@ -324,7 +325,7 @@ const FONT_CATEGORIES: FontCategory[] = [
     ],
   },
   {
-    label: '🎨 Display',
+    get label() { return i18n.t("auto.display_9535a", "🎨 Display"); },
     fonts: [
       { name: 'Lobster', value: '"Lobster", cursive' },
       { name: 'Bebas Neue', value: '"Bebas Neue", sans-serif' },
@@ -587,7 +588,7 @@ export const WordToolbar = ({
             <PopoverContent className="w-auto p-2 max-h-64 overflow-y-auto" align="start" onOpenAutoFocus={preventFocus} onCloseAutoFocus={preventFocus}>
               <div className="grid grid-cols-6 gap-1">
                 {HIGHLIGHT_COLORS.map((color) => (
-                  <button key={color} type="button" onPointerDown={(e) => { e.preventDefault(); onHighlight(color); setSelectedHighlight(color); setHighlightOpen(false); }} className={cn("h-6 w-6 rounded-full border border-border/50 hover:scale-110 transition-transform", color === 'transparent' && "bg-[repeating-linear-gradient(45deg,#ccc,#ccc_2px,#fff_2px,#fff_4px)]", selectedHighlight === color && "ring-2 ring-primary ring-offset-1")} style={{ backgroundColor: color === 'transparent' ? undefined : color }} title={color === 'transparent' ? 'None' : color} />
+                  <button key={color} type="button" onPointerDown={(e) => { e.preventDefault(); onHighlight(color); setSelectedHighlight(color); setHighlightOpen(false); }} className={cn("h-6 w-6 rounded-full border border-border/50 hover:scale-110 transition-transform", color === 'transparent' && "bg-[repeating-linear-gradient(45deg,#ccc,#ccc_2px,#fff_2px,#fff_4px)]", selectedHighlight === color && "ring-2 ring-primary ring-offset-1")} style={{ backgroundColor: color === 'transparent' ? undefined : color }} title={color === 'transparent' ? i18n.t("auto.none_6eef6", "None") : color} />
                 ))}
               </div>
             </PopoverContent>

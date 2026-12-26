@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -11,6 +13,7 @@ interface SyncedBlockPickerProps {
 }
 
 export const SyncedBlockPicker = ({ open, onClose, onPick }: SyncedBlockPickerProps) => {
+  useTranslation();
   const [items, setItems] = useState(() => listSyncedBlocks());
   useEffect(() => { if (open) setItems(listSyncedBlocks()); }, [open]);
 
@@ -18,9 +21,9 @@ export const SyncedBlockPicker = ({ open, onClose, onPick }: SyncedBlockPickerPr
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Synced Block</DialogTitle>
+          <DialogTitle>{i18n.t("auto.syncedBlock_07c83", "Synced Block")}</DialogTitle>
           <DialogDescription>
-            Edit once, update everywhere. Create a new synced block or link an existing one.
+            {i18n.t("auto.editOnceUpdateEverywhereCreate_101b5", "Edit once, update everywhere. Create a new synced block or link an existing one.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -29,17 +32,15 @@ export const SyncedBlockPicker = ({ open, onClose, onPick }: SyncedBlockPickerPr
           className="w-full justify-start"
           variant="default"
         >
-          <Plus className="w-4 h-4 mr-2" /> Create new synced block
+          <Plus className="w-4 h-4 mr-2" /> {i18n.t("auto.createNewSyncedBlock_5e85c", "Create new synced block")}
         </Button>
 
         <div className="mt-3">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">
-            Link existing ({items.length})
-          </div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">{i18n.t("auto.linkExisting_7a044", "Link existing ({{v0}})", { v0: items.length })}</div>
           <div className="max-h-72 overflow-y-auto space-y-1 -mx-1 px-1">
             {items.length === 0 ? (
               <div className="text-sm text-muted-foreground py-6 text-center">
-                No synced blocks yet.
+                {i18n.t("auto.noSyncedBlocksYet_18d3a", "No synced blocks yet.")}
               </div>
             ) : items.map((it) => (
               <button

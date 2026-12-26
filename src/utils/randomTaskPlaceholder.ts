@@ -1,3 +1,4 @@
+import { exampleHint } from '@/i18n/displayText';
 // Original user-supplied examples; scheduling tokens are interpreted on submission.
 import { SCHEDULED_GOAL_HINTS } from './shortGoalExamples';
 export const TASK_PLACEHOLDERS = [
@@ -102,7 +103,7 @@ export const randomTaskPlaceholder = (previous?: string): string => {
 /** Composer hints read as explicit suggestions, never as an empty field. */
 export const PLACEHOLDER_HINT_PREFIX = 'e.g. ';
 
-export const formatTaskPlaceholder = (text: string): string => `${PLACEHOLDER_HINT_PREFIX}${text}`;
+export const formatTaskPlaceholder = (text: string): string => exampleHint(text);
 
 /** A hint this long no longer fits one composer line, so it gets its own second line. */
 export const placeholderNeedsExtraLine = (hint: string): boolean => hint.length > 34;

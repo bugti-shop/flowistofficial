@@ -1,3 +1,5 @@
+import { displayText, exampleHint } from '@/i18n/displayText';
+import i18n from '@/i18n';
 import { TaskHistoryTimeline } from '@/components/task/TaskHistoryTimeline';
 import { TaskPlanningRows } from '@/components/task/TaskPlanningRows';
 import { TaskDeadlineCountdownPage } from '@/components/task/TaskDeadlineCountdownPage';
@@ -58,7 +60,7 @@ import { escalationTimingLabel } from '@/utils/deadlineEscalation';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { toast } from 'sonner';
 import { WaveformProgressBar } from './WaveformProgressBar';
 import { Play, Pause } from 'lucide-react';
@@ -724,7 +726,7 @@ export const TaskDetailPage = ({
     >
       {/* Header — shared Notes back disc and share/options capsule */}
       <header className="task-detail-header flex items-center justify-between px-4 py-2">
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Back" className="app-header-btn app-header-back editor-header-circle">
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={i18n.t("auto.back_b52b3", "Back")} className="app-header-btn app-header-back editor-header-circle">
           <NoteActionGlyph kind="back" className="header-glyph" />
 
         </Button>
@@ -733,7 +735,7 @@ export const TaskDetailPage = ({
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Share"
+            aria-label={i18n.t("auto.share_09ca5", "Share")}
             className="app-header-btn app-header-share editor-header-pill-action"
             onClick={async () => {
               const shareTitle = task.text || 'Task';
@@ -751,7 +753,7 @@ export const TaskDetailPage = ({
           </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button data-tour="task-detail-options" variant="ghost" size="icon" aria-label="More options" className="app-header-btn editor-header-pill-action">
+              <Button data-tour="task-detail-options" variant="ghost" size="icon" aria-label={i18n.t("auto.moreOptions_86c0a", "More options")} className="app-header-btn editor-header-pill-action">
                 <MoreHorizontal strokeWidth={2.1} />
               </Button>
             </DropdownMenuTrigger>
@@ -838,9 +840,9 @@ export const TaskDetailPage = ({
                 <span className="flex-shrink-0 h-3.5 w-3.5 rounded-full border-[1.25px] border-foreground/80 flex items-center justify-center">
                   <MoreHorizontal className="h-2 w-2" />
                 </span>
-                <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">Status</span>
+                <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">{i18n.t("auto.status_bae7d", "Status")}</span>
                 <span className="text-[12.5px] leading-none px-2 py-1 rounded-full bg-info/15 text-info font-medium">
-                  {getStatusConfig(task.status || 'not_started').label}
+                  {displayText(getStatusConfig(task.status || 'not_started').label)}
                 </span>
                 <ChevronRight className="h-3 w-3 text-muted-foreground/70 ml-0.5" />
               </button>
@@ -873,21 +875,21 @@ export const TaskDetailPage = ({
                     }}
                   />
                 </span>
-                <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">Priority</span>
+                <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">{i18n.t("auto.priority_886cb", "Priority")}</span>
                 <span
                   className="text-[12.5px] leading-none font-medium capitalize"
                   style={{ color: task.priority && task.priority !== 'none' ? getPriorityHex(task.priority) : 'hsl(var(--muted-foreground))' }}
                 >
-                  {task.priority && task.priority !== 'none' ? getPriorityName(task.priority) : 'None'}
+                  {task.priority && task.priority !== 'none' ? displayText(getPriorityName(task.priority)) : i18n.t("auto.none_6eef6", "None")}
                 </span>
                 <ChevronRight className="h-3 w-3 text-muted-foreground/70 ml-0.5" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44 z-[60]">
-              <DropdownMenuItem onClick={() => handleSetPriority('high')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-red-500" />High</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleSetPriority('medium')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-orange-500" />Medium</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleSetPriority('low')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-info" />Low</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleSetPriority('none')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-muted-foreground" />None</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleSetPriority('high')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-red-500" />{i18n.t("auto.high_b1a59", "High")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleSetPriority('medium')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-orange-500" />{i18n.t("auto.medium_d4049", "Medium")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleSetPriority('low')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-info" />{i18n.t("auto.low_a1249", "Low")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleSetPriority('none')} className="cursor-pointer"><Flag className="h-4 w-4 mr-2 text-muted-foreground" />{i18n.t("auto.none_6eef6", "None")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -897,7 +899,7 @@ export const TaskDetailPage = ({
             </span>
             <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">{t('taskDetail.deadline', 'Deadline')}</span>
             <span className="text-[12.5px] leading-none text-muted-foreground truncate max-w-[50%]">
-              {task.deadline ? format(new Date(task.deadline), 'EEE, MMM d, yyyy • h:mm a') : 'None'}
+              {task.deadline ? format(new Date(task.deadline), 'EEE, MMM d, yyyy • h:mm a') : i18n.t("auto.none_6eef6", "None")}
             </span>
             {task.deadline && (
               <button
@@ -939,7 +941,7 @@ export const TaskDetailPage = ({
             <span className="flex-shrink-0 h-3.5 w-3.5 flex items-center justify-center">
               <Bell className="h-3.5 w-3.5" />
             </span>
-            <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">Reminder</span>
+            <span className="flex-1 text-[13.5px] font-normal leading-none text-foreground">{i18n.t("auto.reminder_b87a1", "Reminder")}</span>
             <span className="text-[12.5px] leading-none text-muted-foreground truncate max-w-[50%]">
               {(() => {
                 const list = (task as any).extraReminders as Array<{ time: Date }> | undefined;
@@ -966,9 +968,9 @@ export const TaskDetailPage = ({
               <Target className="h-4 w-4 text-primary" />
             </span>
             <span className="flex-1 min-w-0 flex items-center gap-1 text-[13.5px] font-normal leading-none text-foreground truncate">
-              Start Focus
+              {i18n.t("auto.startFocus_ad2ee", "Start Focus")}
             </span>
-            <span className="text-[12.5px] leading-none text-muted-foreground truncate">Deep Work</span>
+            <span className="text-[12.5px] leading-none text-muted-foreground truncate">{i18n.t("auto.deepWork_bfbd0", "Deep Work")}</span>
             <ChevronRight className="h-3 w-3 text-muted-foreground/60 flex-shrink-0 ml-0.5" />
           </button>
 
@@ -993,7 +995,7 @@ export const TaskDetailPage = ({
             <span className="flex-shrink-0 h-4 w-4 flex items-center justify-center">
               <Clock className="h-4 w-4 text-info" />
             </span>
-            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">Time Tracking</span>
+            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">{i18n.t("auto.timeTracking_edac2", "Time Tracking")}</span>
             <span className="text-[12.5px] leading-none text-muted-foreground tabular-nums truncate">
               {formatPomodoroDuration(pomodoroStats.taskFocusedSec)}
             </span>
@@ -1004,7 +1006,7 @@ export const TaskDetailPage = ({
         {/* Card 3 — Subtasks / Tags / Convert to Notes */}
         <div className="rounded-2xl bg-card border border-border/60 divide-y divide-border/60 overflow-hidden shadow-sm">
           <Button variant="ghost" onClick={() => setShowBreakdown(true)} className="w-full h-auto justify-start gap-3 rounded-none px-4 py-3">
-            <List className="h-4 w-4 text-primary" /><span className="flex-1 text-left">Break Down</span><ChevronRight className="h-3 w-3 text-muted-foreground" />
+            <List className="h-4 w-4 text-primary" /><span className="flex-1 text-left">{i18n.t("auto.breakDown_a685e", "Break Down")}</span><ChevronRight className="h-3 w-3 text-muted-foreground" />
           </Button>
 
           <button
@@ -1016,7 +1018,7 @@ export const TaskDetailPage = ({
             <span className="flex-shrink-0 h-4 w-4 flex items-center justify-center">
               <List className="h-4 w-4 text-success" strokeWidth={2.25} />
             </span>
-            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">Subtasks</span>
+            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">{i18n.t("auto.subtasks_17331", "Subtasks")}</span>
             <span className="text-[12.5px] leading-none text-muted-foreground tabular-nums truncate">
               {task.subtasks?.length ?? 0}
             </span>
@@ -1032,11 +1034,11 @@ export const TaskDetailPage = ({
             <span className="flex-shrink-0 h-4 w-4 flex items-center justify-center">
               <Tag className="h-4 w-4 text-info scale-x-[-1]" />
             </span>
-            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">Tags</span>
+            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">{i18n.t("auto.tags_848ee", "Tags")}</span>
             <span className="text-[12.5px] leading-none text-muted-foreground truncate max-w-[50%]">
               {task.coloredTags && task.coloredTags.length > 0
                 ? task.coloredTags.map(t => t.name).join(', ')
-                : 'None'}
+                : i18n.t("auto.none_6eef6", "None")}
             </span>
             <ChevronRight className="h-3 w-3 text-muted-foreground/60 flex-shrink-0 ml-0.5" />
           </button>
@@ -1049,7 +1051,7 @@ export const TaskDetailPage = ({
             <span className="flex-shrink-0 h-4 w-4 flex items-center justify-center">
               <FileEdit className="h-4 w-4 text-warning" />
             </span>
-            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">Convert to Notes</span>
+            <span className="flex-1 min-w-0 text-[13.5px] font-normal leading-none text-foreground truncate">{i18n.t("auto.convertToNotes_ebac8", "Convert to Notes")}</span>
             <ChevronRight className="h-3 w-3 text-muted-foreground/60 flex-shrink-0 ml-0.5" />
           </button>
         </div>
@@ -1169,7 +1171,7 @@ export const TaskDetailPage = ({
                       border: `1.75px solid ${ringColor}`,
                       background: st.completed ? ringColor : 'transparent',
                     }}
-                    aria-label={st.completed ? 'Mark incomplete' : 'Mark complete'}
+                    aria-label={st.completed ? i18n.t("auto.markIncomplete_3ae75", "Mark incomplete") : i18n.t("auto.markComplete_0c018", "Mark complete")}
                   >
                     {st.completed && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
                   </button>
@@ -1196,11 +1198,11 @@ export const TaskDetailPage = ({
           <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b border-border/40 flex items-center gap-2 px-3 py-3">
             <button
               onClick={() => setShowHistoryPage(false)}
-              aria-label="Back to task"
+              aria-label={i18n.t("auto.backToTask_38d9a", "Back to task")}
               className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-card border border-border/60 shadow-sm hover:bg-muted/40 active:scale-95 transition-all"
             >
               <ChevronLeft className="h-5 w-5" />
-              <span className="text-[13px] font-medium">Back</span>
+              <span className="text-[13px] font-medium">{i18n.t("auto.back_b52b3", "Back")}</span>
             </button>
             <h2 className="text-lg font-semibold ml-1">{t('taskDetail.taskHistory', 'Task History')}</h2>
           </div>
@@ -1213,7 +1215,7 @@ export const TaskDetailPage = ({
                     {task.createdAt ? format(new Date(task.createdAt), 'MMM d, yyyy • h:mm a') : '—'}
                   </span>
                 ) : (
-                  <span className="text-[13px] font-medium blur-[6px] select-none">Jan 1, 2025 • 12:00 PM</span>
+                  <span className="text-[13px] font-medium blur-[6px] select-none">{i18n.t("auto.jan120251200_34dfe", "Jan 1, 2025 • 12:00 PM")}</span>
                 )}
               </div>
               <div className="flex items-center justify-between px-4 py-3.5">
@@ -1223,14 +1225,14 @@ export const TaskDetailPage = ({
                     {task.modifiedAt ? format(new Date(task.modifiedAt), 'MMM d, yyyy • h:mm a') : '—'}
                   </span>
                 ) : (
-                  <span className="text-[13px] font-medium blur-[6px] select-none">Jan 5, 2025 • 3:45 PM</span>
+                  <span className="text-[13px] font-medium blur-[6px] select-none">{i18n.t("auto.jan52025345_391f3", "Jan 5, 2025 • 3:45 PM")}</span>
                 )}
               </div>
               {task.deadline && (
                 <div className="flex items-center justify-between px-4 py-3.5">
                   <span className="text-[13px] text-muted-foreground">{t('taskDetail.deadline', 'Deadline')}</span>
                   <span aria-hidden={!isPro} className={cn('text-[13px] font-medium', !isPro && 'blur-[6px] select-none')}>
-                    {isPro ? format(new Date(task.deadline), 'MMM d, yyyy • h:mm a') : 'Jan 1, 2025 • 12:00 PM'}
+                    {isPro ? format(new Date(task.deadline), 'MMM d, yyyy • h:mm a') : i18n.t("auto.jan120251200_34dfe", "Jan 1, 2025 • 12:00 PM")}
                   </span>
                 </div>
               )}
@@ -1238,7 +1240,7 @@ export const TaskDetailPage = ({
                 <div className="flex items-center justify-between px-4 py-3.5">
                   <span className="text-[13px] text-success">{t('taskDetail.completed', 'Completed')}</span>
                   <span aria-hidden={!isPro} className={cn('text-[13px] font-medium text-success', !isPro && 'blur-[6px] select-none')}>
-                    {isPro ? format(new Date(task.completedAt), 'MMM d, yyyy • h:mm a') : 'Jan 1, 2025 • 12:00 PM'}
+                    {isPro ? format(new Date(task.completedAt), 'MMM d, yyyy • h:mm a') : i18n.t("auto.jan120251200_34dfe", "Jan 1, 2025 • 12:00 PM")}
                   </span>
                 </div>
               )}
@@ -1373,7 +1375,7 @@ export const TaskDetailPage = ({
                 <button
                   key={c}
                   onClick={() => setNewTagColor(c)}
-                  aria-label={`Color ${c}`}
+                  aria-label={i18n.t("auto.color_1b611", "Color {{v0}}", { v0: c })}
                   className={cn(
                     "h-7 w-7 rounded-full border-2 transition-transform",
                     newTagColor === c ? "border-foreground scale-110" : "border-transparent"

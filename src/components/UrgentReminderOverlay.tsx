@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Square } from 'lucide-react';
@@ -21,6 +23,7 @@ interface UrgentReminder {
 }
 
 export const UrgentReminderOverlay = () => {
+  useTranslation();
   const [reminder, setReminder] = useState<UrgentReminder | null>(null);
   const [imageUrl, setImageUrl] = useState('');
   useEffect(() => {
@@ -133,7 +136,7 @@ export const UrgentReminderOverlay = () => {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         role="dialog"
-        aria-label="Alarm"
+        aria-label={i18n.t("auto.alarm_25f8c", "Alarm")}
         onTouchStart={(e) => { startY.current = e.touches[0]?.clientY ?? null; }}
         onTouchEnd={(e) => {
           const endY = e.changedTouches[0]?.clientY;
@@ -150,7 +153,7 @@ export const UrgentReminderOverlay = () => {
             {imageUrl && <img src={imageUrl} alt={reminder.taskName} className="alarm-image" onError={() => setImageUrl('')} />}
           </div>
           <Button onClick={dismiss} className="alarm-stop h-[60px] shrink-0 rounded-full border-0 text-lg font-semibold shadow-none active:translate-y-0">
-            <Square className="fill-current" /> Stop
+            <Square className="fill-current" /> {i18n.t("auto.stop_9e253", "Stop")}
           </Button>
         </div>
       </motion.div>

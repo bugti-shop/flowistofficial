@@ -4,12 +4,15 @@
  * Shows mascot, campfire, week view, and challenge text
  */
 
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Check, X, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { format, subDays, addDays, startOfWeek } from 'date-fns';
+import { subDays, addDays, startOfWeek } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { useThemedLogo } from '@/components/AppLogo';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 
@@ -48,6 +51,7 @@ const buildWeekView = (
 };
 
 export const StreakChallengeDialog = ({ isOpen, onClose, currentStreak, weekData }: StreakChallengeDialogProps) => {
+  useTranslation();
   const appLogo = useThemedLogo();
   if (!isOpen) return null;
 
@@ -142,7 +146,7 @@ export const StreakChallengeDialog = ({ isOpen, onClose, currentStreak, weekData
               {/* Mascot */}
               <motion.img
                 src={appLogo}
-                alt="Flowist Mascot"
+                alt={i18n.t("auto.flowistMascot_47b38", "Flowist Mascot")}
                 className="relative z-10 w-16 h-16 rounded-2xl shadow-lg"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -160,7 +164,7 @@ export const StreakChallengeDialog = ({ isOpen, onClose, currentStreak, weekData
                 transition={{ delay: 0.15 }}
                 className="text-lg font-bold text-foreground mb-1"
               >
-                Can you make it to a
+                {i18n.t("auto.canYouMakeItTo_e9229", "Can you make it to a")}
               </motion.h3>
               <motion.p
                 initial={{ opacity: 0, scale: 0.8 }}
@@ -169,15 +173,14 @@ export const StreakChallengeDialog = ({ isOpen, onClose, currentStreak, weekData
                 className="text-4xl font-black mb-1"
                 style={{ color: 'hsl(var(--streak))' }}
               >
-                {nextTarget}-day streak?
-              </motion.p>
+                {i18n.t("auto.dayStreak_41234", "{{v0}}-day streak?", { v0: nextTarget })}</motion.p>
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.3 }}
                 className="text-xs text-muted-foreground mb-5"
               >
-                You're on fire! Keep the momentum going.
+                {i18n.t("auto.youReOnFireKeep_d44bf", "You're on fire! Keep the momentum going.")}
               </motion.p>
 
               {/* 7-day week view */}
@@ -244,7 +247,7 @@ export const StreakChallengeDialog = ({ isOpen, onClose, currentStreak, weekData
               >
                 <Info className="h-4 w-4 text-warning flex-shrink-0 mt-0.5" />
                 <p className="text-[11px] text-warning leading-relaxed font-medium">
-                  Your streak will reset if you don't complete a task tomorrow!
+                  {i18n.t("auto.yourStreakWillResetIf_68dcd", "Your streak will reset if you don't complete a task tomorrow!")}
                 </p>
               </motion.div>
 
@@ -255,7 +258,7 @@ export const StreakChallengeDialog = ({ isOpen, onClose, currentStreak, weekData
                 transition={{ delay: 0.65 }}
               >
                 <Button onClick={onClose} className="w-full" size="lg">
-                  Continue 🔥
+                  {i18n.t("auto.continue_30770", "Continue 🔥")}
                 </Button>
               </motion.div>
             </div>

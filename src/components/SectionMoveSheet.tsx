@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { ArrowUp, ArrowDown } from 'lucide-react';
@@ -20,6 +22,7 @@ interface SectionMoveSheetProps {
 }
 
 export const SectionMoveSheet = ({ isOpen, onClose, sections, currentSectionId, onMoveToPosition }: SectionMoveSheetProps) => {
+  useTranslation();
   // Hardware back button support - use 'sheet' priority to close sheet before navigation
   useHardwareBackButton({
     onBack: onClose,
@@ -34,7 +37,7 @@ export const SectionMoveSheet = ({ isOpen, onClose, sections, currentSectionId, 
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent side="bottom" className="rounded-t-[20px]">
         <SheetHeader className="mb-4">
-          <SheetTitle>Move Section</SheetTitle>
+          <SheetTitle>{i18n.t("auto.moveSection_ef677", "Move Section")}</SheetTitle>
         </SheetHeader>
 
         <div className="space-y-2">
@@ -62,7 +65,7 @@ export const SectionMoveSheet = ({ isOpen, onClose, sections, currentSectionId, 
                 />
                 <span className={isCurrent ? 'font-medium' : ''}>
                   {section.name}
-                  {isCurrent && ' (current)'}
+                  {isCurrent && i18n.t("auto.current_17ba5", " (current)")}
                 </span>
                 {!isCurrent && (
                   <div className="ml-auto flex items-center gap-1 text-muted-foreground">
@@ -79,7 +82,7 @@ export const SectionMoveSheet = ({ isOpen, onClose, sections, currentSectionId, 
         </div>
 
         <Button variant="outline" onClick={onClose} className="w-full mt-4">
-          Cancel
+          {i18n.t("auto.cancel_77dfd", "Cancel")}
         </Button>
       </SheetContent>
     </Sheet>

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { getLastPath, saveLastPath } from '@/utils/lastLocation';
 import React, { useEffect, useState, lazy, Suspense, startTransition, useRef, useCallback } from "react";
 import { LazyMotion, domAnimation } from "framer-motion";
@@ -145,16 +146,16 @@ const BrandedFallback = () => <div className="min-h-screen bg-background" aria-h
 const CalendarRouteFallback = () => (
   <div className="min-h-screen min-h-screen-dynamic bg-background pb-20 flex flex-col items-center justify-center px-6 text-center">
     <div className="max-w-sm rounded-lg border border-border bg-card p-5 shadow-sm">
-      <h1 className="text-lg font-semibold text-foreground">Calendar couldn’t render</h1>
+      <h1 className="text-lg font-semibold text-foreground">{i18n.t("auto.calendarCouldnTRender_2ce9a", "Calendar couldn’t render")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        The calendar hit a render issue, but the app is still available.
+        {i18n.t("auto.theCalendarHitARender_87a81", "The calendar hit a render issue, but the app is still available.")}
       </p>
       <button
         type="button"
         onClick={() => window.location.assign('/notesdashboard')}
         className="mt-4 h-10 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
       >
-        Back to Notes
+        {i18n.t("auto.backToNotes_90238", "Back to Notes")}
       </button>
     </div>
     <BottomNavigation />

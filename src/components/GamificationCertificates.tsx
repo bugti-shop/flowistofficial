@@ -5,6 +5,7 @@
  * Includes confetti celebration for first-time unlocks
  */
 
+import i18n from '@/i18n';
 import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +22,7 @@ import { loadNotesMetadataFromDB } from '@/utils/noteStorage';
 import { loadFolders } from '@/utils/folderStorage';
 import { StreakData } from '@/utils/streakStorage';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { lazyHtml2canvas } from '@/utils/lazyHtml2canvas';
 import { LazyConfetti as Confetti } from '@/components/LazyConfetti';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -60,7 +61,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'first_step',
     level: 0,
     title: 'First Step',
-    subtitle: 'Welcome to Flowist',
+    get subtitle() { return i18n.t("auto.welcomeToFlowist_bb5e0", "Welcome to Flowist"); },
     icon: Sprout,
     requirements: { tasksCompleted: 0, streakDays: 0, notesCreated: 0, foldersUsed: 0 },
     certificateText: 'This certifies that the holder has taken their very first step on the productivity journey with Flowist. By creating their first task, note, and sketch, they have demonstrated the initiative to organize their life and unleash their creative potential. Every great journey begins with a single step.',
@@ -77,7 +78,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'beginner',
     level: 1,
     title: 'Beginner',
-    subtitle: 'First Steps',
+    get subtitle() { return i18n.t("auto.firstSteps_058bf", "First Steps"); },
     icon: Shield,
     requirements: { tasksCompleted: 10, streakDays: 3, notesCreated: 3, foldersUsed: 1 },
     certificateText: 'This certifies that the holder has demonstrated initiative in personal productivity by completing their first milestones on Flowist. By establishing early habits of task management and note-taking, they have laid the foundation for sustained productivity excellence.',
@@ -94,7 +95,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'achiever',
     level: 2,
     title: 'Achiever',
-    subtitle: 'Building Momentum',
+    get subtitle() { return i18n.t("auto.buildingMomentum_a0ceb", "Building Momentum"); },
     icon: Star,
     requirements: { tasksCompleted: 50, streakDays: 7, notesCreated: 10, foldersUsed: 2 },
     certificateText: 'This certifies that the holder has demonstrated consistent dedication to productivity by completing 50+ tasks and maintaining a full week of unbroken task completion on Flowist. Their commitment to organized workflows and systematic note-taking marks them as a true achiever.',
@@ -111,7 +112,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'expert',
     level: 3,
     title: 'Expert',
-    subtitle: 'Proven Discipline',
+    get subtitle() { return i18n.t("auto.provenDiscipline_22b4d", "Proven Discipline"); },
     icon: Award,
     requirements: { tasksCompleted: 200, streakDays: 14, notesCreated: 30, foldersUsed: 3 },
     certificateText: 'This certifies that the holder has achieved Expert-level mastery in personal productivity with Flowist. By completing 200+ tasks, maintaining a 14-day streak, and creating a comprehensive knowledge base of 30+ notes, they have proven their ability to sustain disciplined, organized work habits over time.',
@@ -128,7 +129,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'champion',
     level: 4,
     title: 'Champion',
-    subtitle: 'Elite Performer',
+    get subtitle() { return i18n.t("auto.elitePerformer_0901e", "Elite Performer"); },
     icon: Crown,
     requirements: { tasksCompleted: 500, streakDays: 30, notesCreated: 75, foldersUsed: 5 },
     certificateText: 'This certifies that the holder has reached Champion status — a distinction held by the top tier of Flowist users. With 500+ tasks conquered, a 30-day streak of unbroken productivity, and a rich knowledge system of 75+ notes, they have demonstrated elite-level commitment to personal and professional excellence.',
@@ -145,7 +146,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'master',
     level: 5,
     title: 'Master',
-    subtitle: 'Legendary Status',
+    get subtitle() { return i18n.t("auto.legendaryStatus_e907a", "Legendary Status"); },
     icon: Gem,
     requirements: { tasksCompleted: 1000, streakDays: 60, notesCreated: 150, foldersUsed: 8 },
     certificateText: 'This certifies that the holder has achieved the highest distinction in the Flowist productivity system — Master rank. With 1,000+ tasks completed, a 60-day unbroken streak, and a comprehensive knowledge architecture of 150+ notes, they represent the pinnacle of sustained personal productivity. This achievement places them among the most disciplined and committed productivity practitioners.',
@@ -162,7 +163,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'legend',
     level: 6,
     title: '365 Days',
-    subtitle: 'Year-Long Discipline',
+    get subtitle() { return i18n.t("auto.yearLongDiscipline_da68c", "Year-Long Discipline"); },
     icon: Crown,
     requirements: { tasksCompleted: 2000, streakDays: 365, notesCreated: 300, foldersUsed: 10 },
     certificateText: 'This certifies that the holder has maintained an extraordinary 365-day unbroken streak on Flowist — one full year of daily productivity without a single missed day. Combined with 2,000+ tasks completed and 300+ notes, this achievement represents unparalleled dedication to personal excellence and systematic productivity mastery.',
@@ -179,7 +180,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     id: 'immortal',
     level: 7,
     title: '1000 Days',
-    subtitle: 'Immortal Productivity',
+    get subtitle() { return i18n.t("auto.immortalProductivity_ec604", "Immortal Productivity"); },
     icon: Gem,
     requirements: { tasksCompleted: 5000, streakDays: 1000, notesCreated: 500, foldersUsed: 15 },
     certificateText: 'This certifies that the holder has achieved the ultimate pinnacle of productivity — a 1,000-day unbroken streak on Flowist. Nearly three years of daily commitment, 5,000+ tasks completed, and 500+ notes created. This legendary achievement places them among the most disciplined individuals on the planet. Their consistency is not just a habit — it is a way of life.',
@@ -853,7 +854,7 @@ const CertificateCard = ({ cert, unlocked, userName, userAvatar }: { cert: Certi
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  Flowist: Notepad & To Do List
+                  {i18n.t("auto.flowistNotepadToDoList_111e0", "Flowist: Notepad & To Do List")}
                 </span>
               </div>
               <p style={{ color: cert.colors.text, fontSize: 7, opacity: 0.45, margin: 0 }}>

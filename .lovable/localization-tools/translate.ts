@@ -1,0 +1,12 @@
+import {streamResponse} from '@lovable.dev/ai-gateway';import fs from 'fs';import type {} from './generated/models';
+const lng=process.argv[2];const input=JSON.parse(fs.readFileSync(`.lovable/localization-tools/pending-${lng}.json`,'utf8'));const entries=Object.entries(input) as [string,string][];
+const names:Record<string,string>={es:'Spanish',pt:'Brazilian Portuguese (pt-BR)',id:'Indonesian',ja:'Japanese',ko:'Korean',de:'German',fr:'French'};
+const outDir=process.argv[3];fs.mkdirSync(outDir,{recursive:true});
+for(let start=0;start<entries.length;start+=120){const dest=outDir+`/${lng}-${start}.json`;if(fs.existsSync(dest))continue;const batch=entries.slice(start,start+120);const values=batch.map(e=>e[1]);
+ try{const stream=await streamResponse({model:'openai/gpt-6-astra',input:[{role:'user',content:`Translate ALL these Flowist productivity app UI strings into natural ${names[lng]}. Keep Flowist and product/company names unchanged. Translate task settings, date words, units, theme color names, paywall copy, all menus and placeholder examples. Preserve numbers and ALL {{variable}} interpolation tokens exactly, including {{v0}}, {{count}}, {{example}}; preserve HTML tags and newlines. Concise native UI phrasing. Translate each standalone fragment faithfully; do not explain or add words. Return JSON {"translations":[...]} with exactly ${values.length} translated strings, in the same order.\n${JSON.stringify(values)}`}],text:{format:{type:'json_schema',name:'translations',strict:true,schema:{type:'object',properties:{translations:{type:'array',items:{type:'string'}}},required:['translations'],additionalProperties:false}}},reasoning:{effort:'low'}});
+ let text='',complete=false;for await(const event of stream){if(event.type==='response.output_text.delta')text+=event.delta;if(event.type==='response.completed')complete=true;}
+ if(!complete)throw new Error('Stream did not complete');const result=JSON.parse(text).translations;if(!Array.isArray(result)||result.length!==batch.length)throw new Error('Wrong translation count');
+ const output:Record<string,string>={};for(let i=0;i<batch.length;i++){const [k,src]=batch[i];const translation=result[i];const tokens=(s:string)=>(s.match(/\{\{[^}]+\}\}/g)||[]).sort().join('|');if(typeof translation!=='string'||!translation.trim()||tokens(src)!==tokens(translation))throw new Error('Invalid translation '+k);output[k]=translation;}
+ fs.writeFileSync(dest,JSON.stringify(output,null,1));console.log(lng,start,batch.length,'done');
+ }catch(e){console.error(lng,start,e);process.exitCode=1;break;}
+}

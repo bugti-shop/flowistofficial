@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { genId } from '@/utils/genId';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -410,8 +411,7 @@ const CustomToolDetail = () => {
                         <div className="flex-1 min-w-0">
                           <p className="font-medium truncate">{task.text}</p>
                           {task.dueDate && (
-                            <p className="text-xs text-muted-foreground mt-1">
-                              Due: {new Date(task.dueDate).toLocaleDateString()}
+                            <p className="text-xs text-muted-foreground mt-1">{i18n.t("auto.due_bccf5", "Due: {{v0}}", { v0: new Date(task.dueDate).toLocaleDateString() })}
                             </p>
                           )}
                           {task.tagIds && task.tagIds.length > 0 && (

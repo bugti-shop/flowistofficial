@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Note } from '@/types/note';
 import { loadNotesMetadataFromDB, saveNotesToDB, saveNoteToDBSingle, deleteNoteFromDB, migrateNotesToIndexedDB, makeMetadataNote, isNoteContentStub, bulkPutNotesInDB } from '@/utils/noteStorage';
@@ -85,6 +87,7 @@ const NotesDataContext = createContext<NotesDataContextType | undefined>(undefin
 const NotesDispatchContext = createContext<NotesDispatchContextType | undefined>(undefined);
 
 export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  useTranslation();
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -271,7 +274,7 @@ export const NotesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
         if (count >= 38) {
           const { toast } = await import('sonner');
-          toast.error('Folder is full (38 notes max). Move or delete notes, or create a new folder.', { id: 'note-folder-full' });
+          toast.error(i18n.t("auto.folderIsFull38Notes_f9a24", "Folder is full (38 notes max). Move or delete notes, or create a new folder."), { id: 'note-folder-full' });
           return;
         }
       }

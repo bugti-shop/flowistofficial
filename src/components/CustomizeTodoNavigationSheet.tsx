@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useRef } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
@@ -100,6 +101,7 @@ const SortableRow = ({
   canToggleOn,
   reducedMotion,
 }: SortableRowProps) => {
+  useTranslation();
   const {
     attributes,
     listeners,
@@ -130,7 +132,7 @@ const SortableRow = ({
     >
       <button
         type="button"
-        aria-label="Drag to reorder"
+        aria-label={i18n.t("auto.dragToReorder_e7541", "Drag to reorder")}
         className="touch-none cursor-grab active:cursor-grabbing p-1 -m-1 rounded-md hover:bg-muted active:bg-muted/80"
         style={{ touchAction: 'none' }}
         {...attributes}
@@ -201,7 +203,7 @@ const SortableRow = ({
         disabled={disabledToggle}
         onCheckedChange={() => toggleVisibility(item.id)}
         onClick={(e) => e.stopPropagation()}
-        aria-label={`${item.visible ? 'Hide' : 'Show'} ${getDisplayLabel(item)} tab in bottom navigation`}
+        aria-label={i18n.t("auto.tabInBottomNavigation_cd800", "{{v0}} {{v1}} tab in bottom navigation", { v0: item.visible ? 'Hide' : 'Show', v1: getDisplayLabel(item) })}
         className="flex-shrink-0"
       />
     </div>

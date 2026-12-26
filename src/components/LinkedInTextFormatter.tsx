@@ -3,6 +3,7 @@
  * Formats text using Unicode characters that work on LinkedIn, WhatsApp, Twitter, etc.
  */
 
+import i18n from '@/i18n';
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { 
@@ -372,7 +373,7 @@ export const LinkedInTextFormatter = ({
             size="sm"
             className="h-8 w-8 p-0"
             onClick={() => applyStyle('bold')}
-            title={`${t('common.bold', 'Bold')} (Ctrl+B)`}
+            title={i18n.t("auto.ctrlB_bb46a", "{{v0}} (Ctrl+B)", { v0: t('common.bold', 'Bold') })}
           >
             <Bold className="h-4 w-4" />
           </Button>
@@ -381,7 +382,7 @@ export const LinkedInTextFormatter = ({
             size="sm"
             className="h-8 w-8 p-0"
             onClick={() => applyStyle('italic')}
-            title={`${t('common.italic', 'Italic')} (Ctrl+I)`}
+            title={i18n.t("auto.ctrlI_0cb1c", "{{v0}} (Ctrl+I)", { v0: t('common.italic', 'Italic') })}
           >
             <Italic className="h-4 w-4" />
           </Button>
@@ -390,7 +391,7 @@ export const LinkedInTextFormatter = ({
             size="sm"
             className="h-8 w-8 p-0"
             onClick={() => applyStyle('underline')}
-            title={`${t('common.underline', 'Underline')} (Ctrl+U)`}
+            title={i18n.t("auto.ctrlU_73294", "{{v0}} (Ctrl+U)", { v0: t('common.underline', 'Underline') })}
           >
             <Underline className="h-4 w-4" />
           </Button>
@@ -461,7 +462,7 @@ export const LinkedInTextFormatter = ({
           className="h-8 w-8 p-0"
           onClick={undo}
           disabled={historyIndex <= 0}
-          title={`${t('common.undo', 'Undo')} (Ctrl+Z)`}
+          title={i18n.t("auto.ctrlZ_a342d", "{{v0}} (Ctrl+Z)", { v0: t('common.undo', 'Undo') })}
         >
           <Undo className="h-4 w-4" />
         </Button>
@@ -471,7 +472,7 @@ export const LinkedInTextFormatter = ({
           className="h-8 w-8 p-0"
           onClick={redo}
           disabled={historyIndex >= history.length - 1}
-          title={`${t('common.redo', 'Redo')} (Ctrl+Shift+Z)`}
+          title={i18n.t("auto.ctrlShiftZ_63e01", "{{v0}} (Ctrl+Shift+Z)", { v0: t('common.redo', 'Redo') })}
         >
           <Redo className="h-4 w-4" />
         </Button>

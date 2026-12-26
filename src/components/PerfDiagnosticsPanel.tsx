@@ -6,6 +6,8 @@
  *   localStorage.setItem('perf:panel','1')
  * Read-only: never mutates app state, safe to leave running.
  */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { getRecentPerfEvents, startScrollJankMonitor, subscribePerfLog } from '@/utils/perfLogger';
 
@@ -30,6 +32,7 @@ const STORAGE_KEY = 'perf:panel';
 const PANEL_EVENT = 'flowist:perf-panel';
 
 export function PerfDiagnosticsPanel() {
+  useTranslation();
   const [visible, setVisible] = useState<boolean>(() => {
     try { return localStorage.getItem(STORAGE_KEY) === '1'; } catch { return false; }
   });
@@ -162,7 +165,7 @@ export function PerfDiagnosticsPanel() {
   return (
     <div
       role="status"
-      aria-label="Performance diagnostics"
+      aria-label={i18n.t("auto.performanceDiagnostics_0aecd", "Performance diagnostics")}
       style={{
         position: 'fixed', bottom: 12, right: 12, zIndex: 99999,
         background: 'rgba(15,23,42,0.92)', color: '#fff',
@@ -177,23 +180,23 @@ export function PerfDiagnosticsPanel() {
         <button
           onClick={() => { setVisible(false); try { localStorage.removeItem(STORAGE_KEY); } catch {} }}
           style={{ background: 'transparent', color: '#94a3b8', border: 0, cursor: 'pointer', padding: 0 }}
-          aria-label="Close performance panel"
+          aria-label={i18n.t("auto.closePerformancePanel_e668c", "Close performance panel")}
         >×</button>
       </div>
-      <div>FPS: <span style={{ color: fpsColor }}>{stats.fps}</span></div>
-      <div>Notes FPS: {stats.noteFps || '—'}</div>
-      <div>Tasks FPS: {stats.taskFps || '—'}</div>
-      <div>Virt rows: {stats.virtRows}</div>
-      <div>DOM mutations: {stats.renders}</div>
-      <div>Long tasks: {stats.longTasks}{stats.lastLongTaskMs ? ` (${stats.lastLongTaskMs}ms)` : ''}</div>
-      <div>Reorder: {stats.lastReorderOk == null ? '—' : stats.lastReorderOk ? `ok ${stats.lastReorderMs}ms` : 'failed'}</div>
-      <div>Scroll jank: {stats.scrollJankCount}{stats.lastScrollJankMs ? ` (${stats.lastScrollJankMs}ms)` : ''}</div>
+      <div>{i18n.t("auto.fps_3a2a5", "FPS:")} <span style={{ color: fpsColor }}>{stats.fps}</span></div>
+      <div>{i18n.t("auto.notesFps_5f59a", "Notes FPS: {{v0}}", { v0: stats.noteFps || '—' })}</div>
+      <div>{i18n.t("auto.tasksFps_98dcc", "Tasks FPS: {{v0}}", { v0: stats.taskFps || '—' })}</div>
+      <div>{i18n.t("auto.virtRows_1362e", "Virt rows: {{v0}}", { v0: stats.virtRows })}</div>
+      <div>{i18n.t("auto.domMutations_4681c", "DOM mutations: {{v0}}", { v0: stats.renders })}</div>
+      <div>{i18n.t("auto.longTasks_9847a", "Long tasks:")} {stats.longTasks}{stats.lastLongTaskMs ? ` (${stats.lastLongTaskMs}ms)` : ''}</div>
+      <div>{i18n.t("auto.reorder_64fc4", "Reorder:")} {stats.lastReorderOk == null ? '—' : stats.lastReorderOk ? `ok ${stats.lastReorderMs}ms` : 'failed'}</div>
+      <div>{i18n.t("auto.scrollJank_80e74", "Scroll jank:")} {stats.scrollJankCount}{stats.lastScrollJankMs ? ` (${stats.lastScrollJankMs}ms)` : ''}</div>
       <div>
-        Bulk add: {stats.lastBulkAddCount
+        {i18n.t("auto.bulkAdd_5e9cd", "Bulk add:")} {stats.lastBulkAddCount
           ? `${stats.lastBulkAddCount} in ${stats.lastBulkAddMs}ms${stats.lastBulkAddVia ? ` (${stats.lastBulkAddVia})` : ''}`
           : '—'}
       </div>
-      <div style={{ marginTop: 4, color: '#94a3b8' }}>⌘/Ctrl+Shift+P</div>
+      <div style={{ marginTop: 4, color: '#94a3b8' }}>{i18n.t("auto.ctrlShiftP_5a356", "⌘/Ctrl+Shift+P")}</div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -24,20 +25,20 @@ interface Props {
 }
 
 const colorFields: { key: keyof CustomTheme['colors']; label: string; group: string }[] = [
-  { key: 'background', label: 'Background', group: 'Base' },
-  { key: 'foreground', label: 'Text', group: 'Base' },
-  { key: 'card', label: 'Card', group: 'Base' },
-  { key: 'cardForeground', label: 'Card Text', group: 'Base' },
-  { key: 'primary', label: 'Primary', group: 'Brand' },
-  { key: 'primaryForeground', label: 'Primary Text', group: 'Brand' },
-  { key: 'secondary', label: 'Secondary', group: 'Brand' },
-  { key: 'secondaryForeground', label: 'Secondary Text', group: 'Brand' },
-  { key: 'muted', label: 'Muted', group: 'UI' },
-  { key: 'mutedForeground', label: 'Muted Text', group: 'UI' },
-  { key: 'accent', label: 'Accent', group: 'UI' },
-  { key: 'accentForeground', label: 'Accent Text', group: 'UI' },
-  { key: 'border', label: 'Border', group: 'UI' },
-  { key: 'input', label: 'Input', group: 'UI' },
+  { key: 'background', get label() { return i18n.t("auto.background_64dd6", "Background"); }, group: 'Base' },
+  { key: 'foreground', get label() { return i18n.t("auto.text_c3328", "Text"); }, group: 'Base' },
+  { key: 'card', get label() { return i18n.t("auto.card_4d4ce", "Card"); }, group: 'Base' },
+  { key: 'cardForeground', get label() { return i18n.t("auto.cardText_4077d", "Card Text"); }, group: 'Base' },
+  { key: 'primary', get label() { return i18n.t("auto.primary_a9a96", "Primary"); }, group: 'Brand' },
+  { key: 'primaryForeground', get label() { return i18n.t("auto.primaryText_9f180", "Primary Text"); }, group: 'Brand' },
+  { key: 'secondary', get label() { return i18n.t("auto.secondary_025de", "Secondary"); }, group: 'Brand' },
+  { key: 'secondaryForeground', get label() { return i18n.t("auto.secondaryText_a2dea", "Secondary Text"); }, group: 'Brand' },
+  { key: 'muted', get label() { return i18n.t("auto.muted_b9e78", "Muted"); }, group: 'UI' },
+  { key: 'mutedForeground', get label() { return i18n.t("auto.mutedText_55b14", "Muted Text"); }, group: 'UI' },
+  { key: 'accent', get label() { return i18n.t("auto.accent_23306", "Accent"); }, group: 'UI' },
+  { key: 'accentForeground', get label() { return i18n.t("auto.accentText_a9615", "Accent Text"); }, group: 'UI' },
+  { key: 'border', get label() { return i18n.t("auto.border_5d10d", "Border"); }, group: 'UI' },
+  { key: 'input', get label() { return i18n.t("auto.input_b568d", "Input"); }, group: 'UI' },
 ];
 
 // Convert HSL string "H S% L%" to hex for color picker
@@ -208,9 +209,9 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
                       border: `1px solid hsl(${editingTheme.colors.border})`,
                     }}
                   >
-                    <div className="text-xs font-medium">Card Title</div>
+                    <div className="text-xs font-medium">{i18n.t("auto.cardTitle_92f09", "Card Title")}</div>
                     <div className="text-xs" style={{ color: `hsl(${editingTheme.colors.mutedForeground})` }}>
-                      This is muted text content
+                      {i18n.t("auto.thisIsMutedTextContent_21a98", "This is muted text content")}
                     </div>
                     <div className="flex gap-2">
                       <div
@@ -220,7 +221,7 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
                           color: `hsl(${editingTheme.colors.primaryForeground})`,
                         }}
                       >
-                        Primary
+                        {i18n.t("auto.primary_a9a96", "Primary")}
                       </div>
                       <div
                         className="px-3 py-1 rounded-md text-xs font-medium"
@@ -229,7 +230,7 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
                           color: `hsl(${editingTheme.colors.secondaryForeground})`,
                         }}
                       >
-                        Secondary
+                        {i18n.t("auto.secondary_025de", "Secondary")}
                       </div>
                       <div
                         className="px-3 py-1 rounded-md text-xs font-medium"
@@ -238,7 +239,7 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
                           color: `hsl(${editingTheme.colors.accentForeground})`,
                         }}
                       >
-                        Accent
+                        {i18n.t("auto.accent_23306", "Accent")}
                       </div>
                     </div>
                   </div>
@@ -278,7 +279,7 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
         <SheetHeader className="p-4 pb-2 border-b border-border">
           <SheetTitle className="text-base flex items-center gap-2">
             <Palette className="h-5 w-5 text-primary" />
-            Custom Themes
+            {i18n.t("auto.customThemes_e2446", "Custom Themes")}
           </SheetTitle>
         </SheetHeader>
 
@@ -291,14 +292,14 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
               variant="outline"
             >
               <Plus className="h-4 w-4" />
-              Create New Theme
+              {i18n.t("auto.createNewTheme_ab20c", "Create New Theme")}
             </Button>
 
             {/* Presets */}
             <div>
               <div className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" />
-                Starter Presets
+                {i18n.t("auto.starterPresets_b415c", "Starter Presets")}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {themePresets.map((preset, i) => (
@@ -331,7 +332,7 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
             {customThemes.length > 0 && (
               <div>
                 <div className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wider">
-                  Your Themes
+                  {i18n.t("auto.yourThemes_ef39b", "Your Themes")}
                 </div>
                 <div className="space-y-2">
                   {customThemes.map(theme => (
@@ -373,7 +374,7 @@ export const CustomThemeSheet = ({ isOpen, onClose, onThemeSelect, activeCustomT
                         <div className="flex gap-1">
                           {activeCustomThemeId === theme.id && (
                             <span className="text-xs text-primary font-medium flex items-center gap-1">
-                              <Check className="h-3 w-3" /> Active
+                              <Check className="h-3 w-3" /> {i18n.t("auto.active_a733b", "Active")}
                             </span>
                           )}
                         </div>

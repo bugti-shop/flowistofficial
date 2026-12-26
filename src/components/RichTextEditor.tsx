@@ -1,4 +1,5 @@
 // Build v2.0.0 - Smart Detection for URLs, Emails, and Phone Numbers
+import i18n from '@/i18n';
 import { useCallback, useRef, useState, useEffect } from 'react';
 import { compressImage, isCompressibleImage } from '@/utils/imageCompression';
 import { useTranslation } from 'react-i18next';
@@ -2360,9 +2361,9 @@ export const RichTextEditor = ({
 
     document.execCommand('insertText', false, convertedText);
     toast.success(
-      caseType === 'upper' ? 'Text converted to uppercase' : 
-      caseType === 'lower' ? 'Text converted to lowercase' : 
-      'First letter of each word capitalized'
+      caseType === 'upper' ? i18n.t("auto.textConvertedToUppercase_709e0", "Text converted to uppercase") : 
+      caseType === 'lower' ? i18n.t("auto.textConvertedToLowercase_1802c", "Text converted to lowercase") : 
+      i18n.t("auto.firstLetterOfEachWord_12a4a", "First letter of each word capitalized")
     );
   };
 

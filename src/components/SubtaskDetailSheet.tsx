@@ -37,7 +37,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { lazy, Suspense } from 'react';
  
 import { TaskInputSheet } from './TaskInputSheet';

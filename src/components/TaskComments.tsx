@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useMemo, useRef, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { MessageSquare, Send, Trash2, AtSign } from 'lucide-react';
@@ -20,6 +22,7 @@ interface Props {
  * membership; when the task is personal (no project), @mentions are disabled.
  */
 export function TaskComments({ taskId, projectId }: Props) {
+  useTranslation();
   const { comments, post, remove } = useTaskComments(taskId);
   const { members } = useProjectMembers(projectId ?? null);
   const [draft, setDraft] = useState('');
@@ -99,7 +102,7 @@ export function TaskComments({ taskId, projectId }: Props) {
     <div className="space-y-3">
       <div className="flex items-center gap-2 text-sm font-medium">
         <MessageSquare className="h-4 w-4" />
-        Comments {comments.length > 0 && <span className="text-muted-foreground">({comments.length})</span>}
+        {i18n.t("auto.comments_fce06", "Comments")} {comments.length > 0 && <span className="text-muted-foreground">({comments.length})</span>}
       </div>
 
       <div className="space-y-3">
@@ -114,11 +117,11 @@ export function TaskComments({ taskId, projectId }: Props) {
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-2">
                   <span className="text-xs font-medium truncate">
-                    {c.display_name || c.email || 'Someone'}
+                    {c.display_name || c.email || i18n.t("auto.someone_35bb0", "Someone")}
                   </span>
                   <span className="text-[10px] text-muted-foreground">
                     {formatDistanceToNow(new Date(c.created_at), { addSuffix: true })}
-                    {c.edited_at && ' · edited'}
+                    {c.edited_at && i18n.t("auto.edited_10bfb", " · edited")}
                   </span>
                 </div>
                 <div className="text-sm whitespace-pre-wrap break-words leading-snug">
@@ -138,7 +141,7 @@ export function TaskComments({ taskId, projectId }: Props) {
           );
         })}
         {comments.length === 0 && (
-          <p className="text-xs text-muted-foreground italic">No comments yet.</p>
+          <p className="text-xs text-muted-foreground italic">{i18n.t("auto.noCommentsYet_207b2", "No comments yet.")}</p>
         )}
       </div>
 
@@ -150,7 +153,7 @@ export function TaskComments({ taskId, projectId }: Props) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); }
           }}
-          placeholder={projectId ? 'Write a comment. Use @ to mention…' : 'Write a comment…'}
+          placeholder={projectId ? i18n.t("auto.writeACommentUseTo_be2d4", "Write a comment. Use @ to mention…") : i18n.t("auto.writeAComment_ee654", "Write a comment…")}
           className="min-h-[70px] pr-20 resize-none"
         />
         <div className="absolute right-2 bottom-2 flex items-center gap-1">
@@ -160,7 +163,7 @@ export function TaskComments({ taskId, projectId }: Props) {
                 <Button variant="ghost" size="icon" className="h-7 w-7"><AtSign className="h-3.5 w-3.5" /></Button>
               </PopoverTrigger>
               <PopoverContent align="end" className="w-56 p-1">
-                <div className="text-[10px] text-muted-foreground px-2 py-1">Mention a member</div>
+                <div className="text-[10px] text-muted-foreground px-2 py-1">{i18n.t("auto.mentionAMember_dfa96", "Mention a member")}</div>
                 {Array.from(mentionMap.values()).map((m) => (
                   <button
                     key={m.id}
@@ -178,7 +181,7 @@ export function TaskComments({ taskId, projectId }: Props) {
           </Button>
         </div>
       </div>
-      <p className="text-[10px] text-muted-foreground">⌘/Ctrl + Enter to send</p>
+      <p className="text-[10px] text-muted-foreground">{i18n.t("auto.ctrlEnterToSend_126c4", "⌘/Ctrl + Enter to send")}</p>
     </div>
   );
 }

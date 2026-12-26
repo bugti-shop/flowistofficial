@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { getNextReminderFire, formatReminderCountdown, type ReminderRecurring } from '@/utils/reminders/nextFire';
 
@@ -26,6 +28,7 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
  * - Announces changes politely to screen readers via aria-live.
  */
 export const ReminderCountdown = ({ time, recurring, daysOfWeek }: Props) => {
+  useTranslation();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -45,7 +48,7 @@ export const ReminderCountdown = ({ time, recurring, daysOfWeek }: Props) => {
         role="status"
         aria-live="polite"
       >
-        No upcoming fire time
+        {i18n.t("auto.noUpcomingFireTime_c2c9b", "No upcoming fire time")}
       </span>
     );
   }
@@ -63,7 +66,7 @@ export const ReminderCountdown = ({ time, recurring, daysOfWeek }: Props) => {
       aria-label={srLabel}
     >
       <span aria-hidden="true">
-        <time dateTime={iso}>Next: {formatted}</time> · in {countdown}
+        <time dateTime={iso}>{i18n.t("auto.next_93867", "Next: {{v0}}", { v0: formatted })}</time> {i18n.t("auto.in_1131d", "· in")} {countdown}
       </span>
     </span>
   );

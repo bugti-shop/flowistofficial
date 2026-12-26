@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useAiFeatureGuard } from '@/utils/aiFeatureGuard';
 /**
  * ScanNoteSheet — Upload a page photo from gallery, OCR + structure it via AI vision,
@@ -117,7 +118,7 @@ export const ScanNoteSheet = ({ isOpen, onClose, onInsertHtml }: Props) => {
   const ensureScannerAccess = async () => {
     if (!(await ensureSignedInForAi({ intent: 'scan-note' }))) return false;
     if (aiResolving) {
-      toast.message('Checking subscription…', { description: 'Please try again in a moment.' });
+      toast.message(i18n.t("auto.checkingSubscription_80968", "Checking subscription…"), { description: 'Please try again in a moment.' });
       return false;
     }
     if (!hasPaidAi) {
@@ -138,7 +139,7 @@ export const ScanNoteSheet = ({ isOpen, onClose, onInsertHtml }: Props) => {
       return;
     }
     if (aiResolving) {
-      toast.message('Checking subscription…', { description: 'Please try again in a moment.' });
+      toast.message(i18n.t("auto.checkingSubscription_80968", "Checking subscription…"), { description: 'Please try again in a moment.' });
       return;
     }
     if (!hasPaidAi) {

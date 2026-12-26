@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { format, startOfDay, startOfHour, subDays, subHours, subMonths } from 'date-fns';
+import { startOfDay, startOfHour, subDays, subHours, subMonths } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { SafeComponent } from '@/components/ErrorBoundary';

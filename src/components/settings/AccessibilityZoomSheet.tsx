@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,7 @@ interface Props {
 }
 
 export const AccessibilityZoomSheet = ({ isOpen, onClose }: Props) => {
+  useTranslation();
   const [zoom, setZoom] = useState<number>(100);
 
   useEffect(() => {
@@ -45,18 +48,17 @@ export const AccessibilityZoomSheet = ({ isOpen, onClose }: Props) => {
         <SheetHeader className="px-5 pt-5 pb-3 border-b border-border">
           <SheetTitle className="flex items-center gap-2 text-left">
             <ZoomIn className="h-5 w-5 text-primary" />
-            Accessibility · App Zoom
+            {i18n.t("auto.accessibilityAppZoom_f051d", "Accessibility · App Zoom")}
           </SheetTitle>
           <p className="text-xs text-muted-foreground text-left">
-            Scale every screen — fonts, buttons, spacing, icons — up or down.
-            Applies across the whole app instantly.
+            {i18n.t("auto.scaleEveryScreenFontsButtons_4be77", "Scale every screen — fonts, buttons, spacing, icons — up or down. Applies across the whole app instantly.")}
           </p>
         </SheetHeader>
 
         <div className="px-5 py-5 space-y-6">
           <div className="rounded-2xl border border-border bg-muted/30 p-4">
             <div className="flex items-baseline justify-between mb-2">
-              <span className="text-sm font-medium">Zoom level</span>
+              <span className="text-sm font-medium">{i18n.t("auto.zoomLevel_e3c84", "Zoom level")}</span>
               <span className="text-2xl font-semibold tabular-nums">{zoom}%</span>
             </div>
             <Slider
@@ -66,7 +68,7 @@ export const AccessibilityZoomSheet = ({ isOpen, onClose }: Props) => {
               value={[zoom]}
               onValueChange={(v) => setZoom(v[0])}
               onValueCommit={(v) => commit(v[0])}
-              aria-label="App zoom level"
+              aria-label={i18n.t("auto.appZoomLevel_c0655", "App zoom level")}
             />
             <div className="flex justify-between text-[11px] text-muted-foreground mt-2">
               <span>{MIN_APP_ZOOM}%</span>
@@ -96,9 +98,9 @@ export const AccessibilityZoomSheet = ({ isOpen, onClose }: Props) => {
             className="rounded-2xl border border-border bg-background p-4"
             style={{ fontSize: `${zoom}%` }}
           >
-            <p className="font-semibold mb-1">Preview</p>
+            <p className="font-semibold mb-1">{i18n.t("auto.preview_f1fbb", "Preview")}</p>
             <p className="text-sm text-muted-foreground">
-              Sample task and note text render at this size across the app.
+              {i18n.t("auto.sampleTaskAndNoteText_9b7b6", "Sample task and note text render at this size across the app.")}
             </p>
           </div>
         </div>
@@ -108,10 +110,10 @@ export const AccessibilityZoomSheet = ({ isOpen, onClose }: Props) => {
           style={{ paddingBottom: 'calc(var(--safe-bottom, 0px) + 16px)' }}
         >
           <Button type="button" variant="outline" className="flex-1" onClick={reset}>
-            Reset to 100%
+            {i18n.t("auto.resetTo100_ee8bf", "Reset to 100%")}
           </Button>
           <Button type="button" className="flex-1" onClick={onClose}>
-            Done
+            {i18n.t("auto.done_e9b45", "Done")}
           </Button>
         </div>
       </SheetContent>

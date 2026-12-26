@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -7,7 +8,7 @@ import { Journey, JourneyProgress } from '@/utils/virtualJourneyStorage';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { triggerHaptic } from '@/utils/haptics';
 const QRCodeSVG = lazy(() => import('qrcode.react').then(m => ({ default: m.QRCodeSVG })));
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { lazyHtml2canvas } from '@/utils/lazyHtml2canvas';
 
 import { shareImageBlob } from '@/utils/shareImage';
@@ -164,7 +165,7 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
         )}
         {/* Header */}
         <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-sm border-b px-4 py-3 pt-[calc(var(--safe-top, 0px) + 12px)] flex items-center justify-between">
-          <h2 className="text-lg font-bold">Journey Certificate</h2>
+          <h2 className="text-lg font-bold">{i18n.t("auto.journeyCertificate_2dbd5", "Journey Certificate")}</h2>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-muted">
             <X className="h-5 w-5" />
           </button>
@@ -210,7 +211,7 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
             {/* Header */}
             <div style={{ textAlign: 'center', marginBottom: 14 }}>
               <p style={{ color: colors.accent, fontSize: 10, letterSpacing: 3, textTransform: 'uppercase', fontWeight: 600 }}>
-                Certificate of Completion
+                {i18n.t("auto.certificateOfCompletion_3c908", "Certificate of Completion")}
               </p>
             </div>
 
@@ -232,7 +233,7 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
 
                 {displayName && (
                   <div data-export-profile-row="true" style={{ textAlign: 'center', marginBottom: 12 }}>
-                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.6, marginBottom: 2 }}>Awarded to</p>
+                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.6, marginBottom: 2 }}>{i18n.t("auto.awardedTo_a437b", "Awarded to")}</p>
                     <p data-export-profile-name="true" style={{ color: '#ffffff', fontSize: 16, fontWeight: 700, display: 'inline-block', paddingBottom: 4, borderBottom: `2px solid ${colors.accent}80` }}>
                       {displayName}
                     </p>
@@ -244,15 +245,15 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
                 <div style={{ display: 'flex', justifyContent: 'center', gap: 20, marginBottom: 8 }}>
                   <div style={{ textAlign: 'center' }}>
                     <p style={{ color: colors.accent, fontSize: 20, fontWeight: 800, margin: 0 }}>{totalTasks}</p>
-                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.7 }}>Tasks Done</p>
+                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.7 }}>{i18n.t("auto.tasksDone_b9a0f", "Tasks Done")}</p>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <p style={{ color: colors.accent, fontSize: 20, fontWeight: 800, margin: 0 }}>{journey.milestones.length}</p>
-                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.7 }}>Milestones</p>
+                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.7 }}>{i18n.t("auto.milestones_e7bde", "Milestones")}</p>
                   </div>
                   <div style={{ textAlign: 'center' }}>
                     <p style={{ color: colors.accent, fontSize: 20, fontWeight: 800, margin: 0 }}>{totalDays}</p>
-                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.7 }}>Days</p>
+                    <p style={{ color: colors.text, fontSize: 9, opacity: 0.7 }}>{i18n.t("auto.days_f6bb0", "Days")}</p>
                   </div>
                 </div>
               </div>
@@ -295,7 +296,7 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
                     </motion.div>
                     <div style={{ paddingLeft: 6 }}>
                       <p style={{ color: '#ffffff', fontSize: 11, fontWeight: 700, margin: 0, lineHeight: 1.3 }}>
-                        {ms.name} <span style={{ color: colors.accent, fontWeight: 600, fontSize: 10 }}>({ms.tasksRequired} tasks)</span>
+                        {ms.name} <span style={{ color: colors.accent, fontWeight: 600, fontSize: 10 }}>{i18n.t("auto.tasks_491b0", "({{v0}} tasks)", { v0: ms.tasksRequired })}</span>
                       </p>
                       <p style={{ color: colors.text, fontSize: 8, margin: 0, opacity: 0.7 }}>
                         {ms.description}
@@ -331,11 +332,11 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
               <div style={{ textAlign: 'left' }}>
                 <div data-export-brand-row="true" style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 3 }}>
                   <span data-export-brand-name="true" style={{ color: '#ffffff', fontSize: 12, fontWeight: 600 }}>
-                    Flowist: Notepad & To Do List
+                    {i18n.t("auto.flowistNotepadToDoList_111e0", "Flowist: Notepad & To Do List")}
                   </span>
                 </div>
                 <p style={{ color: colors.text, fontSize: 7, opacity: 0.45, margin: 0 }}>
-                  Scan to download the app
+                  {i18n.t("auto.scanToDownloadTheApp_81737", "Scan to download the app")}
                 </p>
               </div>
             </div>
@@ -368,7 +369,7 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
               ) : (
                 <Share2 className="h-4 w-4" />
               )}
-              {isSharing ? 'Exporting...' : 'Share Certificate'}
+              {isSharing ? i18n.t("auto.exporting_d16ad", "Exporting...") : i18n.t("auto.shareCertificate_24223", "Share Certificate")}
             </motion.button>
           </div>
 
@@ -379,14 +380,14 @@ export const JourneyCertificate = ({ open, onClose, journey, progress }: Journey
             className="w-full bg-card border rounded-xl p-4 text-left"
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-muted-foreground">LinkedIn Ready Caption</span>
+              <span className="text-xs font-semibold text-muted-foreground">{i18n.t("auto.linkedinReadyCaption_86402", "LinkedIn Ready Caption")}</span>
               {copiedLinkedIn ? (
                 <span className="text-xs text-success flex items-center gap-1">
-                  <Check className="h-3 w-3" /> Copied!
+                  <Check className="h-3 w-3" /> {i18n.t("auto.copied_b7c3c", "Copied!")}
                 </span>
               ) : (
                 <span className="text-xs text-primary flex items-center gap-1">
-                  <Copy className="h-3 w-3" /> Copy
+                  <Copy className="h-3 w-3" /> {i18n.t("auto.copy_af74f", "Copy")}
                 </span>
               )}
             </div>

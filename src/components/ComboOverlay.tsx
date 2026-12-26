@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -27,6 +29,7 @@ const COMBO_GLOW: Record<number, string> = {
 };
 
 export const ComboOverlay = () => {
+  useTranslation();
   const [comboData, setComboData] = useState<ComboEvent | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -84,9 +87,7 @@ export const ComboOverlay = () => {
             <span className={cn(
               "text-4xl font-black tracking-tight drop-shadow-lg",
               colorClass
-            )}>
-              COMBO x{multiplier}!
-            </span>
+            )}>{i18n.t("auto.comboX_c46a0", "COMBO x{{v0}}!", { v0: multiplier })}</span>
             <Zap className={cn("h-8 w-8 fill-current", colorClass)} />
           </motion.div>
 
@@ -97,9 +98,7 @@ export const ComboOverlay = () => {
             transition={{ delay: 0.2 }}
             className="mt-2 bg-card/90 backdrop-blur-sm border rounded-full px-3 py-1 shadow-md"
           >
-            <span className={cn("text-xs font-bold", colorClass)}>
-              +{comboData.bonusXp} bonus XP
-            </span>
+            <span className={cn("text-xs font-bold", colorClass)}>{i18n.t("auto.bonusXp_5432b", "+{{v0}} bonus XP", { v0: comboData.bonusXp })}</span>
           </motion.div>
 
           {/* Flying particles */}

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +20,7 @@ const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
  * restriction. An empty `days` array means "every day".
  */
 export const RemindersList = ({ reminders, onChange, maxReminders = 5 }: Props) => {
+  useTranslation();
   const update = (idx: number, patch: Partial<HabitReminder>) => {
     onChange(reminders.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
   };
@@ -49,9 +52,9 @@ export const RemindersList = ({ reminders, onChange, maxReminders = 5 }: Props) 
                 className="h-10 w-32 bg-background border-0"
               />
               <span className="text-xs text-muted-foreground flex-1">
-                {everyDay ? 'Every day' : `${days.length} day${days.length === 1 ? '' : 's'}/week`}
+                {everyDay ? i18n.t("auto.everyDay_3b2eb", "Every day") : `${days.length} day${days.length === 1 ? '' : 's'}/week`}
               </span>
-              <Button variant="ghost" size="icon" onClick={() => remove(idx)} aria-label="Remove reminder">
+              <Button variant="ghost" size="icon" onClick={() => remove(idx)} aria-label={i18n.t("auto.removeReminder_ccd79", "Remove reminder")}>
                 <Trash2 className="h-4 w-4 text-muted-foreground" />
               </Button>
             </div>
@@ -83,7 +86,7 @@ export const RemindersList = ({ reminders, onChange, maxReminders = 5 }: Props) 
           onClick={add}
           className="flex items-center gap-2 text-primary text-base font-medium"
         >
-          <Plus className="h-4 w-4" /> Add reminder
+          <Plus className="h-4 w-4" /> {i18n.t("auto.addReminder_201c7", "Add reminder")}
         </button>
       )}
     </div>

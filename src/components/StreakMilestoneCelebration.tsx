@@ -4,6 +4,8 @@
  * Animated logo, confetti, and Instagram Stories share card
  */
 
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Share2, X, Instagram, Download } from 'lucide-react';
@@ -19,55 +21,56 @@ const MILESTONE_CONFIG: Record<number, { emoji: string; title: string; subtitle:
   3: {
     emoji: '⚡',
     title: 'Spark Ignited',
-    subtitle: 'The habit is forming!',
+    get subtitle() { return i18n.t("auto.theHabitIsForming_5047a", "The habit is forming!"); },
     gradient: 'linear-gradient(160deg, hsl(200, 80%, 12%), hsl(210, 70%, 18%), hsl(220, 60%, 22%))',
     glow: 'hsl(200, 80%, 50%)',
   },
   7: {
     emoji: '🔥',
     title: 'One Week Strong',
-    subtitle: 'You\'re building something real.',
+    get subtitle() { return i18n.t("auto.youReBuildingSomethingReal_3f31b", "You're building something real."); },
     gradient: 'linear-gradient(160deg, hsl(25, 80%, 10%), hsl(15, 70%, 15%), hsl(5, 60%, 18%))',
     glow: 'hsl(25, 95%, 53%)',
   },
   14: {
     emoji: '💪',
     title: 'Two Weeks of Power',
-    subtitle: 'Discipline is becoming identity.',
+    get subtitle() { return i18n.t("auto.disciplineIsBecomingIdentity_d18ef", "Discipline is becoming identity."); },
     gradient: 'linear-gradient(160deg, hsl(142, 60%, 8%), hsl(150, 50%, 12%), hsl(160, 45%, 16%))',
     glow: 'hsl(142, 71%, 45%)',
   },
   30: {
     emoji: '👑',
     title: 'Monthly Champion',
-    subtitle: 'One full month. Unstoppable.',
+    get subtitle() { return i18n.t("auto.oneFullMonthUnstoppable_3ffa1", "One full month. Unstoppable."); },
     gradient: 'linear-gradient(160deg, hsl(270, 60%, 10%), hsl(280, 55%, 15%), hsl(290, 50%, 18%))',
     glow: 'hsl(271, 70%, 60%)',
   },
   60: {
     emoji: '💎',
     title: 'Diamond Discipline',
-    subtitle: 'Two months of pure consistency.',
+    get subtitle() { return i18n.t("auto.twoMonthsOfPureConsistency_b5553", "Two months of pure consistency."); },
     gradient: 'linear-gradient(160deg, hsl(200, 70%, 8%), hsl(210, 65%, 12%), hsl(220, 60%, 16%))',
     glow: 'hsl(217, 91%, 60%)',
   },
   100: {
     emoji: '🏆',
     title: 'Century Legend',
-    subtitle: '100 days. Top 1% productivity.',
+    get subtitle() { return i18n.t("auto.100DaysTop1Productivity_6e3f1", "100 days. Top 1% productivity."); },
     gradient: 'linear-gradient(160deg, hsl(40, 70%, 8%), hsl(35, 65%, 12%), hsl(30, 60%, 15%))',
     glow: 'hsl(43, 100%, 55%)',
   },
   365: {
     emoji: '🌟',
     title: 'Year of Mastery',
-    subtitle: '365 days. Absolute legend.',
+    get subtitle() { return i18n.t("auto.365DaysAbsoluteLegend_e31e2", "365 days. Absolute legend."); },
     gradient: 'linear-gradient(160deg, hsl(45, 100%, 10%), hsl(40, 90%, 15%), hsl(35, 80%, 18%))',
     glow: 'hsl(43, 100%, 60%)',
   },
 };
 
 export const StreakMilestoneCelebration = () => {
+  useTranslation();
   const appLogo = useThemedLogo();
   const [milestone, setMilestone] = useState<number | null>(null);
   const [windowSize, setWindowSize] = useState({ width: window.innerWidth, height: window.innerHeight });
@@ -254,7 +257,7 @@ export const StreakMilestoneCelebration = () => {
               className="text-xl font-bold -mt-2"
               style={{ color: config.glow }}
             >
-              day streak
+              {i18n.t("auto.dayStreak_ca360", "day streak")}
             </motion.p>
           </motion.div>
 
@@ -292,7 +295,7 @@ export const StreakMilestoneCelebration = () => {
               }}
             >
               <Share2 className="h-4 w-4 mr-2" />
-              {isSharing ? 'Generating...' : 'Share to Instagram Stories'}
+              {isSharing ? i18n.t("auto.generating_81362", "Generating...") : i18n.t("auto.shareToInstagramStories_b72e1", "Share to Instagram Stories")}
             </Button>
 
             <button
@@ -300,7 +303,7 @@ export const StreakMilestoneCelebration = () => {
               className="w-full py-3 text-sm font-medium rounded-xl transition-colors"
               style={{ color: 'hsl(0,0%,100%,0.5)' }}
             >
-              Continue
+              {i18n.t("auto.continue_2e026", "Continue")}
             </button>
           </motion.div>
         </div>
@@ -386,7 +389,7 @@ const ShareCard = ({
           marginBottom: '40px',
         }}
       >
-        day streak
+        {i18n.t("auto.dayStreak_ca360", "day streak")}
       </p>
 
       {/* Message */}
@@ -398,9 +401,7 @@ const ShareCard = ({
           lineHeight: 1.3,
           maxWidth: '700px',
         }}
-      >
-        I'm on a {milestone} day productivity streak!
-      </p>
+      >{i18n.t("auto.iMOnADay_d65fb", "I'm on a {{v0}} day productivity streak!", { v0: milestone })}</p>
       <p
         style={{
           fontSize: '28px',

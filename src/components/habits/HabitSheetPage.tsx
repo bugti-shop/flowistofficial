@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -13,6 +15,7 @@ import { isValid, parseISO } from 'date-fns';
 import Habits from '@/pages/todo/Habits';
 
 export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
+  useTranslation();
   const { id } = useParams();
   const [params] = useSearchParams();
   const editId = id || params.get('id');
@@ -49,9 +52,9 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
       // Editing settings must not overwrite check-ins made while the sheet was open.
       const next = previous ? { ...value, completions: previous.completions, currentStreak: previous.currentStreak, bestStreak: previous.bestStreak } : value;
       await saveHabit(next);
-      void scheduleHabitReminder(next).catch(() => toast.error('Could not set reminder'));
+      void scheduleHabitReminder(next).catch(() => toast.error(i18n.t("auto.couldNotSetReminder_b8568", "Could not set reminder")));
       return true;
-    } catch { toast.error('Could not save habit. Please try again.'); return false; }
+    } catch { toast.error(i18n.t("auto.couldNotSaveHabitPlease_63a70", "Could not save habit. Please try again.")); return false; }
   };
   const record = async (amount?: number) => {
     if (!habit || busy) return;
@@ -62,7 +65,7 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
       const updated = amount === undefined ? toggleHabitWeekDay(fresh, checkDate) : setHabitQuantity(fresh, checkDate, amount);
       if (!updated) return;
       await saveHabit(updated); setHabit(updated);
-    } catch { toast.error('Could not save check-in. Please try again.'); } finally { setBusy(false); }
+    } catch { toast.error(i18n.t("auto.couldNotSaveCheckIn_bbca4", "Could not save check-in. Please try again.")); } finally { setBusy(false); }
   };
   const remove = async () => {
     if (!habit || busy) return;
@@ -72,7 +75,7 @@ export function HabitSheetPage({ detail = false }: { detail?: boolean }) {
       await deleteHabit(habit.id);
       toast.success(`${habit.emoji || '✨'} ${habit.name} — deleted`);
       close();
-    } catch { toast.error('Could not delete habit. Please try again.'); setBusy(false); }
+    } catch { toast.error(i18n.t("auto.couldNotDeleteHabitPlease_cd9c9", "Could not delete habit. Please try again.")); setBusy(false); }
   };
   if (!ready) return null;
   return <>

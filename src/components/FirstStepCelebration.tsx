@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { LazyConfetti } from '@/components/LazyConfetti';
@@ -11,6 +13,7 @@ interface FirstStepCelebrationProps {
 }
 
 export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrationProps) => {
+  useTranslation();
   // Play achievement sound and haptic
   useEffect(() => {
     triggerHaptic();
@@ -80,7 +83,7 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
             className="text-[11px] font-bold tracking-[0.3em] uppercase mb-6"
             style={{ color: ONBOARDING_COLOR }}
           >
-            🎉 Achievement Unlocked!
+            {i18n.t("auto.achievementUnlocked_80307", "🎉 Achievement Unlocked!")}
           </motion.p>
 
           {/* Medal */}
@@ -118,10 +121,10 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
             transition={{ type: 'spring', stiffness: 180, delay: 0.45 }}
           >
             <h2 className="text-[34px] font-black text-[#1a1a1a] leading-tight">
-              First Step
+              {i18n.t("auto.firstStep_552f9", "First Step")}
             </h2>
             <p className="text-[14px] text-[#767b7e] mt-1 font-medium">
-              You created your first Task, Note & Sketch!
+              {i18n.t("auto.youCreatedYourFirstTask_66fb6", "You created your first Task, Note & Sketch!")}
             </p>
           </motion.div>
 
@@ -133,7 +136,7 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
               transition={{ delay: 0.65 }}
               className="mt-3 mb-1"
             >
-              <span className="text-[12px] text-[#999]">Awarded to </span>
+              <span className="text-[12px] text-[#999]">{i18n.t("auto.awardedTo_a437b", "Awarded to")} </span>
               <span className="text-[13px] font-bold text-[#1a1a1a]">{displayName}</span>
             </motion.div>
           )}
@@ -146,9 +149,9 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
             className="flex gap-5 mt-6 mb-8"
           >
             {[
-              { emoji: '✅', label: 'Task' },
-              { emoji: '📝', label: 'Note' },
-              { emoji: '🎨', label: 'Sketch' },
+              { emoji: '✅', label: i18n.t("auto.task_7bb0d", "Task") },
+              { emoji: '📝', label: i18n.t("auto.note_2c924", "Note") },
+              { emoji: '🎨', label: i18n.t("auto.sketch_32fd0", "Sketch") },
             ].map((item, i) => (
               <motion.div
                 key={item.label}
@@ -179,10 +182,10 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
             <div className="p-4 text-center">
               <div className="h-0.5 w-12 mx-auto rounded-full mb-2.5" style={{ background: ONBOARDING_COLOR }} />
               <p className="text-[10px] tracking-[0.2em] uppercase font-bold" style={{ color: ONBOARDING_COLOR }}>
-                Certificate of Achievement
+                {i18n.t("auto.certificateOfAchievement_e030d", "Certificate of Achievement")}
               </p>
               <p className="text-[12px] mt-2 text-[#767b7e]">
-                Created 1 Task · 1 Note · 1 Sketch
+                {i18n.t("auto.created1Task1Note_67dd3", "Created 1 Task · 1 Note · 1 Sketch")}
               </p>
               <div className="h-0.5 w-12 mx-auto rounded-full mt-2.5" style={{ background: ONBOARDING_COLOR }} />
             </div>
@@ -203,7 +206,7 @@ export const FirstStepCelebration = ({ userName, onDismiss }: FirstStepCelebrati
             }}
             whileTap={{ scale: 0.97 }}
           >
-            Continue
+            {i18n.t("auto.continue_2e026", "Continue")}
           </motion.button>
         </div>
       </motion.div>

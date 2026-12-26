@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type React from 'react';
 import { Button } from '@/components/ui/button';
@@ -39,6 +41,7 @@ const CAPTIONS = [
  * - Bottom CTA matches the Today "Add Task" button style, narrow width.
  */
 export const OnboardingSlides = ({ onComplete }: Props) => {
+  useTranslation();
   const [index, setIndex] = useState(0);
   const isLast = index >= SLIDES.length - 1;
 
@@ -83,7 +86,7 @@ export const OnboardingSlides = ({ onComplete }: Props) => {
     <div
       className="fixed inset-0 z-[400] flex flex-col select-none touch-manipulation"
       role="dialog"
-      aria-label="Onboarding"
+      aria-label={i18n.t("auto.onboarding_8d49e", "Onboarding")}
       style={{
         height: 'var(--onboarding-stable-height, 100vh)',
         maxHeight: 'var(--onboarding-stable-height, 100vh)',
@@ -104,9 +107,9 @@ export const OnboardingSlides = ({ onComplete }: Props) => {
             type="button"
             onClick={back}
             className="rounded-full bg-white/90 backdrop-blur-md border border-black/5 px-4 py-2 text-[13px] font-semibold text-black shadow-md active:scale-95 transition"
-            aria-label="Previous slide"
+            aria-label={i18n.t("auto.previousSlide_8e535", "Previous slide")}
           >
-            Back
+            {i18n.t("auto.back_b52b3", "Back")}
           </button>
         </div>
       )}
@@ -120,9 +123,9 @@ export const OnboardingSlides = ({ onComplete }: Props) => {
           type="button"
           onClick={() => { tap(ImpactStyle.Light); onComplete(); }}
           className="rounded-full bg-black/70 backdrop-blur-md px-4 py-2 text-[13px] font-semibold text-white shadow-lg active:scale-95 transition"
-          aria-label="Skip onboarding"
+          aria-label={i18n.t("auto.skipOnboarding_0e4aa", "Skip onboarding")}
         >
-          Skip
+          {i18n.t("auto.skip_3da47", "Skip")}
         </button>
       </div>
 
@@ -173,7 +176,7 @@ export const OnboardingSlides = ({ onComplete }: Props) => {
           size="lg"
           className="w-full max-w-[420px] h-12 text-base font-semibold"
         >
-          {isLast ? 'Get Started' : 'Continue'}
+          {isLast ? i18n.t("auto.getStarted_bd2cb", "Get Started") : i18n.t("auto.continue_2e026", "Continue")}
         </Button>
       </div>
     </div>

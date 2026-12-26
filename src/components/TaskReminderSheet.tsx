@@ -1,5 +1,7 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { Bell, Trash2, X, Plus, Lock, ChevronDown } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -38,11 +40,11 @@ interface TaskReminderSheetProps {
 }
 
 const RECURRING_OPTIONS: { value: ExtraReminderRecurring; label: string }[] = [
-  { value: 'none', label: 'Once' },
-  { value: 'hourly', label: 'Every hour' },
-  { value: 'daily', label: 'Every day' },
-  { value: 'weekly', label: 'Every week' },
-  { value: 'monthly', label: 'Every month' },
+  { value: 'none', get label() { return i18n.t("auto.once_d9c76", "Once"); } },
+  { value: 'hourly', get label() { return i18n.t("auto.everyHour_6a76c", "Every hour"); } },
+  { value: 'daily', get label() { return i18n.t("auto.everyDay_3b2eb", "Every day"); } },
+  { value: 'weekly', get label() { return i18n.t("auto.everyWeek_04305", "Every week"); } },
+  { value: 'monthly', get label() { return i18n.t("auto.everyMonth_7f393", "Every month"); } },
 ];
 
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -103,6 +105,7 @@ export const TaskReminderSheet = ({
   onSaveAll,
   onRemove,
 }: TaskReminderSheetProps) => {
+  useTranslation();
   const { isPro, requireProFeature } = useSubscription();
   const [drafts, setDrafts] = useState<DraftReminder[]>([]);
 
@@ -151,11 +154,11 @@ export const TaskReminderSheet = ({
     for (const d of drafts) {
       const dt = draftToDate(d);
       if (!dt) {
-        toast.error('Please fill every reminder date and time.');
+        toast.error(i18n.t("auto.pleaseFillEveryReminderDate_dacca", "Please fill every reminder date and time."));
         return;
       }
       if (d.recurring === 'none' && dt.getTime() <= now) {
-        toast.error('One-shot reminders must be set in the future.');
+        toast.error(i18n.t("auto.oneShotRemindersMustBe_a5470", "One-shot reminders must be set in the future."));
         return;
       }
       const dow =
@@ -167,7 +170,7 @@ export const TaskReminderSheet = ({
       items.push({ id: d.id, time: dt, recurring: d.recurring, daysOfWeek: dow });
     }
     if (items.length === 0) {
-      toast.error('Add at least one reminder.');
+      toast.error(i18n.t("auto.addAtLeastOneReminder_b474f", "Add at least one reminder."));
       return;
     }
     // Sort chronologically so the list reads top-down.
@@ -195,19 +198,19 @@ export const TaskReminderSheet = ({
           <div className="flex items-center justify-between">
             <SheetTitle className="flex items-center gap-2 text-left">
               <Bell className="h-5 w-5 text-primary" />
-              Reminders
+              {i18n.t("auto.reminders_ae8c3", "Reminders")}
             </SheetTitle>
             <button
               type="button"
               onClick={onClose}
               className="p-2 -mr-2 rounded-lg hover:bg-muted"
-              aria-label="Close"
+              aria-label={i18n.t("auto.close_bbfa7", "Close")}
             >
               <X className="h-4 w-4" />
             </button>
           </div>
           <p className="text-xs text-muted-foreground text-left">
-            Extra reminders for this task, independent of its due time.
+            {i18n.t("auto.extraRemindersForThisTask_19c08", "Extra reminders for this task, independent of its due time.")}
           </p>
         </SheetHeader>
 
@@ -227,14 +230,14 @@ export const TaskReminderSheet = ({
                     value={d.date}
                     onChange={(e) => updateDraft(d.id, { date: e.target.value })}
                     className="h-11 flex-1 bg-background"
-                    aria-label="Reminder date"
+                    aria-label={i18n.t("auto.reminderDate_35f33", "Reminder date")}
                   />
                   <Input
                     type="time"
                     value={d.time}
                     onChange={(e) => updateDraft(d.id, { time: e.target.value })}
                     className="h-11 w-[120px] bg-background"
-                    aria-label="Reminder time"
+                    aria-label={i18n.t("auto.reminderTime_19d18", "Reminder time")}
                   />
                   <button
                     type="button"
@@ -246,7 +249,7 @@ export const TaskReminderSheet = ({
                         ? 'text-muted-foreground/40'
                         : 'text-muted-foreground hover:bg-muted hover:text-destructive'
                     )}
-                    aria-label="Remove reminder"
+                    aria-label={i18n.t("auto.removeReminder_ccd79", "Remove reminder")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -289,7 +292,7 @@ export const TaskReminderSheet = ({
                               : 'bg-background text-muted-foreground border border-border hover:bg-muted'
                           )}
                           aria-pressed={active}
-                          aria-label={`Toggle day ${label}`}
+                          aria-label={i18n.t("auto.toggleDay_77fd8", "Toggle day {{v0}}", { v0: label })}
                         >
                           {label}
                         </button>
@@ -308,7 +311,7 @@ export const TaskReminderSheet = ({
                     )}
                   >
                     {isPast && d.recurring === 'none'
-                      ? 'This time is in the past — pick a future time.'
+                      ? i18n.t("auto.thisTimeIsInThe_1940e", "This time is in the past — pick a future time.")
                       : `Reminder ${index + 1}: ${format(preview, 'EEE, MMM d • h:mm a')} · ${recurringLabel(d.recurring)}`}
                   </p>
                 )}
@@ -327,7 +330,7 @@ export const TaskReminderSheet = ({
             )}
           >
             {isPro ? <Plus className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-            {isPro ? 'Add reminder' : 'Add reminder — Upgrade for multiple'}
+            {isPro ? i18n.t("auto.addReminder_201c7", "Add reminder") : i18n.t("auto.addReminderUpgradeForMultiple_ef8f3", "Add reminder — Upgrade for multiple")}
           </button>
         </div>
 
@@ -342,11 +345,11 @@ export const TaskReminderSheet = ({
               className="flex-1 text-destructive hover:text-destructive"
               onClick={handleRemoveAll}
             >
-              <Trash2 className="h-4 w-4 mr-1" /> Remove all
+              <Trash2 className="h-4 w-4 mr-1" /> {i18n.t("auto.removeAll_4100e", "Remove all")}
             </Button>
           )}
           <Button type="button" className="flex-1" onClick={handleSave}>
-            Save
+            {i18n.t("auto.save_efc00", "Save")}
           </Button>
         </div>
       </SheetContent>

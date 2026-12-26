@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { RARITY_CONFIG, BadgeRarity } from '@/utils/virtualJourneyStorage';
@@ -12,6 +14,7 @@ interface BadgeUnlockToastProps {
 }
 
 export const BadgeUnlockToast = ({ icon, label, journeyName, rarity, isJourneyComplete }: BadgeUnlockToastProps) => {
+  useTranslation();
   const config = RARITY_CONFIG[rarity];
   const medal = MEDAL_COLORS[rarity];
 
@@ -85,7 +88,7 @@ export const BadgeUnlockToast = ({ icon, label, journeyName, rarity, isJourneyCo
           transition={{ delay: 0.15 }}
           className="font-bold text-sm text-foreground truncate"
         >
-          {isJourneyComplete ? '🏆 Journey Complete!' : 'Badge Unlocked!'}
+          {isJourneyComplete ? i18n.t("auto.journeyComplete_59270", "🏆 Journey Complete!") : i18n.t("auto.badgeUnlocked_f05af", "Badge Unlocked!")}
         </motion.p>
         <motion.p
           initial={{ opacity: 0, x: 10 }}

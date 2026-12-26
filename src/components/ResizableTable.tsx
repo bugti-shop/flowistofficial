@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { Move, Maximize2 } from 'lucide-react';
@@ -19,6 +21,7 @@ export const ResizableTable = ({
   editable = true,
   className,
 }: ResizableTableProps) => {
+  useTranslation();
   const [width, setWidth] = useState(initialWidth);
   const [isResizing, setIsResizing] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
@@ -162,7 +165,7 @@ export const ResizableTable = ({
       {/* Edit hint */}
       {isSelected && !isEditing && editable && (
         <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-background/95 text-foreground text-xs px-2 py-1 rounded shadow-md border whitespace-nowrap">
-          Click any cell to edit
+          {i18n.t("auto.clickAnyCellToEdit_3bc87", "Click any cell to edit")}
         </div>
       )}
       
@@ -188,8 +191,7 @@ export const ResizableTable = ({
           
           {/* Width indicator */}
           <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 bg-background/95 text-foreground text-xs px-2 py-1 rounded shadow-md border">
-            {width}% width
-          </div>
+            {i18n.t("auto.width_6b119", "{{v0}}% width", { v0: width })}</div>
 
           {/* Corner resize handle */}
           <div

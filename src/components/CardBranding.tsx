@@ -5,6 +5,7 @@
  * IMPORTANT: All styles use inline CSS for html2canvas compatibility.
  * Do NOT use Tailwind classes here — they can break when rendering to image.
  */
+import i18n from '@/i18n';
 import { AppLogo } from '@/components/AppLogo';
 
 interface CardBrandingFooterProps {
@@ -36,7 +37,7 @@ export const CardBrandingFooter = ({
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
       <AppLogo style={{ width: '20px', height: '20px', borderRadius: '4px', objectFit: 'cover' }} />
       <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.05em', color }}>
-        Flowist • task manager
+        {i18n.t("auto.flowistTaskManager_fdede", "Flowist • task manager")}
       </span>
     </div>
   </div>

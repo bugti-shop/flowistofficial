@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,7 @@ interface Props {
 }
 
 export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
+  useTranslation();
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [record, setRecord] = useState<PublishedNoteRecord | null>(null);
@@ -39,7 +42,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
       })
       .catch((e) => {
         console.warn('[Publish] load failed', e);
-        toast.error('Could not load publish status');
+        toast.error(i18n.t("auto.couldNotLoadPublishStatus_b4c6f", "Could not load publish status"));
       })
       .finally(() => setLoading(false));
   }, [open, note]);
@@ -48,7 +51,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
     if (!note) return;
     const cleaned = slugify(slug);
     if (!cleaned) {
-      toast.error('Enter a valid URL slug');
+      toast.error(i18n.t("auto.enterAValidUrlSlug_0c045", "Enter a valid URL slug"));
       return;
     }
     setBusy(true);
@@ -56,7 +59,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
       const rec = await publishNote(note, cleaned);
       setRecord(rec);
       setSlug(rec.slug);
-      toast.success(record ? 'Public page updated' : 'Note published to the web');
+      toast.success(record ? i18n.t("auto.publicPageUpdated_7cccb", "Public page updated") : i18n.t("auto.notePublishedToTheWeb_3070a", "Note published to the web"));
     } catch (e: any) {
       toast.error(e?.message || 'Failed to publish note');
     } finally {
@@ -70,7 +73,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
     try {
       await unpublishNote(note.id);
       setRecord(null);
-      toast.success('Note is no longer public');
+      toast.success(i18n.t("auto.noteIsNoLongerPublic_4237a", "Note is no longer public"));
     } catch (e: any) {
       toast.error(e?.message || 'Failed to unpublish');
     } finally {
@@ -83,9 +86,9 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      toast.success('Link copied');
+      toast.success(i18n.t("auto.linkCopied_c2e98", "Link copied"));
     } catch {
-      toast.error('Copy failed');
+      toast.error(i18n.t("auto.copyFailed_bd5ac", "Copy failed"));
     }
   };
 
@@ -107,7 +110,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
         <SheetHeader className="text-left">
           <SheetTitle className="flex items-center gap-2">
             <Globe className="h-5 w-5 text-primary" />
-            Publish to the web
+            {i18n.t("auto.publishToTheWeb_47a48", "Publish to the web")}
           </SheetTitle>
         </SheetHeader>
 
@@ -118,13 +121,12 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
         ) : (
           <div className="mt-4 space-y-5 pb-6">
             <p className="text-sm text-muted-foreground">
-              Turn this note into a shareable public page. Anyone with the link can view it — you
-              stay in control and can unpublish anytime.
+              {i18n.t("auto.turnThisNoteIntoA_f7da2", "Turn this note into a shareable public page. Anyone with the link can view it — you stay in control and can unpublish anytime.")}
             </p>
 
             <div className="space-y-2">
               <Label htmlFor="publish-slug" className="text-xs uppercase tracking-wide">
-                Custom URL
+                {i18n.t("auto.customUrl_9c155", "Custom URL")}
               </Label>
               <div className="flex items-center gap-1 rounded-lg border bg-muted/40 px-3 py-2">
                 <span className="text-xs text-muted-foreground truncate">
@@ -139,7 +141,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
                 />
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Lowercase letters, numbers, and dashes only.
+                {i18n.t("auto.lowercaseLettersNumbersAndDashes_efebd", "Lowercase letters, numbers, and dashes only.")}
               </p>
             </div>
 
@@ -147,7 +149,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-primary uppercase tracking-wide">
-                    Live
+                    {i18n.t("auto.live_65c82", "Live")}
                   </span>
                   <a
                     href={url}
@@ -155,7 +157,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
                     rel="noreferrer"
                     className="text-xs text-primary inline-flex items-center gap-1 hover:underline"
                   >
-                    Open <ExternalLink className="h-3 w-3" />
+                    {i18n.t("auto.open_cf9b7", "Open")} <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
                 <div className="text-sm break-all font-mono text-foreground/80">{url}</div>
@@ -163,7 +165,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
                 <div className="grid grid-cols-2 gap-2 pt-2">
                   <div className="rounded-md bg-background/60 border border-border/50 p-2.5">
                     <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-                      <Eye className="h-3 w-3" /> Views
+                      <Eye className="h-3 w-3" /> {i18n.t("auto.views_24be6", "Views")}
                     </div>
                     <div className="text-lg font-semibold mt-0.5">
                       {record.view_count ?? 0}
@@ -171,7 +173,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
                   </div>
                   <div className="rounded-md bg-background/60 border border-border/50 p-2.5">
                     <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-                      <Clock className="h-3 w-3" /> Last viewed
+                      <Clock className="h-3 w-3" /> {i18n.t("auto.lastViewed_0f2b8", "Last viewed")}
                     </div>
                     <div className="text-sm font-medium mt-0.5 truncate">
                       {record.last_viewed_at
@@ -184,11 +186,11 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
                 <div className="flex gap-2 pt-1">
                   <Button size="sm" variant="secondary" className="flex-1" onClick={handleCopy}>
                     <Copy className="h-3.5 w-3.5 mr-1.5" />
-                    Copy link
+                    {i18n.t("auto.copyLink_2f84e", "Copy link")}
                   </Button>
                   <Button size="sm" variant="secondary" className="flex-1" onClick={handleShare}>
                     <Share2 className="h-3.5 w-3.5 mr-1.5" />
-                    Share
+                    {i18n.t("auto.share_09ca5", "Share")}
                   </Button>
                 </div>
               </div>
@@ -214,7 +216,7 @@ export default function PublishNoteSheet({ open, onOpenChange, note }: Props) {
                   className="w-full text-destructive hover:text-destructive"
                 >
                   <Trash2 className="h-4 w-4 mr-1.5" />
-                  Unpublish
+                  {i18n.t("auto.unpublish_1ac0a", "Unpublish")}
                 </Button>
               )}
             </div>

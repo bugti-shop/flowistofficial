@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +16,7 @@ interface Props {
 
 /** Amount-based check-in counter shown on HabitDetail when goalType === 'amount'. */
 export const HabitAmountCounter = ({ current, goalAmount, goalUnit, color, onChange }: Props) => {
+  useTranslation();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(current));
   const pct = goalAmount > 0 ? Math.min(100, Math.round((current / goalAmount) * 100)) : 0;
@@ -29,7 +32,7 @@ export const HabitAmountCounter = ({ current, goalAmount, goalUnit, color, onCha
         <button
           onClick={() => bump(-1)}
           className="h-12 w-12 rounded-full bg-muted flex items-center justify-center active:scale-95"
-          aria-label="Decrement"
+          aria-label={i18n.t("auto.decrement_0b826", "Decrement")}
         >
           <Minus className="h-5 w-5" />
         </button>
@@ -51,7 +54,7 @@ export const HabitAmountCounter = ({ current, goalAmount, goalUnit, color, onCha
           onClick={() => bump(+1)}
           className="h-12 w-12 rounded-full flex items-center justify-center active:scale-95 text-white"
           style={{ backgroundColor: color }}
-          aria-label="Increment"
+          aria-label={i18n.t("auto.increment_d12f1", "Increment")}
         >
           <Plus className="h-5 w-5" />
         </button>
@@ -75,10 +78,10 @@ export const HabitAmountCounter = ({ current, goalAmount, goalUnit, color, onCha
               setEditing(false);
             }}
           >
-            Set
+            {i18n.t("auto.set_448ab", "Set")}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
-            Cancel
+            {i18n.t("auto.cancel_77dfd", "Cancel")}
           </Button>
         </div>
       )}

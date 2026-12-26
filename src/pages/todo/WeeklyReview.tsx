@@ -24,17 +24,8 @@ import {
   Save
 } from 'lucide-react';
 import { loadTodoItems } from '@/utils/todoItemsStorage';
-import { 
-  startOfWeek, 
-  endOfWeek, 
-  subWeeks, 
-  addWeeks,
-  format, 
-  isWithinInterval, 
-  isSameDay,
-  startOfDay,
-  differenceInDays
-} from 'date-fns';
+import { startOfWeek, endOfWeek, subWeeks, addWeeks, isWithinInterval, isSameDay, startOfDay, differenceInDays } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 

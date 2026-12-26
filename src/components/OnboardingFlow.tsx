@@ -1,3 +1,4 @@
+import { selectLanguage } from '@/i18n';
 import { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
@@ -19,7 +20,7 @@ import { LazyConfetti } from '@/components/LazyConfetti';
 import { triggerHaptic } from '@/utils/haptics';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { setSetting, getSetting } from '@/utils/settingsStorage';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { saveUserProfile, loadUserProfile } from '@/hooks/useUserProfile';
@@ -196,7 +197,7 @@ const OnboardingFolderCreation = ({ type, folders, setFolders, progressPercent, 
         <motion.button
           className="w-[17px] h-[17px] flex items-center justify-center cursor-pointer"
           onClick={handleBack}
-          aria-label="Back"
+          aria-label={i18n.t("auto.back_b52b3", "Back")}
           whileTap={{ scale: 0.85 }}
         >
           <ArrowLeft className="h-5 w-5 text-[#1a1a1a]" />
@@ -385,7 +386,7 @@ const OnboardingTaskViewStep = ({ createdTasks, setCreatedTasks, progressPercent
     <div className="fixed inset-0 z-[300] flex flex-col bg-white" style={{ paddingTop: 'var(--safe-top, 0px)' }}>
       {/* Onboarding progress header */}
       <div className="flex items-center gap-3 px-4 pt-1 pb-1 relative z-50 bg-white">
-        <button className="w-[17px] h-[17px] flex items-center justify-center" onClick={handleBack} aria-label="Back">
+        <button className="w-[17px] h-[17px] flex items-center justify-center" onClick={handleBack} aria-label={i18n.t("auto.back_b52b3", "Back")}>
           <ArrowLeft className="h-5 w-5 text-[#1a1a1a]" />
         </button>
         <div className="flex-1 flex flex-col gap-0.5">
@@ -551,7 +552,7 @@ const OnboardingBatchTaskForm = ({ sections, folders, onAddTasks, onCancel }: {
                     className="ml-auto text-[11px] underline"
                     onClick={(e) => { e.stopPropagation(); setSelectedDate(undefined); triggerHaptic(); }}
                   >
-                    Clear
+                    {i18n.t("auto.clear_719ea", "Clear")}
                   </span>
                 )}
               </button>
@@ -1206,7 +1207,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
             setSetting('onboarding_completed', false);
             window.dispatchEvent(new Event('flowistShowLanding'));
           }}
-          aria-label="Back to landing"
+          aria-label={i18n.t("auto.backToLanding_57272", "Back to landing")}
           className="absolute left-4 z-10 flex h-9 w-9 items-center justify-center rounded-full active:scale-95 transition-transform"
           style={{ top: 'calc(var(--safe-top, 0px) + 12px)' }}
         >
@@ -1264,7 +1265,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
                 onClick={async () => {
                   await triggerHaptic();
                   setSelectedLang(lang.code);
-                  i18n.changeLanguage(lang.code);
+                  await selectLanguage(lang.code);
                   localStorage.setItem('flowist_language', lang.code);
                   const rtl = ['ar', 'he', 'ur'].includes(lang.code);
                   document.documentElement.dir = rtl ? 'rtl' : 'ltr';
@@ -1332,7 +1333,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         {/* Back to language selection */}
         <button
           onClick={() => setStep(-3)}
-          aria-label="Back"
+          aria-label={i18n.t("auto.back_b52b3", "Back")}
           className="absolute left-4 z-10 flex h-9 w-9 items-center justify-center rounded-full active:scale-95 transition-transform"
           style={{ top: 'calc(var(--safe-top, 0px) + 12px)' }}
         >
@@ -1544,7 +1545,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           <button
             className="w-[17px] h-[17px] flex items-center justify-center"
             onClick={handleBack}
-            aria-label="Back"
+            aria-label={i18n.t("auto.back_b52b3", "Back")}
           >
             <ArrowLeft className="h-5 w-5 text-[#1a1a1a]" />
           </button>
@@ -1696,7 +1697,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
       <div className="fixed inset-0 z-[300] flex flex-col bg-white" style={{ paddingTop: 'var(--safe-top, 0px)' }}>
         {/* Onboarding progress header */}
         <div className="flex items-center gap-3 px-4 pt-1 pb-1 relative z-50 bg-white">
-          <button className="w-[17px] h-[17px] flex items-center justify-center" onClick={handleBack} aria-label="Back">
+          <button className="w-[17px] h-[17px] flex items-center justify-center" onClick={handleBack} aria-label={i18n.t("auto.back_b52b3", "Back")}>
             <ArrowLeft className="h-5 w-5 text-[#1a1a1a]" />
           </button>
           <div className="flex-1 flex flex-col gap-0.5">
@@ -1919,7 +1920,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
           <motion.button
             className="w-[17px] h-[17px] flex items-center justify-center cursor-pointer"
             onClick={handleBack}
-            aria-label="Back"
+            aria-label={i18n.t("auto.back_b52b3", "Back")}
             whileTap={{ scale: 0.85 }}
           >
             <ArrowLeft className="h-5 w-5 text-[#1a1a1a]" />
@@ -2103,7 +2104,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         }}
       >
         <div className="flex items-end gap-3 px-4 pt-3 pb-2">
-          <button className="w-[17px] h-[17px] flex items-center justify-center" onClick={handleBack} aria-label="Back">
+          <button className="w-[17px] h-[17px] flex items-center justify-center" onClick={handleBack} aria-label={i18n.t("auto.back_b52b3", "Back")}>
             <ArrowLeft className="h-5 w-5 text-[#1a1a1a]" />
           </button>
           <div className="flex-1 flex flex-col gap-0.5">
@@ -2263,7 +2264,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
         <motion.button
           className="w-[17px] h-[17px] flex items-center justify-center cursor-pointer"
           onClick={handleBack}
-          aria-label="Back"
+          aria-label={i18n.t("auto.back_b52b3", "Back")}
           style={{ opacity: step < 0 ? 0.3 : 1, WebkitTapHighlightColor: 'transparent' }}
           disabled={step < 0}
           whileTap={{ scale: 0.85 }}
@@ -2433,7 +2434,7 @@ export const OnboardingFlow = ({ onComplete }: OnboardingFlowProps) => {
             <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, delay: 0.2 }} className="flex justify-center mb-8">
               <button onClick={() => fileInputRef.current?.click()} className="relative w-28 h-28 rounded-full" style={{ border: `3px solid ${avatarPreview ? ONBOARDING_COLOR : '#e4e8ea'}`, boxShadow: avatarPreview ? `0 4px 0 0 ${ONBOARDING_COLOR}` : '0 4px 0 0 #e4e8ea' }}>
                 {avatarPreview ? (
-                  <img src={avatarPreview} alt="Profile" className="w-full h-full object-cover rounded-full" />
+                  <img src={avatarPreview} alt={i18n.t("auto.profile_ff4fc", "Profile")} className="w-full h-full object-cover rounded-full" />
                 ) : (
                   <div className="w-full h-full bg-[#f5f6f8] flex items-center justify-center rounded-full">
                     <User className="h-10 w-10 text-[#b0b5b9]" />

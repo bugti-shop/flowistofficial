@@ -1,7 +1,7 @@
 import type { Habit } from '@/types/habit';
 import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
 import { habitQuantityGoal } from '@/utils/habitGoal';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 
 export function HabitQuantityDialog({ habit, date, onClose, onConfirm }: {
   habit: Habit; date: Date; onClose: () => void; onConfirm: (amount: number) => void;

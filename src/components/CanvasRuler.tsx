@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useCallback, useRef, useState, useEffect, memo } from 'react';
 import { X, RotateCw } from 'lucide-react';
 
@@ -78,6 +80,7 @@ export const snapToRuler = (
 };
 
 export const CanvasRuler = memo(({ visible, onClose, onRulerUpdate, containerRef, zoomRef, panRef, zoomDisplay, measurement }: CanvasRulerProps) => {
+  useTranslation();
   const [position, setPosition] = useState({ x: 60, y: 200 });
   const [rotation, setRotation] = useState(0);
   const dragRef = useRef<{ startX: number; startY: number; startPosX: number; startPosY: number } | null>(null);
@@ -363,8 +366,7 @@ export const CanvasRuler = memo(({ visible, onClose, onRulerUpdate, containerRef
               letterSpacing: '0.02em',
             }}
           >
-            {cm.toFixed(1)} cm · {inches.toFixed(2)}″
-          </div>
+            {i18n.t("auto.cm_d7792", "{{v0}} cm · {{v1}}″", { v0: cm.toFixed(1), v1: inches.toFixed(2) })}</div>
         );
       })()}
       <div

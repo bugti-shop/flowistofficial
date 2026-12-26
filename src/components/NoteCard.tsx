@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef, useEffect, useMemo, memo } from 'react';
 import { AppTag, getAllTags } from '@/utils/tagStorage';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +66,7 @@ const runCardActionSafely = (action: () => void | Promise<void>) => {
 const NoteCardFallback = ({ note }: { note: Note }) => (
   <Card className="flex h-full w-full flex-col justify-center rounded-lg border border-border bg-card p-4 pr-12 text-center">
     <p className="line-clamp-1 text-sm font-semibold text-foreground">{sanitizeDisplayName(note.title || 'Note')}</p>
-    <p className="mt-1 text-xs text-muted-foreground">This note couldn’t render.</p>
+    <p className="mt-1 text-xs text-muted-foreground">{i18n.t("auto.thisNoteCouldnTRender_74cea", "This note couldn’t render.")}</p>
   </Card>
 );
 
@@ -321,14 +322,14 @@ const NoteCardInner = memo(({ note, layout = 'list', onEdit, onDelete, onArchive
             className="flex flex-col items-center justify-center w-[70px] h-full bg-warning text-warning-foreground"
           >
             <Star className={cn("h-5 w-5", note.isFavorite && "fill-current")} />
-            <span className="text-[10px] font-medium mt-1">Favorite</span>
+            <span className="text-[10px] font-medium mt-1">{i18n.t("auto.favorite_6b90b", "Favorite")}</span>
           </button>
           <button
             onClick={(e) => onTogglePin && handleSwipeAction(() => onTogglePin(note.id, e))}
             className="flex flex-col items-center justify-center w-[70px] h-full bg-info text-info-foreground"
           >
             <Pin className={cn("h-5 w-5", note.isPinned && "fill-current")} />
-            <span className="text-[10px] font-medium mt-1">Pin</span>
+            <span className="text-[10px] font-medium mt-1">{i18n.t("auto.pin_9c918", "Pin")}</span>
           </button>
         </div>
         {/* Right side actions - Archive + Delete + Move (swipe left reveals) */}
@@ -341,14 +342,14 @@ const NoteCardInner = memo(({ note, layout = 'list', onEdit, onDelete, onArchive
             className="flex flex-col items-center justify-center w-[70px] h-full bg-primary text-primary-foreground"
           >
             <FolderInput className="h-5 w-5" />
-            <span className="text-[10px] font-medium mt-1">Move</span>
+            <span className="text-[10px] font-medium mt-1">{i18n.t("auto.move_76cdb", "Move")}</span>
           </button>
           <button
             onClick={() => handleSwipeAction(() => onDelete(note.id))}
             className="flex flex-col items-center justify-center w-[70px] h-full bg-destructive text-destructive-foreground"
           >
             <Trash2 className="h-5 w-5" />
-            <span className="text-[10px] font-medium mt-1">Delete</span>
+            <span className="text-[10px] font-medium mt-1">{i18n.t("auto.delete_f6fdb", "Delete")}</span>
           </button>
           {onArchive && (
             <button
@@ -356,7 +357,7 @@ const NoteCardInner = memo(({ note, layout = 'list', onEdit, onDelete, onArchive
               className="flex flex-col items-center justify-center w-[70px] h-full bg-muted-foreground text-background"
             >
               <Archive className="h-5 w-5" />
-              <span className="text-[10px] font-medium mt-1">Archive</span>
+              <span className="text-[10px] font-medium mt-1">{i18n.t("auto.archive_2621c", "Archive")}</span>
             </button>
           )}
         </div>

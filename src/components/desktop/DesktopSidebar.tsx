@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -38,18 +39,18 @@ interface NavItem {
 }
 
 const TASKS_NAV: NavItem[] = [
-  { id: 'today', label: 'Today', icon: Home, path: '/todo/today' },
-  { id: 'calendar', label: 'Calendar', icon: Calendar, path: '/todo/calendar' },
-  { id: 'habits', label: 'Habits', icon: ListChecks, path: '/todo/habits' },
-  { id: 'matrix', label: 'Matrix', icon: LayoutGrid, path: '/todo/matrix' },
-  { id: 'countdown', label: 'Countdown', icon: Hourglass, path: '/todo/countdown' },
-  { id: 'progress', label: 'Progress', icon: BarChart3, path: '/todo/progress' },
+  { id: 'today', get label() { return i18n.t("auto.today_24345", "Today"); }, icon: Home, path: '/todo/today' },
+  { id: 'calendar', get label() { return i18n.t("auto.calendar_adab5", "Calendar"); }, icon: Calendar, path: '/todo/calendar' },
+  { id: 'habits', get label() { return i18n.t("auto.habits_45ab3", "Habits"); }, icon: ListChecks, path: '/todo/habits' },
+  { id: 'matrix', get label() { return i18n.t("auto.matrix_58947", "Matrix"); }, icon: LayoutGrid, path: '/todo/matrix' },
+  { id: 'countdown', get label() { return i18n.t("auto.countdown_b307e", "Countdown"); }, icon: Hourglass, path: '/todo/countdown' },
+  { id: 'progress', get label() { return i18n.t("auto.progress_1b902", "Progress"); }, icon: BarChart3, path: '/todo/progress' },
 ];
 
 const NOTES_NAV: NavItem[] = [
-  { id: 'allNotes', label: 'All Notes', icon: FileText, path: '/notes' },
-  { id: 'notesCalendar', label: 'Calendar', icon: Calendar, path: '/calendar' },
-  { id: 'tasks', label: 'Tasks', icon: ListChecks, path: '/todo/today' },
+  { id: 'allNotes', get label() { return i18n.t("auto.allNotes_974a8", "All Notes"); }, icon: FileText, path: '/notes' },
+  { id: 'notesCalendar', get label() { return i18n.t("auto.calendar_adab5", "Calendar"); }, icon: Calendar, path: '/calendar' },
+  { id: 'tasks', get label() { return i18n.t("auto.tasks_090ec", "Tasks"); }, icon: ListChecks, path: '/todo/today' },
 ];
 
 const COLLAPSE_KEY = 'desktop-sidebar-collapsed';
@@ -217,7 +218,7 @@ export const DesktopSidebar = () => {
             <span className="font-bold text-base truncate">Flowist</span>
             {notesContext && (
               <span className="ml-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                Notes
+                {i18n.t("auto.notes_70440", "Notes")}
               </span>
             )}
           </div>
@@ -225,8 +226,8 @@ export const DesktopSidebar = () => {
         <button
           onClick={toggleCollapsed}
           className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-          title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          title={collapsed ? i18n.t("auto.expandSidebar_f462e", "Expand sidebar") : i18n.t("auto.collapseSidebar_9e687", "Collapse sidebar")}
+          aria-label={collapsed ? i18n.t("auto.expandSidebar_f462e", "Expand sidebar") : i18n.t("auto.collapseSidebar_9e687", "Collapse sidebar")}
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </button>
@@ -346,8 +347,8 @@ export const DesktopSidebar = () => {
 
       <div className={cn('border-t border-border flex flex-col gap-0.5 p-2')}>
         {[
-          { to: '/profile', icon: User, key: 'profile', label: 'Profile' },
-          { to: '/todo/settings', icon: Settings, key: 'settings', label: 'Settings' },
+          { to: '/profile', icon: User, key: 'profile', label: i18n.t("auto.profile_ff4fc", "Profile") },
+          { to: '/todo/settings', icon: Settings, key: 'settings', label: i18n.t("auto.settings_c7f73", "Settings") },
         ].map(({ to, icon: Icon, key, label }) => {
           const active = isItemActive(to, location.pathname);
           return (

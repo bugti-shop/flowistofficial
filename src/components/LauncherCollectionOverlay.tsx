@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import { LazyMotion, domAnimation } from 'framer-motion';
@@ -48,6 +50,7 @@ const HabitLauncherRoutes = ({ onClose, itemId, goalQuantity, habitDate }: { onC
 export const LauncherCollectionOverlay = ({ kind, itemId, folderId, goalQuantity, habitDate, onClose }: {
   kind: 'notes' | 'habits'; itemId?: string; folderId?: string; goalQuantity?: boolean; habitDate?: string; onClose: () => void;
 }) => {
+  useTranslation();
   const [note, setNote] = useState<Note | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   const [ready, setReady] = useState(false);
@@ -65,7 +68,7 @@ export const LauncherCollectionOverlay = ({ kind, itemId, folderId, goalQuantity
       setNotes(list); setNote(full);
       setTargetFolder(folderId || folders.find(f => f.isDefault || f.name.toLowerCase() === 'inbox')?.id);
       setReady(true);
-    }).catch(() => { toast.error('Could not open note'); onClose(); });
+    }).catch(() => { toast.error(i18n.t("auto.couldNotOpenNote_09aff", "Could not open note")); onClose(); });
     return () => { active = false; };
   }, [kind, itemId, folderId, onClose]);
   const saveNote = async (value: Note): Promise<boolean> => {
@@ -79,13 +82,13 @@ export const LauncherCollectionOverlay = ({ kind, itemId, folderId, goalQuantity
     }
     if (value.folderId && (!existing || existing.folderId !== value.folderId)
       && current.filter(n => n.id !== value.id && !n.isDeleted && !n.isArchived && n.folderId === value.folderId).length >= 38) {
-      toast.error('Folder is full (38 notes max).'); return false;
+      toast.error(i18n.t("auto.folderIsFull38Notes_bdbb3", "Folder is full (38 notes max).")); return false;
     }
     try {
       await saveNoteToDBSingle(value);
       void signalCollectionWidgetChange().catch(() => {});
       return true;
-    } catch { toast.error('Could not save note'); return false; }
+    } catch { toast.error(i18n.t("auto.couldNotSaveNote_435bc", "Could not save note")); return false; }
   };
   return <Suspense fallback={null}>
     {kind === 'notes' ? ready && <NoteEditor note={note} isOpen onClose={onClose} onSave={saveNote}

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
@@ -25,6 +26,7 @@ interface SubtaskWithNestedProps {
 }
 
 const SubtaskWithNested = ({ subtask, parentId, onUpdateSubtask, hasNestedSubtasks, getPriorityColor, dragHandleProps, isDragging }: SubtaskWithNestedProps) => {
+  useTranslation();
   const [isNestedOpen, setIsNestedOpen] = useState(false);
   const { tags: globalTags } = useGlobalTags();
 
@@ -41,7 +43,7 @@ const SubtaskWithNested = ({ subtask, parentId, onUpdateSubtask, hasNestedSubtas
           {...dragHandleProps}
           onClick={(e) => e.stopPropagation()}
           className="cursor-grab active:cursor-grabbing touch-none text-muted-foreground/50 hover:text-muted-foreground flex-shrink-0"
-          aria-label="Drag subtask"
+          aria-label={i18n.t("auto.dragSubtask_5abbd", "Drag subtask")}
         >
           <GripVertical className="h-4 w-4" />
         </div>
@@ -92,7 +94,7 @@ const SubtaskWithNested = ({ subtask, parentId, onUpdateSubtask, hasNestedSubtas
         </div>
         {subtask.imageUrl && (
           <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-border flex-shrink-0">
-            <ResolvedTaskImage srcRef={subtask.imageUrl} alt="Subtask attachment" className="w-full h-full object-cover" />
+            <ResolvedTaskImage srcRef={subtask.imageUrl} alt={i18n.t("auto.subtaskAttachment_6a2c3", "Subtask attachment")} className="w-full h-full object-cover" />
           </div>
         )}
         {hasNestedSubtasks && (

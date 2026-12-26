@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useCallback, useEffect, useRef, useState, memo, useMemo } from 'react';
 import { triggerHaptic } from '@/utils/haptics';
 import { useTranslation } from 'react-i18next';
@@ -184,24 +185,24 @@ const BUILT_IN_STICKERS: StickerElement[] = [
 
 
 const TEXT_FONTS = [
-  { id: 'sans-serif', label: 'Sans Serif' },
-  { id: 'serif', label: 'Serif' },
-  { id: 'monospace', label: 'Mono' },
-  { id: 'cursive', label: 'Cursive' },
-  { id: '"Georgia", serif', label: 'Georgia' },
+  { id: 'sans-serif', get label() { return i18n.t("auto.sansSerif_3842a", "Sans Serif"); } },
+  { id: 'serif', get label() { return i18n.t("auto.serif_a5c78", "Serif"); } },
+  { id: 'monospace', get label() { return i18n.t("auto.mono_c5c55", "Mono"); } },
+  { id: 'cursive', get label() { return i18n.t("auto.cursive_90140", "Cursive"); } },
+  { id: '"Georgia", serif', get label() { return i18n.t("auto.georgia_9113c", "Georgia"); } },
   // Handwriting fonts (Google Fonts — loaded via index.html)
-  { id: '"Caveat", cursive', label: 'Caveat' },
-  { id: '"Kalam", cursive', label: 'Kalam' },
-  { id: '"Patrick Hand", cursive', label: 'Patrick Hand' },
-  { id: '"Indie Flower", cursive', label: 'Indie Flower' },
-  { id: '"Shadows Into Light", cursive', label: 'Shadows' },
-  { id: '"Architects Daughter", cursive', label: 'Architect' },
-  { id: '"Permanent Marker", cursive', label: 'Marker' },
-  { id: '"Dancing Script", cursive', label: 'Dancing' },
-  { id: '"Homemade Apple", cursive', label: 'Homemade' },
-  { id: '"Gochi Hand", cursive', label: 'Gochi' },
-  { id: '"Reenie Beanie", cursive', label: 'Reenie' },
-  { id: '"Pacifico", cursive', label: 'Pacifico' },
+  { id: '"Caveat", cursive', get label() { return i18n.t("auto.caveat_09dbd", "Caveat"); } },
+  { id: '"Kalam", cursive', get label() { return i18n.t("auto.kalam_ec374", "Kalam"); } },
+  { id: '"Patrick Hand", cursive', get label() { return i18n.t("auto.patrickHand_3f09e", "Patrick Hand"); } },
+  { id: '"Indie Flower", cursive', get label() { return i18n.t("auto.indieFlower_de9bc", "Indie Flower"); } },
+  { id: '"Shadows Into Light", cursive', get label() { return i18n.t("auto.shadows_446d9", "Shadows"); } },
+  { id: '"Architects Daughter", cursive', get label() { return i18n.t("auto.architect_16639", "Architect"); } },
+  { id: '"Permanent Marker", cursive', get label() { return i18n.t("auto.marker_4290a", "Marker"); } },
+  { id: '"Dancing Script", cursive', get label() { return i18n.t("auto.dancing_af956", "Dancing"); } },
+  { id: '"Homemade Apple", cursive', get label() { return i18n.t("auto.homemade_a63c3", "Homemade"); } },
+  { id: '"Gochi Hand", cursive', get label() { return i18n.t("auto.gochi_03075", "Gochi"); } },
+  { id: '"Reenie Beanie", cursive', get label() { return i18n.t("auto.reenie_f3869", "Reenie"); } },
+  { id: '"Pacifico", cursive', get label() { return i18n.t("auto.pacifico_04fcd", "Pacifico"); } },
 ];
 
 const createDefaultLayers = (): Layer[] => [
@@ -519,6 +520,7 @@ const MiniMap = memo(({
   onPanChange: (pan: { x: number; y: number }) => void;
   onResetZoom: () => void;
 }) => {
+  useTranslation();
   const miniRef = useRef<HTMLCanvasElement>(null);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -652,7 +654,7 @@ const MiniMap = memo(({
           onClick={() => setCollapsed(false)}
           className="bg-card/90 backdrop-blur-sm border border-border/50 rounded-lg px-2 py-1 text-[10px] text-muted-foreground flex items-center gap-1 hover:bg-muted transition-colors"
         >
-          <Navigation className="h-3 w-3" />Map
+          <Navigation className="h-3 w-3" />{i18n.t("auto.map_ab478", "Map")}
         </button>
         {zoomDisplay !== 100 && (
           <button onClick={onResetZoom}
@@ -668,7 +670,7 @@ const MiniMap = memo(({
   return (
     <div className="absolute top-2 right-2 bg-card/90 backdrop-blur-sm border border-border/50 rounded-xl overflow-hidden shadow-lg">
       <div className="flex items-center justify-between px-2 py-1 border-b border-border/30">
-        <span className="text-[9px] text-muted-foreground font-medium">Navigator</span>
+        <span className="text-[9px] text-muted-foreground font-medium">{i18n.t("auto.navigator_c8e6f", "Navigator")}</span>
         <div className="flex items-center gap-1">
           {zoomDisplay !== 100 && (
             <button onClick={onResetZoom}
@@ -1324,10 +1326,10 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
   // Pressure curve: [x1, y1, x2, y2] for cubic bezier control points (0-1 range)
   // Maps input pressure (x-axis) to output pressure (y-axis)
   const PRESSURE_CURVE_PRESETS: { label: string; curve: [number, number, number, number] }[] = useMemo(() => [
-    { label: 'Linear', curve: [0.25, 0.25, 0.75, 0.75] },
-    { label: 'Soft', curve: [0.4, 0.0, 0.6, 1.0] },
-    { label: 'Hard', curve: [0.0, 0.4, 1.0, 0.6] },
-    { label: 'S-Curve', curve: [0.5, 0.0, 0.5, 1.0] },
+    { label: i18n.t("auto.linear_af502", "Linear"), curve: [0.25, 0.25, 0.75, 0.75] },
+    { label: i18n.t("auto.soft_968c0", "Soft"), curve: [0.4, 0.0, 0.6, 1.0] },
+    { label: i18n.t("auto.hard_20a89", "Hard"), curve: [0.0, 0.4, 1.0, 0.6] },
+    { label: i18n.t("auto.sCurve_1f9d3", "S-Curve"), curve: [0.5, 0.0, 0.5, 1.0] },
   ], []);
   const [pressureCurve, setPressureCurve] = useState<[number, number, number, number]>([0.25, 0.25, 0.75, 0.75]);
   const pressureCurveRef = useRef<[number, number, number, number]>([0.25, 0.25, 0.75, 0.75]);
@@ -1845,7 +1847,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
   // --- PDF import ---
   const handlePdfImport = useCallback(async (file: File) => {
     try {
-      toast.loading('📄 Loading PDF...', { id: 'pdf-load' });
+      toast.loading(i18n.t("auto.loadingPdf_94b6b", "📄 Loading PDF..."), { id: 'pdf-load' });
       const pdfjsLib = await import('pdfjs-dist');
       // Set worker
       pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
@@ -5321,7 +5323,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
     }
 
     // Export annotated PDF: render each page + its annotations
-    toast.loading('📄 Exporting annotated PDF...', { id: 'pdf-export' });
+    toast.loading(i18n.t("auto.exportingAnnotatedPdf_b4bdf", "📄 Exporting annotated PDF..."), { id: 'pdf-export' });
     try {
       // Save current page annotations first
       const currentAnnotations = cloneLayers(layersRef.current);
@@ -6979,7 +6981,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                       <div className="space-y-2">
                         {/* Fill type selector */}
                         <div>
-                          <p className="text-[10px] text-muted-foreground mb-1">Fill Type</p>
+                          <p className="text-[10px] text-muted-foreground mb-1">{i18n.t("auto.fillType_f94a0", "Fill Type")}</p>
                           <div className="flex gap-1 flex-wrap">
                             {([
                               { id: 'solid', label: '■' },
@@ -7003,7 +7005,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                         {/* Secondary color for gradients */}
                         {(currentFillType === 'linear-gradient' || currentFillType === 'radial-gradient') && (
                           <div>
-                            <p className="text-[10px] text-muted-foreground mb-1">Second Color</p>
+                            <p className="text-[10px] text-muted-foreground mb-1">{i18n.t("auto.secondColor_16ee9", "Second Color")}</p>
                             <div className="flex gap-1 flex-wrap">
                               {['#8b5cf6','#db252d','#ef4444','#22c55e','#f59e0b','#ec4899','#06b6d4','#f97316','#1a1a1a','#ffffff'].map(c => (
                                 <button key={c}
@@ -7019,7 +7021,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                         {/* Gradient angle for linear */}
                         {currentFillType === 'linear-gradient' && (
                           <div>
-                            <p className="text-[10px] text-muted-foreground mb-1">Direction: {currentFillAngle}°</p>
+                            <p className="text-[10px] text-muted-foreground mb-1">{i18n.t("auto.direction_961b5", "Direction: {{v0}}°", { v0: currentFillAngle })}</p>
                             <div className="flex gap-1 flex-wrap">
                               {[0, 45, 90, 135, 180, 225, 270, 315].map(a => (
                                 <button key={a}
@@ -8069,11 +8071,11 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
           onPointerDown={(e) => e.stopPropagation()}
           onPointerMove={(e) => e.stopPropagation()}
         >
-        <div role="group" aria-label="Draw or Hand" className="flex shrink-0 items-center gap-0.5 border-r border-border/50 pr-1 mr-1">
+        <div role="group" aria-label={i18n.t("auto.drawOrHand_9381b", "Draw or Hand")} className="flex shrink-0 items-center gap-0.5 border-r border-border/50 pr-1 mr-1">
           {(['draw', 'hand'] as const).map(mode => (
             <Button key={mode} variant={inputMode === mode ? 'secondary' : 'ghost'} size="icon"
-              className="h-9 w-9 rounded-full" aria-label={mode === 'draw' ? 'Draw' : 'Hand'}
-              aria-pressed={inputMode === mode} title={mode === 'draw' ? 'Draw' : 'Hand'}
+              className="h-9 w-9 rounded-full" aria-label={mode === 'draw' ? i18n.t("auto.draw_bfa50", "Draw") : i18n.t("auto.hand_c65d4", "Hand")}
+              aria-pressed={inputMode === mode} title={mode === 'draw' ? i18n.t("auto.draw_bfa50", "Draw") : i18n.t("auto.hand_c65d4", "Hand")}
               onClick={() => {
                 inputModeRef.current = mode;
                 setInputMode(mode);
@@ -8253,7 +8255,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                   </div>
                   {/* Fill type selector */}
                   <div>
-                    <p className="text-[10px] text-muted-foreground mb-1">Fill Type</p>
+                    <p className="text-[10px] text-muted-foreground mb-1">{i18n.t("auto.fillType_f94a0", "Fill Type")}</p>
                     <div className="flex gap-1 flex-wrap">
                       {([
                         { id: 'solid', label: '■' },
@@ -8277,7 +8279,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                   {/* Secondary color for gradients */}
                   {(fillType === 'linear-gradient' || fillType === 'radial-gradient') && (
                     <div>
-                      <p className="text-[10px] text-muted-foreground mb-1">Second Color</p>
+                      <p className="text-[10px] text-muted-foreground mb-1">{i18n.t("auto.secondColor_16ee9", "Second Color")}</p>
                       <div className="flex gap-1 flex-wrap">
                         {['#8b5cf6','#db252d','#ef4444','#22c55e','#f59e0b','#ec4899','#06b6d4','#f97316','#1a1a1a','#ffffff'].map(c => (
                           <button key={c}
@@ -8293,7 +8295,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                   {/* Gradient angle for linear gradient */}
                   {fillType === 'linear-gradient' && (
                     <div>
-                      <p className="text-[10px] text-muted-foreground mb-1">Direction: {fillAngle}°</p>
+                      <p className="text-[10px] text-muted-foreground mb-1">{i18n.t("auto.direction_961b5", "Direction: {{v0}}°", { v0: fillAngle })}</p>
                       <div className="flex gap-1 flex-wrap">
                         {[0, 45, 90, 135, 180, 225, 270, 315].map(a => (
                           <button key={a}
@@ -8559,7 +8561,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
               <Slider min={10} max={80} step={5} value={[Math.round(highlightOpacity * 100)]} onValueChange={([v]) => setHighlightOpacity(v / 100)} />
             </div>
             <div className="mt-2 pt-2 border-t border-border/30">
-              <p className="text-[10px] text-muted-foreground mb-1">Pressure: {highlightPressureSensitivity}%</p>
+              <p className="text-[10px] text-muted-foreground mb-1">{i18n.t("auto.pressure_e1989", "Pressure: {{v0}}%", { v0: highlightPressureSensitivity })}</p>
               <Slider min={0} max={100} step={5} value={[highlightPressureSensitivity]} onValueChange={([v]) => setHighlightPressureSensitivity(v)} />
             </div>
           </PopoverContent>
@@ -8813,13 +8815,13 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
               </div>
             </div>
             <div className="mt-2 pt-2 border-t border-border space-y-1.5">
-              <p className="text-[10px] font-medium text-muted-foreground mb-1">Input</p>
+              <p className="text-[10px] font-medium text-muted-foreground mb-1">{i18n.t("auto.input_b568d", "Input")}</p>
               <label className="flex items-center justify-between gap-2 text-[11px] text-foreground cursor-pointer select-none">
-                <span className="flex-1">Palm rejection <span className="text-muted-foreground/70">(stylus only)</span></span>
+                <span className="flex-1">{i18n.t("auto.palmRejection_31402", "Palm rejection")} <span className="text-muted-foreground/70">{i18n.t("auto.stylusOnly_a0065", "(stylus only)")}</span></span>
                 <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={stylusOnly} onChange={(e) => setStylusOnly(e.target.checked)} />
               </label>
               <label className="flex items-center justify-between gap-2 text-[11px] text-foreground cursor-pointer select-none">
-                <span className="flex-1">Two-finger tap = undo <span className="text-muted-foreground/70">(3-finger = redo)</span></span>
+                <span className="flex-1">{i18n.t("auto.twoFingerTapUndo_79113", "Two-finger tap = undo")} <span className="text-muted-foreground/70">{i18n.t("auto.3FingerRedo_553bf", "(3-finger = redo)")}</span></span>
                 <input type="checkbox" className="h-3.5 w-3.5 accent-primary" checked={multiFingerGestures} onChange={(e) => setMultiFingerGestures(e.target.checked)} />
               </label>
             </div>
@@ -8876,15 +8878,15 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
         <Popover open={openToolbarPopover === 'templates'} onOpenChange={(o) => setOpenToolbarPopover(o ? 'templates' : null)}>
           <PopoverTrigger asChild>
             <button
-              aria-label="Templates"
+              aria-label={i18n.t("auto.templates_f25b7", "Templates")}
               className="h-9 w-9 flex-shrink-0 rounded-full flex items-center justify-center transition-all duration-200 text-foreground hover:bg-muted/80 hover:text-foreground active:scale-95"
             >
               <LayoutTemplate className="h-[18px] w-[18px]" strokeWidth={2} />
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-72 p-3 bg-card" align="center" side="top">
-            <p className="text-[11px] font-semibold text-foreground mb-1">Templates</p>
-            <p className="text-[10px] text-muted-foreground mb-2">Insert a ready-made layout, then tweak.</p>
+            <p className="text-[11px] font-semibold text-foreground mb-1">{i18n.t("auto.templates_f25b7", "Templates")}</p>
+            <p className="text-[10px] text-muted-foreground mb-2">{i18n.t("auto.insertAReadyMadeLayout_90790", "Insert a ready-made layout, then tweak.")}</p>
             <button
               onClick={() => { applyTemplate(SHOWCASE_TEMPLATE); setOpenToolbarPopover(null); }}
               className="w-full mb-2 flex items-center gap-2 rounded-md px-2.5 py-2 text-left bg-gradient-to-r from-indigo-500 to-purple-500 text-white hover:opacity-95 active:scale-[0.98] transition"
@@ -8910,7 +8912,7 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                 </button>
               ))}
             </div>
-            <p className="text-[11px] font-semibold text-foreground mb-1.5">Stamps</p>
+            <p className="text-[11px] font-semibold text-foreground mb-1.5">{i18n.t("auto.stamps_44ae4", "Stamps")}</p>
             <div className="grid grid-cols-4 gap-1.5">
               {SKETCH_STAMPS.map((s) => (
                 <button
@@ -9009,11 +9011,11 @@ export const SketchEditor = memo(({ initialData, onChange, onImageExport, classN
                 </Button>
               )}
               <div className="flex flex-col gap-0.5">
-                <p className="text-[10px] font-medium text-muted-foreground px-2 pt-1">PNG Export</p>
+                <p className="text-[10px] font-medium text-muted-foreground px-2 pt-1">{i18n.t("auto.pngExport_f79cd", "PNG Export")}</p>
                 {[
-                  { label: '1x (Standard)', res: 1 },
-                  { label: '2x (Retina)', res: 2 },
-                  { label: '4x (Print)', res: 4 },
+                  { label: i18n.t("auto.1xStandard_ccb8b", "1x (Standard)"), res: 1 },
+                  { label: i18n.t("auto.2xRetina_874ba", "2x (Retina)"), res: 2 },
+                  { label: i18n.t("auto.4xPrint_8f1d3", "4x (Print)"), res: 4 },
                 ].map(opt => (
                   <Button key={opt.res} variant="ghost" size="sm" className="h-8 text-xs justify-start gap-2 px-2" onClick={() => handleDownloadPng(opt.res)}>
                     <FileImage className="h-3.5 w-3.5" />{opt.label}

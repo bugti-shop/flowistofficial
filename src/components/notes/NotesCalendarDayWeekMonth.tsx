@@ -1,21 +1,11 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { TaskGoalRing } from '@/components/task/TaskGoalRing';
 import { TaskGoalQuantityDialog } from '@/components/task/TaskGoalQuantityDialog';
 import { validateTaskGoal } from '@/utils/taskGoal';
 import { useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
-import {
-  format,
-  startOfWeek,
-  addDays,
-  addWeeks,
-  subWeeks,
-  isSameDay,
-  isSameMonth,
-  startOfMonth,
-  endOfMonth,
-  endOfWeek,
-  addMonths,
-  subMonths,
-} from 'date-fns';
+import { startOfWeek, addDays, addWeeks, subWeeks, isSameDay, isSameMonth, startOfMonth, endOfMonth, endOfWeek, addMonths, subMonths,  } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { Check, ChevronDown, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Note, TodoItem } from '@/types/note';
@@ -80,6 +70,7 @@ export const NotesCalendarDayWeekMonth = ({
   onSubtaskClick,
   getPriorityColor,
 }: Props) => {
+  useTranslation();
   const [quantityTask, setQuantityTask] = useState<{ task: TodoItem; parent?: TodoItem } | null>(null);
   const [mode, setMode] = useState<Mode>('day');
   const [expandedTaskIds, setExpandedTaskIds] = useState<Set<string>>(new Set());
@@ -195,7 +186,7 @@ export const NotesCalendarDayWeekMonth = ({
               variant="ghost"
               size="icon"
               type="button"
-              aria-label={task.completed ? 'Mark incomplete' : 'Mark complete'}
+              aria-label={task.completed ? i18n.t("auto.markIncomplete_3ae75", "Mark incomplete") : i18n.t("auto.markComplete_0c018", "Mark complete")}
               aria-pressed={task.completed}
               onClick={handleToggle}
               className={cn(
@@ -246,7 +237,7 @@ export const NotesCalendarDayWeekMonth = ({
                   toggleExpanded(task.id);
                 }}
                 className="h-auto w-auto rounded hover:bg-muted transition-colors flex-shrink-0 p-1 mt-0.5"
-                aria-label={isExpanded ? 'Collapse subtasks' : 'Expand subtasks'}
+                aria-label={isExpanded ? i18n.t("auto.collapseSubtasks_83f3a", "Collapse subtasks") : i18n.t("auto.expandSubtasks_07173", "Expand subtasks")}
               >
                 {isExpanded ? (
                   <ChevronDown className="h-4 w-4 text-muted-foreground" />
@@ -337,7 +328,7 @@ export const NotesCalendarDayWeekMonth = ({
   return (
     <div className={cn('w-full min-h-full', isTaskMode ? 'bg-tasks-bg' : 'bg-notes-bg')}>
       <header>
-        <SectionHeaderRow className="calendar-section-header" title={<Button variant="ghost" onClick={() => onDateSelect(new Date())} aria-label="Jump to today">{format(selectedDate, 'MMMM yyyy')}</Button>} actions={
+        <SectionHeaderRow className="calendar-section-header" title={<Button variant="ghost" onClick={() => onDateSelect(new Date())} aria-label={i18n.t("auto.jumpToToday_61c45", "Jump to today")}>{format(selectedDate, 'MMMM yyyy')}</Button>} actions={
         <div className="inline-flex items-center rounded-full bg-muted/60 p-0.5 text-[11px] sm:text-[13px] font-medium">
           {(['day', 'week', 'month'] as Mode[]).map((m) => (
             <Button variant="ghost"
@@ -419,7 +410,7 @@ export const NotesCalendarDayWeekMonth = ({
             )}
           </div>
           <button
-            aria-label="Filter"
+            aria-label={i18n.t("auto.filter_d7dec", "Filter")}
             className="h-9 w-9 flex items-center justify-center rounded-full border border-border/60 active:bg-muted transition-colors"
           >
             <SlidersHorizontal className="h-[15px] w-[15px] text-foreground/70" />
@@ -432,7 +423,7 @@ export const NotesCalendarDayWeekMonth = ({
         {isTaskMode ? (
           sortedSelectedTasks.length === 0 ? (
             <div className="py-12 text-center text-sm text-muted-foreground">
-              No tasks for this date yet.
+              {i18n.t("auto.noTasksForThisDate_51652", "No tasks for this date yet.")}
             </div>
           ) : (
             <div className={TASK_FLAT_STYLE.list}>{sortedSelectedTasks.map((task, index) => (
@@ -443,9 +434,7 @@ export const NotesCalendarDayWeekMonth = ({
 
           )
         ) : selectedNotes.length === 0 ? (
-          <div className="py-12 text-center text-sm text-muted-foreground">
-            No {itemLabel.toLowerCase()} for this date yet.
-          </div>
+          <div className="py-12 text-center text-sm text-muted-foreground">{i18n.t("auto.noForThisDateYet_cc5b8", "No {{v0}} for this date yet.", { v0: itemLabel.toLowerCase() })}</div>
         ) : (
           <NotesMasonryGrid
             notes={selectedNotes}

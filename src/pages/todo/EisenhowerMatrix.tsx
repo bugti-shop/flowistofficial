@@ -1,3 +1,6 @@
+import { displayText, exampleHint } from '@/i18n/displayText';
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Plus, MoreVertical, LayoutGrid, Eye, EyeOff, Check, Settings2, Trash2 } from 'lucide-react';
@@ -37,10 +40,10 @@ interface QuadrantDef {
 }
 
 const QUADRANTS: QuadrantDef[] = [
-  { id: 'q1', title: 'Urgent & Important', shortTitle: 'Do Now', priority: 'high', accent: 'matrix-q1 matrix-accent', badge: 'matrix-q1 matrix-badge', dot: 'matrix-q1 matrix-dot', romanLabel: 'I' },
-  { id: 'q2', title: 'Not Urgent & Important', shortTitle: 'Schedule', priority: 'medium', accent: 'matrix-q2 matrix-accent', badge: 'matrix-q2 matrix-badge', dot: 'matrix-q2 matrix-dot', romanLabel: 'II' },
-  { id: 'q3', title: 'Urgent & Unimportant', shortTitle: 'Delegate', priority: 'low', accent: 'matrix-q3 matrix-accent', badge: 'matrix-q3 matrix-badge', dot: 'matrix-q3 matrix-dot', romanLabel: 'III' },
-  { id: 'q4', title: 'Not Urgent & Unimportant', shortTitle: 'Eliminate', priority: 'none', accent: 'matrix-q4 matrix-accent', badge: 'matrix-q4 matrix-badge', dot: 'matrix-q4 matrix-dot', romanLabel: 'IV' },
+  { id: 'q1', title: 'Urgent & Important', get shortTitle() { return i18n.t("auto.doNow_3fbbb", "Do Now"); }, priority: 'high', accent: 'matrix-q1 matrix-accent', badge: 'matrix-q1 matrix-badge', dot: 'matrix-q1 matrix-dot', romanLabel: 'I' },
+  { id: 'q2', title: 'Not Urgent & Important', get shortTitle() { return i18n.t("auto.schedule_0a8ad", "Schedule"); }, priority: 'medium', accent: 'matrix-q2 matrix-accent', badge: 'matrix-q2 matrix-badge', dot: 'matrix-q2 matrix-dot', romanLabel: 'II' },
+  { id: 'q3', title: 'Urgent & Unimportant', get shortTitle() { return i18n.t("auto.delegate_12ab2", "Delegate"); }, priority: 'low', accent: 'matrix-q3 matrix-accent', badge: 'matrix-q3 matrix-badge', dot: 'matrix-q3 matrix-dot', romanLabel: 'III' },
+  { id: 'q4', title: 'Not Urgent & Unimportant', get shortTitle() { return i18n.t("auto.eliminate_bc2d6", "Eliminate"); }, priority: 'none', accent: 'matrix-q4 matrix-accent', badge: 'matrix-q4 matrix-badge', dot: 'matrix-q4 matrix-dot', romanLabel: 'IV' },
 ];
 
 const getQuadrantForTask = (t: TodoItem): QuadrantId => {
@@ -68,11 +71,11 @@ const formatDue = (d?: Date) => {
 
 type FilterId = 'all' | 'high' | 'medium' | 'low' | 'uncategorized';
 const FILTERS: { id: FilterId; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'high', label: 'High' },
-  { id: 'medium', label: 'Medium' },
-  { id: 'low', label: 'Low' },
-  { id: 'uncategorized', label: 'Uncategorized' },
+  { id: 'all', get label() { return i18n.t("auto.all_6a720", "All"); } },
+  { id: 'high', get label() { return i18n.t("auto.high_b1a59", "High"); } },
+  { id: 'medium', get label() { return i18n.t("auto.medium_d4049", "Medium"); } },
+  { id: 'low', get label() { return i18n.t("auto.low_a1249", "Low"); } },
+  { id: 'uncategorized', get label() { return i18n.t("auto.uncategorized_4ef7d", "Uncategorized"); } },
 ];
 
 const matchesFilter = (task: TodoItem, f: FilterId): boolean => {
@@ -83,6 +86,7 @@ const matchesFilter = (task: TodoItem, f: FilterId): boolean => {
 };
 
 const EisenhowerMatrix = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { requireCapacity } = useSubscription();
   const [params, setParams] = useSearchParams();
@@ -94,7 +98,7 @@ const EisenhowerMatrix = () => {
   const [showCompleted, setShowCompleted] = useState(true);
   const [showDetails, setShowDetails] = useState(false);
   const [folders, setFolders] = useState<Folder[]>([]);
-  const quadrantOptions = QUADRANTS.map(q => ({ id: q.id, label: `${q.romanLabel} · ${q.shortTitle} — ${q.title}` }));
+  const quadrantOptions = QUADRANTS.map(q => ({ id: q.id, label: `${q.romanLabel} · ${displayText(q.shortTitle)} — ${displayText(q.title)}` }));
   const chooseQuadrant = (id: string) => {
     const quadrant = QUADRANTS.find(q => q.id === id);
     if (quadrant) setAddOpenFor(quadrant.id);
@@ -182,7 +186,7 @@ const EisenhowerMatrix = () => {
     setTasks(updated);
     await deleteTaskFromDB(task.id);
     window.dispatchEvent(new Event('tasksUpdated'));
-    toast.success('Task deleted', { duration: 1000 });
+    toast.success(i18n.t("auto.taskDeleted_d3c52", "Task deleted"), { duration: 1000 });
   };
 
   const handleCreateFolder = async (name: string, color: string) => {
@@ -219,7 +223,7 @@ const EisenhowerMatrix = () => {
     // Push the new task explicitly so it reaches the cloud even if the
     // batched saveTasksToDB throttles or coalesces writes.
     window.dispatchEvent(new Event('tasksUpdated'));
-    toast.success('Task added', { duration: 1000 });
+    toast.success(i18n.t("auto.taskAdded_6bb7d", "Task added"), { duration: 1000 });
   };
 
   // ============= Quadrant Detail View =============
@@ -241,7 +245,7 @@ const EisenhowerMatrix = () => {
               <button
                 onClick={() => setParams({})}
                 className="p-2 -ml-2 rounded-full hover:bg-muted active:bg-muted/70"
-                aria-label="Back to matrix overview"
+                aria-label={i18n.t("auto.backToMatrixOverview_7a9c2", "Back to matrix overview")}
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
@@ -252,19 +256,19 @@ const EisenhowerMatrix = () => {
                 onClick={() => setShowCompleted(v => !v)}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-medium border border-border bg-background active:bg-muted"
                 aria-pressed={showCompleted}
-                aria-label={showCompleted ? 'Hide completed tasks' : 'Show completed tasks'}
+                aria-label={showCompleted ? i18n.t("auto.hideCompletedTasks_cb7a0", "Hide completed tasks") : i18n.t("auto.showCompletedTasks_922ab", "Show completed tasks")}
               >
                 {showCompleted ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                {showCompleted ? 'Hide' : 'Show'} completed
+                {showCompleted ? i18n.t("auto.hide_34d8b", "Hide") : i18n.t("auto.show_d97d1", "Show")} completed
               </button>
-              <button className="p-2 rounded-full hover:bg-muted" aria-label="More options">
+              <button className="p-2 rounded-full hover:bg-muted" aria-label={i18n.t("auto.moreOptions_86c0a", "More options")}>
                 <MoreVertical className="h-5 w-5" />
               </button>
             </div>
           </div>
           <div
             role="tablist"
-            aria-label="Filter tasks"
+            aria-label={i18n.t("auto.filterTasks_a19c7", "Filter tasks")}
             className="flex gap-2 px-3 pb-2 overflow-x-auto scrollbar-hide"
           >
             {FILTERS.map(f => {
@@ -296,15 +300,15 @@ const EisenhowerMatrix = () => {
                 <LayoutGrid className={cn('h-16 w-16', quad.accent)} />
               </div>
               <p className="text-base font-semibold">
-                {allItems.length === 0 ? 'No tasks here yet' : `No ${filter === 'all' ? '' : filter + ' '}tasks`}
+                {allItems.length === 0 ? i18n.t("auto.noTasksHereYet_6fc12", "No tasks here yet") : `No ${filter === 'all' ? '' : filter + ' '}tasks`}
               </p>
               <p className="text-sm text-muted-foreground mt-1 max-w-xs">
                 {allItems.length === 0 ? (
                   <>
-                    {quad.id === 'q1' && 'Crises and deadlines that need attention right now.'}
-                    {quad.id === 'q2' && 'Planning, growth and goals — schedule time for these.'}
-                    {quad.id === 'q3' && 'Interruptions to delegate or batch when possible.'}
-                    {quad.id === 'q4' && 'Distractions to minimize or eliminate.'}
+                    {quad.id === 'q1' && i18n.t("auto.crisesAndDeadlinesThatNeed_8cf84", "Crises and deadlines that need attention right now.")}
+                    {quad.id === 'q2' && i18n.t("auto.planningGrowthAndGoalsSchedule_575bb", "Planning, growth and goals — schedule time for these.")}
+                    {quad.id === 'q3' && i18n.t("auto.interruptionsToDelegateOrBatch_945f4", "Interruptions to delegate or batch when possible.")}
+                    {quad.id === 'q4' && i18n.t("auto.distractionsToMinimizeOrEliminate_67fff", "Distractions to minimize or eliminate.")}
                   </>
                 ) : (
                   'Try a different filter or add a new task.'
@@ -315,7 +319,7 @@ const EisenhowerMatrix = () => {
                 className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground font-medium text-sm shadow-md active:scale-95 transition-transform"
               >
                 <Plus className="h-4 w-4" />
-                Add first task
+                {i18n.t("auto.addFirstTask_dcea3", "Add first task")}
               </button>
             </div>
           ) : (
@@ -362,7 +366,7 @@ const EisenhowerMatrix = () => {
                   <button
                     onClick={() => deleteTask(task)}
                     className="p-2 -mr-2 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 active:scale-95"
-                    aria-label={`Delete ${task.text}`}
+                    aria-label={i18n.t("auto.delete_4b7c0", "Delete {{v0}}", { v0: task.text })}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -376,7 +380,7 @@ const EisenhowerMatrix = () => {
           onClick={() => setAddOpenFor(activeQ)}
           className="fixed bottom-20 right-5 z-30 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-xl flex items-center justify-center active:scale-95 transition-transform"
           style={{ marginBottom: 'var(--safe-bottom, 0px)' }}
-          aria-label="Add task"
+          aria-label={i18n.t("auto.addTask_24700", "Add task")}
         >
           <Plus className="h-7 w-7" />
         </button>
@@ -402,7 +406,7 @@ const EisenhowerMatrix = () => {
   return (
     <div className="matrix-page">
       <header className="matrix-header sticky top-0 z-20">
-        <SectionHeaderRow title="Eisenhower Matrix" />
+        <SectionHeaderRow title={i18n.t("auto.eisenhowerMatrix_623ec", "Eisenhower Matrix")} />
       </header>
       <main className="matrix-main">
         <div className="matrix-grid">
@@ -410,13 +414,13 @@ const EisenhowerMatrix = () => {
             const all = grouped[q.id];
             const items = showCompleted ? all : all.filter(t => !t.completed);
             return (
-              <section key={q.id} className={cn('matrix-quadrant', `matrix-${q.id}`)} aria-label={q.title}>
-                <Button variant="ghost" className="matrix-quadrant-heading" onClick={() => setParams({ q: q.id })} aria-label={`Open ${q.title}`}>
+              <section key={q.id} className={cn('matrix-quadrant', `matrix-${q.id}`)} aria-label={displayText(q.title)}>
+                <Button variant="ghost" className="matrix-quadrant-heading" onClick={() => setParams({ q: q.id })} aria-label={i18n.t("auto.open_2c241", "Open {{v0}}", { v0: q.title })}>
                   <span className={cn('matrix-roman', q.badge)}>{q.romanLabel}</span>
-                  <span><strong>{q.shortTitle}</strong><span className="matrix-subtitle">{q.title}</span></span>
+                  <span><strong>{displayText(q.shortTitle)}</strong><span className="matrix-subtitle">{displayText(q.title)}</span></span>
                 </Button>
-                <div className="matrix-task-list" role="region" aria-label={`${q.shortTitle} tasks`} tabIndex={0}>
-                  {!loading && items.length === 0 && <p className="text-sm text-muted-foreground">No tasks yet</p>}
+                <div className="matrix-task-list" role="region" aria-label={i18n.t("auto.tasks_1a7ed", "{{v0}} tasks", { v0: q.shortTitle })} tabIndex={0}>
+                  {!loading && items.length === 0 && <p className="text-sm text-muted-foreground">{i18n.t("auto.noTasksYet_1562a", "No tasks yet")}</p>}
                   {items.map(task => (
                     <div key={task.id} className="matrix-task-row">
                       <Button variant="ghost" className="matrix-check" onClick={() => toggleComplete(task)} aria-pressed={task.completed} aria-label={`${task.completed ? 'Uncomplete' : 'Complete'} ${task.text}`}>
@@ -430,15 +434,15 @@ const EisenhowerMatrix = () => {
                   ))}
                 </div>
                 <div className="matrix-footer">
-                  <span className="matrix-count" aria-label={`${items.length} tasks`}>{items.length}</span>
-                  <Button variant="ghost" size="icon" className="matrix-add" onClick={() => setAddOpenFor(q.id)} aria-label={`Add task to ${q.shortTitle}`}><Plus /></Button>
+                  <span className="matrix-count" aria-label={i18n.t("auto.tasks_1a7ed", "{{v0}} tasks", { v0: items.length })}>{items.length}</span>
+                  <Button variant="ghost" size="icon" className="matrix-add" onClick={() => setAddOpenFor(q.id)} aria-label={i18n.t("auto.addTaskTo_3738c", "Add task to {{v0}}", { v0: q.shortTitle })}><Plus /></Button>
                 </div>
               </section>
             );
           })}
         </div>
       </main>
-      <FloatingAddButton aria-label="Add task" aria-expanded={addOpenFor !== null} onClick={() => setAddOpenFor('q1')} />
+      <FloatingAddButton aria-label={i18n.t("auto.addTask_24700", "Add task")} aria-expanded={addOpenFor !== null} onClick={() => setAddOpenFor('q1')} />
       <TaskInputSheet
         isOpen={addOpenFor !== null}
         quadrantOptions={quadrantOptions}

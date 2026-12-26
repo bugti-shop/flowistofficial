@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { FloatingImage } from '@/types/note';
@@ -17,6 +19,7 @@ interface FloatingImageLayerProps {
 
 /** Photos live inside the editable document; only their controls are temporary. */
 export const FloatingImageLayer = forwardRef<FloatingImageLayerHandle, FloatingImageLayerProps>(({ images, onChange, containerRef, onContentChange }, ref) => {
+  useTranslation();
   const fileRef = useRef<HTMLInputElement>(null);
   const selectionRef = useRef<Range | null>(null);
   const rootsRef = useRef<Map<HTMLElement, Root>>(new Map());
@@ -90,8 +93,8 @@ export const FloatingImageLayer = forwardRef<FloatingImageLayerHandle, FloatingI
       const root = createRoot(host);
       rootsRef.current.set(host, root);
       root.render(<>
-        <Button size="icon" variant="destructive" className="note-image-delete" aria-label="Delete image" title="Delete image" onClick={() => { clear(); block.remove(); publish(); }}><Trash2 className="h-3 w-3" /></Button>
-        <Button size="icon" variant="default" className="note-image-move" aria-label="Move image" title="Move image" onPointerDown={event => {
+        <Button size="icon" variant="destructive" className="note-image-delete" aria-label={i18n.t("auto.deleteImage_ffc27", "Delete image")} title={i18n.t("auto.deleteImage_ffc27", "Delete image")} onClick={() => { clear(); block.remove(); publish(); }}><Trash2 className="h-3 w-3" /></Button>
+        <Button size="icon" variant="default" className="note-image-move" aria-label={i18n.t("auto.moveImage_a97c8", "Move image")} title={i18n.t("auto.moveImage_a97c8", "Move image")} onPointerDown={event => {
           event.preventDefault(); event.stopPropagation();
           const handle = event.currentTarget; handle.setPointerCapture(event.pointerId);
           const startX = event.clientX; const startY = event.clientY;
@@ -108,7 +111,7 @@ export const FloatingImageLayer = forwardRef<FloatingImageLayerHandle, FloatingI
           };
           handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
         }}><Move className="h-3 w-3" /></Button>
-        {(['nw','ne','sw','se'] as const).map(corner => <span key={corner} className={`note-image-resize note-image-resize-${corner}`} role="slider" aria-label={`Resize image ${corner}`} tabIndex={0} onPointerDown={event => {
+        {(['nw','ne','sw','se'] as const).map(corner => <span key={corner} className={`note-image-resize note-image-resize-${corner}`} role="slider" aria-label={i18n.t("auto.resizeImage_788bc", "Resize image {{v0}}", { v0: corner })} tabIndex={0} onPointerDown={event => {
           event.preventDefault(); event.stopPropagation();
           const handle = event.currentTarget; handle.setPointerCapture(event.pointerId);
           const startX = event.clientX; const width = block.offsetWidth;
@@ -132,7 +135,7 @@ export const FloatingImageLayer = forwardRef<FloatingImageLayerHandle, FloatingI
   return <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={event => {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file) return;
-    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) { toast.error('Choose an image smaller than 10 MB'); return; }
+    if (!file.type.startsWith('image/') || file.size > 10 * 1024 * 1024) { toast.error(i18n.t("auto.chooseAnImageSmallerThan_71f3c", "Choose an image smaller than 10 MB")); return; }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result !== 'string') return;

@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 
 export interface IncludeItem {
@@ -24,6 +26,7 @@ export default function IncludeCarousel({
   autoplay = true,
   autoplayMs = 4500,
 }: Props) {
+  useTranslation();
   const [active, setActive] = useState(0);
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -133,7 +136,7 @@ export default function IncludeCarousel({
           <button
             key={i}
             onClick={() => setActive(i)}
-            aria-label={`Show slide ${i + 1}`}
+            aria-label={i18n.t("auto.showSlide_fa230", "Show slide {{v0}}", { v0: i + 1 })}
             className="h-2.5 rounded-full transition-all"
             style={{
               width: active === i ? 24 : 8,

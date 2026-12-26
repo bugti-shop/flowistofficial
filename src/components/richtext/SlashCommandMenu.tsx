@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LucideIcon, Type, Heading1, Heading2, Heading3, Quote, Lightbulb, ChevronRightSquare,
   Minus, List, ListOrdered, ListChecks, Table, Code, Columns2, Columns3, Sigma, Crown,
@@ -42,53 +44,53 @@ interface Item {
 
 const ITEMS: Item[] = [
   // Basic blocks
-  { id: 'text', label: 'Text', hint: 'Plain paragraph', icon: Type, keywords: ['text', 'paragraph', 'p'], group: 'Basic blocks' },
-  { id: 'h1', label: 'Heading 1', hint: 'Large section heading', icon: Heading1, keywords: ['h1', 'heading', 'title'], group: 'Basic blocks' },
-  { id: 'h2', label: 'Heading 2', hint: 'Medium heading', icon: Heading2, keywords: ['h2', 'heading'], group: 'Basic blocks' },
-  { id: 'h3', label: 'Heading 3', hint: 'Small heading', icon: Heading3, keywords: ['h3', 'heading'], group: 'Basic blocks' },
-  { id: 'quote', label: 'Quote', hint: 'Blue-bordered quote block', icon: Quote, keywords: ['quote', 'blockquote'], group: 'Basic blocks' },
-  { id: 'callout', label: 'Callout', hint: 'Highlight important info', icon: Lightbulb, keywords: ['callout', 'note', 'info'], group: 'Basic blocks', proKey: 'block_callout' },
-  { id: 'toggle', label: 'Toggle', hint: 'Collapsible content', icon: ChevronRightSquare, keywords: ['toggle', 'collapse', 'details'], group: 'Basic blocks', proKey: 'block_toggle' },
-  { id: 'divider', label: 'Divider', hint: 'Horizontal line', icon: Minus, keywords: ['divider', 'separator', 'hr', 'rule'], group: 'Basic blocks' },
-  { id: 'bullet', label: 'Bulleted list', hint: 'Simple bullets', icon: List, keywords: ['bullet', 'list', 'ul'], group: 'Basic blocks' },
-  { id: 'numbered', label: 'Numbered list', hint: '1. 2. 3.', icon: ListOrdered, keywords: ['numbered', 'ordered', 'list', 'ol'], group: 'Basic blocks' },
-  { id: 'todo', label: 'To-do list', hint: 'Checkboxes', icon: ListChecks, keywords: ['todo', 'check', 'task'], group: 'Basic blocks' },
-  { id: 'table', label: 'Table', hint: 'Rows and columns', icon: Table, keywords: ['table', 'grid'], group: 'Basic blocks' },
-  { id: 'code', label: 'Code block', hint: 'Monospaced block', icon: Code, keywords: ['code', 'pre'], group: 'Basic blocks', proKey: 'block_template' },
-  { id: 'columns2', label: '2 Columns', hint: 'Two-column layout', icon: Columns2, keywords: ['columns', '2col', 'two', 'layout'], group: 'Basic blocks', proKey: 'block_template' },
-  { id: 'columns3', label: '3 Columns', hint: 'Three-column layout', icon: Columns3, keywords: ['columns', '3col', 'three', 'layout'], group: 'Basic blocks', proKey: 'block_template' },
-  { id: 'math', label: 'Math equation', hint: 'LaTeX / KaTeX block', icon: Sigma, keywords: ['math', 'equation', 'latex', 'katex', 'formula'], group: 'Basic blocks', proKey: 'block_template' },
+  { id: 'text', get label() { return i18n.t("auto.text_c3328", "Text"); }, hint: 'Plain paragraph', icon: Type, keywords: ['text', 'paragraph', 'p'], group: 'Basic blocks' },
+  { id: 'h1', get label() { return i18n.t("auto.heading1_fdc7d", "Heading 1"); }, hint: 'Large section heading', icon: Heading1, keywords: ['h1', 'heading', 'title'], group: 'Basic blocks' },
+  { id: 'h2', get label() { return i18n.t("auto.heading2_6542d", "Heading 2"); }, hint: 'Medium heading', icon: Heading2, keywords: ['h2', 'heading'], group: 'Basic blocks' },
+  { id: 'h3', get label() { return i18n.t("auto.heading3_9694d", "Heading 3"); }, hint: 'Small heading', icon: Heading3, keywords: ['h3', 'heading'], group: 'Basic blocks' },
+  { id: 'quote', get label() { return i18n.t("auto.quote_30902", "Quote"); }, hint: 'Blue-bordered quote block', icon: Quote, keywords: ['quote', 'blockquote'], group: 'Basic blocks' },
+  { id: 'callout', get label() { return i18n.t("auto.callout_f1647", "Callout"); }, hint: 'Highlight important info', icon: Lightbulb, keywords: ['callout', 'note', 'info'], group: 'Basic blocks', proKey: 'block_callout' },
+  { id: 'toggle', get label() { return i18n.t("auto.toggle_d5e14", "Toggle"); }, hint: 'Collapsible content', icon: ChevronRightSquare, keywords: ['toggle', 'collapse', 'details'], group: 'Basic blocks', proKey: 'block_toggle' },
+  { id: 'divider', get label() { return i18n.t("auto.divider_912fc", "Divider"); }, hint: 'Horizontal line', icon: Minus, keywords: ['divider', 'separator', 'hr', 'rule'], group: 'Basic blocks' },
+  { id: 'bullet', get label() { return i18n.t("auto.bulletedList_dd870", "Bulleted list"); }, hint: 'Simple bullets', icon: List, keywords: ['bullet', 'list', 'ul'], group: 'Basic blocks' },
+  { id: 'numbered', get label() { return i18n.t("auto.numberedList_8294e", "Numbered list"); }, hint: '1. 2. 3.', icon: ListOrdered, keywords: ['numbered', 'ordered', 'list', 'ol'], group: 'Basic blocks' },
+  { id: 'todo', get label() { return i18n.t("auto.toDoList_e2469", "To-do list"); }, hint: 'Checkboxes', icon: ListChecks, keywords: ['todo', 'check', 'task'], group: 'Basic blocks' },
+  { id: 'table', get label() { return i18n.t("auto.table_0424f", "Table"); }, hint: 'Rows and columns', icon: Table, keywords: ['table', 'grid'], group: 'Basic blocks' },
+  { id: 'code', get label() { return i18n.t("auto.codeBlock_c7bd2", "Code block"); }, hint: 'Monospaced block', icon: Code, keywords: ['code', 'pre'], group: 'Basic blocks', proKey: 'block_template' },
+  { id: 'columns2', get label() { return i18n.t("auto.2Columns_89d99", "2 Columns"); }, hint: 'Two-column layout', icon: Columns2, keywords: ['columns', '2col', 'two', 'layout'], group: 'Basic blocks', proKey: 'block_template' },
+  { id: 'columns3', get label() { return i18n.t("auto.3Columns_7bc04", "3 Columns"); }, hint: 'Three-column layout', icon: Columns3, keywords: ['columns', '3col', 'three', 'layout'], group: 'Basic blocks', proKey: 'block_template' },
+  { id: 'math', get label() { return i18n.t("auto.mathEquation_ee29c", "Math equation"); }, hint: 'LaTeX / KaTeX block', icon: Sigma, keywords: ['math', 'equation', 'latex', 'katex', 'formula'], group: 'Basic blocks', proKey: 'block_template' },
 
   // Text format (inline) — insert /cmd, needs argument
-  { id: 'i-bold', label: 'Bold text', hint: '/bold your text', icon: Bold, keywords: ['bold', 'strong'], group: 'Text format', slashCmd: 'bold', needsArg: true },
-  { id: 'i-italic', label: 'Italic text', hint: '/italic your text', icon: Italic, keywords: ['italic', 'em'], group: 'Text format', slashCmd: 'italic', needsArg: true },
-  { id: 'i-underline', label: 'Underline text', hint: '/underline your text', icon: Underline, keywords: ['underline', 'u'], group: 'Text format', slashCmd: 'underline', needsArg: true },
-  { id: 'i-strike', label: 'Strike-through', hint: '/strike your text', icon: Strikethrough, keywords: ['strike', 'strikethrough', 's'], group: 'Text format', slashCmd: 'strike', needsArg: true },
-  { id: 'i-code', label: 'Inline code', hint: '/code your text', icon: Code, keywords: ['code', 'inline'], group: 'Text format', slashCmd: 'code', needsArg: true },
-  { id: 'i-highlight', label: 'Highlight', hint: '/highlight your text', icon: Highlighter, keywords: ['highlight', 'mark'], group: 'Text format', slashCmd: 'highlight', needsArg: true },
+  { id: 'i-bold', get label() { return i18n.t("auto.boldText_18cef", "Bold text"); }, hint: '/bold your text', icon: Bold, keywords: ['bold', 'strong'], group: 'Text format', slashCmd: 'bold', needsArg: true },
+  { id: 'i-italic', get label() { return i18n.t("auto.italicText_7b2c6", "Italic text"); }, hint: '/italic your text', icon: Italic, keywords: ['italic', 'em'], group: 'Text format', slashCmd: 'italic', needsArg: true },
+  { id: 'i-underline', get label() { return i18n.t("auto.underlineText_c3dab", "Underline text"); }, hint: '/underline your text', icon: Underline, keywords: ['underline', 'u'], group: 'Text format', slashCmd: 'underline', needsArg: true },
+  { id: 'i-strike', get label() { return i18n.t("auto.strikeThrough_34e33", "Strike-through"); }, hint: '/strike your text', icon: Strikethrough, keywords: ['strike', 'strikethrough', 's'], group: 'Text format', slashCmd: 'strike', needsArg: true },
+  { id: 'i-code', get label() { return i18n.t("auto.inlineCode_6f3a4", "Inline code"); }, hint: '/code your text', icon: Code, keywords: ['code', 'inline'], group: 'Text format', slashCmd: 'code', needsArg: true },
+  { id: 'i-highlight', get label() { return i18n.t("auto.highlight_e1da9", "Highlight"); }, hint: '/highlight your text', icon: Highlighter, keywords: ['highlight', 'mark'], group: 'Text format', slashCmd: 'highlight', needsArg: true },
 
   // Content generators
-  { id: 'lorem', label: 'Lorem ipsum', hint: '/lorem 3 → 3 paragraphs', icon: FileText, keywords: ['lorem', 'ipsum', 'placeholder', 'dummy'], group: 'Content', slashCmd: 'lorem', needsArg: true },
-  { id: 'color', label: 'Colored text', hint: '/color red your text', icon: Palette, keywords: ['color', 'colour'], group: 'Content', slashCmd: 'color', needsArg: true },
-  { id: 'qr', label: 'QR code', hint: '/qr text or URL', icon: QrCode, keywords: ['qr', 'qrcode', 'barcode'], group: 'Content', slashCmd: 'qr', needsArg: true },
+  { id: 'lorem', get label() { return i18n.t("auto.loremIpsum_94912", "Lorem ipsum"); }, hint: '/lorem 3 → 3 paragraphs', icon: FileText, keywords: ['lorem', 'ipsum', 'placeholder', 'dummy'], group: 'Content', slashCmd: 'lorem', needsArg: true },
+  { id: 'color', get label() { return i18n.t("auto.coloredText_1b964", "Colored text"); }, hint: '/color red your text', icon: Palette, keywords: ['color', 'colour'], group: 'Content', slashCmd: 'color', needsArg: true },
+  { id: 'qr', get label() { return i18n.t("auto.qrCode_abba0", "QR code"); }, hint: '/qr text or URL', icon: QrCode, keywords: ['qr', 'qrcode', 'barcode'], group: 'Content', slashCmd: 'qr', needsArg: true },
 
   // Dates
-  { id: 'today', label: 'Today', hint: "Insert today's date", icon: Calendar, keywords: ['today', 'date'], group: 'Dates', slashCmd: 'today' },
-  { id: 'now', label: 'Now', hint: 'Insert current date + time', icon: Clock, keywords: ['now', 'time', 'datetime'], group: 'Dates', slashCmd: 'now' },
-  { id: 'tomorrow', label: 'Tomorrow', hint: "Insert tomorrow's date", icon: CalendarPlus, keywords: ['tomorrow', 'date'], group: 'Dates', slashCmd: 'tomorrow' },
-  { id: 'yesterday', label: 'Yesterday', hint: "Insert yesterday's date", icon: CalendarMinus, keywords: ['yesterday', 'date'], group: 'Dates', slashCmd: 'yesterday' },
-  { id: 'tz', label: 'Timezone clock', hint: '/tz tokyo → local time', icon: Globe, keywords: ['tz', 'timezone', 'time', 'clock', 'city'], group: 'Dates', slashCmd: 'tz', needsArg: true },
+  { id: 'today', get label() { return i18n.t("auto.today_24345", "Today"); }, hint: "Insert today's date", icon: Calendar, keywords: ['today', 'date'], group: 'Dates', slashCmd: 'today' },
+  { id: 'now', get label() { return i18n.t("auto.now_e3b82", "Now"); }, hint: 'Insert current date + time', icon: Clock, keywords: ['now', 'time', 'datetime'], group: 'Dates', slashCmd: 'now' },
+  { id: 'tomorrow', get label() { return i18n.t("auto.tomorrow_1948b", "Tomorrow"); }, hint: "Insert tomorrow's date", icon: CalendarPlus, keywords: ['tomorrow', 'date'], group: 'Dates', slashCmd: 'tomorrow' },
+  { id: 'yesterday', get label() { return i18n.t("auto.yesterday_da248", "Yesterday"); }, hint: "Insert yesterday's date", icon: CalendarMinus, keywords: ['yesterday', 'date'], group: 'Dates', slashCmd: 'yesterday' },
+  { id: 'tz', get label() { return i18n.t("auto.timezoneClock_af238", "Timezone clock"); }, hint: '/tz tokyo → local time', icon: Globe, keywords: ['tz', 'timezone', 'time', 'clock', 'city'], group: 'Dates', slashCmd: 'tz', needsArg: true },
 
   // Embeds
-  { id: 'youtube', label: 'YouTube', hint: '/youtube <url>', icon: Youtube, keywords: ['youtube', 'yt', 'video', 'embed'], group: 'Embeds', slashCmd: 'youtube', needsArg: true },
-  { id: 'spotify', label: 'Spotify', hint: '/spotify <url>', icon: Music, keywords: ['spotify', 'music', 'audio', 'embed'], group: 'Embeds', slashCmd: 'spotify', needsArg: true },
-  { id: 'tweet', label: 'Tweet / X', hint: '/tweet <url>', icon: Twitter, keywords: ['tweet', 'twitter', 'x', 'embed'], group: 'Embeds', slashCmd: 'tweet', needsArg: true },
+  { id: 'youtube', get label() { return i18n.t("auto.youtube_55886", "YouTube"); }, hint: '/youtube <url>', icon: Youtube, keywords: ['youtube', 'yt', 'video', 'embed'], group: 'Embeds', slashCmd: 'youtube', needsArg: true },
+  { id: 'spotify', get label() { return i18n.t("auto.spotify_2a0cb", "Spotify"); }, hint: '/spotify <url>', icon: Music, keywords: ['spotify', 'music', 'audio', 'embed'], group: 'Embeds', slashCmd: 'spotify', needsArg: true },
+  { id: 'tweet', get label() { return i18n.t("auto.tweetX_f51e1", "Tweet / X"); }, hint: '/tweet <url>', icon: Twitter, keywords: ['tweet', 'twitter', 'x', 'embed'], group: 'Embeds', slashCmd: 'tweet', needsArg: true },
 
   // Advanced
-  { id: 'mermaid', label: 'Mermaid diagram', hint: '/mermaid graph TD; A-->B', icon: GitGraph, keywords: ['mermaid', 'diagram', 'flowchart', 'graph'], group: 'Advanced', slashCmd: 'mermaid', needsArg: true },
-  { id: 'chess', label: 'Chess board', hint: '/chess [FEN]', icon: Grid3x3, keywords: ['chess', 'board', 'fen'], group: 'Advanced', slashCmd: 'chess' },
-  { id: 'toc', label: 'Table of contents', hint: 'Auto from headings', icon: ListTree, keywords: ['toc', 'contents', 'outline'], group: 'Advanced', slashCmd: 'toc' },
-  { id: 'unit', label: 'Unit converter', hint: '/unit 10 km in miles', icon: Ruler, keywords: ['unit', 'convert', 'conversion'], group: 'Advanced', slashCmd: 'unit', needsArg: true },
+  { id: 'mermaid', get label() { return i18n.t("auto.mermaidDiagram_ca1b5", "Mermaid diagram"); }, hint: '/mermaid graph TD; A-->B', icon: GitGraph, keywords: ['mermaid', 'diagram', 'flowchart', 'graph'], group: 'Advanced', slashCmd: 'mermaid', needsArg: true },
+  { id: 'chess', get label() { return i18n.t("auto.chessBoard_e47cf", "Chess board"); }, hint: '/chess [FEN]', icon: Grid3x3, keywords: ['chess', 'board', 'fen'], group: 'Advanced', slashCmd: 'chess' },
+  { id: 'toc', get label() { return i18n.t("auto.tableOfContents_1a428", "Table of contents"); }, hint: 'Auto from headings', icon: ListTree, keywords: ['toc', 'contents', 'outline'], group: 'Advanced', slashCmd: 'toc' },
+  { id: 'unit', get label() { return i18n.t("auto.unitConverter_54695", "Unit converter"); }, hint: '/unit 10 km in miles', icon: Ruler, keywords: ['unit', 'convert', 'conversion'], group: 'Advanced', slashCmd: 'unit', needsArg: true },
 ];
 
 export const SLASH_PRO_KEYS: Partial<Record<SlashCommandId, string>> = ITEMS.reduce((acc, it) => {
@@ -115,6 +117,7 @@ interface SlashCommandMenuProps {
 export const SlashCommandMenu = ({
   open, position, query, activeIndex, onActiveIndexChange, onSelect, onClose, isPro,
 }: SlashCommandMenuProps) => {
+  useTranslation();
   const ref = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(() => {
@@ -216,9 +219,9 @@ export const SlashCommandMenu = ({
         );
       })}
       <div className="px-3 py-1.5 text-[10px] text-muted-foreground border-t border-border bg-muted/40 flex items-center gap-1.5 sticky bottom-0">
-        Tip: <kbd className="px-1 py-0.5 rounded border border-border bg-background font-mono text-[9px]">Space</kbd>
+        {i18n.t("auto.tip_2ee75", "Tip:")} <kbd className="px-1 py-0.5 rounded border border-border bg-background font-mono text-[9px]">Space</kbd>
         or <kbd className="px-1 py-0.5 rounded border border-border bg-background font-mono text-[9px]">Enter</kbd>
-        runs the command
+        {i18n.t("auto.runsTheCommand_599ea", "runs the command")}
       </div>
     </div>
   );

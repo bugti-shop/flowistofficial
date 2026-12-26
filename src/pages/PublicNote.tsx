@@ -1,8 +1,10 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { sanitizeForDisplay } from '@/lib/sanitize';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { Loader2, ArrowLeft, ExternalLink, Eye, Lock, Smartphone } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 
@@ -20,6 +22,7 @@ interface PublicNoteRow {
 
 
 export default function PublicNote() {
+  useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const [note, setNote] = useState<PublicNoteRow | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,16 +98,16 @@ export default function PublicNote() {
   if (notFound || !note) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
-        <h1 className="text-2xl font-semibold mb-2">Note not found</h1>
+        <h1 className="text-2xl font-semibold mb-2">{i18n.t("auto.noteNotFound_8f79e", "Note not found")}</h1>
         <p className="text-muted-foreground mb-6">
-          This published note may have been unpublished or the link is incorrect.
+          {i18n.t("auto.thisPublishedNoteMayHave_9f715", "This published note may have been unpublished or the link is incorrect.")}
         </p>
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Flowist
+          {i18n.t("auto.backToFlowist_c8e08", "Back to Flowist")}
         </Link>
       </div>
     );
@@ -126,7 +129,7 @@ export default function PublicNote() {
             href="/"
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            Made with Flowist <ExternalLink className="h-3 w-3" />
+            {i18n.t("auto.madeWithFlowist_e4571", "Made with Flowist")} <ExternalLink className="h-3 w-3" />
           </a>
         </div>
       </header>
@@ -137,7 +140,7 @@ export default function PublicNote() {
           className="block bg-primary/10 border-b border-primary/20 px-5 py-2.5 text-xs text-primary flex items-center justify-center gap-2 hover:bg-primary/15"
         >
           <Smartphone className="h-3.5 w-3.5" />
-          Open in Flowist app for a better experience
+          {i18n.t("auto.openInFlowistAppFor_d42db", "Open in Flowist app for a better experience")}
         </a>
       )}
 
@@ -150,12 +153,12 @@ export default function PublicNote() {
           />
         )}
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">
-          {note.title || 'Untitled'}
+          {note.title || i18n.t("auto.untitled_62152", "Untitled")}
         </h1>
         <div className="text-xs text-muted-foreground mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>Published {format(new Date(note.published_at), 'MMM d, yyyy')}</span>
+          <span>{i18n.t("auto.published_75499", "Published {{v0}}", { v0: format(new Date(note.published_at), 'MMM d, yyyy') })}</span>
           {note.updated_at !== note.published_at && (
-            <span>· Updated {format(new Date(note.updated_at), 'MMM d, yyyy')}</span>
+            <span>{i18n.t("auto.updated_b93ce", "· Updated {{v0}}", { v0: format(new Date(note.updated_at), 'MMM d, yyyy') })}</span>
           )}
           <span className="inline-flex items-center gap-1">
             <Eye className="h-3 w-3" />
@@ -164,7 +167,7 @@ export default function PublicNote() {
         </div>
         <div className="mb-8 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground bg-muted/60 rounded-full px-2.5 py-1">
           <Lock className="h-3 w-3" />
-          Read-only public copy
+          {i18n.t("auto.readOnlyPublicCopy_b6725", "Read-only public copy")}
         </div>
         <div
           className="prose prose-neutral dark:prose-invert max-w-none rich-text-editor pointer-events-none select-text"

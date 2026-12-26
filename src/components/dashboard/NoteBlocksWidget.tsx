@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -205,6 +207,7 @@ function extractBlocks(html: string, limit: number): Block[] {
 }
 
 export const NoteBlocksWidget = () => {
+  useTranslation();
   const navigate = useNavigate();
   const [config, setConfig] = useState<NoteBlocksConfig>(DEFAULT_CONFIG);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -282,7 +285,7 @@ export const NoteBlocksWidget = () => {
         <CardTitle className="text-sm flex items-center justify-between gap-2">
           <span className={cn('flex items-center gap-2', accent.text)}>
             <FileText className="h-4 w-4" />
-            {activeNote ? activeNote.title || 'Untitled note' : 'Note widget'}
+            {activeNote ? activeNote.title || i18n.t("auto.untitledNote_4a4b2", "Untitled note") : i18n.t("auto.noteWidget_139d5", "Note widget")}
           </span>
           <div className="flex items-center gap-1">
             {activeNote && (
@@ -290,8 +293,8 @@ export const NoteBlocksWidget = () => {
                 type="button"
                 onClick={() => navigate(`/notes?openNote=${activeNote.id}`)}
                 className="text-muted-foreground hover:text-foreground p-1"
-                title="Open note"
-                aria-label="Open note"
+                title={i18n.t("auto.openNote_c66a8", "Open note")}
+                aria-label={i18n.t("auto.openNote_c66a8", "Open note")}
               >
                 <ExternalLink className="h-3.5 w-3.5" />
               </button>
@@ -303,25 +306,25 @@ export const NoteBlocksWidget = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72 max-h-96 overflow-auto">
-                <DropdownMenuLabel>Layout</DropdownMenuLabel>
+                <DropdownMenuLabel>{i18n.t("auto.layout_972ad", "Layout")}</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                   value={config.layout}
                   onValueChange={(v) => persist({ ...config, layout: v as NoteBlockLayout })}
                 >
                   <DropdownMenuRadioItem value="list">
-                    <LayoutList className="h-3.5 w-3.5 mr-2" /> List
+                    <LayoutList className="h-3.5 w-3.5 mr-2" /> {i18n.t("auto.list_a1fff", "List")}
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="grid">
-                    <LayoutGrid className="h-3.5 w-3.5 mr-2" /> Grid
+                    <LayoutGrid className="h-3.5 w-3.5 mr-2" /> {i18n.t("auto.grid_701c4", "Grid")}
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="compact">
-                    <Rows3 className="h-3.5 w-3.5 mr-2" /> Compact
+                    <Rows3 className="h-3.5 w-3.5 mr-2" /> {i18n.t("auto.compact_1df39", "Compact")}
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
 
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="flex items-center gap-2">
-                  <Palette className="h-3.5 w-3.5" /> Accent
+                  <Palette className="h-3.5 w-3.5" /> {i18n.t("auto.accent_23306", "Accent")}
                 </DropdownMenuLabel>
                 <div className="flex flex-wrap gap-2 px-2 py-1.5">
                   {(Object.keys(ACCENTS) as WidgetAccent[]).map((k) => (
@@ -334,48 +337,48 @@ export const NoteBlocksWidget = () => {
                         ACCENTS[k].swatch,
                         config.accent === k ? `ring-2 ${ACCENTS[k].ring}` : 'ring-0 opacity-70 hover:opacity-100',
                       )}
-                      aria-label={`Accent ${k}`}
+                      aria-label={i18n.t("auto.accent_aa44d", "Accent {{v0}}", { v0: k })}
                     />
                   ))}
                 </div>
 
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="flex items-center gap-2">
-                  <Type className="h-3.5 w-3.5" /> Text size
+                  <Type className="h-3.5 w-3.5" /> {i18n.t("auto.textSize_3cc6e", "Text size")}
                 </DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                   value={config.fontScale}
                   onValueChange={(v) => persist({ ...config, fontScale: v as WidgetFontScale })}
                 >
-                  <DropdownMenuRadioItem value="sm">Small</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="md">Medium</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="lg">Large</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="sm">{i18n.t("auto.small_c74fd", "Small")}</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="md">{i18n.t("auto.medium_d4049", "Medium")}</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="lg">{i18n.t("auto.large_738fd", "Large")}</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
 
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Density</DropdownMenuLabel>
+                <DropdownMenuLabel>{i18n.t("auto.density_f9160", "Density")}</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                   value={config.density}
                   onValueChange={(v) => persist({ ...config, density: v as WidgetDensity })}
                 >
-                  <DropdownMenuRadioItem value="cozy">Cozy</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="cozy">{i18n.t("auto.cozy_b458e", "Cozy")}</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="compact">{i18n.t("auto.compact_1df39", "Compact")}</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
 
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel>Source note</DropdownMenuLabel>
+                <DropdownMenuLabel>{i18n.t("auto.sourceNote_5947c", "Source note")}</DropdownMenuLabel>
                 {notes.slice(0, 40).map((n) => (
                   <DropdownMenuItem
                     key={n.id}
                     onSelect={() => persist({ ...config, noteId: n.id })}
                     className={cn(config.noteId === n.id && 'bg-accent')}
                   >
-                    <span className="truncate">{n.title || 'Untitled'}</span>
+                    <span className="truncate">{n.title || i18n.t("auto.untitled_62152", "Untitled")}</span>
                   </DropdownMenuItem>
                 ))}
                 {notes.length === 0 && (
                   <div className="px-2 py-1.5 text-xs text-muted-foreground">
-                    Create a note first.
+                    {i18n.t("auto.createANoteFirst_52ecd", "Create a note first.")}
                   </div>
                 )}
               </DropdownMenuContent>
@@ -386,11 +389,11 @@ export const NoteBlocksWidget = () => {
       <CardContent className={cn('pt-3', config.density === 'compact' && 'pt-2 pb-3')}>
         {!activeNote ? (
           <div className="text-xs text-muted-foreground py-6 text-center">
-            Pick a note from the settings icon to build a widget from its content blocks.
+            {i18n.t("auto.pickANoteFromThe_0a7c2", "Pick a note from the settings icon to build a widget from its content blocks.")}
           </div>
         ) : blocks.length === 0 ? (
           <div className="text-xs text-muted-foreground py-6 text-center">
-            This note has no content blocks yet.
+            {i18n.t("auto.thisNoteHasNoContent_b5f87", "This note has no content blocks yet.")}
           </div>
         ) : (
           <BlocksView
@@ -488,6 +491,7 @@ const BlocksView = ({ blocks, layout, fontClass, density, accent, onOpen }: View
 };
 
 const BlockInner = ({ block, accent }: { block: Block; accent: typeof ACCENTS[WidgetAccent] }) => {
+  useTranslation();
   if (block.kind === 'heading') {
     return <div className={cn('font-semibold', accent.text)}>{block.text}</div>;
   }
@@ -521,7 +525,7 @@ const BlockInner = ({ block, accent }: { block: Block; accent: typeof ACCENTS[Wi
           <div className="flex items-center gap-1.5">
             {block.kind === 'webclip' && (
               <span className={cn('text-[10px] uppercase tracking-wide font-semibold', accent.text)}>
-                Web clip
+                {i18n.t("auto.webClip_5c39a", "Web clip")}
               </span>
             )}
             <span className="text-[10px] text-muted-foreground truncate">{block.domain}</span>

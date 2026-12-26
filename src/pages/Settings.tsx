@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { BottomNavigation } from '@/components/BottomNavigation';
 import { SectionHeaderRow } from '@/components/SectionHeaderRow';
@@ -50,6 +52,7 @@ type IconRow = {
 };
 
 const Settings = () => {
+  useTranslation();
   const state = useSettingsPageState();
   const { t, navigate, isProSub, requireFeature, isBackingUp } = state;
   const { openPaywall } = useSubscription();
@@ -65,36 +68,36 @@ const Settings = () => {
   const groups: { rows: IconRow[] }[] = useMemo(() => [
     {
       rows: [
-        { label: 'General', icon: SettingsIcon, color: '#8E8E93', onClick: () => setShowHeaderOffsetSheet(true), keywords: ['header', 'offset', 'layout'] },
-        { label: 'Appearance', icon: Brush, color: '#AF52DE', onClick: () => state.setShowThemeDialog(true), keywords: ['theme', 'dark', 'light', 'color', 'colour', 'mode'] },
-        { label: 'Theme', icon: Palette, color: 'hsl(var(--primary))', onClick: () => setShowAccentTheme(true), keywords: ['accent', 'colors', 'colours', 'default', 'brown', 'red'] },
-        { label: 'Language', icon: Globe, color: '#007AFF', onClick: () => state.setShowLanguageDialog(true), keywords: ['locale', 'translate', 'region'] },
-        { label: 'Note Type Visibility', icon: Eye, color: '#5AC8CE', dataTour: 'settings-note-type-visibility', onClick: () => { if (requireFeature('notes_type_visibility')) state.setShowNoteTypeVisibilitySheet(true); }, keywords: ['notes', 'show', 'hide', 'sticky', 'sketch', 'voice'] },
-        { label: 'Notes Settings', icon: StickyNote, color: '#FF9500', onClick: () => { if (requireFeature('notes_settings')) state.setShowNotesSettingsSheet(true); }, keywords: ['editor', 'font'] },
+        { label: i18n.t("auto.general_9239e", "General"), icon: SettingsIcon, color: '#8E8E93', onClick: () => setShowHeaderOffsetSheet(true), keywords: ['header', 'offset', 'layout'] },
+        { label: i18n.t("auto.appearance_41def", "Appearance"), icon: Brush, color: '#AF52DE', onClick: () => state.setShowThemeDialog(true), keywords: ['theme', 'dark', 'light', 'color', 'colour', 'mode'] },
+        { label: i18n.t("auto.theme_a797e", "Theme"), icon: Palette, color: 'hsl(var(--primary))', onClick: () => setShowAccentTheme(true), keywords: ['accent', 'colors', 'colours', 'default', 'brown', 'red'] },
+        { label: i18n.t("auto.language_89b86", "Language"), icon: Globe, color: '#007AFF', onClick: () => state.setShowLanguageDialog(true), keywords: ['locale', 'translate', 'region'] },
+        { label: i18n.t("auto.noteTypeVisibility_be4b4", "Note Type Visibility"), icon: Eye, color: '#5AC8CE', dataTour: 'settings-note-type-visibility', onClick: () => { if (requireFeature('notes_type_visibility')) state.setShowNoteTypeVisibilitySheet(true); }, keywords: ['notes', 'show', 'hide', 'sticky', 'sketch', 'voice'] },
+        { label: i18n.t("auto.notesSettings_cc5a6", "Notes Settings"), icon: StickyNote, color: '#FF9500', onClick: () => { if (requireFeature('notes_settings')) state.setShowNotesSettingsSheet(true); }, keywords: ['editor', 'font'] },
       ],
     },
     {
       rows: [
-        { label: 'Task Defaults & Display', icon: ClipboardCheck, color: '#34C759', onClick: () => state.setShowTasksSettingsSheet(true), keywords: ['todo', 'priority', 'defaults', 'display'] },
-        { label: 'Calendar', icon: CalendarIcon, color: '#FF3B30', onClick: () => navigate('/calendar'), keywords: ['schedule', 'date', 'events'] },
-        { label: 'Customize Navigation', icon: Compass, color: '#5856D6', onClick: () => state.setShowCustomizeNavigationSheet(true), keywords: ['bottom', 'tabs', 'nav', 'menu'] },
+        { label: i18n.t("auto.taskDefaultsDisplay_17ece", "Task Defaults & Display"), icon: ClipboardCheck, color: '#34C759', onClick: () => state.setShowTasksSettingsSheet(true), keywords: ['todo', 'priority', 'defaults', 'display'] },
+        { label: i18n.t("auto.calendar_adab5", "Calendar"), icon: CalendarIcon, color: '#FF3B30', onClick: () => navigate('/calendar'), keywords: ['schedule', 'date', 'events'] },
+        { label: i18n.t("auto.customizeNavigation_99178", "Customize Navigation"), icon: Compass, color: '#5856D6', onClick: () => state.setShowCustomizeNavigationSheet(true), keywords: ['bottom', 'tabs', 'nav', 'menu'] },
       ],
     },
     {
       rows: [
-        { label: 'Accessibility', icon: AccessibilityIcon, color: '#FF2D92', onClick: () => setShowAccessibilityZoomSheet(true), keywords: ['zoom', 'font size', 'text size'] },
-        { label: 'App Lock', icon: Lock, color: '#FF3B30', dataTour: 'settings-security', onClick: () => { if (requireFeature('app_lock')) state.setShowAppLockSettingsSheet(true); }, keywords: ['security', 'passcode', 'pin', 'biometric', 'face', 'touch'] },
+        { label: i18n.t("auto.accessibility_d6600", "Accessibility"), icon: AccessibilityIcon, color: '#FF2D92', onClick: () => setShowAccessibilityZoomSheet(true), keywords: ['zoom', 'font size', 'text size'] },
+        { label: i18n.t("auto.appLock_155f0", "App Lock"), icon: Lock, color: '#FF3B30', dataTour: 'settings-security', onClick: () => { if (requireFeature('app_lock')) state.setShowAppLockSettingsSheet(true); }, keywords: ['security', 'passcode', 'pin', 'biometric', 'face', 'touch'] },
         { label: IS_IOS_APP ? 'Notifications' : 'Notifications & Alarms', icon: Bell, color: '#FFCC00', onClick: () => setShowNotificationPermissions(true), keywords: ['alerts', 'reminders', 'push', 'permissions', 'alarm'] },
-        ...(IS_IOS_APP ? [] : [{ label: 'Test Alarm', icon: AlarmClock, color: '#FF3B30', onClick: () => { triggerTestAlarm(); }, keywords: ['alarm', 'preview', 'full screen'] }]),
+        ...(IS_IOS_APP ? [] : [{ label: i18n.t("auto.testAlarm_6b9df", "Test Alarm"), icon: AlarmClock, color: '#FF3B30', onClick: () => { triggerTestAlarm(); }, keywords: ['alarm', 'preview', 'full screen'] }]),
       ],
     },
     {
       rows: [
-        { label: 'Backup', icon: Cloud, color: '#32ADE6', onClick: () => { if (requireFeature('backup')) state.handleBackupData(); }, keywords: ['export', 'save', 'drive', 'restore', 'cloud'] },
-        { label: 'Feature Guide', icon: HelpCircle, color: '#34C759', onClick: () => setShowFeatureGuide(true), keywords: ['tutorial', 'tour', 'walkthrough', 'guide', 'help'] },
-        { label: 'Help & Support', icon: HelpCircle, color: '#34C759', onClick: () => setShowFeedbackDialog(true), keywords: ['feedback', 'contact', 'faq'] },
-        { label: 'Rate Flowist', icon: Star, color: 'hsl(var(--primary))', onClick: () => { void openPlayStoreReview(); }, keywords: ['google', 'play', 'store', 'review', 'rating', 'stars'] },
-        { label: 'About', icon: Info, color: '#48484A', onClick: () => state.setShowTermsDialog(true), keywords: ['version', 'terms', 'legal', 'privacy'] },
+        { label: i18n.t("auto.backup_dd969", "Backup"), icon: Cloud, color: '#32ADE6', onClick: () => { if (requireFeature('backup')) state.handleBackupData(); }, keywords: ['export', 'save', 'drive', 'restore', 'cloud'] },
+        { label: i18n.t("auto.featureGuide_d453f", "Feature Guide"), icon: HelpCircle, color: '#34C759', onClick: () => setShowFeatureGuide(true), keywords: ['tutorial', 'tour', 'walkthrough', 'guide', 'help'] },
+        { label: i18n.t("auto.helpSupport_2746e", "Help & Support"), icon: HelpCircle, color: '#34C759', onClick: () => setShowFeedbackDialog(true), keywords: ['feedback', 'contact', 'faq'] },
+        { label: i18n.t("auto.rateFlowist_58c4c", "Rate Flowist"), icon: Star, color: 'hsl(var(--primary))', onClick: () => { void openPlayStoreReview(); }, keywords: ['google', 'play', 'store', 'review', 'rating', 'stars'] },
+        { label: i18n.t("auto.about_6b21f", "About"), icon: Info, color: '#48484A', onClick: () => state.setShowTermsDialog(true), keywords: ['version', 'terms', 'legal', 'privacy'] },
       ],
     },
   ], [state, requireFeature, navigate]);
@@ -121,7 +124,7 @@ const Settings = () => {
           paddingRight: 'var(--safe-right, 0px)',
         }}
       >
-        <SectionHeaderRow title="Settings" />
+        <SectionHeaderRow title={i18n.t("auto.settings_c7f73", "Settings")} />
 
         <div className="px-4 pb-1">
           <div className="flex items-center gap-2 bg-[#f1f4f9] dark:bg-[#1C1C1E] rounded-[10px] px-3 h-9">
@@ -129,7 +132,7 @@ const Settings = () => {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search settings"
+              placeholder={i18n.t("auto.searchSettings_9a6f3", "Search settings")}
               className="flex-1 bg-transparent outline-none border-0 text-[17px] placeholder:text-[14px] placeholder:text-[#8E8E93] text-black dark:text-white"
             />
           </div>
@@ -146,14 +149,14 @@ const Settings = () => {
             className="w-full flex items-center justify-between px-4 py-3.5 rounded-[14px] bg-white dark:bg-[#1C1C1E] shadow-sm"
           >
             <span className="text-[15px] font-medium text-[#007AFF]">
-              Upgrade to Flowist Pro
+              {i18n.t("auto.upgradeToFlowistPro_1bcb9", "Upgrade to Flowist Pro")}
             </span>
             <ChevronRight className="h-[18px] w-[18px] text-[#C7C7CC]" />
           </button>
         )}
 
         {filteredGroups.length === 0 && (
-          <div className="text-center py-10 text-[15px] text-[#8E8E93]">No settings match "{query}"</div>
+          <div className="text-center py-10 text-[15px] text-[#8E8E93]">{i18n.t("auto.noSettingsMatch_19f50", "No settings match \"{{v0}}\"", { v0: query })}</div>
         )}
         {filteredGroups.map((group, gi) => (
           <div
@@ -203,7 +206,7 @@ const Settings = () => {
       <AccentThemeDialog open={showAccentTheme} onOpenChange={setShowAccentTheme} />
       <Dialog open={showTodoSettings} onOpenChange={setShowTodoSettings}>
         <DialogContent className="w-full max-w-lg h-[90dvh] p-0 overflow-y-auto">
-          <DialogTitle className="sr-only">To-do Settings</DialogTitle>
+          <DialogTitle className="sr-only">{i18n.t("auto.toDoSettings_d431b", "To-do Settings")}</DialogTitle>
           <TodoSettings embedded />
         </DialogContent>
       </Dialog>

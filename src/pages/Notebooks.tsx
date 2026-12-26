@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Book, BookOpen, ChevronRight, Plus, Search, Check, Pencil, Palette, Trash2 } from 'lucide-react';
@@ -41,6 +43,7 @@ import { getAdaptiveOverscan } from '@/utils/virtualizationSettings';
 import { FOLDER_COLOR_PALETTE as NOTEBOOK_COLORS } from '@/utils/folderColorPalette';
 
 const Notebooks = () => {
+  useTranslation();
   const navigate = useNavigate();
   const { notesMeta, setNotes } = useNotes();
   const { requireCapacity } = useSubscription();
@@ -92,13 +95,13 @@ const Notebooks = () => {
         (f) => f.id !== renameFor.id && f.name.toLowerCase() === name.toLowerCase(),
       )
     ) {
-      toast.error('A notebook with this name already exists');
+      toast.error(i18n.t("auto.aNotebookWithThisName_95a63", "A notebook with this name already exists"));
       return;
     }
     const next = folders.map((f) => (f.id === renameFor.id ? { ...f, name } : f));
     await persistFolders(next);
     setRenameFor(null);
-    toast.success('Notebook renamed');
+    toast.success(i18n.t("auto.notebookRenamed_c922c", "Notebook renamed"));
   };
 
   const doChangeColor = async (color: string) => {
@@ -106,7 +109,7 @@ const Notebooks = () => {
     const next = folders.map((f) => (f.id === colorFor.id ? { ...f, color } : f));
     await persistFolders(next);
     setColorFor(null);
-    toast.success('Color updated');
+    toast.success(i18n.t("auto.colorUpdated_0872d", "Color updated"));
   };
 
   const doDelete = async () => {
@@ -128,7 +131,7 @@ const Notebooks = () => {
     trackDeletion(deletedId, 'noteFolders');
     await persistFolders(next);
     setDeleteFor(null);
-    toast.success('Notebook deleted');
+    toast.success(i18n.t("auto.notebookDeleted_24451", "Notebook deleted"));
   };
 
   useEffect(() => {
@@ -188,7 +191,7 @@ const Notebooks = () => {
     const name = newName.trim();
     if (!name) return;
     if (folders.some((f) => f.name.toLowerCase() === name.toLowerCase())) {
-      toast.error('A notebook with this name already exists');
+      toast.error(i18n.t("auto.aNotebookWithThisName_95a63", "A notebook with this name already exists"));
       return;
     }
     if (!requireCapacity('noteFolders', folders.length)) {
@@ -221,12 +224,12 @@ const Notebooks = () => {
         className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b"
         style={{ paddingTop: 'var(--safe-top, 0px)', paddingLeft: 'var(--safe-left, 0px)', paddingRight: 'var(--safe-right, 0px)' }}
       >
-        <SectionHeaderRow title="Notebooks" actions={<span className="text-sm tabular-nums text-muted-foreground" aria-label="Notebook count">{folders.length}</span>} />
+        <SectionHeaderRow title={i18n.t("auto.notebooks_251ce", "Notebooks")} actions={<span className="text-sm tabular-nums text-muted-foreground" aria-label={i18n.t("auto.notebookCount_07977", "Notebook count")}>{folders.length}</span>} />
         <div className="px-4 pb-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search notebooks"
+              placeholder={i18n.t("auto.searchNotebooks_0b107", "Search notebooks")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="pl-9 h-10 rounded-full bg-muted/60 border-transparent focus-visible:bg-background"
@@ -249,7 +252,7 @@ const Notebooks = () => {
 
       {filtered.length === 0 && (
         <div className="py-16 text-center text-sm text-muted-foreground">
-          No notebooks found
+          {i18n.t("auto.noNotebooksFound_8c985", "No notebooks found")}
         </div>
       )}
 
@@ -258,11 +261,11 @@ const Notebooks = () => {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>New notebook</DialogTitle>
+            <DialogTitle>{i18n.t("auto.newNotebook_7d099", "New notebook")}</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
-            placeholder="Notebook name"
+            placeholder={i18n.t("auto.notebookName_6b812", "Notebook name")}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => {
@@ -271,14 +274,14 @@ const Notebooks = () => {
             maxLength={60}
           />
           <div>
-            <p className="text-xs text-muted-foreground mb-2">Pick a color</p>
+            <p className="text-xs text-muted-foreground mb-2">{i18n.t("auto.pickAColor_06e24", "Pick a color")}</p>
             <div className="flex flex-wrap gap-2">
               {NOTEBOOK_COLORS.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setNewColor(c)}
-                  aria-label={`Color ${c}`}
+                  aria-label={i18n.t("auto.color_1b611", "Color {{v0}}", { v0: c })}
                   className="h-8 w-8 rounded-full flex items-center justify-center transition-transform active:scale-95"
                   style={{
                     backgroundColor: c,
@@ -292,7 +295,7 @@ const Notebooks = () => {
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setAddOpen(false)}>
-              Cancel
+              {i18n.t("auto.cancel_77dfd", "Cancel")}
             </Button>
             <Button
               onClick={handleCreate}
@@ -300,7 +303,7 @@ const Notebooks = () => {
               style={{ backgroundColor: newColor }}
               className="text-white hover:opacity-90"
             >
-              Create
+              {i18n.t("auto.create_6e157", "Create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -324,7 +327,7 @@ const Notebooks = () => {
               }}
             >
               <Pencil className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">Rename</span>
+              <span className="text-sm">{i18n.t("auto.rename_d3f4c", "Rename")}</span>
             </button>
             <button
               type="button"
@@ -336,7 +339,7 @@ const Notebooks = () => {
               }}
             >
               <Palette className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm">Change color</span>
+              <span className="text-sm">{i18n.t("auto.changeColor_48b33", "Change color")}</span>
             </button>
             <button
               type="button"
@@ -348,7 +351,7 @@ const Notebooks = () => {
               }}
             >
               <Trash2 className="h-4 w-4" />
-              <span className="text-sm">Delete</span>
+              <span className="text-sm">{i18n.t("auto.delete_f6fdb", "Delete")}</span>
             </button>
           </div>
         </DialogContent>
@@ -358,7 +361,7 @@ const Notebooks = () => {
       <Dialog open={!!renameFor} onOpenChange={(o) => !o && setRenameFor(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Rename notebook</DialogTitle>
+            <DialogTitle>{i18n.t("auto.renameNotebook_75dc6", "Rename notebook")}</DialogTitle>
           </DialogHeader>
           <Input
             autoFocus
@@ -369,10 +372,10 @@ const Notebooks = () => {
           />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setRenameFor(null)}>
-              Cancel
+              {i18n.t("auto.cancel_77dfd", "Cancel")}
             </Button>
             <Button onClick={doRename} disabled={!renameValue.trim()}>
-              Save
+              {i18n.t("auto.save_efc00", "Save")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -382,7 +385,7 @@ const Notebooks = () => {
       <Dialog open={!!colorFor} onOpenChange={(o) => !o && setColorFor(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Change color</DialogTitle>
+            <DialogTitle>{i18n.t("auto.changeColor_48b33", "Change color")}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-wrap gap-2 py-2">
             {NOTEBOOK_COLORS.map((c) => (
@@ -390,7 +393,7 @@ const Notebooks = () => {
                 key={c}
                 type="button"
                 onClick={() => doChangeColor(c)}
-                aria-label={`Color ${c}`}
+                aria-label={i18n.t("auto.color_1b611", "Color {{v0}}", { v0: c })}
                 className="h-10 w-10 rounded-full flex items-center justify-center transition-transform active:scale-95"
                 style={{
                   backgroundColor: c,
@@ -408,18 +411,18 @@ const Notebooks = () => {
       <AlertDialog open={!!deleteFor} onOpenChange={(o) => !o && setDeleteFor(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete "{deleteFor?.name}"?</AlertDialogTitle>
+            <AlertDialogTitle>{i18n.t("auto.delete_443d7", "Delete \"{{v0}}\"?", { v0: deleteFor?.name })}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove the notebook. Notes inside won't be deleted but will lose their notebook.
+              {i18n.t("auto.thisWillRemoveTheNotebook_13b1c", "This will remove the notebook. Notes inside won't be deleted but will lose their notebook.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{i18n.t("auto.cancel_77dfd", "Cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={doDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete
+              {i18n.t("auto.delete_f6fdb", "Delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -427,13 +430,13 @@ const Notebooks = () => {
 
       <FloatingAddButton
         data-tour="add-notebook"
-        aria-label="Add Notebook"
+        aria-label={i18n.t("auto.addNotebook_03a65", "Add Notebook")}
         onClick={() => {
           if (!requireCapacity('noteFolders', folders.length)) return;
           setAddOpen(true);
         }}
       >
-        Add Notebook
+        {i18n.t("auto.addNotebook_03a65", "Add Notebook")}
       </FloatingAddButton>
 
       <BottomNavigation />

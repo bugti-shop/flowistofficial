@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Complete seven-language UI coverage, including menus/settings/task and habit composers/paywall/calendars/notebooks/Matrix/progress.
+- [ ] Initialize first installation in the supported device language and verify detection, explicit selection and language switching.
+- [ ] Run localization coverage/tests and browser checks across the seven requested languages.
+
 - [x] Match alarm background/Stop to selected accent on web and Android; compact glass card, 6px near-title square image gap and raised 60px Stop. Mobile/desktop browser checks pass across five accent/appearance combinations; 22 alarm regression tests pass. Native appearance needs a rebuilt physical Android phone.
 
 - [x] Match the selected full-screen alarm reference on web and Android: pale-red glass background/card, rounded silhouette, date then equal-size time above task title, square image without caption and red Stop. Mobile browser artwork/date/time and Stop dismissal checked; 12 alarm regressions pass and build OK. Native appearance needs a rebuilt Android phone.

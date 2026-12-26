@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -144,7 +145,7 @@ export const AchievementBadges = ({ compact = false }: AchievementBadgesProps) =
                   transition={{ delay: 0.5, type: 'spring' }}
                   className="mt-3 inline-block bg-success/20 text-success px-4 py-1 rounded-full font-semibold"
                 >
-                  Unlocked! 🎉
+                  {i18n.t("auto.unlocked_fb050", "Unlocked! 🎉")}
                 </motion.div>
               </motion.div>
             </motion.div>

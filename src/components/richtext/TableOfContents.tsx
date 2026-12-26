@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, List } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -24,6 +26,7 @@ interface TableOfContentsProps {
  * Clicking an item scrolls to the matching heading in the live editor DOM.
  */
 export const TableOfContents = ({ content, editorRef, className, maxLevel = 6 }: TableOfContentsProps) => {
+  useTranslation();
   const [collapsed, setCollapsed] = useState(false);
   const cap = Math.min(6, Math.max(1, maxLevel));
 
@@ -57,7 +60,7 @@ export const TableOfContents = ({ content, editorRef, className, maxLevel = 6 }:
         className,
       )}>
         <List className="inline h-3.5 w-3.5 mr-1.5 align-[-2px]" />
-        Add headings (H1–H6) to build your table of contents automatically.
+        {i18n.t("auto.addHeadingsH1H6To_50274", "Add headings (H1–H6) to build your table of contents automatically.")}
       </div>
     );
   }
@@ -89,7 +92,7 @@ export const TableOfContents = ({ content, editorRef, className, maxLevel = 6 }:
       >
         {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         <List className="h-3.5 w-3.5" />
-        <span>Table of Contents</span>
+        <span>{i18n.t("auto.tableOfContents_9730d", "Table of Contents")}</span>
         <span className="ml-auto text-[10px] font-normal text-muted-foreground">
           {items.length} {items.length === 1 ? 'section' : 'sections'}
         </span>

@@ -1,4 +1,6 @@
-import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, getDay, addMonths, subMonths, isSameMonth } from "date-fns";
+import i18n from '@/i18n';
+import { isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, getDay, addMonths, subMonths, isSameMonth } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { ChevronLeft, ChevronRight, ChevronDown, MoreVertical, Image } from "lucide-react";
 import { useState, useEffect, useMemo } from "react";
 import { loadNotesMetadataFromDB } from '@/utils/noteStorage';
@@ -198,7 +200,7 @@ export const NotesCalendarView = ({
               "p-1.5 hover:bg-accent/50 rounded-full transition-colors",
               useLightText && "hover:bg-white/20"
             )}
-            aria-label="Previous month"
+            aria-label={i18n.t("auto.previousMonth_46a29", "Previous month")}
           >
             <ChevronLeft className={cn("w-5 h-5", useLightText ? "text-white/80" : "text-muted-foreground")} />
           </button>
@@ -219,7 +221,7 @@ export const NotesCalendarView = ({
               "p-1.5 hover:bg-accent/50 rounded-full transition-colors",
               useLightText && "hover:bg-white/20"
             )}
-            aria-label="Next month"
+            aria-label={i18n.t("auto.nextMonth_8abf7", "Next month")}
           >
             <ChevronRight className={cn("w-5 h-5", useLightText ? "text-white/80" : "text-muted-foreground")} />
           </button>
@@ -235,7 +237,7 @@ export const NotesCalendarView = ({
                 ? "text-white border-white/30 hover:bg-white/20"
                 : "text-primary border-primary/30 hover:bg-primary/10"
             )}
-            aria-label="Go to today"
+            aria-label={i18n.t("auto.goToToday_22819", "Go to today")}
           >
             {t('calendar.today', 'Today')}
           </button>

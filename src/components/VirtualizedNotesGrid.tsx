@@ -5,7 +5,7 @@ import { useRef, useCallback, useMemo, memo } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Note } from '@/types/note';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { Trash2, Archive, Star } from 'lucide-react';
 
 interface VirtualizedNotesGridProps {

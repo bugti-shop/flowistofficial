@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -316,7 +317,7 @@ export const VoiceTrimmer = ({ audioUrl, duration, onSave, onCancel }: VoiceTrim
       let finalAudioUrl = trimmedBase64;
       
       if (noiseReduction || normalize) {
-        toast.loading('Applying audio effects...', { id: 'audio-effects' });
+        toast.loading(i18n.t("auto.applyingAudioEffects_750b7", "Applying audio effects..."), { id: 'audio-effects' });
         
         try {
           finalAudioUrl = await applyAudioEffects(trimmedBase64, {
@@ -360,7 +361,7 @@ export const VoiceTrimmer = ({ audioUrl, duration, onSave, onCancel }: VoiceTrim
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Scissors className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium">Trim Recording</span>
+          <span className="text-sm font-medium">{i18n.t("auto.trimRecording_c6406", "Trim Recording")}</span>
         </div>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={resetTrim}>
@@ -418,15 +419,14 @@ export const VoiceTrimmer = ({ audioUrl, duration, onSave, onCancel }: VoiceTrim
       {/* Time display */}
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>{formatTime(startTrim)}</span>
-        <span className="text-foreground font-medium">
-          Selection: {formatTime(endTrim - startTrim)}
+        <span className="text-foreground font-medium">{i18n.t("auto.selection_0aca8", "Selection: {{v0}}", { v0: formatTime(endTrim - startTrim) })}
         </span>
         <span>{formatTime(endTrim)}</span>
       </div>
       
       {/* Audio Effects */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-muted-foreground">Effects:</span>
+        <span className="text-xs text-muted-foreground">{i18n.t("auto.effects_5a7e2", "Effects:")}</span>
         <button
           onClick={() => setNoiseReduction(!noiseReduction)}
           className={cn(
@@ -437,7 +437,7 @@ export const VoiceTrimmer = ({ audioUrl, duration, onSave, onCancel }: VoiceTrim
           )}
         >
           <AudioWaveform className="h-3.5 w-3.5" />
-          Noise Reduction
+          {i18n.t("auto.noiseReduction_a7b12", "Noise Reduction")}
         </button>
         <button
           onClick={() => setNormalize(!normalize)}
@@ -449,7 +449,7 @@ export const VoiceTrimmer = ({ audioUrl, duration, onSave, onCancel }: VoiceTrim
           )}
         >
           <Volume2 className="h-3.5 w-3.5" />
-          Normalize Volume
+          {i18n.t("auto.normalizeVolume_7a895", "Normalize Volume")}
         </button>
       </div>
       
@@ -457,24 +457,24 @@ export const VoiceTrimmer = ({ audioUrl, duration, onSave, onCancel }: VoiceTrim
       <div className="flex items-center justify-between gap-2">
         <Button variant="outline" size="sm" onClick={togglePlayback} className="gap-2">
           {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          Preview
+          {i18n.t("auto.preview_f1fbb", "Preview")}
         </Button>
         
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={onCancel} disabled={isProcessing}>
             <X className="h-4 w-4 mr-1" />
-            Cancel
+            {i18n.t("auto.cancel_77dfd", "Cancel")}
           </Button>
           <Button size="sm" onClick={handleSave} disabled={isProcessing} className="gap-1">
             {isProcessing ? (
               <>
                 <Sparkles className="h-4 w-4 animate-spin" />
-                Processing...
+                {i18n.t("auto.processing_272bc", "Processing...")}
               </>
             ) : (
               <>
                 <Check className="h-4 w-4" />
-                Apply
+                {i18n.t("auto.apply_cfea4", "Apply")}
               </>
             )}
           </Button>

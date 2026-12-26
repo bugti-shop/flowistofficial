@@ -1,4 +1,6 @@
-import { format, isAfter, startOfDay, parseISO } from 'date-fns';
+import i18n from '@/i18n';
+import { isAfter, startOfDay, parseISO } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { Check, Minus, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -24,7 +26,7 @@ interface Props {
 }
 
 export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen, onQuickAdd }: Props) => (
-  <div className="habit-week-grid" role="table" aria-label="Weekly habit checklist">
+  <div className="habit-week-grid" role="table" aria-label={i18n.t("auto.weeklyHabitChecklist_278fa", "Weekly habit checklist")}>
     {habits.map(habit => {
       const focus = habitFocusMinutes(habit);
       const { title, goal } = habitPresentation(habit);
@@ -38,9 +40,9 @@ export const HabitWeekGrid = ({ habits, days, selectedDate, onToggle, onOpen, on
               <span className="habit-card-name">{title}</span>
               {goal && <span className="habit-card-goal">{goal}</span>}
             </Button>
-            {focus && <Button variant="ghost" size="icon" className="absolute right-0 top-0 h-6 w-6 text-muted-foreground" aria-label={`Start focus for ${habit.name}`} onClick={() => onOpen(habit, true)}><Play className="h-3 w-3" /></Button>}
+            {focus && <Button variant="ghost" size="icon" className="absolute right-0 top-0 h-6 w-6 text-muted-foreground" aria-label={i18n.t("auto.startFocusFor_9154d", "Start focus for {{v0}}", { v0: habit.name })} onClick={() => onOpen(habit, true)}><Play className="h-3 w-3" /></Button>}
           </div>
-          <Button variant="ghost" onClick={() => onOpen(habit)} aria-label={`Open ${habit.name}`} className="habit-emoji-tile">
+          <Button variant="ghost" onClick={() => onOpen(habit)} aria-label={i18n.t("auto.open_2c241", "Open {{v0}}", { v0: habit.name })} className="habit-emoji-tile">
             {habit.emoji?.startsWith('icon:') ? <HabitMissionIcon className="h-7 w-7" /> : <span aria-hidden="true">{habit.emoji || '✨'}</span>}
           </Button>
           <div className="habit-week-days" role="presentation">

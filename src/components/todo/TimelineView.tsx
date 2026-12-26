@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useMemo } from 'react';
 import { TodoItem } from '@/types/note';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
@@ -110,7 +111,7 @@ export const TimelineView = ({
                   <button
                     onClick={() => toggleViewSectionCollapse(group.id)}
                     className="h-6 min-w-6 px-1.5 rounded-full border border-primary/60 text-primary text-xs font-normal flex items-center justify-center"
-                    aria-label={`${group.tasks.length} tasks`}
+                    aria-label={i18n.t("auto.tasks_1a7ed", "{{v0}} tasks", { v0: group.tasks.length })}
                   >
                     {group.tasks.length}
                   </button>
@@ -121,7 +122,7 @@ export const TimelineView = ({
                       onAddForDate?.(group.date);
                     }}
                     className="h-8 w-8 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-transform"
-                    aria-label={`Add task on ${group.label}`}
+                    aria-label={i18n.t("auto.addTaskOn_4e425", "Add task on {{v0}}", { v0: group.label })}
                   >
                     <Plus className="h-5 w-5" />
                   </button>

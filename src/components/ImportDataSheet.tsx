@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -77,18 +78,18 @@ const downloadPreviewCsv = (
 
 // Field labels for the column mapping UI per CSV kind.
 const taskFields: { key: keyof CsvColumnMap; label: string; required?: boolean }[] = [
-  { key: 'title', label: 'Title', required: true },
-  { key: 'status', label: 'Status / Done' },
-  { key: 'priority', label: 'Priority' },
-  { key: 'dueDate', label: 'Due date' },
-  { key: 'tags', label: 'Tags' },
-  { key: 'description', label: 'Description / Content' },
+  { key: 'title', get label() { return i18n.t("auto.title_768e0", "Title"); }, required: true },
+  { key: 'status', get label() { return i18n.t("auto.statusDone_9775d", "Status / Done"); } },
+  { key: 'priority', get label() { return i18n.t("auto.priority_886cb", "Priority"); } },
+  { key: 'dueDate', get label() { return i18n.t("auto.dueDate_4c1ae", "Due date"); } },
+  { key: 'tags', get label() { return i18n.t("auto.tags_848ee", "Tags"); } },
+  { key: 'description', get label() { return i18n.t("auto.descriptionContent_fefb1", "Description / Content"); } },
 ];
 const noteFields: { key: keyof CsvColumnMap; label: string; required?: boolean }[] = [
-  { key: 'title', label: 'Title', required: true },
-  { key: 'content', label: 'Content / Body' },
-  { key: 'tags', label: 'Tags' },
-  { key: 'created', label: 'Created at' },
+  { key: 'title', get label() { return i18n.t("auto.title_768e0", "Title"); }, required: true },
+  { key: 'content', get label() { return i18n.t("auto.contentBody_16aa1", "Content / Body"); } },
+  { key: 'tags', get label() { return i18n.t("auto.tags_848ee", "Tags"); } },
+  { key: 'created', get label() { return i18n.t("auto.createdAt_f1c69", "Created at"); } },
 ];
 
 export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
@@ -483,13 +484,13 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
         {showProgress && (
           <div className="flex flex-col items-center gap-3 py-8">
             <p className="text-sm font-medium text-foreground capitalize">
-              {progress.phase === 'attachments' ? 'Saving attachments…' : 'Importing…'}
+              {progress.phase === 'attachments' ? i18n.t("auto.savingAttachments_17f21", "Saving attachments…") : i18n.t("auto.importing_82059", "Importing…")}
             </p>
             <Progress value={progressPct} className="w-full" />
             <p className="text-xs text-muted-foreground">
               {progress.total > 0
                 ? `${progress.current} / ${progress.total}${progress.message ? ` · ${progress.message}` : ''}`
-                : 'Preparing…'}
+                : i18n.t("auto.preparing_0b1d6", "Preparing…")}
             </p>
           </div>
         )}
@@ -538,16 +539,16 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
               <details className="w-full mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3" open>
                 <summary className="cursor-pointer text-xs font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  {unmappedRows.length} row{unmappedRows.length === 1 ? '' : 's'} fell back to default mapping
+                  {unmappedRows.length} row{unmappedRows.length === 1 ? '' : 's'} {i18n.t("auto.fellBackToDefaultMapping_3035c", "fell back to default mapping")}
                 </summary>
                 <div className="mt-2 max-h-64 overflow-auto rounded border border-amber-500/30 bg-background/60">
                   <table className="w-full text-xs">
                     <thead className="bg-muted/60 text-muted-foreground">
                       <tr>
-                        <th className="text-left px-2 py-1.5 font-medium">Title</th>
-                        <th className="text-left px-2 py-1.5 font-medium">Reason</th>
-                        <th className="text-left px-2 py-1.5 font-medium">→ Folder</th>
-                        <th className="text-left px-2 py-1.5 font-medium">→ Section</th>
+                        <th className="text-left px-2 py-1.5 font-medium">{i18n.t("auto.title_768e0", "Title")}</th>
+                        <th className="text-left px-2 py-1.5 font-medium">{i18n.t("auto.reason_f219c", "Reason")}</th>
+                        <th className="text-left px-2 py-1.5 font-medium">{i18n.t("auto.folder_57e84", "→ Folder")}</th>
+                        <th className="text-left px-2 py-1.5 font-medium">{i18n.t("auto.section_6e2a9", "→ Section")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
@@ -560,7 +561,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
                         </tr>
                       ))}
                       {unmappedRows.length > 200 && (
-                        <tr><td colSpan={4} className="px-2 py-1.5 italic text-muted-foreground">…and {unmappedRows.length - 200} more</td></tr>
+                        <tr><td colSpan={4} className="px-2 py-1.5 italic text-muted-foreground">{i18n.t("auto.andMore_1a139", "…and {{v0}} more", { v0: unmappedRows.length - 200 })}</td></tr>
                       )}
                     </tbody>
                   </table>
@@ -573,14 +574,14 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
             {result.errors && result.errors.length > 0 && (
               <details className="w-full mt-2 rounded-lg border border-border bg-muted/30 p-3">
                 <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-                  Show {result.errors.length} skipped row{result.errors.length === 1 ? '' : 's'}
+                  {i18n.t("auto.show_d97d1", "Show")} {result.errors.length} {i18n.t("auto.skippedRow_428b9", "skipped row")}{result.errors.length === 1 ? '' : 's'}
                 </summary>
                 <ul className="mt-2 max-h-40 overflow-y-auto space-y-1 text-xs text-muted-foreground">
                   {result.errors.slice(0, 100).map((err, i) => (
                     <li key={i} className="font-mono">• {err}</li>
                   ))}
                   {result.errors.length > 100 && (
-                    <li className="italic">…and {result.errors.length - 100} more</li>
+                    <li className="italic">{i18n.t("auto.andMore_1a139", "…and {{v0}} more", { v0: result.errors.length - 100 })}</li>
                   )}
                 </ul>
               </details>
@@ -602,7 +603,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
               <div className="min-w-0">
                 <p className="font-medium text-foreground truncate">{csvFileName}</p>
                 <p className="text-xs text-muted-foreground">
-                  Map your CSV columns to fields below.
+                  {i18n.t("auto.mapYourCsvColumnsTo_7ce16", "Map your CSV columns to fields below.")}
                 </p>
               </div>
             </div>
@@ -621,10 +622,10 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
                     }
                   >
                     <SelectTrigger className="flex-1">
-                      <SelectValue placeholder="— Not mapped —" />
+                      <SelectValue placeholder={i18n.t("auto.notMapped_ff07c", "— Not mapped —")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value={NONE}>— Not mapped —</SelectItem>
+                      <SelectItem value={NONE}>{i18n.t("auto.notMapped_ff07c", "— Not mapped —")}</SelectItem>
                       {csvHeaders!.map(h => (
                         <SelectItem key={h} value={h}>{h}</SelectItem>
                       ))}
@@ -636,7 +637,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
 
             <Button onClick={handleConfirmMapping} className="w-full mt-2 gap-2" size="lg">
               <Upload className="h-4 w-4" />
-              Import {csvHeaders!.length > 0 ? `(${csvHeaders!.length} columns)` : ''}
+              {i18n.t("auto.import_d6fbc", "Import")} {csvHeaders!.length > 0 ? `(${csvHeaders!.length} columns)` : ''}
             </Button>
           </div>
         )}
@@ -689,9 +690,9 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="min-w-0">
-                  <p className="font-medium text-foreground truncate">Preview: {pendingFileName}</p>
+                  <p className="font-medium text-foreground truncate">{i18n.t("auto.preview_a7425", "Preview: {{v0}}", { v0: pendingFileName })}</p>
                   <p className="text-xs text-muted-foreground">
-                    Review how items will be mapped before importing.
+                    {i18n.t("auto.reviewHowItemsWillBe_4108c", "Review how items will be mapped before importing.")}
                   </p>
                 </div>
               </div>
@@ -711,7 +712,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
                   </p>
                   <ul className="text-xs text-amber-800 dark:text-amber-200/90 space-y-0.5 ml-5 list-disc">
                     {preview.warnings.slice(0, 8).map((w, i) => <li key={i}>{w}</li>)}
-                    {preview.warnings.length > 8 && <li className="italic">…and {preview.warnings.length - 8} more</li>}
+                    {preview.warnings.length > 8 && <li className="italic">{i18n.t("auto.andMore_1a139", "…and {{v0}} more", { v0: preview.warnings.length - 8 })}</li>}
                   </ul>
                 </div>
               )}
@@ -719,7 +720,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
               {taskRows.length > 0 && (
                 <div className="rounded-lg border border-border overflow-hidden">
                   <div className="px-3 py-2 bg-muted/40 text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                    <ListTodo className="h-3.5 w-3.5" /> Tasks ({taskRows.length})
+                    <ListTodo className="h-3.5 w-3.5" /> {i18n.t("auto.tasks_75a2c", "Tasks (")}{taskRows.length})
                   </div>
                   <div className="max-h-64 overflow-y-auto divide-y divide-border">
                     {taskRows.slice(0, MAX).map((r, i) => (
@@ -736,9 +737,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
                       </div>
                     ))}
                     {taskRows.length > MAX && (
-                      <div className="px-3 py-2 text-xs italic text-muted-foreground">
-                        …and {taskRows.length - MAX} more tasks
-                      </div>
+                      <div className="px-3 py-2 text-xs italic text-muted-foreground">{i18n.t("auto.andMoreTasks_acbab", "…and {{v0}} more tasks", { v0: taskRows.length - MAX })}</div>
                     )}
                   </div>
                 </div>
@@ -747,7 +746,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
               {noteRows.length > 0 && (
                 <div className="rounded-lg border border-border overflow-hidden">
                   <div className="px-3 py-2 bg-muted/40 text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                    <FileText className="h-3.5 w-3.5" /> Notes ({noteRows.length})
+                    <FileText className="h-3.5 w-3.5" /> {i18n.t("auto.notes_d1b15", "Notes (")}{noteRows.length})
                   </div>
                   <div className="max-h-48 overflow-y-auto divide-y divide-border">
                     {noteRows.slice(0, MAX).map((r, i) => (
@@ -762,9 +761,7 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
                       </div>
                     ))}
                     {noteRows.length > MAX && (
-                      <div className="px-3 py-2 text-xs italic text-muted-foreground">
-                        …and {noteRows.length - MAX} more notes
-                      </div>
+                      <div className="px-3 py-2 text-xs italic text-muted-foreground">{i18n.t("auto.andMoreNotes_81bcb", "…and {{v0}} more notes", { v0: noteRows.length - MAX })}</div>
                     )}
                   </div>
                 </div>
@@ -772,20 +769,20 @@ export const ImportDataSheet = ({ isOpen, onClose }: ImportDataSheetProps) => {
 
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => { setPreview(null); setPendingText(''); }} className="flex-1">
-                  Cancel
+                  {i18n.t("auto.cancel_77dfd", "Cancel")}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => downloadPreviewCsv(taskRows, noteRows, pendingFileName)}
                   className="gap-2"
-                  title="Download mapping as CSV"
+                  title={i18n.t("auto.downloadMappingAsCsv_50e5f", "Download mapping as CSV")}
                 >
                   <Download className="h-4 w-4" />
                   CSV
                 </Button>
                 <Button onClick={commitImport} className="flex-1 gap-2">
                   <Upload className="h-4 w-4" />
-                  Confirm Import
+                  {i18n.t("auto.confirmImport_2d97c", "Confirm Import")}
                 </Button>
               </div>
             </div>

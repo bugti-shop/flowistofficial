@@ -6,6 +6,8 @@
  * Purely presentational: no editor mutation, just a searchable dialog.
  */
 
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Dialog,
@@ -521,6 +523,7 @@ function sanitizeSlashTrigger(trigger: string): string {
 }
 
 export default function ShortcutsCheatSheet({ isOpen, onClose }: Props) {
+  useTranslation();
   const [query, setQuery] = useState('');
   const sections = useMemo(() => consolidateSlashCommands(buildSections()), []);
 
@@ -581,37 +584,36 @@ export default function ShortcutsCheatSheet({ isOpen, onClose }: Props) {
         <DialogHeader className="p-4 pb-3 border-b">
           <DialogTitle className="flex items-center gap-2">
             <Keyboard className="h-5 w-5 text-primary" />
-            Shortcuts cheat sheet
+            {i18n.t("auto.shortcutsCheatSheet_54621", "Shortcuts cheat sheet")}
           </DialogTitle>
           <DialogDescription>
-            Every shortcut supported by the notes editor — keyboard, Markdown, tables, dates,
-            math, currency, units, LaTeX, symbols, and more.
+            {i18n.t("auto.everyShortcutSupportedByThe_466fb", "Every shortcut supported by the notes editor — keyboard, Markdown, tables, dates, math, currency, units, LaTeX, symbols, and more.")}
           </DialogDescription>
           <div className="relative mt-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               autoFocus
-              placeholder="Search commands, units or categories (e.g. km, /unit, currency)…"
+              placeholder={i18n.t("auto.searchCommandsUnitsOrCategories_184a8", "Search commands, units or categories (e.g. km, /unit, currency)…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="pl-9 pr-16"
-              aria-label="Filter cheat sheet"
+              aria-label={i18n.t("auto.filterCheatSheet_94139", "Filter cheat sheet")}
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground px-2 py-0.5 rounded border border-border bg-background"
-                aria-label="Clear search"
+                aria-label={i18n.t("auto.clearSearch_67300", "Clear search")}
               >
-                Clear
+                {i18n.t("auto.clear_719ea", "Clear")}
               </button>
             )}
           </div>
           <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
             <Hand className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <label htmlFor="slash-touch-slop" className="shrink-0">
-              Tap sensitivity
+              {i18n.t("auto.tapSensitivity_12d6a", "Tap sensitivity")}
             </label>
             <input
               id="slash-touch-slop"
@@ -626,7 +628,7 @@ export default function ShortcutsCheatSheet({ isOpen, onClose }: Props) {
                 setSlashRowTouchSlop(v);
               }}
               className="flex-1 accent-primary"
-              aria-label="Touch move threshold in pixels before a row tap is treated as a scroll"
+              aria-label={i18n.t("auto.touchMoveThresholdInPixels_3a1f1", "Touch move threshold in pixels before a row tap is treated as a scroll")}
             />
             <span className="tabular-nums w-10 text-right">{touchSlop}px</span>
           </div>
@@ -635,9 +637,7 @@ export default function ShortcutsCheatSheet({ isOpen, onClose }: Props) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-6">
           {filtered.length === 0 && (
-            <div className="text-sm text-muted-foreground text-center py-10">
-              No shortcuts match “{query}”.
-            </div>
+            <div className="text-sm text-muted-foreground text-center py-10">{i18n.t("auto.noShortcutsMatch_a1b70", "No shortcuts match “{{v0}}”.", { v0: query })}</div>
           )}
           {filtered.map((section) => {
             const rowCount =
@@ -692,7 +692,7 @@ export default function ShortcutsCheatSheet({ isOpen, onClose }: Props) {
 
 
           <p className="text-xs text-muted-foreground text-center pt-2">
-            Tip: shortcuts are silently skipped inside code blocks so you can type raw Markdown / LaTeX freely.
+            {i18n.t("auto.tipShortcutsAreSilentlySkipped_4050f", "Tip: shortcuts are silently skipped inside code blocks so you can type raw Markdown / LaTeX freely.")}
           </p>
         </div>
       </DialogContent>

@@ -1,6 +1,7 @@
 /**
  * SelectiveSyncSheet — Lets users toggle sync on/off per data category.
  */
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
@@ -60,7 +61,7 @@ export const SelectiveSyncSheet = ({ isOpen, onClose }: SelectiveSyncSheetProps)
       <SheetContent side="bottom" className="max-h-[85vh] rounded-t-2xl">
         <SheetHeader className="pb-3">
           <SheetTitle className="text-base font-semibold">{t('settings.selectiveSync', 'Selective Sync')}</SheetTitle>
-          <p className="text-xs text-muted-foreground">Choose what data syncs across your devices</p>
+          <p className="text-xs text-muted-foreground">{i18n.t("auto.chooseWhatDataSyncsAcross_f10ed", "Choose what data syncs across your devices")}</p>
         </SheetHeader>
         <div className="space-y-1 overflow-y-auto max-h-[60vh] pb-4">
           {SYNC_CATEGORIES.map((cat) => {
@@ -85,7 +86,7 @@ export const SelectiveSyncSheet = ({ isOpen, onClose }: SelectiveSyncSheetProps)
         </div>
         <div className="pt-2 border-t border-border">
           <p className="text-[10px] text-muted-foreground text-center">
-            Disabled categories won't upload or download during sync
+            {i18n.t("auto.disabledCategoriesWonTUpload_48af3", "Disabled categories won't upload or download during sync")}
           </p>
         </div>
       </SheetContent>

@@ -22,6 +22,8 @@
  *   Alt + ↑/↓     → reorder active row (fallback when DnD off-screen)
  * The active row gets `data-active="true"` so callers can style it.
  */
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useRef, useMemo, useState, useEffect, useCallback, memo, type ReactNode } from 'react';
 import { useVirtualizer, useWindowVirtualizer } from '@tanstack/react-virtual';
 import { DragDropContext, Droppable, Draggable, type DropResult } from '@hello-pangea/dnd';
@@ -147,6 +149,7 @@ export function FlatTaskList({
   getRowVersion,
   className,
 }: FlatTaskListProps) {
+  useTranslation();
   const [virtualizationSettings] = useVirtualizationSettings();
   // Ref so MemoRowBody always calls the latest renderRow closure even when
   // we're intentionally bailing out of re-renders on unchanged rows.
@@ -226,10 +229,10 @@ export function FlatTaskList({
       onReorder(from, to);
       try { (window as any).__flowistLastTaskReorder = { ok: true, via: 'pointer-hook', from, to, count: flat.length, ms: Math.round(performance.now() - started), ts: Date.now() }; } catch {}
       logPerfEvent('reorder', { list: 'tasks', via: 'pointer-hook', ok: true, from, to, count: flat.length, ms: Math.round(performance.now() - started) });
-      toast.success('Task moved', { id: 'task-reorder', duration: 900 });
+      toast.success(i18n.t("auto.taskMoved_52d8a", "Task moved"), { id: 'task-reorder', duration: 900 });
     } catch (error) {
       logPerfEvent('reorder', { list: 'tasks', via: 'pointer-hook', ok: false, from, to, count: flat.length, error: String((error as Error)?.message ?? error) });
-      toast.error('Could not move task', { id: 'task-reorder' });
+      toast.error(i18n.t("auto.couldNotMoveTask_f30c6", "Could not move task"), { id: 'task-reorder' });
     }
   }, [flat.length, onReorder]);
 
@@ -295,10 +298,10 @@ export function FlatTaskList({
               const started = performance.now();
               onReorder(activeIndex, target);
               logPerfEvent('reorder', { list: 'tasks', via: 'keyboard', ok: true, from: activeIndex, to: target, count: flat.length, ms: Math.round(performance.now() - started) });
-              toast.success('Task moved', { id: 'task-reorder', duration: 900 });
+              toast.success(i18n.t("auto.taskMoved_52d8a", "Task moved"), { id: 'task-reorder', duration: 900 });
             } catch (error) {
               logPerfEvent('reorder', { list: 'tasks', via: 'keyboard', ok: false, from: activeIndex, to: target, count: flat.length, error: String((error as Error)?.message ?? error) });
-              toast.error('Could not move task', { id: 'task-reorder' });
+              toast.error(i18n.t("auto.couldNotMoveTask_f30c6", "Could not move task"), { id: 'task-reorder' });
             }
             setActiveIndex(target);
             virtualizer.scrollToIndex(target, { align: 'auto' });
@@ -371,10 +374,10 @@ export function FlatTaskList({
         onReorder!(from, to);
         try { (window as any).__flowistLastTaskReorder = { ok: true, via: 'hello-pangea', from, to, count: flat.length, ms: Math.round(performance.now() - start), ts: Date.now() }; } catch {}
         logPerfEvent('reorder', { list: 'tasks', via: 'hello-pangea', ok: true, from, to, count: flat.length, ms: Math.round(performance.now() - start) });
-        toast.success('Task moved', { id: 'task-reorder', duration: 900 });
+        toast.success(i18n.t("auto.taskMoved_52d8a", "Task moved"), { id: 'task-reorder', duration: 900 });
       } catch (error) {
         logPerfEvent('reorder', { list: 'tasks', via: 'hello-pangea', ok: false, from, to, count: flat.length, error: String((error as Error)?.message ?? error) });
-        toast.error('Could not move task', { id: 'task-reorder' });
+        toast.error(i18n.t("auto.couldNotMoveTask_f30c6", "Could not move task"), { id: 'task-reorder' });
       }
     };
     return (

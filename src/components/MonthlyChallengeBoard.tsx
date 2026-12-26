@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -157,9 +158,9 @@ export const MonthlyChallengeBoard = () => {
                 transition={{ delay: 0.7 }}
                 className="text-center"
               >
-                <p className="text-lg font-black text-warning">Badge Unlocked!</p>
+                <p className="text-lg font-black text-warning">{i18n.t("auto.badgeUnlocked_f05af", "Badge Unlocked!")}</p>
                 <p className="text-sm font-bold text-foreground mt-1">{unlockedBadge.name}</p>
-                <p className="text-xs text-muted-foreground mt-1">All monthly challenges completed! 🎉</p>
+                <p className="text-xs text-muted-foreground mt-1">{i18n.t("auto.allMonthlyChallengesCompleted_c0e0d", "All monthly challenges completed! 🎉")}</p>
               </motion.div>
 
               {/* Dismiss button */}
@@ -170,7 +171,7 @@ export const MonthlyChallengeBoard = () => {
                 onClick={() => setShowBadgeUnlock(false)}
                 className="mt-2 px-6 py-2 rounded-full bg-warning/15 text-warning text-xs font-bold border border-warning/30 hover:bg-warning/25 transition-colors"
               >
-                Awesome!
+                {i18n.t("auto.awesome_ed5db", "Awesome!")}
               </motion.button>
             </motion.div>
           </motion.div>
@@ -188,7 +189,7 @@ export const MonthlyChallengeBoard = () => {
           >
             <span className="text-2xl">{celebratingChallenge.icon}</span>
             <div>
-              <p className="text-sm font-bold text-warning">Monthly Challenge Complete! 🏆</p>
+              <p className="text-sm font-bold text-warning">{i18n.t("auto.monthlyChallengeComplete_1954d", "Monthly Challenge Complete! 🏆")}</p>
               <p className="text-xs text-muted-foreground">{celebratingChallenge.title}</p>
             </div>
           </motion.div>
@@ -208,7 +209,7 @@ export const MonthlyChallengeBoard = () => {
             <span className="text-2xl">{data.themeEmoji}</span>
             <div>
               <h3 className="font-bold text-sm">{data.theme}</h3>
-              <p className="text-[10px] text-muted-foreground">Monthly Challenge Board</p>
+              <p className="text-[10px] text-muted-foreground">{i18n.t("auto.monthlyChallengeBoard_c87a7", "Monthly Challenge Board")}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -218,7 +219,7 @@ export const MonthlyChallengeBoard = () => {
               deadline.daysLeft <= 3 && "text-destructive"
             )}>
               {deadline.daysLeft === 0
-                ? 'Last day!'
+                ? i18n.t("auto.lastDay_347e4", "Last day!")
                 : `${deadline.daysLeft}d left`}
             </span>
           </div>
@@ -329,11 +330,11 @@ export const MonthlyChallengeBoard = () => {
             "text-xs font-bold",
             data.allCompleted ? "text-warning" : "text-muted-foreground"
           )}>
-            {data.allCompleted ? data.badge.name : 'Exclusive Badge'}
+            {data.allCompleted ? data.badge.name : i18n.t("auto.exclusiveBadge_d3402", "Exclusive Badge")}
           </p>
           <p className="text-[10px] text-muted-foreground">
             {data.allCompleted
-              ? 'Badge unlocked! 🎉'
+              ? i18n.t("auto.badgeUnlocked_7aed5", "Badge unlocked! 🎉")
               : `Complete all ${totalChallenges} challenges to unlock`}
           </p>
         </div>

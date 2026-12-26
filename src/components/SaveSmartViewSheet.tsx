@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -89,14 +90,14 @@ export const SaveSmartViewSheet = ({
         <SheetHeader className="mb-4">
           <SheetTitle className="flex items-center gap-2">
             <Bookmark className="h-5 w-5" />
-            Save as Smart View
+            {i18n.t("auto.saveAsSmartView_bb4bd", "Save as Smart View")}
           </SheetTitle>
         </SheetHeader>
 
         <div className="space-y-5 pb-4">
           {/* Filter summary */}
           <div className="p-3 rounded-xl bg-muted/50 border border-border">
-            <p className="text-xs text-muted-foreground mb-1">Current filters:</p>
+            <p className="text-xs text-muted-foreground mb-1">{i18n.t("auto.currentFilters_4e5cd", "Current filters:")}</p>
             <p className="text-sm font-medium">{getFilterSummary()}</p>
           </div>
 
@@ -152,7 +153,7 @@ export const SaveSmartViewSheet = ({
 
           <Button onClick={handleSave} className="w-full" disabled={!name.trim()}>
             <Sparkles className="h-4 w-4 mr-2" />
-            Save Smart View
+            {i18n.t("auto.saveSmartView_44363", "Save Smart View")}
           </Button>
         </div>
       </SheetContent>

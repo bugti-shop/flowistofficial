@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { Bold, Italic, Underline as UnderlineIcon, Strikethrough, Code, Link as LinkIcon, MessageSquare, Wand2 } from 'lucide-react';
 
@@ -7,6 +9,7 @@ interface BubbleMenuProps {
 }
 
 export const BubbleMenu = ({ editorRef, onCommand }: BubbleMenuProps) => {
+  useTranslation();
   const [visible, setVisible] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const ref = useRef<HTMLDivElement>(null);
@@ -49,23 +52,23 @@ export const BubbleMenu = ({ editorRef, onCommand }: BubbleMenuProps) => {
       style={{ top: pos.top, left: pos.left }}
       onMouseDown={(e) => e.preventDefault()}
     >
-      <button type="button" className={btn} onClick={() => onCommand('bold')} title="Bold"><Bold size={18} /></button>
-      <button type="button" className={btn} onClick={() => onCommand('italic')} title="Italic"><Italic size={18} /></button>
-      <button type="button" className={btn} onClick={() => onCommand('underline')} title="Underline"><UnderlineIcon size={18} /></button>
-      <button type="button" className={btn} onClick={() => onCommand('strike')} title="Strikethrough"><Strikethrough size={18} /></button>
-      <button type="button" className={btn} onClick={() => onCommand('code')} title="Inline code"><Code size={18} /></button>
+      <button type="button" className={btn} onClick={() => onCommand('bold')} title={i18n.t("auto.bold_19e07", "Bold")}><Bold size={18} /></button>
+      <button type="button" className={btn} onClick={() => onCommand('italic')} title={i18n.t("auto.italic_1616e", "Italic")}><Italic size={18} /></button>
+      <button type="button" className={btn} onClick={() => onCommand('underline')} title={i18n.t("auto.underline_39773", "Underline")}><UnderlineIcon size={18} /></button>
+      <button type="button" className={btn} onClick={() => onCommand('strike')} title={i18n.t("auto.strikethrough_a93b9", "Strikethrough")}><Strikethrough size={18} /></button>
+      <button type="button" className={btn} onClick={() => onCommand('code')} title={i18n.t("auto.inlineCode_6f3a4", "Inline code")}><Code size={18} /></button>
       <div className="w-px h-5 bg-border mx-1" />
-      <button type="button" className={btn} onClick={() => onCommand('link')} title="Insert link"><LinkIcon size={18} /></button>
-      <button type="button" className={btn} onClick={() => onCommand('comment')} title="Add comment"><MessageSquare size={18} /></button>
+      <button type="button" className={btn} onClick={() => onCommand('link')} title={i18n.t("auto.insertLink_4d4ac", "Insert link")}><LinkIcon size={18} /></button>
+      <button type="button" className={btn} onClick={() => onCommand('comment')} title={i18n.t("auto.addComment_7d376", "Add comment")}><MessageSquare size={18} /></button>
       <div className="w-px h-5 bg-border mx-1" />
       <button
         type="button"
         className={btn + ' flex items-center gap-1 text-xs font-medium'}
         onClick={() => onCommand('markdown')}
-        title="Convert selection from Markdown"
+        title={i18n.t("auto.convertSelectionFromMarkdown_617a9", "Convert selection from Markdown")}
       >
         <Wand2 size={16} />
-        <span className="hidden sm:inline">Markdown</span>
+        <span className="hidden sm:inline">{i18n.t("auto.markdown_23e67", "Markdown")}</span>
       </button>
     </div>
   );

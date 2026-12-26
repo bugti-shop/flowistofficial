@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -24,6 +26,7 @@ interface Props {
  * Lets the user pick which team project a task belongs to and who it's assigned to.
  */
 export function TaskProjectAssignPicker({ projectId, assigneeId, onChange, compact, gateAssignBehindTeamPlan }: Props) {
+  useTranslation();
   const { projects, createProject } = useProjects();
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState('');
@@ -55,15 +58,15 @@ export function TaskProjectAssignPicker({ projectId, assigneeId, onChange, compa
           )}>
             <Users className={cn('h-4 w-4', projectId ? 'text-indigo-500' : 'text-muted-foreground')} />
             <span className={cn('text-sm truncate max-w-[140px]', projectId ? 'text-indigo-600 dark:text-indigo-400' : 'text-muted-foreground')}>
-              {currentProject?.name ?? 'Project'}
+              {currentProject?.name ?? i18n.t("auto.project_f6f4d", "Project")}
             </span>
           </button>
         </PopoverTrigger>
         <PopoverContent className="w-72 p-2" align="start">
-          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground px-2 py-1">Team projects</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground px-2 py-1">{i18n.t("auto.teamProjects_82ddb", "Team projects")}</div>
           <button className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted text-sm"
             onClick={() => onChange({ projectId: undefined, assigneeId: undefined })}>
-            <UserIcon className="h-4 w-4" /> Personal (no project)
+            <UserIcon className="h-4 w-4" /> {i18n.t("auto.personalNoProject_851ab", "Personal (no project)")}
             {!projectId && <Check className="h-4 w-4 ml-auto" />}
           </button>
           {projects.map((p) => (
@@ -80,13 +83,13 @@ export function TaskProjectAssignPicker({ projectId, assigneeId, onChange, compa
             <div className="flex gap-1 px-1 pt-1">
               <Input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
-                placeholder="Project name" className="h-8 text-sm" />
-              <Button size="sm" className="h-8" onClick={handleCreate}>Create</Button>
+                placeholder={i18n.t("auto.projectName_ab977", "Project name")} className="h-8 text-sm" />
+              <Button size="sm" className="h-8" onClick={handleCreate}>{i18n.t("auto.create_6e157", "Create")}</Button>
             </div>
           ) : (
             <button className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted text-sm text-primary"
               onClick={() => setCreating(true)}>
-              <Plus className="h-4 w-4" /> New project
+              <Plus className="h-4 w-4" /> {i18n.t("auto.newProject_e5bcb", "New project")}
             </button>
           )}
         </PopoverContent>
@@ -97,13 +100,13 @@ export function TaskProjectAssignPicker({ projectId, assigneeId, onChange, compa
           <button
             type="button"
             onClick={() => {
-              toast.info('Assigning tasks is a Teams/Family plan feature.');
+              toast.info(i18n.t("auto.assigningTasksIsATeams_c3e74", "Assigning tasks is a Teams/Family plan feature."));
               navigate('/premium');
             }}
             className="flex items-center gap-1.5 px-3 py-2 rounded-md border border-dashed border-amber-400 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 hover:bg-amber-100/70 transition-all whitespace-nowrap"
           >
             <Lock className="h-3.5 w-3.5" />
-            <span className="text-sm">Assign · Teams</span>
+            <span className="text-sm">{i18n.t("auto.assignTeams_bbcc1", "Assign · Teams")}</span>
           </button>
         ) : (
         <Popover>
@@ -123,15 +126,15 @@ export function TaskProjectAssignPicker({ projectId, assigneeId, onChange, compa
                 <UserIcon className="h-4 w-4 text-muted-foreground" />
               )}
               <span className={cn('text-sm truncate max-w-[110px]', assigneeId ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground')}>
-                {assignee ? (assignee.display_name || assignee.email || 'Member') : 'Assign'}
+                {assignee ? (assignee.display_name || assignee.email || 'Member') : i18n.t("auto.assign_24449", "Assign")}
               </span>
             </button>
           </PopoverTrigger>
           <PopoverContent className="w-64 p-2" align="start">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground px-2 py-1">Assign to</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground px-2 py-1">{i18n.t("auto.assignTo_cc790", "Assign to")}</div>
             <button className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted text-sm"
               onClick={() => onChange({ projectId, assigneeId: undefined })}>
-              <UserIcon className="h-4 w-4" /> Unassigned
+              <UserIcon className="h-4 w-4" /> {i18n.t("auto.unassigned_e5701", "Unassigned")}
               {!assigneeId && <Check className="h-4 w-4 ml-auto" />}
             </button>
             {members.map((m) => (

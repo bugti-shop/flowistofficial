@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,13 +16,14 @@ interface FeedbackDialogProps {
 }
 
 const CATEGORIES = [
-  { id: 'bug', label: '🐞 Bug' },
-  { id: 'idea', label: '💡 Idea' },
-  { id: 'ux', label: '✨ UX' },
-  { id: 'other', label: '💬 Other' },
+  { id: 'bug', get label() { return i18n.t("auto.bug_e0926", "🐞 Bug"); } },
+  { id: 'idea', get label() { return i18n.t("auto.idea_2fc1d", "💡 Idea"); } },
+  { id: 'ux', get label() { return i18n.t("auto.ux_b3e7d", "✨ UX"); } },
+  { id: 'other', get label() { return i18n.t("auto.other_ee73e", "💬 Other"); } },
 ];
 
 export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
+  useTranslation();
   const [category, setCategory] = useState('bug');
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
@@ -37,8 +40,8 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
 
   const handleFile = (f: File | null) => {
     if (!f) return;
-    if (!f.type.startsWith('image/')) { toast.error('Please pick an image'); return; }
-    if (f.size > 5 * 1024 * 1024) { toast.error('Image must be under 5 MB'); return; }
+    if (!f.type.startsWith('image/')) { toast.error(i18n.t("auto.pleasePickAnImage_eaca1", "Please pick an image")); return; }
+    if (f.size > 5 * 1024 * 1024) { toast.error(i18n.t("auto.imageMustBeUnder5_76928", "Image must be under 5 MB")); return; }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFile(f);
     setPreviewUrl(URL.createObjectURL(f));
@@ -46,8 +49,8 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
 
   const submit = async () => {
     const trimmed = message.trim();
-    if (trimmed.length < 5) { toast.error('Please write a bit more (min 5 chars)'); return; }
-    if (trimmed.length > 4000) { toast.error('Message too long (max 4000 chars)'); return; }
+    if (trimmed.length < 5) { toast.error(i18n.t("auto.pleaseWriteABitMore_a1181", "Please write a bit more (min 5 chars)")); return; }
+    if (trimmed.length > 4000) { toast.error(i18n.t("auto.messageTooLongMax4000_71570", "Message too long (max 4000 chars)")); return; }
     setSubmitting(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -78,7 +81,7 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
         app_version: '1.0.0',
       });
       if (error) throw error;
-      toast.success('Thanks! Your feedback is in 🙌');
+      toast.success(i18n.t("auto.thanksYourFeedbackIsIn_71297", "Thanks! Your feedback is in 🙌"));
       reset();
       onOpenChange(false);
     } catch (e: any) {
@@ -93,9 +96,9 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
     <Dialog open={open} onOpenChange={(v) => { if (!v) reset(); onOpenChange(v); }}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Send feedback</DialogTitle>
+          <DialogTitle>{i18n.t("auto.sendFeedback_c431a", "Send feedback")}</DialogTitle>
           <DialogDescription>
-            Found a bug or have an idea? Tell us — screenshots are optional but super helpful.
+            {i18n.t("auto.foundABugOrHave_a62cb", "Found a bug or have an idea? Tell us — screenshots are optional but super helpful.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,7 +123,7 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
           <Textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="What happened? What did you expect?"
+            placeholder={i18n.t("auto.whatHappenedWhatDidYou_b2e9b", "What happened? What did you expect?")}
             rows={5}
             maxLength={4000}
           />
@@ -129,7 +132,7 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Your email (optional, for follow-up)"
+            placeholder={i18n.t("auto.yourEmailOptionalForFollow_5f8f2", "Your email (optional, for follow-up)")}
             maxLength={255}
           />
 
@@ -143,12 +146,12 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
 
           {previewUrl ? (
             <div className="relative rounded-md border border-border overflow-hidden">
-              <img src={previewUrl} alt="screenshot preview" className="w-full max-h-48 object-cover" />
+              <img src={previewUrl} alt={i18n.t("auto.screenshotPreview_1c020", "screenshot preview")} className="w-full max-h-48 object-cover" />
               <button
                 type="button"
                 onClick={() => { if (previewUrl) URL.revokeObjectURL(previewUrl); setFile(null); setPreviewUrl(''); }}
                 className="absolute top-1 right-1 p-1 rounded-full bg-background/90 hover:bg-background"
-                aria-label="Remove screenshot"
+                aria-label={i18n.t("auto.removeScreenshot_05315", "Remove screenshot")}
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -161,16 +164,16 @@ export const FeedbackDialog = ({ open, onOpenChange }: FeedbackDialogProps) => {
               onClick={() => inputRef.current?.click()}
               className="gap-2"
             >
-              <ImagePlus className="h-4 w-4" /> Add screenshot (optional)
+              <ImagePlus className="h-4 w-4" /> {i18n.t("auto.addScreenshotOptional_75efc", "Add screenshot (optional)")}
             </Button>
           )}
 
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={submitting}>
-              Cancel
+              {i18n.t("auto.cancel_77dfd", "Cancel")}
             </Button>
             <Button onClick={submit} disabled={submitting}>
-              {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Sending…</> : 'Send'}
+              {submitting ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />{i18n.t("auto.sending_cf765", "Sending…")}</> : i18n.t("auto.send_9bc25", "Send")}
             </Button>
           </div>
         </div>

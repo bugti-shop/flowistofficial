@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -13,7 +14,8 @@ import {
   RARITY_CONFIG,
   VirtualJourneyData,
 } from '@/utils/virtualJourneyStorage';
-import { format, differenceInDays } from 'date-fns';
+import { differenceInDays } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 import { LazyConfetti as Confetti } from '@/components/LazyConfetti';
 import { lazyHtml2canvas } from '@/utils/lazyHtml2canvas';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -461,12 +463,12 @@ const JourneyBadges = () => {
                           <span className="font-semibold text-sm text-foreground">{badgeName}</span>
                           <div className="w-16 h-0.5 rounded-full bg-primary/40" />
                           <button data-no-export="true" onClick={() => setEditingName(true)} className="mt-1 text-[10px] text-muted-foreground flex items-center gap-1">
-                            <Edit3 className="h-2.5 w-2.5" /> Edit
+                            <Edit3 className="h-2.5 w-2.5" /> {i18n.t("auto.edit_53016", "Edit")}
                           </button>
                         </div>
                       ) : (
                         <button data-no-export="true" onClick={() => setEditingName(true)} className="flex items-center gap-1.5 mx-auto text-sm text-foreground/80 hover:text-foreground transition-colors">
-                          <span className="font-semibold">Add your name</span>
+                          <span className="font-semibold">{i18n.t("auto.addYourName_937b4", "Add your name")}</span>
                           <Edit3 className="h-3 w-3 text-muted-foreground" />
                         </button>
                       )}
@@ -488,20 +490,19 @@ const JourneyBadges = () => {
                     <div className="mt-3 flex items-center justify-center gap-4">
                       <div className="text-center">
                         <p className="text-lg font-black text-foreground">{tasksForBadge}</p>
-                        <p className="text-[9px] text-muted-foreground">Tasks Done</p>
+                        <p className="text-[9px] text-muted-foreground">{i18n.t("auto.tasksDone_b9a0f", "Tasks Done")}</p>
                       </div>
                       <div className="w-px h-8 bg-border" />
                       <div className="text-center">
                         <p className="text-lg font-black text-foreground">{days}</p>
-                        <p className="text-[9px] text-muted-foreground">Days</p>
+                        <p className="text-[9px] text-muted-foreground">{i18n.t("auto.days_f6bb0", "Days")}</p>
                       </div>
                     </div>
                   );
                 })()}
 
                 {selectedBadge.earnedAt && (
-                  <p className="text-[10px] text-muted-foreground/50 mt-3">
-                    Earned {format(new Date(selectedBadge.earnedAt), 'MMMM d, yyyy')}
+                  <p className="text-[10px] text-muted-foreground/50 mt-3">{i18n.t("auto.earned_6e820", "Earned {{v0}}", { v0: format(new Date(selectedBadge.earnedAt), 'MMMM d, yyyy') })}
                   </p>
                 )}
 
@@ -518,9 +519,9 @@ const JourneyBadges = () => {
                   </div>
                   <div className="text-left">
                     <div className="flex items-center gap-1.5 mb-0.5">
-                      <span className="text-[13px] font-semibold text-black dark:text-black">Flowist: Notepad & To Do List</span>
+                      <span className="text-[13px] font-semibold text-black dark:text-black">{i18n.t("auto.flowistNotepadToDoList_111e0", "Flowist: Notepad & To Do List")}</span>
                     </div>
-                    <p className="text-[8px] text-muted-foreground/45">Scan to download the app</p>
+                    <p className="text-[8px] text-muted-foreground/45">{i18n.t("auto.scanToDownloadTheApp_81737", "Scan to download the app")}</p>
                   </div>
                 </div>
               </div>
@@ -539,7 +540,7 @@ const JourneyBadges = () => {
                   onClick={() => setSelectedBadge(null)}
                   className="flex-1 py-2.5 rounded-xl bg-muted text-sm font-semibold text-foreground"
                 >
-                  Close
+                  {i18n.t("auto.close_bbfa7", "Close")}
                 </button>
               </div>
             </motion.div>

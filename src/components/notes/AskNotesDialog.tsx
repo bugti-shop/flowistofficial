@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -14,6 +16,7 @@ interface AskNotesDialogProps {
 }
 
 export function AskNotesDialog({ open, onOpenChange, onOpenNote }: AskNotesDialogProps) {
+  useTranslation();
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<AskNotesResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -72,7 +75,7 @@ export function AskNotesDialog({ open, onOpenChange, onOpenNote }: AskNotesDialo
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
-            Ask your notes
+            {i18n.t("auto.askYourNotes_c743d", "Ask your notes")}
           </DialogTitle>
         </DialogHeader>
 
@@ -82,7 +85,7 @@ export function AskNotesDialog({ open, onOpenChange, onOpenNote }: AskNotesDialo
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void run(); } }}
-            placeholder='e.g. "What did I decide about pricing?"'
+            placeholder={i18n.t("auto.eGWhatDidI_22dad", "e.g. \"What did I decide about pricing?\"")}
             className="flex-1"
           />
           <Button onClick={() => void run()} disabled={loading || !query.trim()}>
@@ -92,7 +95,7 @@ export function AskNotesDialog({ open, onOpenChange, onOpenNote }: AskNotesDialo
 
         {loading && (
           <div className="text-sm text-muted-foreground py-6 text-center">
-            Searching your notes…
+            {i18n.t("auto.searchingYourNotes_859c6", "Searching your notes…")}
           </div>
         )}
 
@@ -104,7 +107,7 @@ export function AskNotesDialog({ open, onOpenChange, onOpenNote }: AskNotesDialo
 
             {result.citations.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Sources</p>
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{i18n.t("auto.sources_2eb56", "Sources")}</p>
                 {result.citations.map((c) => (
                   <button
                     key={c.index}

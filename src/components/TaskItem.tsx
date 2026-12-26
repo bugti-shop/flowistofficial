@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TodoItem } from '@/types/note';
@@ -223,7 +224,7 @@ export const TaskItem = memo(({
                 className="w-14 h-14 rounded-full overflow-hidden border-2 border-border flex-shrink-0 ml-1 cursor-pointer hover:border-primary transition-colors"
                 onClick={(e) => { e.stopPropagation(); onImageClick(item.imageUrl!); }}
               >
-                <ResolvedTaskImage srcRef={item.imageUrl} alt="Task attachment" className="w-full h-full object-cover" />
+                <ResolvedTaskImage srcRef={item.imageUrl} alt={i18n.t("auto.taskAttachment_f9b80", "Task attachment")} className="w-full h-full object-cover" />
               </div>
             )}
 

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ChevronRight, ChevronLeft, ListTodo, Settings2, Bell, Trash2, Flag, Plus, Pencil, X, Check, Crown, Beaker } from 'lucide-react';
@@ -282,8 +283,8 @@ export const TasksSettingsSheet = ({ isOpen, onClose }: TasksSettingsSheetProps)
           />
           <SettingsRow
             icon={Beaker}
-            label="Developer — Stress Test"
-            subtitle="Generate 100k+ tasks & auto-report perf"
+            label={i18n.t("auto.developerStressTest_07af0", "Developer — Stress Test")}
+            subtitle={i18n.t("auto.generate100kTasksAutoReport_d64c1", "Generate 100k+ tasks & auto-report perf")}
             onClick={() => setShowDevPerf(true)}
           />
         </div>
@@ -319,7 +320,7 @@ export const TasksSettingsSheet = ({ isOpen, onClose }: TasksSettingsSheetProps)
                       className="w-3 h-3 rounded-full"
                       style={{ backgroundColor: priorities.find(p => p.id === settings.defaultPriority)?.color || '#6B7280' }}
                     />
-                    {priorities.find(p => p.id === settings.defaultPriority)?.name || 'None'}
+                    {priorities.find(p => p.id === settings.defaultPriority)?.name || i18n.t("auto.none_6eef6", "None")}
                   </div>
                 </SelectValue>
               </SelectTrigger>

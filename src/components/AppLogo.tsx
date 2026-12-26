@@ -1,3 +1,5 @@
+import i18n from '@/i18n';
+import { useTranslation } from 'react-i18next';
 import { memo, type CSSProperties } from 'react';
 import { useAccentTheme } from '@/hooks/useAccentTheme';
 import { useDarkMode } from '@/hooks/useDarkMode';
@@ -18,6 +20,7 @@ interface AppLogoProps {
 // Centralized, memoized logo component with proper HTML attribute casing
 // Uses native img attributes to avoid React fetchPriority warnings
 const AppLogoInner = ({ className, size = 'md', style }: AppLogoProps) => {
+  useTranslation();
   const appLogo = useThemedLogo();
   const sizeClass = size === 'header'
     ? 'h-10 w-10 min-h-10 min-w-10 object-contain'
@@ -31,7 +34,7 @@ const AppLogoInner = ({ className, size = 'md', style }: AppLogoProps) => {
     <img
       src={appLogo}
       style={style}
-      alt="Flowist app logo"
+      alt={i18n.t("auto.flowistAppLogo_d9b28", "Flowist app logo")}
       className={className || `${sizeClass} flex-shrink-0`}
       loading="eager"
       decoding="async"

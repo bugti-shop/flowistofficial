@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { hasMeaningfulNoteContent } from '@/utils/noteContent';
 import { setResumeNote, saveNoteDraft, clearNoteDraft, consumeResumeEditing } from '@/utils/lastLocation';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
@@ -76,7 +77,7 @@ import { cn } from '@/lib/utils';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
-import { format } from 'date-fns';
+import { format } from '@/i18n/dateFormat';
 
 import { saveNoteVersion } from '@/utils/noteVersionHistory';
 import { triggerTripleHeavyHaptic } from '@/utils/haptics';
@@ -1561,7 +1562,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
           style={{ backgroundColor: getEditorBackgroundColor() }}
         >
           <div className="flex items-center">
-            <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Back" className={cn("app-header-btn app-header-back editor-header-circle", noteType === 'sticky' && "text-black hover:text-black")}>
+            <Button variant="ghost" size="icon" onClick={handleClose} aria-label={i18n.t("auto.back_b52b3", "Back")} className={cn("app-header-btn app-header-back editor-header-circle", noteType === 'sticky' && "text-black hover:text-black")}>
               <NoteActionGlyph kind="back" className="header-glyph" />
             </Button>
           </div>
@@ -1592,7 +1593,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
               size="icon"
               onClick={() => { editorRef.current?.focus(); document.execCommand('undo'); }}
               className={cn("app-header-btn editor-header-circle", noteType === 'sticky' && "text-black hover:text-black")}
-              aria-label="Undo"
+              aria-label={i18n.t("auto.undo_39fc7", "Undo")}
             >
               <NoteActionGlyph kind="undo" className="header-glyph" />
             </Button>
@@ -1626,7 +1627,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
 
             {!isReadOnlyWebClip && <DropdownMenu open={isOptionsMenuOpen} onOpenChange={setIsOptionsMenuOpen}>
               <DropdownMenuTrigger asChild>
-                <Button data-tour="note-options-menu" aria-label="More options" variant="ghost" size="icon" className={cn("app-header-btn editor-header-pill-action", noteType === 'sticky' && "text-black hover:text-black")}>
+                <Button data-tour="note-options-menu" aria-label={i18n.t("auto.moreOptions_86c0a", "More options")} variant="ghost" size="icon" className={cn("app-header-btn editor-header-pill-action", noteType === 'sticky' && "text-black hover:text-black")}>
                   <MoreHorizontal strokeWidth={2.1} />
                 </Button>
               </DropdownMenuTrigger>
@@ -1691,7 +1692,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                       {[1, 2, 3, 4, 5, 6].map((lvl) => (
                         <DropdownMenuItem key={lvl} onClick={() => changeTocMaxLevel(lvl)}>
                           <span className="mr-2 w-4 text-center">{tocMaxLevel === lvl ? '✓' : ''}</span>
-                          {lvl === 1 ? 'H1 only' : `H1–H${lvl}`}
+                          {lvl === 1 ? i18n.t("auto.h1Only_ecab2", "H1 only") : `H1–H${lvl}`}
                         </DropdownMenuItem>
                       ))}
                     </DropdownMenuSubContent>
@@ -1800,7 +1801,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                     {isPro ? (
                       <span>{format(note?.createdAt || createdAt, 'MMM dd, yyyy • h:mm a')}</span>
                     ) : (
-                      <span className="blur-[6px] select-none">Jan 1, 2025 • 12:00 PM</span>
+                      <span className="blur-[6px] select-none">{i18n.t("auto.jan120251200_34dfe", "Jan 1, 2025 • 12:00 PM")}</span>
                     )}
                   </div>
                   {note && (
@@ -1809,7 +1810,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                       {isPro ? (
                         <span>{format(new Date(note.updatedAt), 'MMM dd, yyyy • h:mm a')}</span>
                       ) : (
-                        <span className="blur-[6px] select-none">Jan 5, 2025 • 3:45 PM</span>
+                        <span className="blur-[6px] select-none">{i18n.t("auto.jan52025345_391f3", "Jan 5, 2025 • 3:45 PM")}</span>
                       )}
                     </div>
                   )}
@@ -1847,7 +1848,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                 {/* Tags */}
                 <DropdownMenuItem onClick={() => setShowTagSheet(true)}>
                   <TagIcon className="h-4 w-4 mr-2" />
-                  Tags ({noteTagIds.length})
+                  {i18n.t("auto.tags_8f3a2", "Tags (")}{noteTagIds.length})
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <div data-tour="note-extract-group">
@@ -2347,7 +2348,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
               <button
                 key={c}
                 type="button"
-                aria-label={`Set sticky color ${c}`}
+                aria-label={i18n.t("auto.setStickyColor_7e04a", "Set sticky color {{v0}}", { v0: c })}
                 onClick={() => setColor(c)}
                 className={cn("h-7 w-7 rounded-full border", c === color && "ring-2 ring-ring")}
                 style={{ backgroundColor: STICKY_COLOR_VALUES[c] }}
@@ -2557,7 +2558,7 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
                 />
                 {images.length > 0 && <div className="space-y-3 mt-3">
                   {Array.from(new Set(images)).filter(src => !content.includes(src) && !floatingImages.some(image => image.src === src)).map(src => (
-                    <ResolvedTaskImage key={src} srcRef={src} alt="Note attachment" className="w-full h-auto object-contain rounded-lg" />
+                    <ResolvedTaskImage key={src} srcRef={src} alt={i18n.t("auto.noteAttachment_28ac7", "Note attachment")} className="w-full h-auto object-contain rounded-lg" />
                   ))}
                 </div>}
               </div>
@@ -2635,17 +2636,17 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
         </ErrorBoundary>
 
         {isReadingMode && !isReadOnlyWebClip && ['regular', 'lined', 'sticky', 'textformat'].includes(noteType) && (
-          <div className="notes-reading-toolbar" role="toolbar" aria-label="Note actions">
+          <div className="notes-reading-toolbar" role="toolbar" aria-label={i18n.t("auto.noteActions_59826", "Note actions")}>
             <div className="notes-reading-capsule">
-              <Button variant="ghost" size="icon" aria-label="Add checklist" title="Add checklist" onClick={() => enableEditing('new-checklist')}>
+              <Button variant="ghost" size="icon" aria-label={i18n.t("auto.addChecklist_5c15c", "Add checklist")} title={i18n.t("auto.addChecklist_5c15c", "Add checklist")} onClick={() => enableEditing('new-checklist')}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></svg>
               </Button>
-              <Button variant="ghost" size="icon" aria-label="Open Sketch Editor" title="Open Sketch Editor" onClick={handleOpenSketch}>
+              <Button variant="ghost" size="icon" aria-label={i18n.t("auto.openSketchEditor_59480", "Open Sketch Editor")} title={i18n.t("auto.openSketchEditor_59480", "Open Sketch Editor")} onClick={handleOpenSketch}>
                 <NoteActionGlyph kind="sketch" className="notes-reading-glyph" />
               </Button>
             </div>
             <div className="notes-reading-capsule notes-reading-capsule-edit">
-              <Button variant="ghost" size="icon" aria-label="Start editing" title="Start editing" onClick={() => enableEditing()}>
+              <Button variant="ghost" size="icon" aria-label={i18n.t("auto.startEditing_aa2f2", "Start editing")} title={i18n.t("auto.startEditing_aa2f2", "Start editing")} onClick={() => enableEditing()}>
                 <NoteActionGlyph kind="edit" className="notes-reading-glyph" />
               </Button>
             </div>
@@ -2655,10 +2656,10 @@ export const NoteEditor = ({ note, isOpen, onClose, onSave, defaultType = 'regul
         {showSketchEditor && (
           <div className="notes-editor-screen fixed inset-0 z-50 flex flex-col bg-background">
             <div className="app-header notes-editor-header flex items-center justify-between">
-              <Button variant="ghost" size="icon" aria-label="Back to note" onClick={closeAttachedSketch} className="app-header-btn app-header-back editor-header-circle">
+              <Button variant="ghost" size="icon" aria-label={i18n.t("auto.backToNote_03db1", "Back to note")} onClick={closeAttachedSketch} className="app-header-btn app-header-back editor-header-circle">
                 <NoteActionGlyph kind="back" className="header-glyph" />
               </Button>
-              <Button variant="ghost" size="icon" aria-label="Save sketch and return to note" onClick={closeAttachedSketch} className="app-header-btn editor-header-circle">
+              <Button variant="ghost" size="icon" aria-label={i18n.t("auto.saveSketchAndReturnTo_849e9", "Save sketch and return to note")} onClick={closeAttachedSketch} className="app-header-btn editor-header-circle">
                 <Check />
               </Button>
             </div>

@@ -1,3 +1,4 @@
+import i18n from '@/i18n';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -73,7 +74,7 @@ export const TaskDependencySheet = ({
         <SheetHeader className="pb-4">
           <SheetTitle className="flex items-center gap-2">
             <Link className="h-5 w-5" />
-            Task Dependencies
+            {i18n.t("auto.taskDependencies_efba0", "Task Dependencies")}
           </SheetTitle>
         </SheetHeader>
 
@@ -85,12 +86,12 @@ export const TaskDependencySheet = ({
                 {hasUncompletedDependencies ? (
                   <>
                     <AlertTriangle className="h-4 w-4 text-amber-500" />
-                    <span className="text-amber-500">Waiting on {selectedDependencies.length} task(s)</span>
+                    <span className="text-amber-500">{i18n.t("auto.waitingOnTaskS_fbed4", "Waiting on {{v0}} task(s)", { v0: selectedDependencies.length })}</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="h-4 w-4 text-green-500" />
-                    <span className="text-green-500">All dependencies completed</span>
+                    <span className="text-green-500">{i18n.t("auto.allDependenciesCompleted_638cd", "All dependencies completed")}</span>
                   </>
                 )}
               </div>
@@ -160,7 +161,7 @@ export const TaskDependencySheet = ({
               ))}
               {availableTasks.length === 0 && (
                 <div className="text-center py-8 text-muted-foreground">
-                  No tasks available to link
+                  {i18n.t("auto.noTasksAvailableToLink_9552d", "No tasks available to link")}
                 </div>
               )}
             </div>
@@ -169,10 +170,10 @@ export const TaskDependencySheet = ({
           {/* Actions */}
           <div className="flex gap-3 pt-4 border-t">
             <Button variant="outline" onClick={onClose} className="flex-1">
-              Cancel
+              {i18n.t("auto.cancel_77dfd", "Cancel")}
             </Button>
             <Button onClick={handleSave} className="flex-1">
-              Save Dependencies
+              {i18n.t("auto.saveDependencies_35a72", "Save Dependencies")}
             </Button>
           </div>
         </div>
