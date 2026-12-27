@@ -406,9 +406,9 @@ const CAPACITY_ROWS: { label: string; free: string; pro: string }[] = [
   { get label() { return i18n.t("auto.countdowns_2de64", "Countdowns"); }, free: '2', get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
   { get label() { return i18n.t("auto.reminders_ae8c3", "Reminders"); }, get free() { return i18n.t("auto.1PerTask_10984", "1 per task"); }, get pro() { return i18n.t("auto.unlimited_b8bef", "Unlimited"); } },
   { get label() { return i18n.t("auto.widgets_bf8a6", "Widgets"); }, get free() { return i18n.t("auto.individualNoteTaskAddNotes_b7183", "Individual Note/Task, Add Notes, Notes List"); }, get pro() { return i18n.t("auto.allWidgets_54f8d", "All widgets"); } },
-  { get label() { return i18n.t("auto.attachments_6771a", "Attachments"); }, free: '1/day', pro: '200/day' },
+  { get label() { return i18n.t("auto.attachments_6771a", "Attachments"); }, get free() { return displayText('1/day'); }, get pro() { return displayText('200/day'); } },
   { get label() { return i18n.t("auto.calendarView_8b0ed", "Calendar View"); }, get free() { return i18n.t("auto.monthOnly_27d1f", "Month only"); }, get pro() { return i18n.t("auto.monthWeek3Day_6ed13", "Month/Week/3-Day"); } },
-  { get label() { return i18n.t("auto.themes_94d51", "Themes"); }, get free() { return i18n.t("auto.defaultMochaBrown_9a91d", "Default + Mocha Brown"); }, pro: `All ${ACCENT_THEMES.length} accents` },
+  { get label() { return i18n.t("auto.themes_94d51", "Themes"); }, get free() { return i18n.t("auto.defaultMochaBrown_9a91d", "Default + Mocha Brown"); }, get pro() { return i18n.t('localization.allAccents', 'All {{count}} accents', { count: ACCENT_THEMES.length }); } },
   { get label() { return i18n.t("auto.focus_fe7f5", "Focus"); }, get free() { return i18n.t("auto.basicTimer_cfca1", "Basic timer"); }, get pro() { return i18n.t("auto.timerGrowingTree_d887e", "Timer + growing tree"); } },
   { get label() { return i18n.t("auto.taskHistory_e5685", "Task History"); }, get free() { return i18n.t("auto.blurredPreview_804e6", "Blurred preview"); }, get pro() { return i18n.t("auto.fullLifetimeHistory_0a66b", "Full lifetime history"); } },
 ];
@@ -735,7 +735,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           background: 'linear-gradient(to top, #000 70%, rgba(0,0,0,0))',
         }}>
          <p className="text-[11px] font-semibold text-white/70">
-           {t(currentPlan.labelKey)} · {isLifetime ? i18n.t("auto.payOnce_59dca", "Pay once") : `Billed every ${currentPlan.period}`}
+           {t(currentPlan.labelKey)} · {isLifetime ? i18n.t("auto.payOnce_59dca", "Pay once") : i18n.t('localization.billed', 'Billed every {{period}}', { period: displayText(currentPlan.period) })}
          </p>
          <p className="text-[30px] leading-tight font-black text-white" aria-live="polite">
            {currentPlan.price ?? i18n.t("auto.priceLoading_ce4aa", "Price loading…")}
@@ -747,8 +747,8 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           const ctaLabel = isPurchasing
             ? t('onboarding.paywall.processing')
             : isLifetime
-              ? `Buy Lifetime · ${currentPlan.price ?? 'Price loading…'}`
-              : `Subscribe · ${currentPlan.price ?? 'Price loading…'} per ${currentPlan.period}`;
+              ? i18n.t('localization.buyLifetime', 'Buy Lifetime · {{price}}', { price: currentPlan.price ?? displayText('Price loading…') })
+              : i18n.t('localization.subscribe', 'Subscribe · {{price}} per {{period}}', { price: currentPlan.price ?? displayText('Price loading…'), period: displayText(currentPlan.period) });
 
 
           const onCta = () => {

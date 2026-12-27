@@ -288,7 +288,7 @@ const renderApp = () => {
 // We block the initial render for at most one short Preferences read.
 const bootstrap = async () => {
   await migrateLocalStorageToIndexedDB();
-  await initializeTheme();
+  await Promise.all([initializeTheme(), i18nReady]);
   if (Capacitor.isNativePlatform() && window.location.pathname !== '/quick-add') {
     try {
       const { Preferences } = await import('@capacitor/preferences');

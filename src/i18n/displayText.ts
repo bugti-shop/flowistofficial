@@ -6,5 +6,6 @@ export function displayText(text: string): string {
   return key ? i18n.t(key, text) : text;
 }
 export function exampleHint(text: string): string {
-  return displayText('e.g. {{example}}').replace('{{example}}', displayText(text));
+  const key = (keys as Record<string, string>)['e.g. {{example}}'];
+  return i18n.t(key, 'e.g. {{example}}', { example: displayText(text) });
 }

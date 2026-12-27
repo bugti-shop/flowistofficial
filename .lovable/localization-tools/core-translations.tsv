@@ -1,0 +1,263 @@
+English	es	pt	id	ja	ko	de	fr
+Goal	Meta	Meta	Target	目標	목표	Ziel	Objectif
+Add details	Añadir detalles	Adicionar detalhes	Tambah detail	詳細を追加	세부 정보 추가	Details hinzufügen	Ajouter des détails
+No deadline	Sin fecha límite	Sem prazo	Tanpa tenggat	期限なし	마감일 없음	Keine Frist	Sans échéance
+More task options	Más opciones de tarea	Mais opções de tarefa	Opsi tugas lainnya	タスクのその他の設定	추가 작업 옵션	Weitere Aufgabenoptionen	Autres options de tâche
+Nothing detected	No se detectó nada	Nada detectado	Tidak ada yang terdeteksi	検出なし	감지된 내용 없음	Nichts erkannt	Aucun élément détecté
+All Tasks	Todas las tareas	Todas as tarefas	Semua tugas	すべてのタスク	모든 작업	Alle Aufgaben	Toutes les tâches
+Habit Tracker	Seguimiento de hábitos	Rastreador de hábitos	Pelacak kebiasaan	習慣トラッカー	습관 추적기	Gewohnheitstracker	Suivi des habitudes
+Habits	Hábitos	Hábitos	Kebiasaan	習慣	습관	Gewohnheiten	Habitudes
+Notebooks	Cuadernos	Cadernos	Buku catatan	ノートブック	노트북	Notizbücher	Carnets
+Matrix	Matriz	Matriz	Matriks	マトリクス	매트릭스	Matrix	Matrice
+Eisenhower Matrix	Matriz de Eisenhower	Matriz de Eisenhower	Matriks Eisenhower	アイゼンハワーマトリクス	아이젠하워 매트릭스	Eisenhower-Matrix	Matrice d’Eisenhower
+Do Now	Hacer ahora	Fazer agora	Kerjakan sekarang	今すぐ実行	지금 하기	Jetzt erledigen	Faire maintenant
+Do First	Hacer primero	Fazer primeiro	Kerjakan dahulu	最優先で実行	먼저 하기	Zuerst erledigen	Faire en premier
+Don't Do	No hacer	Não fazer	Jangan kerjakan	実行しない	하지 않기	Nicht erledigen	Ne pas faire
+Urgent & Important	Urgente e importante	Urgente e importante	Mendesak dan penting	緊急かつ重要	긴급하고 중요함	Dringend & wichtig	Urgent et important
+Not Urgent & Important	No urgente e importante	Não urgente e importante	Tidak mendesak tetapi penting	緊急ではないが重要	긴급하지 않지만 중요함	Nicht dringend & wichtig	Non urgent et important
+Urgent & Unimportant	Urgente y no importante	Urgente e não importante	Mendesak tetapi tidak penting	緊急だが重要ではない	긴급하지만 중요하지 않음	Dringend & unwichtig	Urgent et non important
+Not Urgent & Unimportant	No urgente ni importante	Não urgente e não importante	Tidak mendesak dan tidak penting	緊急でも重要でもない	긴급하지 않고 중요하지 않음	Nicht dringend & unwichtig	Non urgent et non important
+Matrix Quadrant	Cuadrante de la matriz	Quadrante da matriz	Kuadran matriks	マトリクスの象限	매트릭스 사분면	Matrix-Quadrant	Quadrant de la matrice
+Choose quadrant	Elegir cuadrante	Escolher quadrante	Pilih kuadran	象限を選択	사분면 선택	Quadrant wählen	Choisir un quadrant
+Quadrant	Cuadrante	Quadrante	Kuadran	象限	사분면	Quadrant	Quadrant
+Pin to Notification	Fijar en notificaciones	Fixar na notificação	Sematkan ke notifikasi	通知に固定	알림에 고정	In Benachrichtigung anheften	Épingler dans les notifications
+Pin to Home Screen	Fijar en pantalla de inicio	Fixar na tela inicial	Sematkan ke layar utama	ホーム画面に固定	홈 화면에 고정	Auf Startbildschirm anheften	Épingler à l’écran d’accueil
+Early Deadline Alert	Alerta anticipada del plazo	Alerta antecipado de prazo	Peringatan tenggat lebih awal	期限前の通知	마감 사전 알림	Frühzeitige Fristwarnung	Alerte avant l’échéance
+Early Deadline Alert · 2 hours	Alerta anticipada · 2 horas	Alerta antecipado · 2 horas	Peringatan lebih awal · 2 jam	期限前の通知 · 2時間	마감 사전 알림 · 2시간	Fristwarnung · 2 Stunden vorher	Alerte anticipée · 2 heures
+Tough Love	Recordatorios firmes	Lembretes firmes	Pengingat tegas	厳しめのリマインダー	단호한 알림	Strenge Erinnerungen	Rappels fermes
+Time Pressure Bar	Barra de tiempo restante	Barra de tempo restante	Bilah sisa waktu	残り時間バー	남은 시간 막대	Restzeitbalken	Barre de temps restant
+Floating Task Bubble	Burbuja de tarea flotante	Bolha flutuante de tarefa	Gelembung tugas mengambang	タスクのフローティングバブル	작업 플로팅 버블	Schwebende Aufgabenblase	Bulle de tâche flottante
+Postpone	Posponer	Adiar	Tunda	延期	미루기	Verschieben	Reporter
+Morning Debt	Revisión de pendientes	Revisão de pendências	Tinjauan tugas tertunda	朝の未完了タスク確認	아침 미완료 작업 확인	Morgendliche Rückstandsprüfung	Bilan matinal des tâches en attente
+Allow notifications in your phone settings.	Permite las notificaciones en los ajustes del teléfono.	Permita notificações nas configurações do celular.	Izinkan notifikasi di pengaturan ponsel.	スマートフォンの設定で通知を許可してください。	휴대폰 설정에서 알림을 허용하세요.	Erlaube Benachrichtigungen in den Telefoneinstellungen.	Autorisez les notifications dans les réglages du téléphone.
+Allow “Display over other apps”, then turn the bubble on again.	Permite «Mostrar sobre otras apps» y vuelve a activar la burbuja.	Permita “Exibir sobre outros apps” e ative a bolha novamente.	Izinkan “Tampilkan di atas aplikasi lain”, lalu aktifkan kembali gelembung.	「他のアプリの上に表示」を許可してから、バブルを再度オンにしてください。	“다른 앱 위에 표시”를 허용한 다음 버블을 다시 켜세요.	Erlaube „Über anderen Apps anzeigen“ und aktiviere die Blase erneut.	Autorisez « Afficher par-dessus d’autres applications », puis réactivez la bulle.
+Your phone could not enable floating bubbles.	El teléfono no pudo activar las burbujas flotantes.	O celular não conseguiu ativar as bolhas flutuantes.	Ponsel tidak dapat mengaktifkan gelembung mengambang.	フローティングバブルを有効にできませんでした。	플로팅 버블을 활성화할 수 없습니다.	Schwebende Blasen konnten nicht aktiviert werden.	Impossible d’activer les bulles flottantes sur votre téléphone.
+Custom Task Creation	Fecha de creación personalizada	Data de criação personalizada	Tanggal pembuatan khusus	カスタム作成日	사용자 지정 생성일	Eigene Erstellungszeit	Date de création personnalisée
+Search notebooks	Buscar cuadernos	Buscar cadernos	Cari buku catatan	ノートブックを検索	노트북 검색	Notizbücher suchen	Rechercher des carnets
+No notebooks found	No se encontraron cuadernos	Nenhum caderno encontrado	Buku catatan tidak ditemukan	ノートブックが見つかりません	노트북이 없습니다	Keine Notizbücher gefunden	Aucun carnet trouvé
+Add Notebook	Añadir cuaderno	Adicionar caderno	Tambah buku catatan	ノートブックを追加	노트북 추가	Notizbuch hinzufügen	Ajouter un carnet
+New notebook	Nuevo cuaderno	Novo caderno	Buku catatan baru	新しいノートブック	새 노트북	Neues Notizbuch	Nouveau carnet
+Rename notebook	Renombrar cuaderno	Renomear caderno	Ubah nama buku catatan	ノートブック名を変更	노트북 이름 변경	Notizbuch umbenennen	Renommer le carnet
+Notebook renamed	Cuaderno renombrado	Caderno renomeado	Nama buku catatan diubah	ノートブック名を変更しました	노트북 이름이 변경되었습니다	Notizbuch umbenannt	Carnet renommé
+Notebook count	Número de cuadernos	Número de cadernos	Jumlah buku catatan	ノートブック数	노트북 수	Anzahl der Notizbücher	Nombre de carnets
+A notebook with this name already exists	Ya existe un cuaderno con este nombre	Já existe um caderno com este nome	Buku catatan dengan nama ini sudah ada	同じ名前のノートブックが存在します	같은 이름의 노트북이 이미 있습니다	Ein Notizbuch mit diesem Namen existiert bereits	Un carnet porte déjà ce nom
+This will remove the notebook. Notes inside won't be deleted but will lose their notebook.	Se eliminará el cuaderno. Sus notas no se borrarán, pero quedarán sin cuaderno.	O caderno será removido. As notas não serão apagadas, mas ficarão sem caderno.	Buku catatan akan dihapus. Catatan di dalamnya tetap ada, tetapi tidak lagi terhubung ke buku catatan.	ノートブックを削除します。中のノートは削除されませんが、所属するノートブックがなくなります。	노트북을 삭제합니다. 안의 메모는 삭제되지 않지만 노트북에서 분리됩니다.	Das Notizbuch wird entfernt. Die enthaltenen Notizen bleiben erhalten, sind aber keinem Notizbuch mehr zugeordnet.	Le carnet sera supprimé. Les notes seront conservées, mais ne seront plus associées à un carnet.
+Search settings	Buscar ajustes	Buscar configurações	Cari pengaturan	設定を検索	설정 검색	Einstellungen suchen	Rechercher des réglages
+General	General	Geral	Umum	一般	일반	Allgemein	Général
+Appearance	Apariencia	Aparência	Tampilan	外観	화면 모드	Darstellung	Apparence
+Theme	Tema	Tema	Tema	テーマ	테마	Design	Thème
+Note Type Visibility	Visibilidad de tipos de notas	Visibilidade dos tipos de notas	Visibilitas jenis catatan	ノート種類の表示	메모 유형 표시	Sichtbarkeit der Notizarten	Visibilité des types de notes
+Notes Settings	Ajustes de notas	Configurações de notas	Pengaturan catatan	ノート設定	메모 설정	Notizeinstellungen	Réglages des notes
+Task Defaults & Display	Valores y visualización de tareas	Padrões e exibição de tarefas	Default dan tampilan tugas	タスクの初期設定と表示	작업 기본값 및 표시	Aufgabenvorgaben & Anzeige	Valeurs par défaut et affichage des tâches
+Accessibility	Accesibilidad	Acessibilidade	Aksesibilitas	アクセシビリティ	접근성	Barrierefreiheit	Accessibilité
+Notifications & Alarms	Notificaciones y alarmas	Notificações e alarmes	Notifikasi dan alarm	通知とアラーム	알림 및 알람	Benachrichtigungen & Alarme	Notifications et alarmes
+Test Alarm	Probar alarma	Testar alarme	Uji alarm	アラームをテスト	알람 테스트	Alarm testen	Tester l’alarme
+Backup	Copia de seguridad	Backup	Cadangan	バックアップ	백업	Sicherung	Sauvegarde
+Feature Guide	Guía de funciones	Guia de recursos	Panduan fitur	機能ガイド	기능 안내	Funktionsübersicht	Guide des fonctionnalités
+Rate Flowist	Valorar Flowist	Avaliar o Flowist	Beri nilai Flowist	Flowistを評価	Flowist 평가	Flowist bewerten	Évaluer Flowist
+About	Acerca de	Sobre	Tentang	アプリについて	앱 정보	Über	À propos
+No settings match "{{v0}}"	No hay ajustes que coincidan con «{{v0}}»	Nenhuma configuração corresponde a “{{v0}}”	Tidak ada pengaturan yang cocok dengan “{{v0}}”	「{{v0}}」に一致する設定はありません	“{{v0}}”에 해당하는 설정이 없습니다	Keine Einstellungen für „{{v0}}“ gefunden	Aucun réglage ne correspond à « {{v0}} »
+Custom Themes	Temas personalizados	Temas personalizados	Tema khusus	カスタムテーマ	사용자 지정 테마	Eigene Designs	Thèmes personnalisés
+Theme colors	Colores del tema	Cores do tema	Warna tema	テーマカラー	테마 색상	Designfarben	Couleurs du thème
+Default · Crimson Red	Predeterminado · Rojo carmesí	Padrão · Vermelho carmesim	Default · Merah crimson	デフォルト · クリムゾンレッド	기본 · 크림슨 레드	Standard · Karminrot	Par défaut · Rouge cramoisi
+Default + Mocha Brown	Predeterminado + Marrón moca	Padrão + Marrom mocha	Default + Cokelat moka	デフォルト＋モカブラウン	기본 + 모카 브라운	Standard + Mokkabraun	Par défaut + Brun moka
+Custom unit	Unidad personalizada	Unidade personalizada	Satuan khusus	カスタム単位	사용자 지정 단위	Eigene Einheit	Unité personnalisée
+Goal amount	Cantidad objetivo	Quantidade da meta	Jumlah target	目標量	목표 수량	Zielmenge	Quantité cible
+Goal period	Periodo de la meta	Período da meta	Periode target	目標期間	목표 기간	Zielzeitraum	Période de l’objectif
+Goal unit	Unidad de la meta	Unidade da meta	Satuan target	目標の単位	목표 단위	Zieleinheit	Unité de l’objectif
+Reach a certain amount	Alcanzar una cantidad	Atingir uma quantidade	Capai jumlah tertentu	指定した量を達成	일정 수량 달성	Eine bestimmte Menge erreichen	Atteindre une quantité définie
+Enter a positive amount and a unit.	Introduce una cantidad positiva y una unidad.	Insira uma quantidade positiva e uma unidade.	Masukkan jumlah positif dan satuan.	正の数量と単位を入力してください。	양수 수량과 단위를 입력하세요.	Gib eine positive Menge und eine Einheit ein.	Saisissez une quantité positive et une unité.
+When checking	Al marcar	Ao marcar	Saat mencentang	チェック時の動作	체크할 때	Beim Abhaken	Lors du cochage
+Record (	Registrar (	Registrar (	Catat (	記録（	기록 (	Erfassen (	Enregistrer (
+Record amount	Cantidad a registrar	Quantidade a registrar	Jumlah yang dicatat	記録する量	기록 수량	Erfassungsmenge	Quantité à enregistrer
+Save goal	Guardar meta	Salvar meta	Simpan target	目標を保存	목표 저장	Ziel speichern	Enregistrer l’objectif
+Automatic	Automático	Automático	Otomatis	自動	자동	Automatisch	Automatique
+Manual	Manual	Manual	Manual	手動	수동	Manuell	Manuel
+Add habit	Añadir hábito	Adicionar hábito	Tambah kebiasaan	習慣を追加	습관 추가	Gewohnheit hinzufügen	Ajouter une habitude
+Habit details	Detalles del hábito	Detalhes do hábito	Detail kebiasaan	習慣の詳細	습관 상세	Gewohnheitsdetails	Détails de l’habitude
+Habit title	Nombre del hábito	Nome do hábito	Nama kebiasaan	習慣名	습관 이름	Name der Gewohnheit	Nom de l’habitude
+Close habit details	Cerrar detalles del hábito	Fechar detalhes do hábito	Tutup detail kebiasaan	習慣の詳細を閉じる	습관 상세 닫기	Gewohnheitsdetails schließen	Fermer les détails de l’habitude
+Delete habit	Eliminar hábito	Excluir hábito	Hapus kebiasaan	習慣を削除	습관 삭제	Gewohnheit löschen	Supprimer l’habitude
+Check in habit	Registrar hábito	Registrar hábito	Catat kebiasaan	習慣を記録	습관 기록	Gewohnheit erfassen	Enregistrer l’habitude
+Send habit	Añadir hábito	Adicionar hábito	Kirim kebiasaan	習慣を追加	습관 추가	Gewohnheit hinzufügen	Ajouter l’habitude
+More habit options	Más opciones de hábito	Mais opções de hábito	Opsi kebiasaan lainnya	習慣のその他の設定	추가 습관 옵션	Weitere Gewohnheitsoptionen	Autres options d’habitude
+No habits yet.	Aún no hay hábitos.	Ainda não há hábitos.	Belum ada kebiasaan.	まだ習慣はありません。	아직 습관이 없습니다.	Noch keine Gewohnheiten.	Aucune habitude pour le moment.
+Emojis	Emojis	Emojis	Emoji	絵文字	이모지	Emojis	Émojis
+Custom emoji	Emoji personalizado	Emoji personalizado	Emoji khusus	カスタム絵文字	사용자 지정 이모지	Eigenes Emoji	Émoji personnalisé
+Interval days	Días de intervalo	Dias de intervalo	Interval hari	間隔（日数）	간격 일수	Tagesintervall	Intervalle en jours
+Specific days	Días específicos	Dias específicos	Hari tertentu	指定した曜日	특정 요일	Bestimmte Tage	Jours précis
+Days per week	Días por semana	Dias por semana	Hari per minggu	週あたりの日数	주당 일수	Tage pro Woche	Jours par semaine
+Repeat days	Días de repetición	Dias de repetição	Hari pengulangan	繰り返す曜日	반복 요일	Wiederholungstage	Jours de répétition
+Add reminder	Añadir recordatorio	Adicionar lembrete	Tambah pengingat	リマインダーを追加	알림 추가	Erinnerung hinzufügen	Ajouter un rappel
+Reminder time {{v0}}	Hora del recordatorio {{v0}}	Horário do lembrete {{v0}}	Waktu pengingat {{v0}}	リマインダー時刻 {{v0}}	알림 시간 {{v0}}	Erinnerungszeit {{v0}}	Heure du rappel {{v0}}
+Remove reminder {{v0}}	Eliminar recordatorio {{v0}}	Remover lembrete {{v0}}	Hapus pengingat {{v0}}	リマインダー {{v0}} を削除	알림 {{v0}} 삭제	Erinnerung {{v0}} entfernen	Supprimer le rappel {{v0}}
+{{v0}} day streak	Racha de {{v0}} días	Sequência de {{v0}} dias	Rangkaian {{v0}} hari	{{v0}}日連続	{{v0}}일 연속	{{v0}} Tage in Folge	Série de {{v0}} jours
+day streak	días seguidos	dias seguidos	hari berturut-turut	日連続	일 연속	Tage in Folge	jours consécutifs
+Weekly habit checklist	Lista semanal de hábitos	Lista semanal de hábitos	Daftar kebiasaan mingguan	週間習慣チェックリスト	주간 습관 체크리스트	Wöchentliche Gewohnheitsliste	Liste hebdomadaire des habitudes
+Could not save check-in. Please try again.	No se pudo guardar el registro. Inténtalo de nuevo.	Não foi possível salvar o registro. Tente novamente.	Tidak dapat menyimpan catatan. Coba lagi.	記録を保存できませんでした。もう一度お試しください。	기록을 저장하지 못했습니다. 다시 시도하세요.	Eintrag konnte nicht gespeichert werden. Bitte erneut versuchen.	Impossible d’enregistrer la progression. Réessayez.
+Show completed tasks	Mostrar tareas completadas	Mostrar tarefas concluídas	Tampilkan tugas selesai	完了タスクを表示	완료한 작업 표시	Erledigte Aufgaben anzeigen	Afficher les tâches terminées
+Hide completed tasks	Ocultar tareas completadas	Ocultar tarefas concluídas	Sembunyikan tugas selesai	完了タスクを非表示	완료한 작업 숨기기	Erledigte Aufgaben ausblenden	Masquer les tâches terminées
+Mark incomplete	Marcar como pendiente	Marcar como pendente	Tandai belum selesai	未完了にする	미완료로 표시	Als unerledigt markieren	Marquer comme non terminé
+No tasks here yet	Aún no hay tareas aquí	Ainda não há tarefas aqui	Belum ada tugas di sini	ここにはまだタスクがありません	아직 작업이 없습니다	Hier sind noch keine Aufgaben	Aucune tâche ici pour le moment
+Add first task	Añadir primera tarea	Adicionar primeira tarefa	Tambah tugas pertama	最初のタスクを追加	첫 작업 추가	Erste Aufgabe hinzufügen	Ajouter une première tâche
+Filter tasks	Filtrar tareas	Filtrar tarefas	Filter tugas	タスクを絞り込む	작업 필터	Aufgaben filtern	Filtrer les tâches
+Back to task	Volver a la tarea	Voltar à tarefa	Kembali ke tugas	タスクに戻る	작업으로 돌아가기	Zurück zur Aufgabe	Revenir à la tâche
+Back to matrix overview	Volver a la matriz	Voltar à matriz	Kembali ke matriks	マトリクス一覧に戻る	매트릭스 개요로 돌아가기	Zur Matrixübersicht	Revenir à la matrice
+Start Focus	Iniciar concentración	Iniciar foco	Mulai fokus	集中を開始	집중 시작	Fokus starten	Démarrer la concentration
+Start focus for {{v0}}	Iniciar concentración para {{v0}}	Iniciar foco para {{v0}}	Mulai fokus untuk {{v0}}	{{v0}}の集中を開始	{{v0}} 집중 시작	Fokus für {{v0}} starten	Démarrer la concentration pour {{v0}}
+Break Down	Dividir en pasos	Dividir em etapas	Bagi menjadi langkah	小さなステップに分割	단계 나누기	In Schritte aufteilen	Décomposer en étapes
+Deep Work	Trabajo profundo	Trabalho profundo	Kerja mendalam	ディープワーク	깊은 집중	Konzentriertes Arbeiten	Travail en profondeur
+Uncategorized	Sin categoría	Sem categoria	Tanpa kategori	未分類	미분류	Ohne Kategorie	Sans catégorie
+Clear scheduled date	Borrar fecha programada	Limpar data agendada	Hapus tanggal terjadwal	予定日をクリア	예정 날짜 지우기	Geplantes Datum löschen	Effacer la date prévue
+To-do Settings	Ajustes de tareas	Configurações de tarefas	Pengaturan tugas	タスク設定	작업 설정	Aufgabeneinstellungen	Réglages des tâches
+Premium Benefits	Ventajas Premium	Benefícios Premium	Manfaat Premium	プレミアム特典	프리미엄 혜택	Premium-Vorteile	Avantages Premium
+Benefits	Ventajas	Benefícios	Manfaat	特典	혜택	Vorteile	Avantages
+Blocks	Bloques	Blocos	Blok	ブロック	블록	Blöcke	Blocs
+Batch Tasks Add	Añadir tareas en lote	Adicionar tarefas em lote	Tambah tugas sekaligus	タスクを一括追加	작업 일괄 추가	Aufgaben gesammelt hinzufügen	Ajouter des tâches en lot
+Basic timer	Temporizador básico	Timer básico	Timer dasar	基本タイマー	기본 타이머	Einfacher Timer	Minuteur de base
+Timer + growing tree	Temporizador + árbol que crece	Timer + árvore crescendo	Timer + pohon tumbuh	タイマー＋成長する木	타이머 + 자라는 나무	Timer + wachsender Baum	Minuteur + arbre qui pousse
+Blurred preview	Vista previa difuminada	Prévia desfocada	Pratinjau buram	ぼかしたプレビュー	흐릿한 미리보기	Unscharfe Vorschau	Aperçu flouté
+Full lifetime history	Historial completo sin límite	Histórico completo sem limite	Riwayat lengkap tanpa batas	無期限の全履歴	전체 평생 기록	Vollständiger unbegrenzter Verlauf	Historique complet sans limite
+10x Capacity	Capacidad 10×	Capacidade 10×	Kapasitas 10×	10倍の容量	10배 용량	10-fache Kapazität	Capacité multipliée par 10
+Note Folders	Carpetas de notas	Pastas de notas	Folder catatan	ノートフォルダー	메모 폴더	Notizordner	Dossiers de notes
+Task Folders	Carpetas de tareas	Pastas de tarefas	Folder tugas	タスクフォルダー	작업 폴더	Aufgabenordner	Dossiers de tâches
+Widgets	Widgets	Widgets	Widget	ウィジェット	위젯	Widgets	Widgets
+All widgets	Todos los widgets	Todos os widgets	Semua widget	すべてのウィジェット	모든 위젯	Alle Widgets	Tous les widgets
+Individual Note/Task, Add Notes, Notes List	Nota/tarea individual, añadir notas, lista de notas	Nota/tarefa individual, adicionar notas, lista de notas	Catatan/tugas individu, tambah catatan, daftar catatan	個別ノート／タスク、ノート追加、ノート一覧	개별 메모/작업, 메모 추가, 메모 목록	Einzelne Notiz/Aufgabe, Notizen hinzufügen, Notizliste	Note/tâche individuelle, ajout de notes, liste de notes
+Month only	Solo mes	Somente mês	Hanya bulan	月表示のみ	월 보기만	Nur Monat	Mois uniquement
+Month/Week/3-Day	Mes/semana/3 días	Mês/semana/3 dias	Bulan/minggu/3 hari	月／週／3日	월/주/3일	Monat/Woche/3 Tage	Mois/semaine/3 jours
+Unlimited	Ilimitado	Ilimitado	Tanpa batas	無制限	무제한	Unbegrenzt	Illimité
+38 per folder	38 por carpeta	38 por pasta	38 per folder	フォルダーあたり38件	폴더당 38개	38 pro Ordner	38 par dossier
+3 per folder	3 por carpeta	3 por pasta	3 per folder	フォルダーあたり3件	폴더당 3개	3 pro Ordner	3 par dossier
+1 per task	1 por tarea	1 por tarefa	1 per tugas	タスクあたり1件	작업당 1개	1 pro Aufgabe	1 par tâche
+Auto-renews at this price until cancelled.	Se renueva a este precio hasta que se cancele.	Renova automaticamente por este preço até o cancelamento.	Diperpanjang otomatis dengan harga ini hingga dibatalkan.	解約するまでこの価格で自動更新されます。	취소할 때까지 이 가격으로 자동 갱신됩니다.	Verlängert sich bis zur Kündigung zu diesem Preis.	Renouvellement automatique à ce prix jusqu’à résiliation.
+One-time purchase · No auto-renewal.	Compra única · Sin renovación automática.	Compra única · Sem renovação automática.	Pembelian satu kali · Tanpa perpanjangan otomatis.	買い切り · 自動更新なし。	일회성 구매 · 자동 갱신 없음.	Einmalkauf · Keine automatische Verlängerung.	Achat unique · Sans renouvellement automatique.
+One-time purchase. Yours forever. No auto-renewal.	Compra única. Tuyo para siempre. Sin renovación automática.	Compra única. Seu para sempre. Sem renovação automática.	Pembelian satu kali. Milik Anda selamanya. Tanpa perpanjangan otomatis.	一度の購入で永久に利用可能。自動更新はありません。	한 번 구매하면 영구 이용. 자동 갱신이 없습니다.	Einmal kaufen. Für immer behalten. Keine automatische Verlängerung.	Un seul achat. À vous pour toujours. Sans renouvellement automatique.
+Pay Once · Yours Forever	Paga una vez · Tuyo para siempre	Pague uma vez · Seu para sempre	Bayar sekali · Milik Anda selamanya	一度の支払いで永久利用	한 번 결제 · 영구 이용	Einmal zahlen · Für immer nutzen	Un seul paiement · À vous pour toujours
+Pay once	Pagar una vez	Pagar uma vez	Bayar sekali	一度だけ支払う	한 번 결제	Einmal zahlen	Payer une seule fois
+Lifetime	De por vida	Vitalício	Seumur hidup	永久	평생	Lebenslang	À vie
+Select Your Plan	Elige tu plan	Escolha seu plano	Pilih paket Anda	プランを選択	요금제 선택	Plan auswählen	Choisissez votre formule
+Upgrade to Flowist Master Plan	Mejora al plan Flowist Master	Mude para o plano Flowist Master	Upgrade ke paket Flowist Master	Flowist Masterプランにアップグレード	Flowist Master 요금제로 업그레이드	Auf Flowist Master upgraden	Passer à la formule Flowist Master
+Unlock premium features across all platforms	Desbloquea funciones Premium en todas las plataformas	Desbloqueie recursos Premium em todas as plataformas	Buka fitur Premium di semua platform	すべてのプラットフォームでプレミアム機能を利用	모든 플랫폼에서 프리미엄 기능 이용	Premium-Funktionen auf allen Plattformen freischalten	Débloquez les fonctions Premium sur toutes les plateformes
+Premium unlocks every advanced tool and higher free-plan limit.	Premium desbloquea herramientas avanzadas y amplía los límites del plan gratuito.	Premium desbloqueia ferramentas avançadas e amplia os limites do plano grátis.	Premium membuka alat lanjutan dan menambah batas paket gratis.	プレミアムで高度なツールと無料プランを超える上限を利用できます。	프리미엄으로 고급 도구와 더 높은 이용 한도를 제공합니다.	Premium bietet erweiterte Werkzeuge und höhere Nutzungslimits.	Premium débloque les outils avancés et augmente les limites du forfait gratuit.
+Price loading…	Cargando precio…	Carregando preço…	Memuat harga…	価格を読み込み中…	가격 불러오는 중…	Preis wird geladen…	Chargement du prix…
+Store price is loading.	Se está cargando el precio de la tienda.	O preço da loja está carregando.	Harga toko sedang dimuat.	ストアの価格を読み込んでいます。	스토어 가격을 불러오는 중입니다.	Der Store-Preis wird geladen.	Chargement du prix de la boutique.
+Couldn't reach the store. Tap to retry.	No se pudo conectar con la tienda. Toca para reintentar.	Não foi possível conectar à loja. Toque para tentar novamente.	Tidak dapat menghubungi toko. Ketuk untuk mencoba lagi.	ストアに接続できません。タップして再試行してください。	스토어에 연결하지 못했습니다. 탭하여 다시 시도하세요.	Store nicht erreichbar. Zum Wiederholen tippen.	Boutique inaccessible. Touchez pour réessayer.
+5 out of 5 stars	5 de 5 estrellas	5 de 5 estrelas	5 dari 5 bintang	5つ星中5つ星	별 5개 중 5개	5 von 5 Sternen	5 étoiles sur 5
+User Comments	Comentarios de usuarios	Comentários de usuários	Komentar pengguna	ユーザーの声	사용자 의견	Nutzerkommentare	Commentaires des utilisateurs
+Choose {{v0}}	Elegir {{v0}}	Escolher {{v0}}	Pilih {{v0}}	{{v0}}を選択	{{v0}} 선택	{{v0}} wählen	Choisir {{v0}}
+Color {{v0}}	Color {{v0}}	Cor {{v0}}	Warna {{v0}}	色 {{v0}}	색상 {{v0}}	Farbe {{v0}}	Couleur {{v0}}
+Change color	Cambiar color	Alterar cor	Ubah warna	色を変更	색상 변경	Farbe ändern	Changer la couleur
+Pick a color	Elegir un color	Escolher uma cor	Pilih warna	色を選択	색상 선택	Farbe wählen	Choisir une couleur
+Color updated	Color actualizado	Cor atualizada	Warna diperbarui	色を更新しました	색상이 변경되었습니다	Farbe aktualisiert	Couleur modifiée
+Open {{v0}}	Abrir {{v0}}	Abrir {{v0}}	Buka {{v0}}	{{v0}}を開く	{{v0}} 열기	{{v0}} öffnen	Ouvrir {{v0}}
+Delete {{v0}}	Eliminar {{v0}}	Excluir {{v0}}	Hapus {{v0}}	{{v0}}を削除	{{v0}} 삭제	{{v0}} löschen	Supprimer {{v0}}
+Delete "{{v0}}"?	¿Eliminar «{{v0}}»?	Excluir “{{v0}}”?	Hapus “{{v0}}”?	「{{v0}}」を削除しますか？	“{{v0}}”을 삭제할까요?	„{{v0}}“ löschen?	Supprimer « {{v0}} » ?
+{{v0}} tasks	{{v0}} tareas	{{v0}} tarefas	{{v0}} tugas	{{v0}}件のタスク	작업 {{v0}}개	{{v0}} Aufgaben	{{v0}} tâches
+Add task to {{v0}}	Añadir tarea a {{v0}}	Adicionar tarefa a {{v0}}	Tambah tugas ke {{v0}}	{{v0}}にタスクを追加	{{v0}}에 작업 추가	Aufgabe zu {{v0}} hinzufügen	Ajouter une tâche à {{v0}}
+e.g. {{example}}	p. ej., {{example}}	Ex.: {{example}}	Misalnya, {{example}}	例：{{example}}	예: {{example}}	z. B. {{example}}	Ex. : {{example}}
+Add Custom Priority	Añadir prioridad personalizada	Adicionar prioridade personalizada	Tambah prioritas khusus	カスタム優先度を追加	사용자 지정 우선순위 추가	Eigene Priorität hinzufügen	Ajouter une priorité personnalisée
+Advanced Editing	Edición avanzada	Edição avançada	Pengeditan lanjutan	高度な編集	고급 편집	Erweiterte Bearbeitung	Édition avancée
+Smart detection for URLs, phone, email	Detección de URL, teléfonos y correos	Detecção de URLs, telefones e e-mails	Deteksi URL, telepon, dan email	URL・電話番号・メールを検出	URL, 전화, 이메일 감지	Erkennung von URLs, Telefon und E-Mail	Détection des URL, téléphones et e-mails
+Behavior & Actions	Comportamiento y acciones	Comportamento e ações	Perilaku dan tindakan	動作と操作	동작 및 작업	Verhalten & Aktionen	Comportement et actions
+Swipe actions, confirmations	Deslizamientos y confirmaciones	Gestos e confirmações	Geser dan konfirmasi	スワイプ操作と確認	스와이프 및 확인	Wischaktionen und Bestätigungen	Balayages et confirmations
+Completion Animation	Animación al completar	Animação de conclusão	Animasi penyelesaian	完了アニメーション	완료 애니메이션	Abschlussanimation	Animation de fin
+Confirm Before Delete	Confirmar antes de eliminar	Confirmar antes de excluir	Konfirmasi sebelum menghapus	削除前に確認	삭제 전 확인	Löschen bestätigen	Confirmer avant de supprimer
+Show confirmation dialog before deleting tasks	Mostrar confirmación antes de eliminar tareas	Mostrar confirmação antes de excluir tarefas	Tampilkan konfirmasi sebelum menghapus tugas	タスクを削除する前に確認を表示	작업 삭제 전 확인창 표시	Vor dem Löschen von Aufgaben nachfragen	Afficher une confirmation avant de supprimer des tâches
+Confirmations	Confirmaciones	Confirmações	Konfirmasi	確認	확인	Bestätigungen	Confirmations
+Customize Priorities	Personalizar prioridades	Personalizar prioridades	Sesuaikan prioritas	優先度をカスタマイズ	우선순위 맞춤 설정	Prioritäten anpassen	Personnaliser les priorités
+Default Due Date	Fecha predeterminada	Data padrão	Tanggal default	デフォルトの期日	기본 기한	Standard-Fälligkeitsdatum	Date d’échéance par défaut
+Default Font Settings	Fuentes predeterminadas	Configurações de fonte padrão	Pengaturan font default	標準フォント設定	기본 글꼴 설정	Standard-Schrifteinstellungen	Réglages de police par défaut
+Customize fonts for text and headings	Personalizar fuentes de texto y títulos	Personalizar fontes de texto e títulos	Sesuaikan font teks dan judul	本文と見出しのフォントを設定	본문과 제목 글꼴 설정	Schriften für Text und Überschriften anpassen	Personnaliser les polices du texte et des titres
+Default Priority	Prioridad predeterminada	Prioridade padrão	Prioritas default	標準の優先度	기본 우선순위	Standardpriorität	Priorité par défaut
+Default Reminder Time	Hora de recordatorio predeterminada	Horário padrão de lembrete	Waktu pengingat default	標準のリマインダー時刻	기본 알림 시간	Standard-Erinnerungszeit	Heure de rappel par défaut
+Default Settings	Ajustes predeterminados	Configurações padrão	Pengaturan default	初期設定	기본 설정	Standardeinstellungen	Réglages par défaut
+Priority, due date defaults	Prioridad y fecha predeterminadas	Prioridade e prazo padrão	Prioritas dan tanggal default	優先度と期日の初期設定	우선순위와 기한 기본값	Vorgaben für Priorität und Fälligkeit	Priorité et échéance par défaut
+Delete Priority	Eliminar prioridad	Excluir prioridade	Hapus prioritas	優先度を削除	우선순위 삭제	Priorität löschen	Supprimer la priorité
+Are you sure you want to delete this priority? Tasks using this priority will be set to None.	¿Eliminar esta prioridad? Sus tareas pasarán a «Ninguna».	Excluir esta prioridade? As tarefas passarão a “Nenhuma”.	Hapus prioritas ini? Tugas terkait akan diatur ke “Tidak ada”.	この優先度を削除しますか？該当タスクの優先度は「なし」になります。	이 우선순위를 삭제할까요? 관련 작업은 “없음”으로 변경됩니다.	Diese Priorität löschen? Betroffene Aufgaben erhalten „Keine“.	Supprimer cette priorité ? Les tâches concernées passeront à « Aucune ».
+Display Settings	Ajustes de visualización	Configurações de exibição	Pengaturan tampilan	表示設定	표시 설정	Anzeigeeinstellungen	Réglages d’affichage
+What to show on task cards	Qué mostrar en las tarjetas	O que mostrar nos cartões	Yang ditampilkan di kartu tugas	タスクカードの表示内容	작업 카드에 표시할 항목	Inhalte der Aufgabenkarten	Éléments affichés sur les cartes de tâches
+Email Addresses	Direcciones de correo	Endereços de e-mail	Alamat email	メールアドレス	이메일 주소	E-Mail-Adressen	Adresses e-mail
+Auto-detect email addresses and make them clickable (opens email app)	Detectar correos y hacerlos pulsables (abre el correo)	Detectar e-mails e torná-los clicáveis (abre o app de e-mail)	Deteksi email dan jadikan dapat diketuk (membuka aplikasi email)	メールを検出してタップ可能にする（メールアプリを開く）	이메일을 감지하여 탭 가능하게 표시 (이메일 앱 열기)	E-Mails erkennen und anklickbar machen (öffnet E-Mail-App)	Détecter les e-mails et les rendre cliquables (ouvre la messagerie)
+Font Family	Familia de fuente	Família da fonte	Jenis font	フォントの種類	글꼴 종류	Schriftfamilie	Famille de police
+Auto-format Markdown shortcuts	Formatear atajos Markdown	Formatar atalhos Markdown	Format otomatis pintasan Markdown	Markdownショートカットを自動整形	Markdown 단축 구문 자동 서식	Markdown-Kürzel automatisch formatieren	Formater automatiquement les raccourcis Markdown
+Convert #, -, 1., [], **bold**, `code`, --- and pasted markdown into rich formatting as you type.	Convierte #, -, 1., [], **bold**, `code`, --- y Markdown pegado en texto con formato al escribir.	Converte #, -, 1., [], **bold**, `code`, --- e Markdown colado em texto formatado ao digitar.	Ubah #, -, 1., [], **bold**, `code`, --- dan Markdown yang ditempel menjadi teks berformat saat mengetik.	入力中に #、-、1.、[]、**bold**、`code`、--- と貼り付けたMarkdownを整形します。	입력 중 #, -, 1., [], **bold**, `code`, --- 및 붙여넣은 Markdown을 서식으로 변환합니다.	Wandelt #, -, 1., [], **bold**, `code`, --- und eingefügtes Markdown beim Tippen in formatierten Text um.	Convertit #, -, 1., [], **bold**, `code`, --- et le Markdown collé en texte formaté pendant la saisie.
+Markdown Shortcuts	Atajos Markdown	Atalhos Markdown	Pintasan Markdown	Markdownショートカット	Markdown 단축 구문	Markdown-Kürzel	Raccourcis Markdown
+New priority name	Nombre de la nueva prioridad	Nome da nova prioridade	Nama prioritas baru	新しい優先度名	새 우선순위 이름	Neuer Prioritätsname	Nom de la nouvelle priorité
+New Task Defaults	Valores de nuevas tareas	Padrões de novas tarefas	Default tugas baru	新規タスクの初期設定	새 작업 기본값	Vorgaben für neue Aufgaben	Valeurs par défaut des nouvelles tâches
+Normal Text	Texto normal	Texto normal	Teks normal	標準テキスト	일반 텍스트	Normaler Text	Texte normal
+Phone Numbers	Números de teléfono	Números de telefone	Nomor telepon	電話番号	전화번호	Telefonnummern	Numéros de téléphone
+Auto-detect phone numbers with country codes (+1, +9, etc.) and make them callable	Detectar números con prefijo (+1, +9, etc.) para llamar al pulsar	Detectar telefones com DDI (+1, +9 etc.) para ligar ao tocar	Deteksi nomor berkode negara (+1, +9, dll.) agar dapat ditelepon	国番号付きの電話番号（+1、+9など）を検出して発信可能にする	국가 코드(+1, +9 등)가 포함된 번호를 감지하여 전화 가능하게 표시	Nummern mit Ländervorwahl (+1, +9 usw.) erkennen und anrufbar machen	Détecter les numéros avec indicatif (+1, +9, etc.) et permettre les appels
+Priority added	Prioridad añadida	Prioridade adicionada	Prioritas ditambahkan	優先度を追加しました	우선순위가 추가되었습니다	Priorität hinzugefügt	Priorité ajoutée
+Priority deleted	Prioridad eliminada	Prioridade excluída	Prioritas dihapus	優先度を削除しました	우선순위가 삭제되었습니다	Priorität gelöscht	Priorité supprimée
+Priority name	Nombre de prioridad	Nome da prioridade	Nama prioritas	優先度名	우선순위 이름	Prioritätsname	Nom de la priorité
+Priority saved	Prioridad guardada	Prioridade salva	Prioritas disimpan	優先度を保存しました	우선순위가 저장되었습니다	Priorität gespeichert	Priorité enregistrée
+Priority Settings	Ajustes de prioridades	Configurações de prioridades	Pengaturan prioritas	優先度の設定	우선순위 설정	Prioritätseinstellungen	Réglages des priorités
+Customize priority colors	Personalizar colores de prioridad	Personalizar cores de prioridade	Sesuaikan warna prioritas	優先度の色を変更	우선순위 색상 설정	Prioritätsfarben anpassen	Personnaliser les couleurs des priorités
+Reminder Defaults	Recordatorios predeterminados	Padrões de lembretes	Default pengingat	リマインダー初期設定	알림 기본값	Erinnerungsvorgaben	Valeurs par défaut des rappels
+Reminder Settings	Ajustes de recordatorios	Configurações de lembretes	Pengaturan pengingat	リマインダー設定	알림 설정	Erinnerungseinstellungen	Réglages des rappels
+Default reminder options	Opciones predeterminadas de recordatorio	Opções padrão de lembrete	Opsi pengingat default	リマインダーの標準オプション	기본 알림 옵션	Standardoptionen für Erinnerungen	Options de rappel par défaut
+Reminder Sound	Sonido de recordatorio	Som do lembrete	Suara pengingat	リマインダー音	알림 소리	Erinnerungston	Son du rappel
+Play sound when reminder triggers	Reproducir sonido al activar el recordatorio	Tocar som quando o lembrete disparar	Putar suara saat pengingat aktif	リマインダー時に音を鳴らす	알림 시 소리 재생	Bei Erinnerung einen Ton abspielen	Émettre un son au déclenchement du rappel
+Reminder Vibration	Vibración de recordatorio	Vibração do lembrete	Getaran pengingat	リマインダーの振動	알림 진동	Erinnerungsvibration	Vibration du rappel
+Vibrate device when reminder triggers	Vibrar al activar el recordatorio	Vibrar quando o lembrete disparar	Getarkan perangkat saat pengingat aktif	リマインダー時に振動する	알림 시 기기 진동	Bei Erinnerung vibrieren	Faire vibrer l’appareil lors du rappel
+Completion ring fill duration	Duración de llenado del anillo	Duração do preenchimento do anel	Durasi pengisian cincin	完了リングの塗りつぶし時間	완료 링 채우기 시간	Fülldauer des Abschlussrings	Durée de remplissage de l’anneau
+Settings saved	Ajustes guardados	Configurações salvas	Pengaturan disimpan	設定を保存しました	설정이 저장되었습니다	Einstellungen gespeichert	Réglages enregistrés
+Display completed tasks in the list	Mostrar tareas completadas en la lista	Mostrar tarefas concluídas na lista	Tampilkan tugas selesai di daftar	完了タスクを一覧に表示	완료한 작업을 목록에 표시	Erledigte Aufgaben in der Liste anzeigen	Afficher les tâches terminées dans la liste
+Show Date & Time	Mostrar fecha y hora	Mostrar data e hora	Tampilkan tanggal dan waktu	日時を表示	날짜 및 시간 표시	Datum & Uhrzeit anzeigen	Afficher la date et l’heure
+Display due date and reminder time on task cards	Mostrar fecha y recordatorio en las tarjetas	Mostrar prazo e lembrete nos cartões	Tampilkan tenggat dan pengingat pada kartu	カードに期日とリマインダー時刻を表示	작업 카드에 기한과 알림 시간 표시	Fälligkeit und Erinnerungszeit auf Karten anzeigen	Afficher l’échéance et le rappel sur les cartes
+Show Status Badge	Mostrar estado	Mostrar status	Tampilkan lencana status	ステータスバッジを表示	상태 배지 표시	Status anzeigen	Afficher le badge d’état
+Display task status (In Progress, Almost Done, etc.)	Mostrar estado (En curso, Casi listo, etc.)	Mostrar status (Em andamento, Quase pronto etc.)	Tampilkan status (Sedang dikerjakan, Hampir selesai, dll.)	タスクの状態を表示（進行中、ほぼ完了など）	작업 상태 표시 (진행 중, 거의 완료 등)	Aufgabenstatus anzeigen (In Bearbeitung, Fast fertig usw.)	Afficher l’état (En cours, Presque terminé, etc.)
+Show Subtasks Count	Mostrar número de subtareas	Mostrar número de subtarefas	Tampilkan jumlah subtugas	サブタスク数を表示	하위 작업 수 표시	Anzahl der Unteraufgaben anzeigen	Afficher le nombre de sous-tâches
+Display number of subtasks on task cards	Mostrar número de subtareas en las tarjetas	Mostrar número de subtarefas nos cartões	Tampilkan jumlah subtugas pada kartu	カードにサブタスク数を表示	작업 카드에 하위 작업 수 표시	Anzahl der Unteraufgaben auf Karten anzeigen	Afficher le nombre de sous-tâches sur les cartes
+Smart Detection	Detección inteligente	Detecção inteligente	Deteksi cerdas	スマート検出	스마트 감지	Intelligente Erkennung	Détection intelligente
+Spell Check	Corrector ortográfico	Verificação ortográfica	Pemeriksa ejaan	スペルチェック	맞춤법 검사	Rechtschreibprüfung	Vérification orthographique
+Highlight misspelled words and show suggestions while typing in notes	Resaltar errores y mostrar sugerencias al escribir notas	Destacar erros e sugerir correções ao escrever notas	Sorot salah eja dan tampilkan saran saat menulis catatan	ノート入力中にスペルミスと候補を表示	메모 입력 중 오타 강조 및 제안 표시	Tippfehler markieren und Vorschläge beim Schreiben anzeigen	Signaler les fautes et proposer des corrections pendant la saisie
+Swipe Actions	Acciones al deslizar	Ações de deslizar	Tindakan geser	スワイプ操作	스와이프 동작	Wischaktionen	Actions de balayage
+Swipe to Complete	Deslizar para completar	Deslizar para concluir	Geser untuk menyelesaikan	スワイプで完了	스와이프로 완료	Zum Erledigen wischen	Balayer pour terminer
+Swipe right on a task to mark it complete	Deslizar a la derecha para completar	Deslizar à direita para concluir	Geser tugas ke kanan untuk menyelesaikan	タスクを右にスワイプして完了にする	작업을 오른쪽으로 밀어 완료 처리	Aufgabe nach rechts wischen, um sie abzuschließen	Balayer la tâche vers la droite pour la terminer
+Task Card Display	Visualización de tarjetas	Exibição de cartões	Tampilan kartu tugas	タスクカードの表示	작업 카드 표시	Aufgabenkartenanzeige	Affichage des cartes de tâches
+Text Style	Estilo de texto	Estilo de texto	Gaya teks	テキストスタイル	텍스트 스타일	Textstil	Style du texte
+URLs	Enlaces	Links	Tautan	URL	URL	URLs	Liens
+Auto-detect URLs and make them clickable (opens in browser)	Detectar enlaces y hacerlos pulsables (abre el navegador)	Detectar links e torná-los clicáveis (abre o navegador)	Deteksi tautan agar dapat diketuk (membuka browser)	URLを検出してタップ可能にする（ブラウザーで開く）	URL을 감지하여 탭 가능하게 표시 (브라우저 열기)	URLs erkennen und anklickbar machen (öffnet Browser)	Détecter les liens et les rendre cliquables (ouvre le navigateur)
+Focus Time	Tiempo de concentración	Tempo de foco	Waktu fokus	集中時間	집중 시간	Fokuszeit	Temps de concentration
+Tasks Done	Tareas completadas	Tarefas concluídas	Tugas selesai	完了タスク	완료한 작업	Erledigte Aufgaben	Tâches terminées
+Days left	Días restantes	Dias restantes	Hari tersisa	残り日数	남은 일수	Verbleibende Tage	Jours restants
+Set deadline	Fijar plazo	Definir prazo	Atur tenggat	期限を設定	마감일 설정	Frist festlegen	Définir une échéance
+Countdown	Cuenta atrás	Contagem regressiva	Hitung mundur	カウントダウン	카운트다운	Countdown	Compte à rebours
+New tag name	Nombre de nueva etiqueta	Nome da nova tag	Nama tag baru	新しいタグ名	새 태그 이름	Neuer Tag-Name	Nom de la nouvelle étiquette
+Extra reminder removed	Recordatorio adicional eliminado	Lembrete extra removido	Pengingat tambahan dihapus	追加リマインダーを削除しました	추가 알림이 삭제되었습니다	Zusätzliche Erinnerung entfernt	Rappel supplémentaire supprimé
+Due date cannot be later than the deadline.	La fecha prevista no puede ser posterior al plazo.	A data prevista não pode ser posterior ao prazo.	Tanggal tugas tidak boleh melewati tenggat.	期日は締め切りより後にできません。	예정일은 마감일보다 늦을 수 없습니다.	Das Fälligkeitsdatum darf nicht nach der Frist liegen.	La date prévue ne peut pas dépasser l’échéance.
+Scheduled date must be on or before the deadline.	La fecha programada debe ser anterior o igual al plazo.	A data agendada deve ser anterior ou igual ao prazo.	Tanggal terjadwal harus sebelum atau pada tenggat.	予定日は締め切り以前に設定してください。	예정 날짜는 마감일 이전이어야 합니다.	Das geplante Datum muss spätestens an der Frist liegen.	La date prévue doit être au plus tard à l’échéance.
+Scheduled	Programado	Agendado	Terjadwal	予定	예정됨	Geplant	Programmé
+Add New Tasks To	Añadir nuevas tareas a	Adicionar novas tarefas em	Tambahkan tugas baru ke	新規タスクの追加先	새 작업 추가 위치	Neue Aufgaben hinzufügen zu	Ajouter les nouvelles tâches à
+Bottom of Section	Final de la sección	Fim da seção	Bagian bawah	セクションの末尾	섹션 맨 아래	Unten im Abschnitt	En bas de la section
+Top of Section	Inicio de la sección	Início da seção	Bagian atas	セクションの先頭	섹션 맨 위	Oben im Abschnitt	En haut de la section
+Default Section for New Tasks	Sección para nuevas tareas	Seção padrão de novas tarefas	Bagian default tugas baru	新規タスクの標準セクション	새 작업 기본 섹션	Standardabschnitt für neue Aufgaben	Section par défaut des nouvelles tâches
+Task Options	Opciones de tareas	Opções de tarefas	Opsi tugas	タスクのオプション	작업 옵션	Aufgabenoptionen	Options des tâches
+Show due dates on tasks	Mostrar fechas en las tareas	Mostrar prazos nas tarefas	Tampilkan tanggal pada tugas	タスクに期日を表示	작업에 기한 표시	Fälligkeit bei Aufgaben anzeigen	Afficher les échéances sur les tâches
+Show / Hide Details	Mostrar/ocultar detalles	Mostrar/ocultar detalhes	Tampilkan/sembunyikan detail	詳細を表示／非表示	세부 정보 표시/숨기기	Details anzeigen/ausblenden	Afficher/masquer les détails
+Show status on tasks	Mostrar estado en tareas	Mostrar status nas tarefas	Tampilkan status tugas	タスクに状態を表示	작업에 상태 표시	Status bei Aufgaben anzeigen	Afficher l’état des tâches
+Show subtask counts	Mostrar número de subtareas	Mostrar número de subtarefas	Tampilkan jumlah subtugas	サブタスク数を表示	하위 작업 수 표시	Unteraufgabenanzahl anzeigen	Afficher le nombre de sous-tâches
+This file type cannot be previewed in the app.	Este archivo no se puede previsualizar en la app.	Este arquivo não pode ser visualizado no app.	Jenis file ini tidak dapat dipratinjau di aplikasi.	この種類のファイルはアプリ内でプレビューできません。	이 파일 형식은 앱에서 미리 볼 수 없습니다.	Dieser Dateityp kann in der App nicht angezeigt werden.	Ce type de fichier ne peut pas être prévisualisé dans l’application.
+Download / Open	Descargar/abrir	Baixar/abrir	Unduh/buka	ダウンロード／開く	다운로드/열기	Herunterladen/öffnen	Télécharger/ouvrir
+Subscriptions are available in the Flowist mobile app	Las suscripciones están disponibles en la app móvil de Flowist	As assinaturas estão disponíveis no app móvel Flowist	Langganan tersedia di aplikasi seluler Flowist	サブスクリプションはFlowistのモバイルアプリで利用できます	구독은 Flowist 모바일 앱에서 이용할 수 있습니다	Abos sind in der mobilen Flowist-App verfügbar	Les abonnements sont disponibles dans l’application mobile Flowist
+Restore is available in the Flowist mobile app	La restauración está disponible en la app móvil de Flowist	A restauração está disponível no app móvel Flowist	Pemulihan tersedia di aplikasi seluler Flowist	購入の復元はFlowistのモバイルアプリで利用できます	구매 복원은 Flowist 모바일 앱에서 이용할 수 있습니다	Wiederherstellen ist in der mobilen Flowist-App verfügbar	La restauration est disponible dans l’application mobile Flowist
+Billed every {{period}}	Facturado cada {{period}}	Cobrado a cada {{period}}	Ditagih setiap {{period}}	{{period}}ごとに請求	{{period}}마다 청구	Abrechnung je {{period}}	Facturé chaque {{period}}
+Buy Lifetime · {{price}}	Comprar de por vida · {{price}}	Comprar vitalício · {{price}}	Beli seumur hidup · {{price}}	永久プランを購入 · {{price}}	평생 이용권 구매 · {{price}}	Lebenslang kaufen · {{price}}	Acheter à vie · {{price}}
+Subscribe · {{price}} per {{period}}	Suscribirse · {{price}} por {{period}}	Assinar · {{price}} por {{period}}	Berlangganan · {{price}} per {{period}}	登録 · {{price}}／{{period}}	구독 · {{period}}당 {{price}}	Abonnieren · {{price}} pro {{period}}	S’abonner · {{price}} par {{period}}
+month	mes	mês	bulan	月	월	Monat	mois
+year	año	ano	tahun	年	년	Jahr	an
+1 month	1 mes	1 mês	1 bulan	1か月	1개월	1 Monat	1 mois
+1 week	1 semana	1 semana	1 minggu	1週間	1주	1 Woche	1 semaine
+2 weeks	2 semanas	2 semanas	2 minggu	2週間	2주	2 Wochen	2 semaines
+3 days	3 días	3 dias	3 hari	3日	3일	3 Tage	3 jours
+All {{count}} accents	Todos los {{count}} colores	Todas as {{count}} cores	Semua {{count}} warna	全{{count}}色	모든 {{count}}가지 색상	Alle {{count}} Farben	Les {{count}} couleurs
+1/day	1/día	1/dia	1/hari	1／日	1/일	1/Tag	1/jour
+200/day	200/día	200/dia	200/hari	200／日	200/일	200/Tag	200/jour
+Themes	Temas	Temas	Tema	テーマ	테마	Designs	Thèmes
+Cyan	Cian	Ciano	Sian	シアン	청록	Cyan	Cyan
+Gray	Gris	Cinza	Abu-abu	グレー	회색	Grau	Gris
+Red	Rojo	Vermelho	Merah	赤	빨강	Rot	Rouge
+Hide	Ocultar	Ocultar	Sembunyikan	非表示	숨기기	Ausblenden	Masquer
+Show	Mostrar	Mostrar	Tampilkan	表示	표시	Anzeigen	Afficher

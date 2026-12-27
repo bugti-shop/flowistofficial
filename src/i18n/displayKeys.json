@@ -5322,5 +5322,14 @@
   "Backup Data": "settings.backupData",
   "Restore Data": "settings.restoreData",
   "Download Data": "settings.downloadData",
-  "Delete Data": "settings.deleteData"
+  "Delete Data": "settings.deleteData",
+  "Notifications & Alarms": "auto.manual_d34482bc64",
+  "Billed every {{period}}": "auto.manual_86d76de7a5",
+  "Buy Lifetime · {{price}}": "auto.manual_0f6f5ad244",
+  "Subscribe · {{price}} per {{period}}": "auto.manual_fad69119ef",
+  "month": "auto.manual_021710fa78",
+  "year": "auto.manual_4ff0b15384",
+  "All {{count}} accents": "auto.manual_ce1649849b",
+  "1/day": "auto.manual_3b674567ad",
+  "200/day": "auto.manual_6f40e93c72"
 }

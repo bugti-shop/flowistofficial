@@ -1,3 +1,4 @@
+import { displayText } from '@/i18n/displayText';
 import i18n from '@/i18n';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { genId } from '@/utils/genId';
@@ -1239,7 +1240,7 @@ export const TaskInputSheet = ({ isOpen, onClose: rawOnClose, onAddTask, folders
               <PopoverTrigger asChild>
                 <Button variant="outline" className="task-composer-chip" aria-label={t('taskInput.priority', 'Priority')}>
                   <Flag className={cn(livePriority === 'none' ? 'text-warning fill-warning' : livePriority === 'high' ? 'text-destructive fill-destructive' : livePriority === 'medium' ? 'text-warning fill-warning' : 'text-info fill-info')} />
-                  <span>{livePriority === 'none' ? t('common.none', 'None') : getPriorityName(livePriority)}</span>
+                  <span>{livePriority === 'none' ? t('common.none', 'None') : displayText(getPriorityName(livePriority))}</span>
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="task-composer-flat w-48 p-2 z-[100]" align="end">

@@ -6627,7 +6627,16 @@
     "text_6744c15714": "a day",
     "text_60b480e48c": "a week",
     "text_3b2eb51310": "Every day",
-    "text_887aad32a0": "{{count}} days a week"
+    "text_887aad32a0": "{{count}} days a week",
+    "manual_d34482bc64": "Notifications & Alarms",
+    "manual_86d76de7a5": "Billed every {{period}}",
+    "manual_0f6f5ad244": "Buy Lifetime · {{price}}",
+    "manual_fad69119ef": "Subscribe · {{price}} per {{period}}",
+    "manual_021710fa78": "month",
+    "manual_4ff0b15384": "year",
+    "manual_ce1649849b": "All {{count}} accents",
+    "manual_3b674567ad": "1/day",
+    "manual_6f40e93c72": "200/day"
   },
   "achievements": {
     "unlocked": "Achievement Unlocked!",
