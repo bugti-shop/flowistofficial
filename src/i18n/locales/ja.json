@@ -4821,5 +4821,11 @@
   },
   "textExtract": {
     "addCount": "{{count}}件のタスクを追加"
+  },
+  "localization": {
+    "billed": "{{period}}ごとに請求",
+    "buyLifetime": "永久プランを購入 · {{price}}",
+    "subscribe": "登録 · {{price}}／{{period}}",
+    "allAccents": "全{{count}}色"
   }
 }

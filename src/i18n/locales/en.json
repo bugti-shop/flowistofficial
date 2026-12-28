@@ -6861,5 +6861,11 @@
     "signInRequired": "Sign in to use AI features",
     "signInRequiredDesc": "Even Pro subscribers need to sign in first so AI credits sync to your account.",
     "signIn": "Sign in"
+  },
+  "localization": {
+    "billed": "Billed every {{period}}",
+    "buyLifetime": "Buy Lifetime · {{price}}",
+    "subscribe": "Subscribe · {{price}} per {{period}}",
+    "allAccents": "All {{count}} accents"
   }
 }

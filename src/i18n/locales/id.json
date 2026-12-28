@@ -4638,5 +4638,11 @@
   },
   "textExtract": {
     "addCount": "Tambah {{count}} tugas"
+  },
+  "localization": {
+    "billed": "Ditagih setiap {{period}}",
+    "buyLifetime": "Beli seumur hidup · {{price}}",
+    "subscribe": "Berlangganan · {{price}} per {{period}}",
+    "allAccents": "Semua {{count}} warna"
   }
 }

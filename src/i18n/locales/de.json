@@ -4805,5 +4805,11 @@
   },
   "textExtract": {
     "addCount": "{{count}} Aufgabe(n) hinzufügen"
+  },
+  "localization": {
+    "billed": "Abrechnung je {{period}}",
+    "buyLifetime": "Lebenslang kaufen · {{price}}",
+    "subscribe": "Abonnieren · {{price}} pro {{period}}",
+    "allAccents": "Alle {{count}} Farben"
   }
 }

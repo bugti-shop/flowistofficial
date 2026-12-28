@@ -626,8 +626,8 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
 
 
           <div className="absolute left-0 right-0 bottom-0 px-4 pb-1.5 text-left z-20 pointer-events-none">
-            <h2 className="text-[19px] leading-tight font-black tracking-tight text-white drop-shadow-lg" style={{ fontFamily: "'Nunito', sans-serif" }}>{current.title}</h2>
-            <p className="text-[11.5px] text-white/80 mt-0.5 drop-shadow">{current.subtitle}</p>
+            <h2 className="text-[19px] leading-tight font-black tracking-tight text-white drop-shadow-lg" style={{ fontFamily: "'Nunito', sans-serif" }}>{displayText(current.title)}</h2>
+            <p className="text-[11.5px] text-white/80 mt-0.5 drop-shadow">{displayText(current.subtitle)}</p>
           </div>
         </div>
 

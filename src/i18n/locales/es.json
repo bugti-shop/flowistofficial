@@ -4812,5 +4812,11 @@
   },
   "textExtract": {
     "addCount": "Agregar {{count}} tarea(s)"
+  },
+  "localization": {
+    "billed": "Facturado cada {{period}}",
+    "buyLifetime": "Comprar de por vida · {{price}}",
+    "subscribe": "Suscribirse · {{price}} por {{period}}",
+    "allAccents": "Todos los {{count}} colores"
   }
 }

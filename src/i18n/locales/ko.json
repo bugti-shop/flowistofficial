@@ -4822,5 +4822,11 @@
   },
   "textExtract": {
     "addCount": "{{count}}개 작업 추가"
+  },
+  "localization": {
+    "billed": "{{period}}마다 청구",
+    "buyLifetime": "평생 이용권 구매 · {{price}}",
+    "subscribe": "구독 · {{period}}당 {{price}}",
+    "allAccents": "모든 {{count}}가지 색상"
   }
 }

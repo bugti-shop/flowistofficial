@@ -1,5 +1,8 @@
 # Architecture rules
 
+- Await i18nReady before React renders; resolve supported native/browser device language only without an explicit selection, and load bundles before languageChanged. Localize app-owned labels via i18n/displayText and dates via i18n/dateFormat, never stored personal titles or parsing tokens, so translation does not change task semantics.
+
+
 - Store optional task quantity goals on TodoItem; taskGoal owns validation and quantity extraction before date parsing, TaskGoalForm is the shared composer form, and TaskGoalRing preserves the completion-sized layout footprint/priority colors. TaskGoalQuantityDialog is shared by progress and completion rings so confirmed quantities follow one validation path. Preserve unit/period metadata on detail updates and use existing task persistence.
 - Keep selectable goal metrics and NLP aliases in goalUnits, shared by Tasks and Habits, so both forms detect the same units while retaining original quantity spelling.
 

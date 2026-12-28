@@ -1,3 +1,4 @@
+import { format } from '@/i18n/dateFormat';
 import { displayText, exampleHint } from '@/i18n/displayText';
 import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
@@ -76,7 +77,7 @@ export const TaskPlanningRows = ({ task, onUpdate }: { task: TodoItem; onUpdate:
             {DAYS.map((d, i) => {
               const on = task.repeatDays?.includes(i);
               return <button key={i} type="button" aria-pressed={!!on} onClick={() => toggleDay(i)}
-                className={cn('h-8 w-8 rounded-full text-[12px] font-medium border', on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground')}>{d}</button>;
+                className={cn('h-8 w-8 rounded-full text-[12px] font-medium border', on ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground')}>{format(new Date(2026, 0, 4 + i), 'EEEEE')}</button>;
             })}
           </div>
         )}

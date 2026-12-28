@@ -4792,5 +4792,11 @@
   },
   "textExtract": {
     "addCount": "Ajouter {{count}} tâche(s)"
+  },
+  "localization": {
+    "billed": "Facturé chaque {{period}}",
+    "buyLifetime": "Acheter à vie · {{price}}",
+    "subscribe": "S’abonner · {{price}} par {{period}}",
+    "allAccents": "Les {{count}} couleurs"
   }
 }

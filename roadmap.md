@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Complete seven-language UI coverage, including menus/settings/task and habit composers/paywall/calendars/notebooks/Matrix/progress.
-- [ ] Initialize first installation in the supported device language and verify detection, explicit selection and language switching.
-- [ ] Run localization coverage/tests and browser checks across the seven requested languages.
+- [ ] Finish remaining long-tail seven-language translations: composer example catalogs, additional settings/detail descriptions, secondary dialogs and some paywall text. Main menu/settings/task/habit/notebook/Matrix labels are wired and shared English aliases translated; full coverage is NOT complete. Batch generation stopped on credit-required responses; no further paid generation was attempted. Pending catalogs remain under .lovable/localization-tools.
+- [x] Initialize first installation in supported device language before rendering, preserve explicit selections and load bundles before switching. Ten detection tests pass; browser verifies fresh Korean device language, all seven Settings language switches and French Notebooks after navigation. Native device detection needs a rebuilt phone check.
+- [x] Run current localization audit, 22 focused tests and seven-language Settings browser checks. Newest build entry is OK; full-app translation coverage and native phone checks remain open above.
 
 - [x] Match alarm background/Stop to selected accent on web and Android; compact glass card, 6px near-title square image gap and raised 60px Stop. Mobile/desktop browser checks pass across five accent/appearance combinations; 22 alarm regression tests pass. Native appearance needs a rebuilt physical Android phone.
 
