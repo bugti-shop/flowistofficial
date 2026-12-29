@@ -5413,5 +5413,11 @@
   "your account": "auto.manual_637395c6af",
   "Auto-renews at {{price}} per {{period}} until cancelled. Cancel anytime in {{store}} subscription settings.": "auto.manual_6c2a1435e6",
   "{{items}} on {{date}}": "auto.manual_5c0dfa5216",
-  "day": "auto.manual_a2620cbc10"
+  "day": "auto.manual_a2620cbc10",
+  "I’ll remind you about your tasks so you never miss one!": "auto.onb_remind_tasks",
+  "I’ll remind you about “{{task}}”.": "auto.onb_remind_task",
+  "I’ll remind you about “{{task}}” {{when}}.": "auto.onb_remind_task_when",
+  "today at {{time}}": "auto.onb_today_at",
+  "tomorrow at {{time}}": "auto.onb_tomorrow_at",
+  "on {{date}} at {{time}}": "auto.onb_on_date_at"
 }

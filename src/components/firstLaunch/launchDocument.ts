@@ -69,6 +69,8 @@ export function buildLaunchDocument(source: string, step: 'welcome' | 'focus', t
       submitQuickTask({ preventDefault(){} });
       quickTaskList.firstElementChild?.setAttribute('data-id', String(event.data.id||''));
       selectedTaskPriority='high';
+      // The notification screen names the person's own task.
+      if (event.data.reminder) document.querySelector('#screenNotifications .thought-bubble p').textContent=String(event.data.reminder);
     });
 
     // Tasks ticked during onboarding are handed to the real task list.

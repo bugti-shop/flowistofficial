@@ -6882,7 +6882,13 @@
     "manual_637395c6af": "tu cuenta",
     "manual_6c2a1435e6": "Se renueva automáticamente por {{price}} cada {{period}} hasta que la canceles. Cancela cuando quieras en los ajustes de suscripción de {{store}}.",
     "manual_5c0dfa5216": "{{items}} el {{date}}",
-    "manual_a2620cbc10": "día"
+    "manual_a2620cbc10": "día",
+    "onb_remind_tasks": "¡Te recordaré tus tareas para que no se te pase ninguna!",
+    "onb_remind_task": "Te recordaré «{{task}}».",
+    "onb_remind_task_when": "Te recordaré «{{task}}» {{when}}.",
+    "onb_today_at": "hoy a las {{time}}",
+    "onb_tomorrow_at": "mañana a las {{time}}",
+    "onb_on_date_at": "el {{date}} a las {{time}}"
   },
   "achievements": {
     "all": "Todas",

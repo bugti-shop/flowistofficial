@@ -1057,10 +1057,10 @@
           </button>
 
           <div id="focusPanel" class="hidden w-full flex-col items-center gap-2.5">
-            <div id="focusTime" role="timer" class="font-display font-extrabold text-[40px] leading-none tabular-nums text-[#0B1F24]">01:00</div>
-            <div class="w-full grid grid-cols-2 gap-2.5">
-              <button id="focusPauseBtn" type="button" onclick="toggleFocusPause()" class="h-[48px] rounded-[14px] bg-[#F6F7F9] border border-[#E4E4E7] font-semibold text-[#18181B] cursor-pointer">Pause</button>
-              <button type="button" onclick="endFocusSession()" class="h-[48px] rounded-[14px] bg-[#db252d] text-white font-semibold cursor-pointer">End session</button>
+            <div id="focusTime" role="timer" class="font-display font-extrabold text-[40px] leading-none tabular-nums text-[#0B1F24]">00:10</div>
+            <div class="w-full" style="display:flex;flex-direction:column;align-items:center;gap:6px">
+              <button id="focusPauseBtn" type="button" onclick="toggleFocusPause()" class="h-[48px] rounded-[14px] bg-[#F6F7F9] border border-[#E4E4E7] font-semibold text-[#18181B] cursor-pointer" style="width:100%">Pause</button>
+              <button type="button" onclick="endFocusSession()" class="cursor-pointer" style="background:none;border:0;padding:6px 16px;font-size:13px;font-weight:500;color:#9CA3AF">Skip</button>
             </div>
           </div>
         </footer>
@@ -1113,7 +1113,7 @@
 
             <div class="thought-bubble flex-1 px-4 py-3.5">
               <p class="text-[15.5px] leading-[1.4] font-semibold text-[#18181B]">
-                I’ll remind you to focus so you stay consistent!
+                I’ll remind you about your tasks so you never miss one!
               </p>
             </div>
           </div>
@@ -2378,7 +2378,7 @@
     }
 
     // ---- Focus timer ----
-    const FOCUS_MS = 1 * 60 * 1000;
+    const FOCUS_MS = 10 * 1000;
     let focusLeft = FOCUS_MS, focusEndsAt = 0, focusInterval = null;
 
     function paintFocusTime() {

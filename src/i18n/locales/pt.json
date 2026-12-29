@@ -6882,7 +6882,13 @@
     "manual_637395c6af": "sua conta",
     "manual_6c2a1435e6": "Renovação automática por {{price}} por {{period}} até o cancelamento. Cancele a qualquer momento nas configurações de assinatura da {{store}}.",
     "manual_5c0dfa5216": "{{items}} em {{date}}",
-    "manual_a2620cbc10": "dia"
+    "manual_a2620cbc10": "dia",
+    "onb_remind_tasks": "Vou lembrar você das suas tarefas para não perder nenhuma!",
+    "onb_remind_task": "Vou lembrar você de “{{task}}”.",
+    "onb_remind_task_when": "Vou lembrar você de “{{task}}” {{when}}.",
+    "onb_today_at": "hoje às {{time}}",
+    "onb_tomorrow_at": "amanhã às {{time}}",
+    "onb_on_date_at": "em {{date}} às {{time}}"
   },
   "achievements": {
     "all": "Todos",

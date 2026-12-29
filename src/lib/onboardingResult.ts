@@ -81,3 +81,18 @@ export async function requestOnboardingNotifications(): Promise<string> {
     return await requestNotificationPermission();
   } catch { return 'unavailable'; }
 }
+
+/** Sentence on the onboarding notification screen: names the person's own task, and its time when they set one. */
+export function onboardingReminderLine(title: string, reminderTime: Date | string | undefined | null, now: Date, text: (sentence: string) => string, formatDate: (date: Date, pattern: string) => string): string {
+  const name = (title || '').trim();
+  if (!name) return text('I’ll remind you about your tasks so you never miss one!');
+  const fill = (sentence: string, values: Record<string, string>) => text(sentence).replace(/\{\{(\w+)\}\}/g, (_match, key) => values[key] ?? '');
+  const task = name.length > 40 ? `${name.slice(0, 39)}…` : name;
+  const at = reminderTime ? new Date(reminderTime) : null;
+  if (!at || Number.isNaN(at.getTime()) || at.getTime() <= now.getTime()) return fill('I’ll remind you about “{{task}}”.', { task });
+  const day = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((day(at) - day(now)) / 86400000);
+  const time = formatDate(at, 'p');
+  const when = days === 0 ? fill('today at {{time}}', { time }) : days === 1 ? fill('tomorrow at {{time}}', { time }) : fill('on {{date}} at {{time}}', { date: formatDate(at, 'MMM d'), time });
+  return fill('I’ll remind you about “{{task}}” {{when}}.', { task, when });
+}

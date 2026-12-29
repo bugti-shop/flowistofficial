@@ -6718,7 +6718,13 @@
     "manual_637395c6af": "akunmu",
     "manual_6c2a1435e6": "Diperpanjang otomatis seharga {{price}} per {{period}} hingga dibatalkan. Batalkan kapan saja di pengaturan langganan {{store}}.",
     "manual_5c0dfa5216": "{{items}} pada {{date}}",
-    "manual_a2620cbc10": "hari"
+    "manual_a2620cbc10": "hari",
+    "onb_remind_tasks": "Aku akan mengingatkan tugasmu agar tidak ada yang terlewat!",
+    "onb_remind_task": "Aku akan mengingatkanmu tentang “{{task}}”.",
+    "onb_remind_task_when": "Aku akan mengingatkanmu tentang “{{task}}” {{when}}.",
+    "onb_today_at": "hari ini pukul {{time}}",
+    "onb_tomorrow_at": "besok pukul {{time}}",
+    "onb_on_date_at": "pada {{date}} pukul {{time}}"
   },
   "achievements": {
     "all": "Semua",

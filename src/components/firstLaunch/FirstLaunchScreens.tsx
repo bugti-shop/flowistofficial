@@ -8,7 +8,8 @@ import { buildLaunchDocument } from './launchDocument';
 import OnboardingTaskSheet from './OnboardingTaskSheet';
 import { trackOnboarding } from '@/lib/onboardingTracking';
 import type { TodoItem } from '@/types/note';
-import { requestOnboardingNotifications, saveOnboardingResult, type OnboardingResult } from '@/lib/onboardingResult';
+import { format } from '@/i18n/dateFormat';
+import { onboardingReminderLine, requestOnboardingNotifications, saveOnboardingResult, type OnboardingResult } from '@/lib/onboardingResult';
 
 interface Props { step: 'welcome' | 'focus'; signedIn: boolean; startAuth: () => void; continueOffline: () => void; backToWelcome: () => void; complete: () => Promise<void>; }
 export default function FirstLaunchScreens({ step, signedIn, startAuth, continueOffline, backToWelcome, complete }: Props) {
@@ -22,7 +23,7 @@ export default function FirstLaunchScreens({ step, signedIn, startAuth, continue
   const taskAdded = (task: TodoItem) => {
     added.current += 1;
     trackOnboarding({ event: 'task_added', screen: screen.current, detail: { count: added.current, priority: task.priority || 'none', has_reminder: !!task.reminderTime, has_repeat: !!(task as any).repeatType && (task as any).repeatType !== 'none', has_details: !!(task.description || (task as any).subtasks?.length), grocery: !!task.groceryCategory } });
-    frame.current?.contentWindow?.postMessage({ type: 'flowist-first-launch-task', id: task.id, title: task.text, priority: task.priority || 'none' }, '*');
+    frame.current?.contentWindow?.postMessage({ type: 'flowist-first-launch-task', id: task.id, title: task.text, priority: task.priority || 'none', reminder: onboardingReminderLine(task.text, task.reminderTime, new Date(), displayText, (date, pattern) => format(date, pattern)) }, '*');
     setSheetOpen(false);
   };
   useEffect(() => {

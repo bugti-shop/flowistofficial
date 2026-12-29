@@ -6882,7 +6882,13 @@
     "manual_637395c6af": "votre compte",
     "manual_6c2a1435e6": "Renouvellement automatique à {{price}} par {{period}} jusqu’à résiliation. Résiliez à tout moment dans les réglages d’abonnement de {{store}}.",
     "manual_5c0dfa5216": "{{items}} le {{date}}",
-    "manual_a2620cbc10": "jour"
+    "manual_a2620cbc10": "jour",
+    "onb_remind_tasks": "Je vous rappellerai vos tâches pour ne rien oublier !",
+    "onb_remind_task": "Je vous rappellerai « {{task}} ».",
+    "onb_remind_task_when": "Je vous rappellerai « {{task}} » {{when}}.",
+    "onb_today_at": "aujourd’hui à {{time}}",
+    "onb_tomorrow_at": "demain à {{time}}",
+    "onb_on_date_at": "le {{date}} à {{time}}"
   },
   "achievements": {
     "all": "Tous",

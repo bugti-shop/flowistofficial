@@ -6882,7 +6882,13 @@
     "manual_637395c6af": "내 계정",
     "manual_6c2a1435e6": "취소할 때까지 {{period}}마다 {{price}}에 자동 갱신됩니다. {{store}} 구독 설정에서 언제든지 취소할 수 있습니다.",
     "manual_5c0dfa5216": "{{date}}의 {{items}}",
-    "manual_a2620cbc10": "일"
+    "manual_a2620cbc10": "일",
+    "onb_remind_tasks": "할 일을 놓치지 않도록 알려 드릴게요!",
+    "onb_remind_task": "“{{task}}”을(를) 알려 드릴게요.",
+    "onb_remind_task_when": "{{when}} “{{task}}”을(를) 알려 드릴게요.",
+    "onb_today_at": "오늘 {{time}}에",
+    "onb_tomorrow_at": "내일 {{time}}에",
+    "onb_on_date_at": "{{date}} {{time}}에"
   },
   "achievements": {
     "all": "전체",

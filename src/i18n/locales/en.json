@@ -6718,7 +6718,13 @@
     "manual_637395c6af": "your account",
     "manual_6c2a1435e6": "Auto-renews at {{price}} per {{period}} until cancelled. Cancel anytime in {{store}} subscription settings.",
     "manual_5c0dfa5216": "{{items}} on {{date}}",
-    "manual_a2620cbc10": "day"
+    "manual_a2620cbc10": "day",
+    "onb_remind_tasks": "I’ll remind you about your tasks so you never miss one!",
+    "onb_remind_task": "I’ll remind you about “{{task}}”.",
+    "onb_remind_task_when": "I’ll remind you about “{{task}}” {{when}}.",
+    "onb_today_at": "today at {{time}}",
+    "onb_tomorrow_at": "tomorrow at {{time}}",
+    "onb_on_date_at": "on {{date}} at {{time}}"
   },
   "achievements": {
     "unlocked": "Achievement Unlocked!",

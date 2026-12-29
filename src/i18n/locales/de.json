@@ -6882,7 +6882,13 @@
     "manual_637395c6af": "dein Konto",
     "manual_6c2a1435e6": "Verlängert sich automatisch für {{price}} pro {{period}}, bis du kündigst. Du kannst jederzeit in den Abo-Einstellungen von {{store}} kündigen.",
     "manual_5c0dfa5216": "{{items}} am {{date}}",
-    "manual_a2620cbc10": "Tag"
+    "manual_a2620cbc10": "Tag",
+    "onb_remind_tasks": "Ich erinnere dich an deine Aufgaben, damit du keine verpasst!",
+    "onb_remind_task": "Ich erinnere dich an „{{task}}“.",
+    "onb_remind_task_when": "Ich erinnere dich {{when}} an „{{task}}“.",
+    "onb_today_at": "heute um {{time}}",
+    "onb_tomorrow_at": "morgen um {{time}}",
+    "onb_on_date_at": "am {{date}} um {{time}}"
   },
   "achievements": {
     "all": "Alle",

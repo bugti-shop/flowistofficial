@@ -6882,7 +6882,13 @@
     "manual_637395c6af": "アカウント",
     "manual_6c2a1435e6": "キャンセルするまで{{period}}ごとに{{price}}で自動更新されます。{{store}}のサブスクリプション設定でいつでもキャンセルできます。",
     "manual_5c0dfa5216": "{{date}}の{{items}}",
-    "manual_a2620cbc10": "日"
+    "manual_a2620cbc10": "日",
+    "onb_remind_tasks": "タスクを忘れないようにお知らせします！",
+    "onb_remind_task": "「{{task}}」をお知らせします。",
+    "onb_remind_task_when": "{{when}}「{{task}}」をお知らせします。",
+    "onb_today_at": "今日の{{time}}に",
+    "onb_tomorrow_at": "明日の{{time}}に",
+    "onb_on_date_at": "{{date}}の{{time}}に"
   },
   "achievements": {
     "all": "すべて",
