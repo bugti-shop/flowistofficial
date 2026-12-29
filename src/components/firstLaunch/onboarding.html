@@ -1830,12 +1830,9 @@
     }
 
     function goFromQuickTasksToHub() {
-      currentStep = 3;
-      renderHubCalendar();
       fadeOut(screenQuickTasks, () => {
-        setProgressSegments(3);
         fadeIn(topHeader);
-        fadeIn(screenHub);
+        goFromHubToBowl();
       });
     }
 
@@ -1843,7 +1840,8 @@
       currentStep = 2;
       topHeader.classList.remove('opacity-100');
       topHeader.classList.add('opacity-0');
-      fadeOut(screenHub, () => { topHeader.classList.add('hidden'); openQuickTasksScreen(); });
+      topHeader.classList.add('hidden');
+      openQuickTasksScreen();
     }
 
     function goFromHubToBowl() {
@@ -1869,18 +1867,11 @@
       if (isPlanted) {
         resetOnboarding();
       }
-      currentStep = 3;
       if (screenBowl) screenBowl.classList.add('opacity-0', 'translate-y-2');
 
       setTimeout(() => {
         if (screenBowl) screenBowl.classList.add('hidden');
-        setProgressSegments(3);
-        if (screenHub) {
-          screenHub.classList.remove('hidden', 'opacity-0', '-translate-y-2');
-          requestAnimationFrame(() => {
-            screenHub.classList.add('opacity-100', 'translate-y-0');
-          });
-        }
+        goBackFromHubToQuickTasks();
       }, 200);
     }
 
@@ -2615,7 +2606,6 @@
       quickTaskInput.value = '';
       clearQuickTaskHint();
       closeTaskInputSheet();
-      showToast('Added to top of Inbox!');
     }
 
     document.addEventListener('keydown', (e) => {
