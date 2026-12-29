@@ -2047,6 +2047,20 @@ export type Database = {
         Args: { p_note_id: string; p_url: string }
         Returns: string
       }
+      get_public_note: {
+        Args: { p_slug: string }
+        Returns: {
+          content: string
+          cover_image: string
+          id: string
+          last_viewed_at: string
+          published_at: string
+          slug: string
+          title: string
+          updated_at: string
+          view_count: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
