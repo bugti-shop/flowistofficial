@@ -1983,14 +1983,10 @@
     }
 
     function onGrowthComplete() {
-      continueCtaBtn.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        continueCtaBtn.classList.remove('opacity-0', 'translate-y-2');
-        continueCtaBtn.classList.add('opacity-100', 'translate-y-0');
-      });
+      startFocusSession();
     }
 
-    // Tree size follows the session: tiny at 0%, full height at 100%.
+    // The tree grows after planting, then remains full-sized during focus.
     function applyFocusTree() {
       const max = getMaxSafeScale();
       applyTreeTransform(max * (0.12 + 0.88 * currentGrowthProgress), 1);
@@ -2107,7 +2103,7 @@
         requestAnimationFrame(() => {
           headlineStep2.classList.remove('opacity-0', 'translate-y-2');
           headlineStep2.classList.add('opacity-100', 'translate-y-0');
-          startFocusSession();
+          startGrowth();
         });
       }, 170);
 
@@ -2425,8 +2421,6 @@
       focusInterval = setInterval(() => {
         focusLeft = Math.max(0, focusEndsAt - Date.now());
         paintFocusTime();
-        currentGrowthProgress = 1 - focusLeft / FOCUS_MS;
-        applyFocusTree();
         if (focusLeft === 0) finishFocusCalmly();
       }, 250);
     }
@@ -2434,8 +2428,8 @@
     function startFocusSession() {
       stopFocusTimer();
       continueCtaBtn.classList.add('hidden');
-      currentGrowthProgress = 0;
-      bowlWrap.classList.remove('grown');
+      currentGrowthProgress = 1;
+      bowlWrap.classList.add('grown');
       pineTree.style.transition = 'transform 0.7s ease';
       document.getElementById('focusPanel').classList.replace('hidden', 'flex');
       paintFocusTime();
@@ -2477,10 +2471,10 @@
         `${String(Math.floor(spent / 60)).padStart(2, '0')}:${String(spent % 60).padStart(2, '0')}`;
       document.getElementById('doneTask').textContent = bowlFocusTaskTitle.textContent;
 
-      // Copy of the tree at the size it reached (ids renamed so gradients still resolve).
+      // Keep the already-grown tree, even if the countdown was skipped.
       const tree = document.getElementById('doneTree');
       tree.innerHTML = pineTree.innerHTML.replace(/id="/g, 'id="done-').replace(/url\(#/g, 'url(#done-');
-      tree.style.transform = `scale(${0.12 + 0.88 * progress})`;
+      tree.style.transform = 'scale(1)';
 
       clearTimeout(toastTimer);
       statusToast.classList.add('opacity-0');
