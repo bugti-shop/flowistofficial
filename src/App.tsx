@@ -58,7 +58,9 @@ startFolderAutoAssign();
 startLegacyGroceryMigration();
 import { AnalyticsRouteTracker } from "@/components/AnalyticsRouteTracker";
 import { BottomNavigation } from "@/components/BottomNavigation";
-import { useTourBootstrap } from "@/features/tours/useFeatureTour";
+import { useFirstLaunch } from "@/hooks/useFirstLaunch";
+import { recurringPaywallDue } from "@/lib/firstLaunchRules";
+const FirstLaunchScreens = lazy(() => import("@/components/firstLaunch/FirstLaunchScreens"));
 
 
 const StreakMilestoneCelebration = lazy(() => import("@/components/StreakMilestoneCelebration").then(m => ({ default: m.StreakMilestoneCelebration })));
@@ -241,29 +243,6 @@ const DashboardTracker = () => {
   
   return null;
 };
-
-// Listen for tour navigation events and navigate accordingly
-const TourNavigationListener = () => {
-  const navigate = useNavigate();
-  
-  useEffect(() => {
-    const handleTourNavigate = (e: CustomEvent<{ path: string }>) => {
-      navigate(e.detail.path);
-    };
-    window.addEventListener('tourNavigate', handleTourNavigate as EventListener);
-    return () => window.removeEventListener('tourNavigate', handleTourNavigate as EventListener);
-  }, [navigate]);
-  
-  return null;
-};
-
-// Feature discovery tour system — wires router navigation + hydrates cloud state.
-const TourBootstrap = () => {
-  useTourBootstrap();
-  return null;
-};
-
-
 
 // Intercept clicks/taps on @mention chips inside any editor and SPA-navigate.
 // Works for both legacy <a class="rt-mention" href="..."> and the new
@@ -505,8 +484,6 @@ const AppRoutes = () => {
         <AnalyticsRouteTracker />
         <DashboardTracker />
         <LastLocationTracker />
-        <TourNavigationListener />
-        <TourBootstrap />
 
         <WidgetRouteListener />
         <MentionClickListener />
@@ -580,229 +557,31 @@ const DriveSyncBootstrap = () => (
   </ErrorBoundary>
 );
 
-const ONBOARDING_PAYWALL_PENDING_KEY = 'flowist_onboarding_paywall_pending_v1';
-const FIRST_PAYWALL_SHOWN_KEY = 'flowist_first_paywall_shown_v1';
 const RECURRING_PAYWALL_LAST_KEY = 'flowist_recurring_paywall_last_v1';
-const RECURRING_PAYWALL_INTERVAL_MS = 6 * 24 * 60 * 60 * 1000; // 6 days
 
 const AppContent = () => {
   const [isAppLocked, setIsAppLocked] = useState<boolean | null>(null);
-  // Onboarding removed — always treat as completed so the dashboard renders immediately.
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(false);
-  const openPaywallRef = useRef<((feature?: string) => void) | null>(null);
-
-  useEffect(() => {
-    // Instantly kick the feature tutorial chain the moment the paywall closes.
-    // No delays, no cooldowns — the previous "wait for animation" behaviour
-    // caused the tooltip to never appear on some devices.
-    const TOUR_COOLDOWN_KEY = 'flowist_tour_cooldown_until_v1';
-    const releaseTourAfterPaywall = () => {
-      // Ordinary feature paywalls must never restart navigation tutorials.
-      if (sessionStorage.getItem(ONBOARDING_PAYWALL_PENDING_KEY) !== 'true') return;
-      try { sessionStorage.removeItem(ONBOARDING_PAYWALL_PENDING_KEY); } catch {}
-      try { sessionStorage.removeItem(TOUR_COOLDOWN_KEY); } catch {}
-      try { window.dispatchEvent(new CustomEvent('flowist-onboarding-slides:complete')); } catch {}
-      try { window.dispatchEvent(new CustomEvent('flowist-onboarding:start-chain')); } catch {}
-    };
-    window.addEventListener('flowist:paywall-closed', releaseTourAfterPaywall);
-    return () => {
-      window.removeEventListener('flowist:paywall-closed', releaseTourAfterPaywall);
-    };
-  }, []);
-  useEffect(() => {
-    try { localStorage.setItem('onboarding_completed_flag', 'true'); } catch {}
-    setSetting('onboarding_completed', true).catch(() => {});
-    if (Capacitor.isNativePlatform()) {
-      Preferences.set({ key: 'onboarding_completed', value: 'true' }).catch(() => {});
-    }
-  }, []);
-  
-  // Web-only landing page gate. Native apps NEVER show landing.
-  // Multi-signal native detection (Capacitor.isNativePlatform can be false during very early boot
-  // before the bridge attaches; we also sniff the UA + window.Capacitor as belt-and-suspenders).
-  const isNative = (() => {
-    try {
-      if (Capacitor.isNativePlatform()) return true;
-      if (typeof window !== 'undefined') {
-        const w: any = window;
-        if (w.Capacitor?.isNativePlatform?.()) return true;
-        if (w.Capacitor?.platform && w.Capacitor.platform !== 'web') return true;
-        const ua = navigator?.userAgent || '';
-        if (/CapacitorWebView|Capacitor\//i.test(ua)) return true;
-      }
-    } catch {}
-    return false;
-  })();
-  const [showLanding, setShowLanding] = useState<boolean>(() => {
-    if (isNative) return false;
-    try {
-      // If user previously engaged (signed in or paid) — never show landing again until logout/expiry
-      if (localStorage.getItem('flowist_user_engaged') === 'true') return false;
-      // If they already clicked "Get Started" (session OR persisted across reload), skip
-      if (sessionStorage.getItem('flowist_landing_acknowledged') === 'true') return false;
-      if (localStorage.getItem('flowist_landing_acknowledged') === 'true') return false;
-      // Note: onboarding_completed_flag is now always set at boot (onboarding was removed),
-      // so it can't be used as a landing-skip signal. Only explicit engagement / acknowledgement
-      // above should bypass the landing page.
-    } catch {}
-    return true;
-  });
-
-  const { isPro, isLoading: subLoading, isNewFreeUser, openPaywall } = useSubscription();
+  const launch = useFirstLaunch();
+  const { isPro, isLoading: subLoading, openPaywall } = useSubscription();
+  const openPaywallRef = useRef(openPaywall);
   openPaywallRef.current = openPaywall;
-  const awaitingSubscriptionChoice = useRef(
-    sessionStorage.getItem('awaitingSubscriptionChoice') === 'true'
-  );
-
-  // Onboarding removed — only keep the landing dismissal listener and the
-  // sign-out reset that returns web users to the landing page.
   useEffect(() => {
-    const handleReset = () => {
-      awaitingSubscriptionChoice.current = false;
-      sessionStorage.removeItem('awaitingSubscriptionChoice');
-      if (!isNative) {
-        try {
-          localStorage.removeItem('flowist_user_engaged');
-          localStorage.removeItem('flowist_landing_acknowledged');
-          sessionStorage.removeItem('flowist_landing_acknowledged');
-        } catch {}
-        setShowLanding(true);
-      }
-    };
-    window.addEventListener('flowistOnboardingReset', handleReset);
-
-    const handleLandingDismissed = () => setShowLanding(false);
-    window.addEventListener('flowistLandingDismissed', handleLandingDismissed);
-
-    return () => {
-      window.removeEventListener('flowistOnboardingReset', handleReset);
-      window.removeEventListener('flowistLandingDismissed', handleLandingDismissed);
-    };
-  }, [isNative]);
-  
-  // Mark user as "engaged" once they're signed in or subscribed (web only)
-  // This persists across refreshes so they skip landing on return visits
-  useEffect(() => {
-    if (isNative) return;
-    if (isPro) {
-      try { localStorage.setItem('flowist_user_engaged', 'true'); } catch {}
-      setShowLanding(false);
+    if (subLoading || launch.step !== 'done' || window.location.pathname === '/premium-unlock') return;
+    const now = Date.now();
+    let lastShownAt = 0;
+    try { lastShownAt = Number(localStorage.getItem(RECURRING_PAYWALL_LAST_KEY) || 0); } catch {}
+    // Establish a baseline without showing a paywall on first launch.
+    if (isPro || !lastShownAt) {
+      try { localStorage.setItem(RECURRING_PAYWALL_LAST_KEY, String(now)); } catch {}
       return;
     }
-    // Also engage on sign-in (even without subscription)
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        try { localStorage.setItem('flowist_user_engaged', 'true'); } catch {}
-        setShowLanding(false);
-
-        // Identify user in PostHog
-        try {
-          import('@/lib/posthog').then(({ identifyUser }) => {
-            identifyUser(session.user.id, { email: session.user.email });
-          });
-        } catch {}
-
-        // Resume a pending AI intent (e.g. the scanner the user tapped before sign-in).
-        if (event === 'SIGNED_IN') {
-          try {
-            // Lazy-load to avoid a static import cycle with the guard util.
-            import('@/utils/pendingAiIntent').then(({ consumePendingAiIntent, RESUME_SCAN_PARAM }) => {
-              const intent = consumePendingAiIntent();
-              if (!intent) return;
-              const kindParam = intent.kind === 'scan-tasks' ? 'tasks' : 'note';
-              const url = new URL(intent.path || '/', window.location.origin);
-              url.searchParams.set(RESUME_SCAN_PARAM, kindParam);
-              // Navigate back to where the user was — the destination page
-              // reads the query flag and reopens the scanner instantly.
-              window.location.assign(url.pathname + url.search);
-            });
-          } catch { /* noop */ }
-        }
-      } else if (event === 'SIGNED_OUT') {
-        try {
-          localStorage.removeItem('flowist_user_engaged');
-          localStorage.removeItem('flowist_landing_acknowledged');
-          sessionStorage.removeItem('flowist_landing_acknowledged');
-        } catch {}
-        setShowLanding(true);
-        try { import('@/lib/posthog').then(({ resetPostHog }) => resetPostHog()); } catch {}
-      }
-    });
-    // Initial check
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        try { localStorage.setItem('flowist_user_engaged', 'true'); } catch {}
-        setShowLanding(false);
-      }
-    });
-    return () => sub.subscription.unsubscribe();
-  }, [isPro, isNative]);
-
-  // Track whether user was ever granted access this session to prevent white flash
-  const wasEverPro = useRef(false);
-  if (isPro) wasEverPro.current = true;
-
-  // Onboarding removed — subscription state no longer needs to gate/reset it.
-  // While a user is Pro (active/trialing/past_due/grace), keep the recurring
-  // paywall timer "fresh" so that if they later cancel and lose access, they
-  // get a full 6-day window before the next paywall — not an instant one.
-  useEffect(() => {
-    if (subLoading) return;
-    if (isPro) {
-      awaitingSubscriptionChoice.current = false;
-      sessionStorage.removeItem('awaitingSubscriptionChoice');
-      try {
-        localStorage.setItem(RECURRING_PAYWALL_LAST_KEY, String(Date.now()));
-        // First-launch paywall no longer needed for anyone who has ever been Pro
-        localStorage.setItem(FIRST_PAYWALL_SHOWN_KEY, 'true');
-      } catch {}
-    }
-  }, [isPro, subLoading]);
-
-  // Show paywall for FREE users only:
-  //  - First launch ever (no record) → show once shortly after app load
-  //  - Recurring: every 6 days (persisted in localStorage)
-  // Pro users (active, trialing, past_due, or within cancellation grace period)
-  // are fully excluded via isPro. When a Pro user cancels and isPro flips to
-  // false, this effect re-runs and the 6-day timer (refreshed above while Pro)
-  // gates the next prompt.
-  useEffect(() => {
-    if (subLoading) return;
-    // The private-link screen must stay readable while a guest link is checked.
-    if (window.location.pathname === '/premium-unlock') return;
-    if (isPro) return;
-    if (showLanding) return;
-    let firstShown = false;
-    let lastShownAt = 0;
-    try {
-      firstShown = localStorage.getItem(FIRST_PAYWALL_SHOWN_KEY) === 'true';
-      lastShownAt = Number(localStorage.getItem(RECURRING_PAYWALL_LAST_KEY) || 0) || 0;
-    } catch {}
-    const now = Date.now();
-    const dueRecurring = lastShownAt > 0 && now - lastShownAt >= RECURRING_PAYWALL_INTERVAL_MS;
-    const shouldShow = !firstShown || dueRecurring;
-    if (!shouldShow) return;
-    const isFirstLaunch = !firstShown;
-    const reason = isFirstLaunch ? 'first-launch' : 'recurring-free-user';
-    const t = window.setTimeout(() => {
-      // On the very first launch, mark the onboarding-paywall as pending so
-      // the tour bootstrap knows to fire the feature tutorial the instant
-      // the user dismisses the paywall (no extra delay).
-      if (isFirstLaunch) {
-        try { sessionStorage.setItem(ONBOARDING_PAYWALL_PENDING_KEY, 'true'); } catch {}
-      }
-      // Re-check isPro at fire time in case subscription state changed during the delay
-      try { openPaywallRef.current?.(reason); } catch {}
-      try {
-        localStorage.setItem(FIRST_PAYWALL_SHOWN_KEY, 'true');
-        localStorage.setItem(RECURRING_PAYWALL_LAST_KEY, String(Date.now()));
-      } catch {}
+    if (!recurringPaywallDue(lastShownAt, now)) return;
+    const timer = window.setTimeout(() => {
+      openPaywallRef.current('recurring-free-user');
+      try { localStorage.setItem(RECURRING_PAYWALL_LAST_KEY, String(Date.now())); } catch {}
     }, 800);
-    return () => window.clearTimeout(t);
-  }, [isPro, subLoading, showLanding]);
-
-  // Kept only so existing refs below don't error; onboarding never "completes" now.
-  const onboardingJustCompleted = useRef(false);
+    return () => window.clearTimeout(timer);
+  }, [isPro, subLoading, launch.step]);
 
   // Initialize keyboard height detection for mobile toolbar positioning
   useKeyboardHeight();
@@ -877,16 +656,17 @@ const AppContent = () => {
 
   // Render the dashboard as soon as onboarding is complete. Free users stay in-app with
   // soft limits; don't unmount the app during subscription rechecks (causes white screen).
-  const canRenderProtectedApp = showOnboarding === false;
+  const canRenderProtectedApp = launch.step === 'done';
 
   // Web-only: show landing page first for guests who haven't engaged yet.
   // HARD GUARD: never on native — even if state somehow became true, the platform check wins.
-  if (showLanding && !isNative) {
+  if (launch.step !== 'done') {
     return (
       <>
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          <AuthDeepLinkBridge />
           <Suspense fallback={<BrandedFallback />}>
             <Routes>
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
@@ -897,7 +677,7 @@ const AppContent = () => {
               <Route path="/p/:slug" element={<PublicNote />} />
               <Route path="/invite/:token" element={<AcceptInvite />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
-              <Route path="*" element={<Landing />} />
+              <Route path="*" element={launch.step === 'checking' ? <BrandedFallback /> : <FirstLaunchScreens step={launch.step as 'welcome' | 'focus'} startAuth={launch.startAuth} continueOffline={launch.continueOffline} complete={launch.complete} />} />
 
             </Routes>
           </Suspense>
@@ -924,7 +704,6 @@ const AppContent = () => {
       
 
       {/* Only render app content after subscription access is fully verified */}
-      {showOnboarding === null && !showLanding && <BrandedFallback />}
 
       {canRenderProtectedApp && (
         <>

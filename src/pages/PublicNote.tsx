@@ -50,9 +50,7 @@ export default function PublicNote() {
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
-        .from('public_notes')
-        .select('*')
-        .eq('slug', slug)
+        .rpc('get_public_note', { p_slug: slug })
         .maybeSingle();
       if (cancelled) return;
       if (error || !data) {

@@ -57,12 +57,10 @@ async function ensureUniqueSlug(
   while (n < 50) {
     const trial = n === 1 ? candidate : `${candidate}-${n}`;
     const { data, error } = await supabase
-      .from('public_notes')
-      .select('note_id')
-      .eq('slug', trial)
+      .rpc('get_public_note', { p_slug: trial })
       .maybeSingle();
     if (error) throw error;
-    if (!data || (ignoreNoteId && data.note_id === ignoreNoteId)) return trial;
+    if (!data || (ignoreNoteId && (await getPublishedForNote(ignoreNoteId))?.slug === trial)) return trial;
     n++;
   }
   return `${candidate}-${Date.now().toString(36)}`;

@@ -58,7 +58,7 @@ export default function Landing() {
   // Aggressively preload onboarding + today chunks immediately so tapping
   // "Get Flowist Free" opens the language selection instantly (no 7s white page).
   useEffect(() => {
-    import('@/components/OnboardingFlow').catch(() => {});
+
     import('@/pages/todo/Today').catch(() => {});
   }, []);
 
@@ -88,14 +88,6 @@ export default function Landing() {
   };
 
   const handleGetStarted = async () => {
-    const preload = import('@/components/OnboardingFlow').catch(() => {});
-    await setSetting('onboarding_completed', false);
-    try {
-      sessionStorage.setItem('flowist_landing_acknowledged', 'true');
-      localStorage.setItem('flowist_landing_acknowledged', 'true');
-    } catch {}
-    await preload;
-    window.dispatchEvent(new Event('flowistLandingDismissed'));
     navigate('/');
   };
 

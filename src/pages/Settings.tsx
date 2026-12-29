@@ -31,7 +31,6 @@ import { FeedbackDialog } from '@/components/FeedbackDialog';
 import { HeaderOffsetSheet } from '@/components/settings/HeaderOffsetSheet';
 import { AccessibilityZoomSheet } from '@/components/settings/AccessibilityZoomSheet';
 import { NotificationPermissionsDialog } from '@/components/settings/NotificationPermissionsDialog';
-import { FeatureGuideModal } from '@/components/tours/FeatureGuideModal';
 import { triggerTestAlarm } from '@/utils/testAlarm';
 import { Capacitor } from '@capacitor/core';
 import { openPlayStoreReview } from '@/utils/smartReviewPrompt';
@@ -60,7 +59,6 @@ const Settings = () => {
   const [showHeaderOffsetSheet, setShowHeaderOffsetSheet] = useState(false);
   const [showAccessibilityZoomSheet, setShowAccessibilityZoomSheet] = useState(false);
   const [showNotificationPermissions, setShowNotificationPermissions] = useState(false);
-  const [showFeatureGuide, setShowFeatureGuide] = useState(false);
   const [query, setQuery] = useState('');
   const [showTodoSettings, setShowTodoSettings] = useState(false);
   const [showAccentTheme, setShowAccentTheme] = useState(false);
@@ -94,7 +92,6 @@ const Settings = () => {
     {
       rows: [
         { label: i18n.t("auto.backup_dd969", "Backup"), icon: Cloud, color: '#32ADE6', onClick: () => { if (requireFeature('backup')) state.handleBackupData(); }, keywords: ['export', 'save', 'drive', 'restore', 'cloud'] },
-        { label: i18n.t("auto.featureGuide_d453f", "Feature Guide"), icon: HelpCircle, color: '#34C759', onClick: () => setShowFeatureGuide(true), keywords: ['tutorial', 'tour', 'walkthrough', 'guide', 'help'] },
         { label: i18n.t("auto.helpSupport_2746e", "Help & Support"), icon: HelpCircle, color: '#34C759', onClick: () => setShowFeedbackDialog(true), keywords: ['feedback', 'contact', 'faq'] },
         { label: i18n.t("auto.rateFlowist_58c4c", "Rate Flowist"), icon: Star, color: 'hsl(var(--primary))', onClick: () => { void openPlayStoreReview(); }, keywords: ['google', 'play', 'store', 'review', 'rating', 'stars'] },
         { label: i18n.t("auto.about_6b21f", "About"), icon: Info, color: '#48484A', onClick: () => state.setShowTermsDialog(true), keywords: ['version', 'terms', 'legal', 'privacy'] },
@@ -272,7 +269,6 @@ const Settings = () => {
       <HeaderOffsetSheet isOpen={showHeaderOffsetSheet} onClose={() => setShowHeaderOffsetSheet(false)} />
       <AccessibilityZoomSheet isOpen={showAccessibilityZoomSheet} onClose={() => setShowAccessibilityZoomSheet(false)} />
       <NotificationPermissionsDialog open={showNotificationPermissions} onOpenChange={setShowNotificationPermissions} />
-      <FeatureGuideModal isOpen={showFeatureGuide} onClose={() => setShowFeatureGuide(false)} />
     </div>
   );
 };

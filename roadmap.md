@@ -1,3 +1,9 @@
+## Current request: secure sharing and new first launch
+- [x] Restrict shared-note listing; anonymous listing denied, exact-link lookup checked, blocking security finding resolved on rescan.
+- [x] Uploaded welcome → interactive focus → meadow → app; new/offline users proceed, existing accounts bypass; no first-launch paywall. Browser flow/reload and account-rule tests pass.
+- [x] Remove feature tutorial UI, automatic/manual tour overlays and paywall-to-tour chains. Twenty-one focused tests pass; seven device-language browser checks pass.
+- [ ] Verify actual Google/Apple sign-in and first launch on rebuilt Android/iOS devices; native devices/store identity unavailable here.
+
 # Roadmap
 
 - [ ] Finish remaining long-tail seven-language translations: composer example catalogs, additional settings/detail descriptions, secondary dialogs and some paywall text. Main menu/settings/task/habit/notebook/Matrix labels are wired and shared English aliases translated; full coverage is NOT complete. Batch generation stopped on credit-required responses; no further paid generation was attempted. Pending catalogs remain under .lovable/localization-tools.

@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Flowist — Interactive Focus Onboarding</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            flowist: {
+              red: '#E31E24',
+              redHover: '#C8191F',
+              redDeep: '#B91C1C',
+              ink: '#0B1F24',
+              greenBright: '#4ADE80',
+              greenMid: '#22C55E',
+              greenDeep: '#15803D',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      background-color: #FFFFFF;
+    }
+
+    /* Mobile-First Pure White Viewport with Safe-Area Support */
+    .app-viewport {
+      width: 100%;
+      height: 100svh;
+      height: 100dvh;
+      max-height: 100dvh;
+      background-color: #FFFFFF;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+
+    /* Idle floating & orbiting animations for the glowing seedling orb */
+    @keyframes orbFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes arrowBounce {
+      0%, 100% { transform: translateY(0px); opacity: 0.85; }
+      50% { transform: translateY(6px); opacity: 1; }
+    }
+
+    /* Very gentle, subtle canopy breeze sway centered strictly at the trunk base */
+    @keyframes treeSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(0.9deg); }
+    }
+
+    @keyframes tipSparkle {
+      0%, 100% { opacity: 0.7; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+
+    @keyframes burstOut {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0.2);
+      }
+    }
+
+    .orb-idle-float {
+      animation: orbFloat 3.4s ease-in-out infinite;
+    }
+
+    .orbit-leaves {
+      transform-origin: 90px 88px;
+      animation: orbitSpin 18s linear infinite;
+    }
+
+    .arrow-pulse {
+      animation: arrowBounce 1.5s ease-in-out infinite;
+    }
+
+    /* Mobile-optimized proportional stage */
+    .stage-container {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 6px;
+    }
+
+    /* Mobile-friendly draggable baby plant orb */
+    #seedlingDraggable {
+      position: relative;
+      z-index: 20;
+      width: clamp(148px, 41vw, 178px);
+      height: clamp(148px, 41vw, 178px);
+      touch-action: none;
+      cursor: grab;
+      will-change: transform, opacity;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #seedlingDraggable:active {
+      cursor: grabbing;
+    }
+
+    /* Hemispherical brown soil bowl ("katora") */
+    .bowl-wrap {
+      position: relative;
+      z-index: 10;
+      width: clamp(184px, 50vw, 212px);
+      height: clamp(74px, 20vw, 86px);
+      overflow: visible;
+      transform-origin: center bottom;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.24s ease;
+    }
+
+    .bowl-wrap.is-over {
+      transform: scale(1.06);
+      filter: drop-shadow(0 12px 24px rgba(22, 163, 74, 0.25));
+    }
+
+    /*
+     * Tall 5-Tiered Lush Green Pine Tree anchored STRICTLY dead-center inside the soil rim.
+     * Zero tilting, zero horizontal shift. Height/scale is smoothly animated over 12 seconds
+     * via JS requestAnimationFrame up to the dynamically calculated safe max height below the headline.
+     */
+    #pineTree {
+      position: absolute;
+      left: 50%;
+      bottom: 64%; /* Anchors the trunk base cleanly inside the elliptical soil rim */
+      width: 170px;
+      height: 290px;
+      transform-origin: bottom center;
+      transform: translateX(-50%) scale(0);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Gentle breeze only starts once the tree has grown straight up */
+    .tree-canopy-sway {
+      transform-origin: 90px 258px;
+    }
+
+    .bowl-wrap.grown .tree-canopy-sway {
+      animation: treeSway 5.5s ease-in-out infinite;
+    }
+
+    .tree-tip-glow {
+      transform-origin: 90px 22px;
+      animation: tipSparkle 2.3s ease-in-out infinite;
+    }
+
+    .burst-particle {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: burstOut 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Meadow ("Ground Maidan") Scene Animations */
+    @keyframes cloudDrift {
+      from { transform: translateX(-18%); }
+      to { transform: translateX(118%); }
+    }
+
+    @keyframes meadowSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(3.2deg); }
+    }
+
+    @keyframes meadowSwayReverse {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-2.8deg); }
+    }
+
+    @keyframes pollenFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+      50% { transform: translate(12px, -24px) scale(1.25); opacity: 0.9; }
+    }
+
+    @keyframes butterflyFlutter {
+      0%, 100% { transform: translate(0, 0) rotate(6deg); }
+      25% { transform: translate(22px, -16px) rotate(-4deg); }
+      50% { transform: translate(48px, -6px) rotate(8deg); }
+      75% { transform: translate(24px, 10px) rotate(-6deg); }
+    }
+
+    @keyframes wingFlap {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.35); }
+    }
+
+    @keyframes sunPulse {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.78; transform: scale(1.06); }
+    }
+
+    .meadow-cloud-1 { animation: cloudDrift 48s linear infinite; }
+    .meadow-cloud-2 { animation: cloudDrift 64s linear -18s infinite; }
+    .meadow-cloud-3 { animation: cloudDrift 56s linear -34s infinite; }
+
+    .flower-sway { transform-origin: bottom center; animation: meadowSway 3.4s ease-in-out infinite; }
+    .flower-sway-alt { transform-origin: bottom center; animation: meadowSwayReverse 3.9s ease-in-out infinite; }
+
+    .pollen-dot { animation: pollenFloat 6s ease-in-out infinite; }
+    .butterfly-path { animation: butterflyFlutter 9s ease-in-out infinite; }
+    .butterfly-wings { transform-origin: center; animation: wingFlap 0.24s ease-in-out infinite; }
+    .sun-glow { transform-origin: center; animation: sunPulse 7s ease-in-out infinite; }
+
+    /* Seamless transition classes */
+    #meadowScene {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #meadowScene.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #meadowCard {
+      opacity: 0;
+      transform: translateY(-16px);
+      transition: opacity 0.7s ease 0.55s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s;
+    }
+    #meadowScene.is-active #meadowCard {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #meadowFooter {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease 0.7s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.7s;
+    }
+    #meadowScene.is-active #meadowFooter {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-white">
+
+  <!-- Mobile-First Pure White Viewport -->
+  <main
+    id="onboardingShell"
+    class="app-viewport relative w-full flex flex-col items-center px-5 sm:px-6 overflow-hidden"
+  >
+    <!-- Centered Mobile-First Inner Column (360px - 420px optimal mobile width) -->
+    <div class="w-full max-w-[412px] h-full flex flex-col justify-between">
+
+      <!-- 1. TOP NAVIGATION BAR: Back `<` + 6-Segment Progress Bar Only -->
+      <header id="topHeader" class="w-full z-30 shrink-0 transition-opacity duration-500">
+        <div class="flex items-center gap-2.5">
+          <!-- Back Chevron Button (Resets animation back to step 1) -->
+          <button
+            id="backResetBtn"
+            type="button"
+            onclick="resetOnboarding()"
+            aria-label="Reset onboarding step"
+            class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-[#0B1F24] hover:bg-gray-100 active:scale-90 transition-all cursor-pointer shrink-0"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+
+          <!-- 6-Segment Horizontal Progress Indicator -->
+          <div class="flex-1 grid grid-cols-6 gap-1.5" aria-label="Onboarding progress">
+            <div id="seg1" class="h-[5px] rounded-full bg-[#E31E24] transition-colors duration-300"></div>
+            <div id="seg2" class="h-[5px] rounded-full bg-[#E5E7EB] transition-colors duration-300"></div>
+            <div id="seg3" class="h-[5px] rounded-full bg-[#E5E7EB] transition-colors duration-300"></div>
+            <div id="seg4" class="h-[5px] rounded-full bg-[#E5E7EB] transition-colors duration-300"></div>
+            <div id="seg5" class="h-[5px] rounded-full bg-[#E5E7EB] transition-colors duration-300"></div>
+            <div id="seg6" class="h-[5px] rounded-full bg-[#E5E7EB] transition-colors duration-300"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. HEADLINE & SUBCOPY AREA -->
+      <section id="headlineSection" class="relative z-10 text-center px-1 min-h-[78px] flex items-center justify-center shrink-0 transition-opacity duration-500">
+        <!-- Step 1 Headline -->
+        <h1
+          id="headlineStep1"
+          class="font-display font-extrabold text-[22px] min-[390px]:text-[24px] leading-[1.24] tracking-[-0.02em] text-[#0B1F24] transition-all duration-300"
+        >
+          Drag the plant into the bowl<br />
+          <span class="text-[#E31E24]">to start your focus.</span>
+        </h1>
+
+        <!-- Step 2 Headline (Planted / Growing State) -->
+        <h1
+          id="headlineStep2"
+          class="hidden opacity-0 translate-y-2 font-display font-extrabold text-[22px] min-[390px]:text-[24px] leading-[1.26] tracking-[-0.02em] text-[#0B1F24] transition-all duration-300"
+        >
+          Nice! Your tree is growing.<br />
+          <span class="text-[#E31E24]">Stay focused to keep it going.</span>
+        </h1>
+      </section>
+
+      <!-- 3. INTERACTIVE DRAG-AND-DROP PLANTING STAGE -->
+      <section id="interactiveStage" class="stage-container my-auto">
+        <!-- DRAGGABLE BABY PLANT ORB -->
+        <div
+          id="seedlingDraggable"
+          role="button"
+          tabindex="0"
+          aria-label="Drag baby plant down into the soil bowl or tap to plant"
+        >
+          <div id="seedlingFloatWrapper" class="orb-idle-float w-full h-full flex items-center justify-center">
+            <svg viewBox="0 0 180 180" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="haloOuter" cx="50%" cy="48%" r="50%">
+                  <stop offset="0%" stop-color="#BBF7D0" stop-opacity="0.88" />
+                  <stop offset="65%" stop-color="#DCFCE7" stop-opacity="0.62" />
+                  <stop offset="100%" stop-color="#DCFCE7" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="haloCore" cx="50%" cy="46%" r="50%">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+                  <stop offset="72%" stop-color="#DCFCE7" stop-opacity="0.72" />
+                  <stop offset="100%" stop-color="#86EFAC" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="leafGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4ADE80" />
+                  <stop offset="55%" stop-color="#22C55E" />
+                  <stop offset="100%" stop-color="#15803D" />
+                </linearGradient>
+                <linearGradient id="leafGradB" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#86EFAC" />
+                  <stop offset="55%" stop-color="#22C55E" />
+                  <stop offset="100%" stop-color="#16A34A" />
+                </linearGradient>
+                <path
+                  id="flywheelLeafShape"
+                  d="M 90 12 C 98 14.2, 104 19, 106.5 23.2 C 98.5 23.8, 92.2 19.5, 90 12 Z"
+                />
+              </defs>
+
+              <!-- Soft Luminous Background Glow -->
+              <circle cx="90" cy="88" r="82" fill="url(#haloOuter)" />
+              <circle cx="90" cy="88" r="52" fill="url(#haloCore)" />
+
+              <!-- Crisp Circular Boundary Ring -->
+              <circle
+                cx="90"
+                cy="88"
+                r="76"
+                fill="none"
+                stroke="#4ADE80"
+                stroke-width="1.8"
+                stroke-opacity="0.78"
+              />
+
+              <!-- 9 Evenly Spaced Flywheel Leaves -->
+              <g class="orbit-leaves">
+                <use href="#flywheelLeafShape" fill="#22C55E" opacity="0.92" transform="rotate(0 90 88)" />
+                <use href="#flywheelLeafShape" fill="#4ADE80" opacity="0.95" transform="rotate(40 90 88)" />
+                <use href="#flywheelLeafShape" fill="#16A34A" opacity="0.9" transform="rotate(80 90 88)" />
+                <use href="#flywheelLeafShape" fill="#22C55E" opacity="0.92" transform="rotate(120 90 88)" />
+                <use href="#flywheelLeafShape" fill="#4ADE80" opacity="0.95" transform="rotate(160 90 88)" />
+                <use href="#flywheelLeafShape" fill="#16A34A" opacity="0.9" transform="rotate(200 90 88)" />
+                <use href="#flywheelLeafShape" fill="#22C55E" opacity="0.92" transform="rotate(240 90 88)" />
+                <use href="#flywheelLeafShape" fill="#4ADE80" opacity="0.95" transform="rotate(280 90 88)" />
+                <use href="#flywheelLeafShape" fill="#16A34A" opacity="0.9" transform="rotate(320 90 88)" />
+
+                <circle cx="90" cy="28" r="2.1" fill="#16A34A" opacity="0.78" />
+                <circle cx="142" cy="58" r="2.1" fill="#E31E24" opacity="0.75" />
+                <circle cx="142" cy="118" r="2.1" fill="#16A34A" opacity="0.78" />
+                <circle cx="90" cy="148" r="2.1" fill="#22C55E" opacity="0.78" />
+                <circle cx="38" cy="118" r="2.1" fill="#E31E24" opacity="0.75" />
+                <circle cx="38" cy="58" r="2.1" fill="#16A34A" opacity="0.78" />
+              </g>
+
+              <!-- Baby Plant Sprout -->
+              <g transform="translate(0, -6)">
+                <path
+                  d="M90 107 C89 93, 90 80, 92 68"
+                  stroke="#15803D"
+                  stroke-width="5.2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M90 88 C74 88, 62 76, 65 62 C78 60, 90 71, 90 88 Z"
+                  fill="url(#leafGradA)"
+                  stroke="#15803D"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M88 85 C81 79, 75 73, 69 66"
+                  stroke="#DCFCE7"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  opacity="0.9"
+                />
+                <path
+                  d="M91 81 C102 72, 117 74, 120 84 C112 95, 98 94, 91 81 Z"
+                  fill="url(#leafGradB)"
+                  stroke="#15803D"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M94 80 C102 79, 109 80, 115 83"
+                  stroke="#DCFCE7"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  opacity="0.9"
+                />
+                <circle cx="92" cy="64" r="3.4" fill="#E31E24" />
+              </g>
+
+              <!-- Downward Arrow Cue -->
+              <g class="arrow-pulse" transform="translate(0, 4)">
+                <path
+                  d="M90 113 L90 142 M79 131 L90 143 L101 131"
+                  stroke="#16A34A"
+                  stroke-width="5.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3D HEMISPHERICAL BROWN SOIL BOWL ("KATORA") + TALL 5-TIERED PINE TREE -->
+        <div id="bowlWrap" class="bowl-wrap">
+          <!-- Sparkle Particle Burst Container anchored at soil center -->
+          <div id="burstContainer" class="pointer-events-none absolute left-1/2 bottom-[64%] z-30"></div>
+
+          <!-- TALL 5-TIERED VIBRANT GREEN PINE TREE (Strictly Centered, Straight Vertical Growth) -->
+          <svg
+            id="pineTree"
+            viewBox="0 0 180 300"
+            preserveAspectRatio="xMidYMax meet"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="greenCrown" x1="20%" y1="0%" x2="80%" y2="100%">
+                <stop offset="0%" stop-color="#86EFAC" />
+                <stop offset="50%" stop-color="#22C55E" />
+                <stop offset="100%" stop-color="#16A34A" />
+              </linearGradient>
+              <linearGradient id="greenUpper" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#4ADE80" />
+                <stop offset="55%" stop-color="#16A34A" />
+                <stop offset="100%" stop-color="#15803D" />
+              </linearGradient>
+              <linearGradient id="greenMid" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#22C55E" />
+                <stop offset="55%" stop-color="#15803D" />
+                <stop offset="100%" stop-color="#166534" />
+              </linearGradient>
+              <linearGradient id="greenBase" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#16A34A" />
+                <stop offset="55%" stop-color="#15803D" />
+                <stop offset="100%" stop-color="#14532D" />
+              </linearGradient>
+              <linearGradient id="darkTrunk" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#45220E" />
+                <stop offset="50%" stop-color="#6B3719" />
+                <stop offset="100%" stop-color="#2E1608" />
+              </linearGradient>
+              <radialGradient id="apexGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.95" />
+                <stop offset="52%" stop-color="#86EFAC" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#22C55E" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Soil Contact Shadow Centered at x=90 -->
+            <ellipse cx="90" cy="291" rx="34" ry="6" fill="#472202" opacity="0.52" />
+
+            <!-- Sturdy Tall Dark Brown Trunk Centered at x=90 -->
+            <path
+              d="M 83 232 L 97 232 L 101 291 C 94 294, 86 294, 79 291 Z"
+              fill="url(#darkTrunk)"
+            />
+
+            <!-- 5-Tiered Lush Tall Pine Canopy (Strictly Symmetrical around x=90) -->
+            <g class="tree-canopy-sway">
+              <!-- Tier 5 (Widest Bottom Base Tier) -->
+              <path
+                d="M 90 184 L 22 252 C 32 255, 44 252, 52 246 C 58 254, 70 255, 79 249 C 85 256, 95 256, 101 249 C 110 255, 122 254, 128 246 C 136 252, 148 255, 158 252 Z"
+                fill="url(#greenBase)"
+              />
+              <path d="M77 208 L48 245 M103 208 L132 245 M90 205 L90 249" stroke="#86EFAC" stroke-opacity="0.32" stroke-width="1.6" stroke-linecap="round" />
+
+              <!-- Tier 4 (Lower-Middle Tier) -->
+              <path
+                d="M 90 142 L 32 204 C 41 207, 52 204, 59 199 C 65 206, 75 207, 83 202 C 88 208, 92 208, 97 202 C 105 207, 115 206, 121 199 C 128 204, 139 207, 148 204 Z"
+                fill="url(#greenMid)"
+              />
+              <path d="M78 164 L54 198 M102 164 L126 198 M90 162 L90 202" stroke="#86EFAC" stroke-opacity="0.36" stroke-width="1.5" stroke-linecap="round" />
+
+              <!-- Tier 3 (Center Tier) -->
+              <path
+                d="M 90 100 L 42 158 C 50 160, 59 158, 65 153 C 71 160, 79 160, 86 155 C 90 160, 90 160, 94 155 C 101 160, 109 160, 115 153 C 121 158, 130 160, 138 158 Z"
+                fill="url(#greenUpper)"
+              />
+              <path d="M80 121 L60 152 M100 121 L120 152 M90 119 L90 155" stroke="#BBF7D0" stroke-opacity="0.42" stroke-width="1.5" stroke-linecap="round" />
+
+              <!-- Tier 2 (Upper Tier) -->
+              <path
+                d="M 90 60 L 52 114 C 59 116, 67 114, 72 109 C 77 116, 85 116, 90 111 C 95 116, 103 116, 108 109 C 113 114, 121 116, 128 114 Z"
+                fill="url(#greenCrown)"
+              />
+              <path d="M82 80 L67 109 M98 80 L113 109 M90 78 L90 111" stroke="#DCFCE7" stroke-opacity="0.46" stroke-width="1.4" stroke-linecap="round" />
+
+              <!-- Tier 1 (Tall Graceful Apex Crown) -->
+              <path
+                d="M 90 22 L 64 72 C 70 74, 77 72, 81 68 C 85 73, 95 73, 99 68 C 103 72, 110 74, 116 72 Z"
+                fill="url(#greenCrown)"
+              />
+
+              <!-- Subtle Golden & White Berries Along the Tall Pine -->
+              <circle cx="52" cy="236" r="2.6" fill="#FDE047" />
+              <circle cx="128" cy="234" r="2.6" fill="#FDE047" />
+              <circle cx="62" cy="189" r="2.3" fill="#FFFFFF" opacity="0.95" />
+              <circle cx="118" cy="187" r="2.3" fill="#FDE047" />
+              <circle cx="70" cy="144" r="2.1" fill="#FDE047" />
+              <circle cx="110" cy="141" r="2.1" fill="#FFFFFF" opacity="0.95" />
+              <circle cx="76" cy="99" r="2" fill="#FDE047" />
+              <circle cx="104" cy="96" r="2" fill="#FFFFFF" opacity="0.9" />
+
+              <!-- Apex Radiant Sparkle -->
+              <g class="tree-tip-glow">
+                <circle cx="90" cy="22" r="20" fill="url(#apexGlow)" />
+                <circle cx="90" cy="22" r="3.4" fill="#FDE047" />
+                <circle cx="80" cy="29" r="1.8" fill="#4ADE80" opacity="0.9" />
+                <circle cx="100" cy="28" r="1.8" fill="#4ADE80" opacity="0.9" />
+              </g>
+            </g>
+          </svg>
+
+          <!-- 3D Warm Brown Hemispherical Soil Bowl ("Katora") -->
+          <svg viewBox="0 0 220 92" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bowlRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#8A4807" />
+                <stop offset="50%" stop-color="#B06210" />
+                <stop offset="100%" stop-color="#7F4105" />
+              </linearGradient>
+              <radialGradient id="soilSurfaceGrad" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#BD6F16" />
+                <stop offset="72%" stop-color="#8F4C08" />
+                <stop offset="100%" stop-color="#6B3604" />
+              </radialGradient>
+              <linearGradient id="bowlShellGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#9C5409" />
+                <stop offset="55%" stop-color="#7A3F05" />
+                <stop offset="100%" stop-color="#522802" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft Ground Shadow on White Floor -->
+            <ellipse cx="110" cy="89" rx="74" ry="7" fill="#0B1F24" opacity="0.12" />
+
+            <!-- Hemispherical Bowl Body -->
+            <path
+              d="M 10 24 C 16 70, 58 90, 110 90 C 162 90, 204 70, 210 24 Z"
+              fill="url(#bowlShellGrad)"
+            />
+            <!-- Elliptical Top Rim & Soil Surface -->
+            <ellipse cx="110" cy="24" rx="100" ry="15" fill="url(#bowlRimGrad)" />
+            <ellipse cx="110" cy="24" rx="96" ry="13" fill="url(#soilSurfaceGrad)" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. BOTTOM ACTION AREA -->
+      <footer id="bottomFooter" class="relative z-30 w-full min-h-[56px] flex items-center justify-center shrink-0 transition-opacity duration-500">
+        <!-- Step 1: High-Contrast Swipe Prompt -->
+        <button
+          id="swipeHintBtn"
+          type="button"
+          onclick="plantSeedling()"
+          class="py-2 px-5 rounded-full text-[15px] font-bold tracking-[-0.01em] text-[#0B1F24] hover:text-[#E31E24] active:scale-95 transition-all cursor-pointer"
+        >
+          Swipe down to plant
+        </button>
+
+        <!-- Step 2a: Sleek Minimal Growth Progress Indicator (Shown during the 12s growth) -->
+        <div
+          id="growthProgressWrap"
+          class="hidden opacity-0 translate-y-2 w-full flex flex-col items-center gap-2 transition-all duration-300"
+        >
+          <div class="flex items-center justify-between w-full px-1">
+            <span class="text-[13px] font-semibold text-[#15803D] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse"></span>
+              Growing your tree...
+            </span>
+            <span id="growthPercentText" class="text-[12.5px] font-bold tabular-nums text-[#0B1F24]">0%</span>
+          </div>
+          <div class="w-full h-[6px] rounded-full bg-[#DCFCE7] overflow-hidden">
+            <div
+              id="growthProgressBar"
+              class="h-full w-0 rounded-full bg-gradient-to-r from-[#22C55E] to-[#15803D] transition-[width] duration-75 ease-linear"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Step 2b: Full-width Flowist Red Rounded Pill Button (#E31E24) - Hidden until 100% grown -->
+        <button
+          id="continueCtaBtn"
+          type="button"
+          onclick="handleContinue()"
+          class="hidden opacity-0 translate-y-2 w-full h-[50px] rounded-full bg-[#E31E24] hover:bg-[#C8191F] active:scale-[0.98] text-white font-display font-bold text-[15.5px] tracking-[-0.01em] shadow-[0_10px_24px_-6px_rgba(227,30,36,0.35)] flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer"
+        >
+          <span>Continue →</span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- Subtle Confirmation Toast Banner -->
+    <div
+      id="statusToast"
+      class="pointer-events-none absolute top-16 left-5 right-5 z-40 flex justify-center opacity-0 -translate-y-2 transition-all duration-250"
+    >
+      <div class="px-4 py-2.5 rounded-full bg-[#0B1F24] text-white text-[12.5px] font-semibold shadow-xl flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+        <span id="statusToastText">Tree planted! Ready to focus.</span>
+      </div>
+    </div>
+
+    <!-- 5. BREATHTAKING SUNLIT MEADOW ("GROUND MAIDAN") SANCTUARY SCENE -->
+    <section
+      id="meadowScene"
+      aria-label="Your Focus Forest Meadow"
+      class="fixed inset-0 z-20 w-full h-full overflow-hidden flex flex-col justify-between"
+      style="background: linear-gradient(180deg, #7DD3FC 0%, #BAE6FD 34%, #E0F2FE 56%, #FEF3C7 74%);"
+    >
+      <!-- Warm Sun & Soft Sunbeams -->
+      <div class="pointer-events-none absolute -top-16 right-6 sm:right-16 w-64 h-64 rounded-full sun-glow"
+           style="background: radial-gradient(circle, rgba(254,240,138,0.95) 0%, rgba(253,224,71,0.45) 38%, rgba(254,243,199,0) 72%);">
+      </div>
+      <div class="pointer-events-none absolute inset-0 opacity-30"
+           style="background: linear-gradient(125deg, transparent 22%, rgba(255,255,255,0.55) 34%, transparent 46%, rgba(255,255,255,0.35) 58%, transparent 70%);">
+      </div>
+
+      <!-- Drifting Soft White Clouds -->
+      <div class="pointer-events-none absolute top-[10%] left-0 w-full h-32 overflow-hidden">
+        <svg class="meadow-cloud-1 absolute top-0 w-36 text-white/85" viewBox="0 0 160 56" fill="currentColor">
+          <path d="M26 48h108c13 0 22-8 22-18s-9-18-21-18c-3-12-14-20-27-20-10 0-19 5-24 13-3-2-7-3-11-3-11 0-20 8-22 18-10 1-19 8-19 18 0 10 9 18 20 18z" transform="translate(0, 6) scale(0.95)" />
+        </svg>
+        <svg class="meadow-cloud-2 absolute top-10 w-28 text-white/75" viewBox="0 0 160 56" fill="currentColor">
+          <path d="M26 48h108c13 0 22-8 22-18s-9-18-21-18c-3-12-14-20-27-20-10 0-19 5-24 13-3-2-7-3-11-3-11 0-20 8-22 18-10 1-19 8-19 18 0 10 9 18 20 18z" transform="translate(0, 6) scale(0.95)" />
+        </svg>
+        <svg class="meadow-cloud-3 absolute top-2 w-40 text-white/70" viewBox="0 0 160 56" fill="currentColor">
+          <path d="M26 48h108c13 0 22-8 22-18s-9-18-21-18c-3-12-14-20-27-20-10 0-19 5-24 13-3-2-7-3-11-3-11 0-20 8-22 18-10 1-19 8-19 18 0 10 9 18 20 18z" transform="translate(0, 6) scale(0.95)" />
+        </svg>
+      </div>
+
+      <!-- Layered Rolling Hills, Companion Trees, Meadow Grass, Flowers & Soil Spot -->
+      <div id="meadowLandscape" class="pointer-events-none absolute inset-x-0 bottom-0 h-[58%] w-full">
+        <!-- Far Misty Hills -->
+        <svg viewBox="0 0 1440 420" preserveAspectRatio="none" class="absolute inset-0 w-full h-full">
+          <defs>
+            <linearGradient id="hillFar" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#86EFAC" />
+              <stop offset="100%" stop-color="#4ADE80" />
+            </linearGradient>
+            <linearGradient id="hillMid" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#4ADE80" />
+              <stop offset="100%" stop-color="#22C55E" />
+            </linearGradient>
+            <linearGradient id="hillFront" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#22C55E" />
+              <stop offset="65%" stop-color="#16A34A" />
+              <stop offset="100%" stop-color="#15803D" />
+            </linearGradient>
+          </defs>
+          <!-- Distant Hill -->
+          <path d="M0,165 C260,80 540,210 820,120 C1100,30 1280,150 1440,105 L1440,420 L0,420 Z" fill="url(#hillFar)" opacity="0.85" />
+          <!-- Midground Rolling Hill -->
+          <path d="M0,210 C310,145 560,260 900,175 C1180,105 1330,215 1440,190 L1440,420 L0,420 Z" fill="url(#hillMid)" />
+          <!-- Sunlit Foreground Meadow Ground -->
+          <path d="M0,258 C280,220 560,272 860,242 C1120,216 1300,264 1440,248 L1440,420 L0,420 Z" fill="url(#hillFront)" />
+        </svg>
+
+        <!-- Procedural Companion Trees, Bushes, Grass Tufts & Abundant Wildflowers -->
+        <div id="meadowFloraLayer" class="absolute inset-0 w-full h-full overflow-hidden"></div>
+
+        <!-- Subtle Ground Shadow where the Hero Pine Tree Lands in the Center-Midground -->
+        <div
+          id="heroTreeTargetSpot"
+          class="absolute left-1/2 -translate-x-1/2 bottom-[20%] w-36 h-6 rounded-full"
+          style="background: radial-gradient(ellipse at center, rgba(20,83,45,0.48) 0%, rgba(20,83,45,0) 72%);"
+        ></div>
+      </div>
+
+      <!-- Floating Sunlit Pollen & Gently Fluttering Butterflies -->
+      <div id="meadowAtmosphere" class="pointer-events-none absolute inset-0 overflow-hidden">
+        <!-- Tiny Butterfly 1 -->
+        <div class="butterfly-path absolute top-[54%] left-[22%]">
+          <svg class="butterfly-wings w-6 h-5" viewBox="0 0 28 22" fill="none">
+            <path d="M14 11 C8 2, 1 4, 2 11 C3 16, 10 15, 14 11 Z" fill="#FDE047" />
+            <path d="M14 11 C20 2, 27 4, 26 11 C25 16, 18 15, 14 11 Z" fill="#FACC15" />
+            <path d="M14 11 C10 14, 6 19, 10 20 C13 20, 14 15, 14 11 Z" fill="#FB7185" />
+            <path d="M14 11 C18 14, 22 19, 18 20 C15 20, 14 15, 14 11 Z" fill="#F43F5E" />
+          </svg>
+        </div>
+        <!-- Tiny Butterfly 2 -->
+        <div class="butterfly-path absolute top-[46%] right-[24%]" style="animation-delay: -4s; animation-duration: 11s;">
+          <svg class="butterfly-wings w-5 h-4" viewBox="0 0 28 22" fill="none">
+            <path d="M14 11 C8 2, 1 4, 2 11 C3 16, 10 15, 14 11 Z" fill="#FFFFFF" />
+            <path d="M14 11 C20 2, 27 4, 26 11 C25 16, 18 15, 14 11 Z" fill="#E0E7FF" />
+            <path d="M14 11 C10 14, 6 19, 10 20 C13 20, 14 15, 14 11 Z" fill="#A5B4FC" />
+            <path d="M14 11 C18 14, 22 19, 18 20 C15 20, 14 15, 14 11 Z" fill="#818CF8" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Top Translucent Meadow Header Card -->
+      <div id="meadowCard" class="relative z-40 w-full flex justify-center px-5 pt-[max(18px,env(safe-area-inset-top))]">
+        <div class="w-full max-w-[412px] flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/75 backdrop-blur-md shadow-[0_12px_32px_-12px_rgba(11,31,36,0.18)] border border-white/80">
+          <div>
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803D]">Focus Forest</span>
+            </div>
+            <h2 class="font-display font-extrabold text-[17px] leading-tight text-[#0B1F24]">
+              Your Focus Forest
+            </h2>
+            <p class="text-[12.5px] font-medium text-[#334155]">
+              Every focus session plants a new tree.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="replayFromMeadow()"
+            class="px-3.5 py-2 rounded-full bg-[#0B1F24] hover:bg-[#1E293B] active:scale-95 text-white text-[12px] font-bold shadow-sm transition-all shrink-0 cursor-pointer"
+          >
+            Replay
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom Meadow Action Bar -->
+      <div id="meadowFooter" class="relative z-40 w-full flex justify-center px-5 pb-[max(20px,env(safe-area-inset-bottom))]">
+        <div class="w-full max-w-[412px] flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onclick="replayFromMeadow()"
+            class="flex-1 h-[48px] rounded-full bg-white/90 hover:bg-white active:scale-[0.98] text-[#0B1F24] font-display font-bold text-[14.5px] shadow-[0_10px_25px_-8px_rgba(11,31,36,0.22)] border border-white flex items-center justify-center gap-2 transition-all cursor-pointer"
+          >
+            <span>Plant Another Tree</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const seedling = document.getElementById('seedlingDraggable');
+    const seedlingFloatWrapper = document.getElementById('seedlingFloatWrapper');
+    const bowlWrap = document.getElementById('bowlWrap');
+    const pineTree = document.getElementById('pineTree');
+    const headlineSection = document.getElementById('headlineSection');
+    const burstContainer = document.getElementById('burstContainer');
+
+    const topHeader = document.getElementById('topHeader');
+    const bottomFooter = document.getElementById('bottomFooter');
+    const headlineStep1 = document.getElementById('headlineStep1');
+    const headlineStep2 = document.getElementById('headlineStep2');
+    const swipeHintBtn = document.getElementById('swipeHintBtn');
+    const growthProgressWrap = document.getElementById('growthProgressWrap');
+    const growthProgressBar = document.getElementById('growthProgressBar');
+    const growthPercentText = document.getElementById('growthPercentText');
+    const continueCtaBtn = document.getElementById('continueCtaBtn');
+    const seg2 = document.getElementById('seg2');
+    const seg3 = document.getElementById('seg3');
+
+    const meadowScene = document.getElementById('meadowScene');
+    const meadowFloraLayer = document.getElementById('meadowFloraLayer');
+    const meadowAtmosphere = document.getElementById('meadowAtmosphere');
+    const heroTreeTargetSpot = document.getElementById('heroTreeTargetSpot');
+
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let dy = 0;
+    let isDragging = false;
+    let isPlanted = false;
+    let isInMeadow = false;
+    let dragStartTime = 0;
+
+    // 12-Second Continuous Vertical Growth Animation State
+    const GROWTH_DURATION_MS = 12000;
+    let growthRafId = null;
+    let growthStartTime = null;
+    let currentGrowthProgress = 0; // 0 to 1
+    const BASE_TREE_HEIGHT = 290; // Matches #pineTree CSS height
+    let meadowGenerated = false;
+
+    /**
+     * Dynamically calculates the maximum safe scale so the fully grown tall pine tree
+     * stops cleanly below the headline text with comfortable breathing room on any screen.
+     */
+    function getMaxSafeScale() {
+      const bRect = bowlWrap.getBoundingClientRect();
+      const hRect = headlineSection.getBoundingClientRect();
+
+      // Anchor point where the pine tree trunk meets the soil rim
+      const soilAnchorY = bRect.top + bRect.height * 0.36;
+      // Safe ceiling directly beneath the headline section (18px buffer so it never crosses)
+      const headlineBottomLimitY = hRect.bottom + 18;
+      const availableHeight = Math.max(140, soilAnchorY - headlineBottomLimitY);
+
+      return availableHeight / BASE_TREE_HEIGHT;
+    }
+
+    /**
+     * Smooth ease-out curve so the tree starts sprouting promptly and steadily
+     * stretches taller for the entire 12-second duration.
+     */
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function applyTreeTransform(scale, opacity = 1) {
+      pineTree.style.transform = `translateX(-50%) scale(${scale})`;
+      pineTree.style.opacity = `${opacity}`;
+    }
+
+    function startTwelveSecondGrowth() {
+      cancelGrowthAnimation();
+      bowlWrap.classList.remove('grown');
+      growthStartTime = performance.now();
+
+      // Show sleek growth progress bar; keep Continue button strictly hidden
+      growthProgressBar.style.width = '0%';
+      growthPercentText.textContent = '0%';
+      growthProgressWrap.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        growthProgressWrap.classList.remove('opacity-0', 'translate-y-2');
+        growthProgressWrap.classList.add('opacity-100', 'translate-y-0');
+      });
+
+      function tick(now) {
+        if (!isPlanted || isInMeadow) return;
+
+        const elapsed = now - growthStartTime;
+        const linearT = Math.min(1, elapsed / GROWTH_DURATION_MS);
+        currentGrowthProgress = easeOutCubic(linearT);
+
+        const maxScale = getMaxSafeScale();
+        // Start straight from 0.08 up to maxScale cleanly with zero tilt
+        const currentScale = 0.08 + (maxScale - 0.08) * currentGrowthProgress;
+        const opacity = Math.min(1, linearT * 10);
+
+        applyTreeTransform(currentScale, opacity);
+
+        // Update minimal progress bar
+        const pct = Math.round(linearT * 100);
+        growthProgressBar.style.width = `${pct}%`;
+        growthPercentText.textContent = `${pct}%`;
+
+        if (linearT < 1) {
+          growthRafId = requestAnimationFrame(tick);
+        } else {
+          growthRafId = null;
+          bowlWrap.classList.add('grown');
+          onGrowthComplete();
+        }
+      }
+
+      growthRafId = requestAnimationFrame(tick);
+    }
+
+    /**
+     * Revealed ONLY when the 12-second growth animation hits 100% completion.
+     */
+    function onGrowthComplete() {
+      growthProgressWrap.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => {
+        growthProgressWrap.classList.add('hidden');
+        continueCtaBtn.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          continueCtaBtn.classList.remove('opacity-0', 'translate-y-2');
+          continueCtaBtn.classList.add('opacity-100', 'translate-y-0');
+        });
+      }, 220);
+    }
+
+    function cancelGrowthAnimation() {
+      if (growthRafId !== null) {
+        cancelAnimationFrame(growthRafId);
+        growthRafId = null;
+      }
+      growthStartTime = null;
+    }
+
+    // Keep the planted tree safely below the headline if the viewport resizes
+    window.addEventListener('resize', () => {
+      if (isPlanted && !isInMeadow && growthRafId === null) {
+        applyTreeTransform(getMaxSafeScale(), 1);
+      }
+    });
+
+    // Helper: Check immediately if the baby plant touches the bowl rim
+    function isTouchingBowl() {
+      const sRect = seedling.getBoundingClientRect();
+      const bRect = bowlWrap.getBoundingClientRect();
+
+      const sCenterX = sRect.left + sRect.width / 2;
+      const sSproutBottomY = sRect.top + sRect.height * 0.72;
+      const bowlRimTopY = bRect.top + 14;
+
+      const withinBowlWidth =
+        sCenterX >= bRect.left - 24 &&
+        sCenterX <= bRect.right + 24;
+
+      return withinBowlWidth && sSproutBottomY >= bowlRimTopY;
+    }
+
+    seedling.addEventListener('pointerdown', (e) => {
+      if (isPlanted) return;
+      isDragging = true;
+      dragStartTime = Date.now();
+      seedling.setPointerCapture(e.pointerId);
+      seedling.style.transition = 'none';
+      seedlingFloatWrapper.classList.remove('orb-idle-float');
+      startX = e.clientX - dx;
+      startY = e.clientY - dy;
+    });
+
+    seedling.addEventListener('pointermove', (e) => {
+      if (!isDragging || isPlanted) return;
+
+      const rawDx = e.clientX - startX;
+      const rawDy = e.clientY - startY;
+
+      const sBaseRect = seedling.getBoundingClientRect();
+      const bRect = bowlWrap.getBoundingClientRect();
+      const currentVisualCenterY = sBaseRect.top + sBaseRect.height / 2;
+      const bowlSoilTargetY = bRect.top + 18;
+      const maxAllowedDy = dy + (bowlSoilTargetY - currentVisualCenterY);
+
+      dx = rawDx;
+      dy = Math.min(rawDy, maxAllowedDy);
+
+      seedling.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.04)`;
+
+      // Instant growth the exact moment the baby plant touches the bowl!
+      if (isTouchingBowl()) {
+        bowlWrap.classList.add('is-over');
+        isDragging = false;
+        if (seedling.hasPointerCapture(e.pointerId)) {
+          seedling.releasePointerCapture(e.pointerId);
+        }
+        plantSeedling();
+      }
+    });
+
+    function finishDrag(e) {
+      if (!isDragging || isPlanted) return;
+      isDragging = false;
+      if (seedling.hasPointerCapture(e.pointerId)) {
+        seedling.releasePointerCapture(e.pointerId);
+      }
+      bowlWrap.classList.remove('is-over');
+
+      const elapsed = Date.now() - dragStartTime;
+      const movedDistance = Math.hypot(dx, dy);
+      const isTap = movedDistance < 10 && elapsed < 280;
+      const isQuickSwipeDown = dy > 44 && elapsed < 260;
+
+      if (isTouchingBowl() || isTap || isQuickSwipeDown) {
+        plantSeedling();
+      } else {
+        dx = 0;
+        dy = 0;
+        seedling.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+        seedling.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        setTimeout(() => {
+          if (!isPlanted && !isDragging) {
+            seedlingFloatWrapper.classList.add('orb-idle-float');
+          }
+        }, 380);
+      }
+    }
+
+    seedling.addEventListener('pointerup', finishDrag);
+    seedling.addEventListener('pointercancel', finishDrag);
+
+    seedling.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') && !isPlanted) {
+        e.preventDefault();
+        plantSeedling();
+      }
+    });
+
+    function plantSeedling() {
+      if (isPlanted) return;
+      isPlanted = true;
+      bowlWrap.classList.remove('is-over');
+      seedlingFloatWrapper.classList.remove('orb-idle-float');
+
+      // Gently absorb seedling straight into the exact center of the soil bowl (no tilt/jitter)
+      const sRect = seedling.getBoundingClientRect();
+      const bRect = bowlWrap.getBoundingClientRect();
+      const snapX = dx + (bRect.left + bRect.width / 2) - (sRect.left + sRect.width / 2);
+      const snapY = dy + (bRect.top + 22) - (sRect.top + sRect.height / 2);
+
+      seedling.style.transition = 'transform 0.2s ease-out, opacity 0.16s ease-out';
+      seedling.style.transform = `translate3d(${snapX}px, ${snapY}px, 0) scale(0.18)`;
+      seedling.style.opacity = '0';
+      seedling.style.pointerEvents = 'none';
+
+      // Emit celebratory emerald & gold sparkle burst
+      spawnSparkleBurst();
+
+      // Crisp subtle haptic feedback only (no visual bowl shaking or tilting)
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate([25]);
+        }
+      } catch (_) {}
+
+      // Advance 6-segment progress indicator to segment 2
+      seg2.classList.remove('bg-[#E5E7EB]');
+      seg2.classList.add('bg-[#E31E24]');
+
+      // Transition Step 1 headline -> Step 2 headline
+      headlineStep1.classList.add('opacity-0', '-translate-y-2');
+      setTimeout(() => {
+        headlineStep1.classList.add('hidden');
+        headlineStep2.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          headlineStep2.classList.remove('opacity-0', 'translate-y-2');
+          headlineStep2.classList.add('opacity-100', 'translate-y-0');
+          // Kick off the smooth 12-second vertical growth immediately
+          startTwelveSecondGrowth();
+        });
+      }, 170);
+
+      // Hide Step 1 swipe prompt immediately; Continue button stays HIDDEN until 100%
+      swipeHintBtn.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => {
+        swipeHintBtn.classList.add('hidden');
+      }, 170);
+    }
+
+    function spawnSparkleBurst() {
+      burstContainer.innerHTML = '';
+      const colors = ['#16A34A', '#22C55E', '#4ADE80', '#FACC15', '#E31E24'];
+      const count = 16;
+
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'burst-particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.3 - 0.15);
+        const dist = 44 + Math.random() * 54;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist - 26;
+        const size = 5 + Math.random() * 4.5;
+
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.setProperty('--tx', `${tx}px`);
+        dot.style.setProperty('--ty', `${ty}px`);
+
+        burstContainer.appendChild(dot);
+      }
+
+      setTimeout(() => {
+        burstContainer.innerHTML = '';
+      }, 800);
+    }
+
+    function resetOnboarding() {
+      if (!isPlanted) {
+        showToast('Drag or tap the baby plant to plant it in the bowl');
+        return;
+      }
+
+      cancelGrowthAnimation();
+      isPlanted = false;
+      isInMeadow = false;
+      isDragging = false;
+      dx = 0;
+      dy = 0;
+      currentGrowthProgress = 0;
+
+      // Shrink tree straight back down into the center of the bowl
+      bowlWrap.classList.remove('grown', 'is-over');
+      pineTree.style.transition = 'transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease';
+      applyTreeTransform(0, 0);
+      setTimeout(() => {
+        pineTree.style.transition = 'none';
+      }, 300);
+
+      // Reset progress bar segment 2 & 3
+      seg2.classList.remove('bg-[#E31E24]');
+      seg2.classList.add('bg-[#E5E7EB]');
+      seg3.classList.remove('bg-[#E31E24]');
+      seg3.classList.add('bg-[#E5E7EB]');
+
+      // Reset headlines
+      headlineStep2.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => {
+        headlineStep2.classList.add('hidden');
+        headlineStep1.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          headlineStep1.classList.remove('opacity-0', '-translate-y-2');
+        });
+      }, 170);
+
+      // Reset footer controls -> Swipe hint
+      growthProgressWrap.classList.add('hidden', 'opacity-0', 'translate-y-2');
+      continueCtaBtn.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => {
+        continueCtaBtn.classList.add('hidden');
+        swipeHintBtn.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          swipeHintBtn.classList.remove('opacity-0', 'translate-y-2');
+        });
+      }, 170);
+
+      // Restore seedling orb at top of stage
+      setTimeout(() => {
+        seedling.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease';
+        seedling.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        seedling.style.opacity = '1';
+        seedling.style.pointerEvents = 'auto';
+        seedlingFloatWrapper.classList.add('orb-idle-float');
+      }, 220);
+    }
+
+    /**
+     * Generates abundant companion trees, bushes, ferns, grass tufts,
+     * wildflowers, and sunlit pollen across the meadow ("ground maidan").
+     */
+    function buildMeadowFlora() {
+      if (meadowGenerated) return;
+      meadowGenerated = true;
+
+      const frag = document.createDocumentFragment();
+
+      // 1. Companion Background Pine & Deciduous Trees
+      const treeSpecs = [
+        { left: '6%', bottom: '44%', scale: 0.42, type: 'pine', delay: '0s' },
+        { left: '16%', bottom: '48%', scale: 0.34, type: 'round', delay: '0.5s' },
+        { left: '28%', bottom: '46%', scale: 0.38, type: 'pine', delay: '1.1s' },
+        { left: '68%', bottom: '47%', scale: 0.40, type: 'pine', delay: '0.3s' },
+        { left: '79%', bottom: '45%', scale: 0.36, type: 'round', delay: '0.8s' },
+        { left: '91%', bottom: '43%', scale: 0.44, type: 'pine', delay: '1.5s' },
+        { left: '11%', bottom: '32%', scale: 0.56, type: 'pine', delay: '0.2s' },
+        { left: '88%', bottom: '30%', scale: 0.58, type: 'pine', delay: '0.9s' },
+      ];
+
+      treeSpecs.forEach((t) => {
+        const el = document.createElement('div');
+        el.className = 'absolute flower-sway';
+        el.style.left = t.left;
+        el.style.bottom = t.bottom;
+        el.style.transform = `translateX(-50%) scale(${t.scale})`;
+        el.style.transformOrigin = 'bottom center';
+        el.style.animationDelay = t.delay;
+        el.style.animationDuration = '5.8s';
+
+        if (t.type === 'pine') {
+          el.innerHTML = `
+            <svg width="86" height="124" viewBox="0 0 86 124" fill="none">
+              <rect x="38" y="96" width="10" height="28" rx="3" fill="#5C3116"/>
+              <path d="M43 44 L8 98 L78 98 Z" fill="#15803D"/>
+              <path d="M43 24 L16 70 L70 70 Z" fill="#16A34A"/>
+              <path d="M43 6 L24 44 L62 44 Z" fill="#22C55E"/>
+            </svg>
+          `;
+        } else {
+          el.innerHTML = `
+            <svg width="84" height="106" viewBox="0 0 84 106" fill="none">
+              <rect x="37" y="70" width="10" height="34" rx="3" fill="#6B3719"/>
+              <circle cx="42" cy="48" r="28" fill="#16A34A"/>
+              <circle cx="26" cy="56" r="18" fill="#22C55E"/>
+              <circle cx="58" cy="56" r="18" fill="#15803D"/>
+              <circle cx="40" cy="34" r="18" fill="#4ADE80" opacity="0.85"/>
+            </svg>
+          `;
+        }
+        frag.appendChild(el);
+      });
+
+      // 2. Soft Green Bushes along the rolling midground
+      const bushPositions = ['3%', '22%', '36%', '62%', '74%', '94%'];
+      bushPositions.forEach((pos, idx) => {
+        const b = document.createElement('div');
+        b.className = 'absolute';
+        b.style.left = pos;
+        b.style.bottom = idx % 2 === 0 ? '28%' : '34%';
+        b.style.transform = 'translateX(-50%)';
+        b.innerHTML = `
+          <svg width="64" height="32" viewBox="0 0 64 32" fill="none">
+            <circle cx="16" cy="24" r="12" fill="#15803D"/>
+            <circle cx="32" cy="18" r="16" fill="#16A34A"/>
+            <circle cx="48" cy="24" r="12" fill="#22C55E"/>
+          </svg>
+        `;
+        frag.appendChild(b);
+      });
+
+      // 3. Abundant Colorful Wildflowers (Daisies, Tulips, Poppies, Lavender)
+      const flowerPalettes = [
+        { petal: '#FB7185', center: '#FEF08A' }, // Coral Pink
+        { petal: '#FDE047', center: '#F97316' }, // Sunny Yellow
+        { petal: '#FFFFFF', center: '#FACC15' }, // White Daisy
+        { petal: '#C084FC', center: '#FEF08A' }, // Soft Lavender
+        { petal: '#F87171', center: '#FEF08A' }, // Flowist Red Poppy
+        { petal: '#FDBA74', center: '#FFFFFF' }, // Warm Peach
+      ];
+
+      const flowerCount = 58;
+      for (let i = 0; i < flowerCount; i++) {
+        const f = document.createElement('div');
+        f.className = `absolute ${i % 2 === 0 ? 'flower-sway' : 'flower-sway-alt'}`;
+        const leftPct = 1 + Math.random() * 98;
+        const bottomPct = 2 + Math.random() * 34;
+        // Flowers closer to the bottom look slightly larger for natural perspective
+        const depthScale = 0.65 + (1 - bottomPct / 38) * 0.72;
+        const pal = flowerPalettes[i % flowerPalettes.length];
+
+        f.style.left = `${leftPct}%`;
+        f.style.bottom = `${bottomPct}%`;
+        f.style.animationDelay = `${(-Math.random() * 4).toFixed(2)}s`;
+        f.style.transform = `translateX(-50%) scale(${depthScale.toFixed(2)})`;
+
+        if (i % 3 === 0) {
+          // Tulip style
+          f.innerHTML = `
+            <svg width="20" height="32" viewBox="0 0 20 32" fill="none">
+              <path d="M10 32 Q9 22 10 13" stroke="#166534" stroke-width="2" stroke-linecap="round"/>
+              <path d="M10 26 Q4 21 5 16 Q10 20 10 26" fill="#22C55E"/>
+              <path d="M5 10 C5 15 15 15 15 10 L14 4 L10 8 L6 4 Z" fill="${pal.petal}"/>
+            </svg>
+          `;
+        } else {
+          // Daisy / Wildflower style
+          f.innerHTML = `
+            <svg width="22" height="30" viewBox="0 0 22 30" fill="none">
+              <path d="M11 30 Q12 20 11 11" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="11" cy="7" r="3" fill="${pal.petal}"/>
+              <circle cx="15" cy="10" r="3" fill="${pal.petal}"/>
+              <circle cx="11" cy="13" r="3" fill="${pal.petal}"/>
+              <circle cx="7" cy="10" r="3" fill="${pal.petal}"/>
+              <circle cx="11" cy="10" r="2.6" fill="${pal.center}"/>
+            </svg>
+          `;
+        }
+        frag.appendChild(f);
+      }
+
+      meadowFloraLayer.appendChild(frag);
+
+      // 4. Floating Sunlit Pollen Sparkles
+      const pollenFrag = document.createDocumentFragment();
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'pollen-dot absolute rounded-full bg-yellow-100/90';
+        const sz = 2 + Math.random() * 3.5;
+        dot.style.width = `${sz}px`;
+        dot.style.height = `${sz}px`;
+        dot.style.left = `${4 + Math.random() * 92}%`;
+        dot.style.top = `${18 + Math.random() * 68}%`;
+        dot.style.animationDelay = `${(-Math.random() * 6).toFixed(2)}s`;
+        dot.style.animationDuration = `${(4.5 + Math.random() * 4).toFixed(2)}s`;
+        pollenFrag.appendChild(dot);
+      }
+      meadowAtmosphere.appendChild(pollenFrag);
+    }
+
+    /**
+     * Seamless FLIP transition: Takes the EXACT grown pine tree from the soil bowl
+     * and smoothly flies/glides it upright into the sunlit meadow center.
+     */
+    function handleContinue() {
+      if (isInMeadow || !isPlanted) return;
+      isInMeadow = true;
+
+      seg3.classList.remove('bg-[#E5E7EB]');
+      seg3.classList.add('bg-[#E31E24]');
+
+      buildMeadowFlora();
+
+      // 1. Measure current exact position & scale of the grown pine tree in the bowl
+      const startRect = pineTree.getBoundingClientRect();
+
+      // 2. Reveal the meadow scene underneath while fading onboarding UI
+      meadowScene.classList.add('is-active');
+      topHeader.classList.add('opacity-0', 'pointer-events-none');
+      headlineSection.classList.add('opacity-0', 'pointer-events-none');
+      bottomFooter.classList.add('opacity-0', 'pointer-events-none');
+
+      // 3. Re-parent the EXACT same #pineTree element to fixed positioning at its start coordinates
+      pineTree.style.position = 'fixed';
+      pineTree.style.left = `${startRect.left}px`;
+      pineTree.style.top = `${startRect.top}px`;
+      pineTree.style.bottom = 'auto';
+      pineTree.style.width = `${startRect.width}px`;
+      pineTree.style.height = `${startRect.height}px`;
+      pineTree.style.transformOrigin = 'bottom center';
+      pineTree.style.transform = 'none';
+      pineTree.style.zIndex = '35';
+      pineTree.style.transition = 'none';
+      document.body.appendChild(pineTree);
+
+      // Fade out the brown soil bowl behind it
+      bowlWrap.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      bowlWrap.style.opacity = '0';
+      bowlWrap.style.transform = 'scale(0.92)';
+
+      // 4. Calculate destination spot in the sunlit meadow center-midground
+      requestAnimationFrame(() => {
+        const targetSpot = heroTreeTargetSpot.getBoundingClientRect();
+        const targetBottomY = targetSpot.top + targetSpot.height * 0.5;
+        const targetCenterX = targetSpot.left + targetSpot.width / 2;
+
+        // Keep the hero pine tree tall and proud in the meadow
+        const desiredHeight = Math.min(window.innerHeight * 0.44, 340);
+        const scaleRatio = desiredHeight / startRect.height;
+        const destLeft = targetCenterX - startRect.width / 2;
+        const destTop = targetBottomY - startRect.height;
+
+        const translateX = destLeft - startRect.left;
+        const translateY = destTop - startRect.top;
+
+        pineTree.style.transition = 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)';
+        pineTree.style.transform = `translate3d(${translateX}px, ${translateY}px, 0) scale(${scaleRatio})`;
+      });
+    }
+
+    /**
+     * Smoothly replays the onboarding from the very beginning.
+     */
+    function replayFromMeadow() {
+      meadowScene.classList.remove('is-active');
+
+      // Return #pineTree back inside #bowlWrap cleanly
+      pineTree.style.transition = 'opacity 0.3s ease';
+      pineTree.style.opacity = '0';
+
+      setTimeout(() => {
+        bowlWrap.appendChild(pineTree);
+        pineTree.style.position = 'absolute';
+        pineTree.style.left = '50%';
+        pineTree.style.top = 'auto';
+        pineTree.style.bottom = '64%';
+        pineTree.style.width = '170px';
+        pineTree.style.height = '290px';
+        pineTree.style.zIndex = '';
+        pineTree.style.transition = 'none';
+        applyTreeTransform(0, 0);
+
+        bowlWrap.style.opacity = '1';
+        bowlWrap.style.transform = 'scale(1)';
+        topHeader.classList.remove('opacity-0', 'pointer-events-none');
+        headlineSection.classList.remove('opacity-0', 'pointer-events-none');
+        bottomFooter.classList.remove('opacity-0', 'pointer-events-none');
+
+        resetOnboarding();
+      }, 360);
+    }
+  </script>
+</body>
+</html>
