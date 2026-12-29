@@ -3,6 +3,63 @@ import { supabase } from '@/integrations/supabase/client';
 const SESSION_KEY = 'flowist_onboarding_session_v1';
 const QUEUE_KEY = 'flowist_onboarding_events_v1';
 const MAX_QUEUE = 300;
+const DEVICE_KEY = 'flowist_onboarding_device_v1';
+const UNTRACKED_KEY = 'flowist_onboarding_untracked_v1';
+
+/** Lovable preview addresses, where only the owner and builders open the app. */
+export function isPreviewHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  if (/(^|\.)lovableproject(-dev)?\.com$/.test(host)) return true;
+  if (!/\.(lovable\.app|gpt-eng\.com|gptengineer\.run)$/.test(host)) return false;
+  const first = host.split('.')[0];
+  return /^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(first) || /^live--/.test(first) || /^project--.+-dev$/.test(first);
+}
+
+/** True when this visit must never be counted: a preview address, an owner test device, or a link opened with ?notrack=1. */
+export function onboardingUntracked(location: { hostname: string; search: string }, storage: Pick<Storage, 'getItem' | 'setItem'>): boolean {
+  try {
+    if (new URLSearchParams(location.search).get('notrack') === '1') storage.setItem(UNTRACKED_KEY, '1');
+    if (storage.getItem(UNTRACKED_KEY) === '1') return true;
+  } catch {}
+  return isPreviewHost(location.hostname);
+}
+
+const untracked = () => typeof window === 'undefined' || onboardingUntracked(window.location, localStorage);
+
+let devicePromise: Promise<string | null> | undefined;
+/** The phone's own id in the installed app (it survives a reinstall); a per-browser id on the web. */
+export function onboardingDeviceId(): Promise<string | null> {
+  devicePromise ||= (async () => {
+    try {
+      const { Capacitor } = await import('@capacitor/core');
+      if (Capacitor.isNativePlatform()) {
+        const { Device } = await import('@capacitor/device');
+        const id = (await Device.getId()).identifier;
+        if (id) return `${Capacitor.getPlatform()}:${id}`.slice(0, 80);
+      }
+    } catch {}
+    try {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) { id = `web:${crypto.randomUUID()}`; localStorage.setItem(DEVICE_KEY, id); }
+      return id;
+    } catch { return null; }
+  })();
+  return devicePromise;
+}
+
+/** Marks this device as the owner's test device, so its onboarding is never counted again. Only the owner account can do this. */
+export async function registerOwnerTestDevice(): Promise<boolean> {
+  try {
+    if (localStorage.getItem(UNTRACKED_KEY) === '1') return true;
+    const deviceId = await onboardingDeviceId();
+    if (!deviceId) return false;
+    const { data, error } = await (supabase as any).rpc('register_onboarding_test_device', { p_device_id: deviceId });
+    if (error || data !== true) return false;
+    localStorage.setItem(UNTRACKED_KEY, '1');
+    localStorage.removeItem(QUEUE_KEY);
+    return true;
+  } catch { return false; }
+}
 
 export interface OnboardingEventInput { event: string; screen?: string | null; name?: string | null; ms?: number | null; detail?: Record<string, unknown> | null }
 export interface OnboardingEventRow {
@@ -51,13 +108,15 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 /** Sends waiting steps; anything that cannot be sent now stays on the device and goes with the next attempt. */
 export async function flushOnboardingEvents(): Promise<void> {
   if (sending) return;
+  if (untracked()) { try { localStorage.removeItem(QUEUE_KEY); } catch {} return; }
   const batch = readQueue().slice(0, 50);
   if (!batch.length) return;
   sending = true;
   try {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user?.id ?? null;
-    const { error } = await supabase.from('onboarding_events').insert(batch.map((row) => ({ ...row, user_id: userId })));
+    const deviceId = await onboardingDeviceId();
+    const { error } = await supabase.from('onboarding_events').insert(batch.map((row) => ({ ...row, user_id: userId, device_id: deviceId })) as any);
     // A repeat of rows that already arrived counts as delivered, so a step is never stored twice.
     if (!error || error.code === '23505') {
       const sent = new Set(batch.map((row) => row.id));
@@ -74,6 +133,7 @@ function scheduleFlush(delay = 1200) {
 
 export function trackOnboarding(input: OnboardingEventInput): void {
   try {
+    if (untracked()) return;
     if (!seq) seq = readQueue().reduce((max, row) => Math.max(max, row.seq || 0), 0);
     const row = buildOnboardingEvent(input, {
       id: crypto.randomUUID(), sessionId: sessionId(), seq: ++seq, now: new Date(),

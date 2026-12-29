@@ -819,6 +819,7 @@ export type Database = {
         Row: {
           created_at: string
           detail: NonNullable<Json>
+          device_id: string | null
           event: string
           id: string
           language: string | null
@@ -834,6 +835,7 @@ export type Database = {
         Insert: {
           created_at?: string
           detail?: NonNullable<Json>
+          device_id?: string | null
           event: string
           id?: string
           language?: string | null
@@ -848,6 +850,7 @@ export type Database = {
         Update: {
           created_at?: string
           detail?: NonNullable<Json>
+          device_id?: string | null
           event?: string
           id?: string
           language?: string | null
@@ -934,6 +937,25 @@ export type Database = {
           user_email?: string | null
           user_name?: string | null
           why_apps_fail?: string | null
+        }
+        Relationships: []
+      }
+      onboarding_test_devices: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          device_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          device_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          device_id?: string
         }
         Relationships: []
       }
@@ -2185,6 +2207,10 @@ export type Database = {
           last_viewed_at: string
           view_count: number
         }[]
+      }
+      register_onboarding_test_device: {
+        Args: { p_device_id: string }
+        Returns: boolean
       }
       web_clips_dispatch: {
         Args: Record<PropertyKey, never>

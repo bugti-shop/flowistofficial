@@ -492,6 +492,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       if (!cancelled && refreshId === latestRefresh && !error) {
         const verifiedPermanent = data?.permanent === true && cachePermanentProProof(data.proof, userId);
         setPermanentPro(verifiedPermanent);
+        if (verifiedPermanent) void import('@/lib/onboardingTracking').then((m) => m.registerOwnerTestDevice());
         const active = data?.active === true;
         setLocalProAccess(active);
         setIsAdminBypass(active);

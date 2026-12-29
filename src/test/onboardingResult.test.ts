@@ -52,3 +52,23 @@ describe('Onboarding task sheet and step record', () => {
     expect(buildOnboardingEvent({ event: '  ' }, { id: 'e2', sessionId: 's1', seq: 4, now })).toBeNull();
   });
 });
+
+import { isPreviewHost, onboardingUntracked } from '@/lib/onboardingTracking';
+
+describe('Onboarding visits that are never counted', () => {
+  const store = () => { const values: Record<string, string> = {}; return { getItem: (k: string) => values[k] ?? null, setItem: (k: string, v: string) => { values[k] = v; } }; };
+  it('counts the published site and the installed app, not preview addresses', () => {
+    expect(isPreviewHost('flowistofficial.lovable.app')).toBe(false);
+    expect(isPreviewHost('localhost')).toBe(false);
+    expect(isPreviewHost('id-preview--9d84365e-eaff-4cd7-bfe0-c1f5678de482.lovable.app')).toBe(true);
+    expect(isPreviewHost('preview--flowistofficial.lovable.app')).toBe(true);
+    expect(isPreviewHost('9d84365e-eaff-4cd7-bfe0-c1f5678de482.lovableproject.com')).toBe(true);
+  });
+  it('stops counting a browser for good once it opens the ?notrack=1 link', () => {
+    const storage = store();
+    const site = { hostname: 'flowistofficial.lovable.app', search: '' };
+    expect(onboardingUntracked(site, storage)).toBe(false);
+    expect(onboardingUntracked({ ...site, search: '?notrack=1' }, storage)).toBe(true);
+    expect(onboardingUntracked(site, storage)).toBe(true);
+  });
+});

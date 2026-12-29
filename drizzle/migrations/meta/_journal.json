@@ -64,6 +64,13 @@
       "when": 1798569360976,
       "tag": "0008_create_onboarding_events",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798572289206,
+      "tag": "0009_onboarding_test_devices",
+      "breakpoints": true
     }
   ]
 }
