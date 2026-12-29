@@ -9,3 +9,7 @@ export function exampleHint(text: string): string {
   const key = (keys as Record<string, string>)['e.g. {{example}}'];
   return i18n.t(key, 'e.g. {{example}}', { example: displayText(text) });
 }
+/** Translation key of an app-owned sentence that carries {{tokens}}. */
+export function displayKey(text: string): string {
+  return (keys as Record<string, string>)[text] || text;
+}

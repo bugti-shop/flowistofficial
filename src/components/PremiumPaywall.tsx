@@ -1,4 +1,4 @@
-import { displayText, exampleHint } from '@/i18n/displayText';
+import { displayKey, displayText, exampleHint } from '@/i18n/displayText';
 import i18n from '@/i18n';
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useInRouterContext } from 'react-router-dom';
@@ -524,13 +524,13 @@ function UserComments() {
           <div key={c.title} className="rounded-xl px-3.5 py-3" style={{ background: '#161616', border: '1px solid #262626' }}>
             <span className="inline-block text-[10.5px] font-semibold px-2 py-[2px] rounded-full mb-2"
               style={{ background: 'hsl(var(--primary) / .133)', color: PRO_BLUE }}>
-              {c.tag}
+              {displayText(c.tag)}
             </span>
             <div className="flex items-start justify-between gap-3 mb-1.5">
-              <h3 className="text-[13.5px] font-bold text-white leading-snug">{c.title}</h3>
+              <h3 className="text-[13.5px] font-bold text-white leading-snug">{displayText(c.title)}</h3>
               <Stars />
             </div>
-            <p className="text-[12.25px] leading-relaxed" style={{ color: '#c9c9c9' }}>{c.body}</p>
+            <p className="text-[12.25px] leading-relaxed" style={{ color: '#c9c9c9' }}>{displayText(c.body)}</p>
           </div>
         ))}
       </div>
@@ -681,7 +681,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
                      {plan.price ?? '—'}
                   </p>
                    <p className="text-[11px] font-medium text-white/70">
-                     {plan.id === 'lifetime' ? 'one-time' : `per ${plan.period}`}
+                     {displayText(plan.id === 'lifetime' ? 'one-time' : plan.id === 'yearly' ? 'per year' : 'per month')}
                    </p>
                  </Button>
               );
@@ -692,7 +692,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
              {currentPlan?.price
                ? isLifetime
                  ? i18n.t("auto.oneTimePurchaseYoursForever_d4a20", "One-time purchase. Yours forever. No auto-renewal.")
-                 : `Auto-renews at ${currentPlan.price} per ${currentPlan.period} until cancelled. Cancel anytime in ${Capacitor.getPlatform() === 'ios' ? 'App Store' : Capacitor.getPlatform() === 'android' ? 'Google Play' : 'your account'} subscription settings.`
+                 : i18n.t(displayKey('Auto-renews at {{price}} per {{period}} until cancelled. Cancel anytime in {{store}} subscription settings.'), { price: currentPlan.price, period: displayText(currentPlan.period), store: Capacitor.getPlatform() === 'ios' ? 'App Store' : Capacitor.getPlatform() === 'android' ? 'Google Play' : displayText('your account') })
                : logic.priceRetriesExhausted
                  ? <button type="button" onClick={logic.retryPrices} className="underline font-semibold" style={{ color: PRO_BLUE }}>{i18n.t("auto.couldnTReachTheStore_ba1f3", "Couldn't reach the store. Tap to retry.")}</button>
                  : i18n.t("auto.storePriceIsLoading_a360b", "Store price is loading.")}

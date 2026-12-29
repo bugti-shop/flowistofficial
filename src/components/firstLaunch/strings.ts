@@ -1,0 +1,35 @@
+/** Every app-owned sentence the onboarding document shows. Translated through i18n/displayText. */
+export const ONBOARDING_TEXT = [
+  'Today’s Flow', 'Pick today’s top 3', 'Do a 5-minute focus', 'Keep your streak alive',
+  'Continue with Google', 'Sign in with Apple', 'Continue offline', 'Ready', 'Back',
+  'Flowist can help you...', 'Tap the last task to complete it', "Let's Go", 'Day', 'Week', 'Month',
+  'e.g. Schedule car wash for Saturday', 'Plan tomorrow', 'Read 10 pages', 'Buy groceries', 'Deep Work',
+  'Focus Timer', 'Smart Notes', 'Eisenhower Matrix', 'All-in-One Productivity Hub', 'A quick preview of what’s inside',
+  'Continue', 'Drag the plant into the bowl', 'to start your focus.', 'Nice! Your seed is planted.',
+  'Stay focused to help it grow.', 'Focusing on', 'High', 'Medium', 'Low', 'Clear', 'Priority:',
+  'Tap or drag to plant', 'Growing your tree...', 'Pause', 'Resume', 'End session',
+  'I’ll remind you to focus so you stay consistent!', 'Allow', 'Don’t allow', 'Tree planted! Ready to focus.',
+  'What brings you to Flowist?', 'Study', 'Exams, reading and revision', 'Work', 'Deadlines, meetings and deep work',
+  'Habits', 'Daily routines that stick', 'Ready to capture tasks in seconds? Let’s try it!', 'Inbox', 'Yes, show me!', 'Not now',
+  'Welcome to Flowist!', 'Organize the everyday chaos', 'Focus on the right things', 'Build lasting daily habits',
+  "Now it's your turn ✨", 'Drag or tap the baby plant to plant it in the bowl',
+  'Revise for 10 minutes', 'Test yourself: 5 questions', 'Plan tomorrow’s study', 'Finish your #1 task',
+  'One 25-min deep focus', 'Plan tomorrow in 2 min', 'Drink a glass of water', 'Walk for 10 minutes', 'Tick today’s streak',
+  'Review weak topics', 'Keep 7-day streak', 'Check weekly progress', 'Clear one quick win', 'Review your week',
+  'Read 2 pages', 'Sleep by 11 PM', 'Check weekly streak',
+  'You’re all set! Come back tomorrow to grow your streak.', 'Session complete!', 'Session ended',
+  'Schedule car wash for Saturday', 'Sample inserted • Due Saturday', 'Renew ID card by next week', 'Priority Low • Next week',
+  'Call dentist at 4pm today', 'Priority High • Today 4:00 PM', 'Type a task or tap + for a sample.', '+ Add another task',
+  'Awesome! Your task is at the top of your Inbox.', 'Added to top of Inbox!',
+];
+/** Sentences with a moving part; the document fills the {{tokens}}. */
+export const ONBOARDING_TEMPLATES = {
+  flow: '{{count}} of 3 done',
+  welcome: '{{count}} of 4 done',
+  inboxDone: '{{done}} of {{count}} done',
+  inboxCount: '{{count}} tasks',
+  allow: 'Allow Flowist to send you notifications?',
+  focusedOn: 'focused on {{task}}',
+  headline: 'Clarity for your notes, tasks & focus.',
+  failed: 'Sign-in failed. Please try again.',
+};

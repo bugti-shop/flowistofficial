@@ -1,3 +1,4 @@
+import { displayText } from '@/i18n/displayText';
 import i18n from '@/i18n';
 import { useTranslation } from 'react-i18next';
 import { useMemo, useState } from 'react';
@@ -85,7 +86,7 @@ const Settings = () => {
       rows: [
         { label: i18n.t("auto.accessibility_d6600", "Accessibility"), icon: AccessibilityIcon, color: '#FF2D92', onClick: () => setShowAccessibilityZoomSheet(true), keywords: ['zoom', 'font size', 'text size'] },
         { label: i18n.t("auto.appLock_155f0", "App Lock"), icon: Lock, color: '#FF3B30', dataTour: 'settings-security', onClick: () => { if (requireFeature('app_lock')) state.setShowAppLockSettingsSheet(true); }, keywords: ['security', 'passcode', 'pin', 'biometric', 'face', 'touch'] },
-        { label: IS_IOS_APP ? 'Notifications' : 'Notifications & Alarms', icon: Bell, color: '#FFCC00', onClick: () => setShowNotificationPermissions(true), keywords: ['alerts', 'reminders', 'push', 'permissions', 'alarm'] },
+        { label: displayText(IS_IOS_APP ? 'Notifications' : 'Notifications & Alarms'), icon: Bell, color: '#FFCC00', onClick: () => setShowNotificationPermissions(true), keywords: ['alerts', 'reminders', 'push', 'permissions', 'alarm'] },
         ...(IS_IOS_APP ? [] : [{ label: i18n.t("auto.testAlarm_6b9df", "Test Alarm"), icon: AlarmClock, color: '#FF3B30', onClick: () => { triggerTestAlarm(); }, keywords: ['alarm', 'preview', 'full screen'] }]),
       ],
     },

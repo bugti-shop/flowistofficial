@@ -1,3 +1,4 @@
+import { displayText } from '@/i18n/displayText';
 import i18n from '@/i18n';
 import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
@@ -322,7 +323,7 @@ export const StreakConsistencyCertificate = ({ currentStreak, totalCompletions, 
           position: 'relative',
           zIndex: 1,
         }}>
-          {currentStreak === 1 ? 'day' : 'days'} {i18n.t("auto.productivityStreak_8ccc2", "productivity streak")}
+          {displayText(currentStreak === 1 ? 'day' : 'days')} {i18n.t("auto.productivityStreak_8ccc2", "productivity streak")}
         </p>
 
         {/* User name */}

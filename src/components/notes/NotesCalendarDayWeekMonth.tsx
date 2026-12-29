@@ -6,6 +6,7 @@ import { validateTaskGoal } from '@/utils/taskGoal';
 import { useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
 import { startOfWeek, addDays, addWeeks, subWeeks, isSameDay, isSameMonth, startOfMonth, endOfMonth, endOfWeek, addMonths, subMonths,  } from 'date-fns';
 import { format } from '@/i18n/dateFormat';
+import { displayKey, displayText } from '@/i18n/displayText';
 import { Check, ChevronDown, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Note, TodoItem } from '@/types/note';
@@ -45,6 +46,8 @@ interface Props {
 type Mode = 'day' | 'week' | 'month';
 
 const WEEK_LABELS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+// 1 January 2024 is a Monday; only the displayed weekday names follow the app language.
+const weekLabels = () => WEEK_LABELS.map((_label, index) => format(addDays(new Date(2024, 0, 1), index), 'EEE').toUpperCase());
 const dateKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
 const DEFAULT_PRIORITY_COLORS: Record<string, string> = {
@@ -341,7 +344,7 @@ export const NotesCalendarDayWeekMonth = ({
                   : 'text-muted-foreground',
               )}
             >
-              {m}
+              {displayText(m === 'day' ? 'Day' : m === 'week' ? 'Week' : 'Month')}
             </Button>
           ))}
         </div>} />
@@ -351,7 +354,7 @@ export const NotesCalendarDayWeekMonth = ({
       {mode === 'month' ? (
         <div className="px-3 pb-3">
           <div className="grid grid-cols-7 mb-1">
-            {WEEK_LABELS.map((l) => (
+            {weekLabels().map((l) => (
               <div key={l} className="text-center text-[10px] font-semibold tracking-wider text-muted-foreground/70 pb-1">
                 {l}
               </div>
@@ -367,7 +370,7 @@ export const NotesCalendarDayWeekMonth = ({
         <div className="px-3">
           {/* Weekday labels */}
           <div className="grid grid-cols-7 mb-1">
-            {WEEK_LABELS.map((l) => (
+            {weekLabels().map((l) => (
               <div
                 key={l}
                 className="text-center text-[10.5px] font-semibold tracking-wider pb-1 text-muted-foreground/70"
@@ -401,7 +404,7 @@ export const NotesCalendarDayWeekMonth = ({
         <div className="px-4 pt-4 pb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-[16px] font-bold text-foreground">
-              {itemLabel} on {format(selectedDate, 'MMM d')}
+              {i18n.t(displayKey('{{items}} on {{date}}'), { items: displayText(itemLabel), date: format(selectedDate, 'MMM d') })}
             </h3>
             {selectedNotes.length > 0 && (
               <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-muted text-[11px] font-semibold text-foreground/70 tabular-nums">
@@ -434,7 +437,7 @@ export const NotesCalendarDayWeekMonth = ({
 
           )
         ) : selectedNotes.length === 0 ? (
-          <div className="py-12 text-center text-sm text-muted-foreground">{i18n.t("auto.noForThisDateYet_cc5b8", "No {{v0}} for this date yet.", { v0: itemLabel.toLowerCase() })}</div>
+          <div className="py-12 text-center text-sm text-muted-foreground">{i18n.t("auto.noForThisDateYet_cc5b8", "No {{v0}} for this date yet.", { v0: i18n.language.startsWith('de') ? displayText(itemLabel) : displayText(itemLabel).toLowerCase() })}</div>
         ) : (
           <NotesMasonryGrid
             notes={selectedNotes}

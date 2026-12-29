@@ -1,17 +1,47 @@
-/** Trusted, bundled design document run in a scripts-only sandbox. No CDN runtime. */
-export function buildLaunchDocument(html: string, step: 'welcome' | 'focus', translate: (text: string) => string, canGoBack = true): string {
-  const translated = new Map<string, string>();
-  const body = html.slice(html.indexOf('<body'), html.lastIndexOf('<script>'));
-  for (const match of body.matchAll(/>([^<>]+)</g)) {
-    const text = match[1].trim().replace(/\s+/g, ' ').replace(/&amp;/g, '&');
-    if (text && /[a-zA-Z]/.test(text) && !/[{};]/.test(text)) translated.set(text, translate(text));
+import { ONBOARDING_TEXT, ONBOARDING_TEMPLATES } from './strings';
+
+const pattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const htmlText = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const scriptText = (text: string) => text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/`/g, '\\`').replace(/\$\{/g, '\\${').replace(/\s+/g, ' ');
+const fill = (text: string, values: Record<string, string>) => text.replace(/\{\{(\w+)\}\}/g, (_match, name) => values[name] ?? '');
+
+/** Rewrites the bundled document's own wording before it runs, so typed and animated text is already translated. */
+export function localizeLaunchHtml(html: string, translate: (text: string) => string, locale: string): string {
+  let out = html;
+  const template = (key: keyof typeof ONBOARDING_TEMPLATES) => { const text = translate(ONBOARDING_TEMPLATES[key]); return text && text !== ONBOARDING_TEMPLATES[key] ? text : null; };
+  // The sentence around the app name is replaced whole, before its first word is matched as a button label.
+  const allow = template('allow');
+  if (allow) out = out.replace(/Allow\s*(<strong[^>]*>)Flowist(<\/strong>)\s*to send you notifications\?/, (_match, open, close) => htmlText(allow).replace('Flowist', `${open}Flowist${close}`));
+  for (const text of [...ONBOARDING_TEXT].sort((a, b) => b.length - a.length)) {
+    const translated = translate(text);
+    if (!translated || translated === text) continue;
+    const node = pattern(htmlText(text).replace(/&quot;/g, '"')).replace(/ /g, '\\s+');
+    out = out.replace(new RegExp(`>(\\s*)${node}(\\s*)<`, 'g'), (_match, before, after) => `>${before}${htmlText(translated)}${after}<`);
+    out = out.replace(new RegExp(`'${pattern(text.replace(/'/g, "\\'"))}'`, 'g'), () => `'${scriptText(translated)}'`);
+    if (text.includes("'")) out = out.replace(new RegExp(`"${pattern(text)}"`, 'g'), () => `'${scriptText(translated)}'`);
+    out = out.replace(new RegExp(`placeholder="${pattern(htmlText(text))}"`, 'g'), () => `placeholder="${htmlText(translated)}"`);
   }
-  const translationMap = JSON.stringify(Object.fromEntries(translated)).replace(/</g, '\\u003c');
+  const counted = (key: 'flow' | 'welcome' | 'inboxDone' | 'inboxCount', script: string, values: Record<string, string>, node: RegExp, shown: Record<string, string>) => {
+    const text = template(key); if (!text) return;
+    out = out.split(script).join(fill(scriptText(text), values));
+    out = out.replace(node, (_match, before, after) => `>${before}${htmlText(fill(text, shown))}${after}<`);
+  };
+  counted('flow', '${completedCount} of 3 done', { count: '${completedCount}' }, />(\s*)0 of 3 done(\s*)</, { count: '0' });
+  counted('welcome', '${completed} of 4 done', { count: '${completed}' }, />(\s*)0 of 4 done(\s*)</, { count: '0' });
+  counted('inboxDone', '${done} of ${count} done', { done: '${done}', count: '${count}' }, /(?!)()()/, {});
+  counted('inboxCount', '${count} tasks', { count: '${count}' }, />(\s*)3 tasks(\s*)</, { count: '3' });
+  const focusedOn = template('focusedOn');
+  if (focusedOn) out = out.replace(/focused on\s*(<span id="doneTask"[^>]*><\/span>)/, (_match, task) => fill(htmlText(focusedOn), { task }));
+  const headline = template('headline');
+  if (headline) out = out.replace(/Clarity for your notes, tasks &amp;\s*<span[^>]*>focus\.<\/span>/, () => htmlText(headline));
+  return out.split("'en-US'").join(`'${locale.replace(/[^A-Za-z-]/g, '')}'`);
+}
+
+/** Trusted, bundled design document run in a scripts-only sandbox. No CDN runtime. */
+export function buildLaunchDocument(source: string, step: 'welcome' | 'focus', translate: (text: string) => string, canGoBack = true, locale = 'en-US'): string {
+  const html = localizeLaunchHtml(source, translate, locale);
   const bridge = `<script>(() => {
     const sendLaunch = (action, detail) => parent.postMessage({type:'flowist-first-launch',action,detail}, '*');
-    const translations = ${translationMap};
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while(walker.nextNode()) { const n=walker.currentNode; if(['SCRIPT','STYLE'].includes(n.parentElement.tagName)) continue; const key=n.textContent.trim().replace(/\\s+/g,' '); if(translations[key] && translations[key]!==key) n.textContent=translations[key]; }
 
     // Sign-in buttons run the real sign-in in the host app.
     const authButtons=document.querySelectorAll('#screenAuthWelcome footer button');

@@ -15,7 +15,7 @@ export default function FirstLaunchScreens({ step, signedIn, startAuth, continue
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const document = useMemo(() => buildLaunchDocument(onboarding, step, (text) => displayText(text), !signedIn), [step, signedIn, i18n.language]);
+  const document = useMemo(() => buildLaunchDocument(onboarding, step, (text) => displayText(text), !signedIn, window.document.documentElement.lang || i18n.language), [step, signedIn, i18n.language]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const receive = async (event: MessageEvent) => {

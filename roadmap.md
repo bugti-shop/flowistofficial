@@ -6,7 +6,8 @@
 
 # Roadmap
 
-- [ ] Finish remaining long-tail seven-language translations: composer example catalogs, additional settings/detail descriptions, secondary dialogs and some paywall text. Main menu/settings/task/habit/notebook/Matrix labels are wired and shared English aliases translated; full coverage is NOT complete. Batch generation stopped on credit-required responses; no further paid generation was attempted. Pending catalogs remain under .lovable/localization-tools.
+- [x] Seven-language translations: every English text key now has es/pt/fr/de/id/ja/ko wording (about 2,290 added per language); onboarding, calendar tabs/weekdays, paywall price lines and reviews translated. Browser-checked main screens, top menus, paywall and full onboarding in ko/de/ja.
+- [ ] Open each remaining sheet and secondary dialog in the seven languages for wording still written directly in code (template sentences); default "Inbox" notebook name is stored data and stays as created.
 - [x] Initialize first installation in supported device language before rendering, preserve explicit selections and load bundles before switching. Ten detection tests pass; browser verifies fresh Korean device language, all seven Settings language switches and French Notebooks after navigation. Native device detection needs a rebuilt phone check.
 - [x] Run current localization audit, 22 focused tests and seven-language Settings browser checks. Newest build entry is OK; full-app translation coverage and native phone checks remain open above.
 
