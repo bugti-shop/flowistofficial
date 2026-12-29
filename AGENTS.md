@@ -70,5 +70,5 @@
 
 - Alarm screens resolve subject-focused square copies through alarmTaskImage/alarmImageCrop, preserving the original task photo; Android caches them privately for reboot/offline alarms. alarmReconcile refreshes the native registry from stored account task changes without prompting permissions in the background; it never claims to fetch cloud changes while the app is killed.
 
-- First launch uses bundled HTML/CSS in scripts-only sandboxed frames; validate message source and run authentication in the host. Account creation metadata distinguishes new sign-ins from returning accounts; never launch feature tours or a first-launch paywall.
+- First launch uses one bundled onboarding document in a scripts-only sandboxed frame; validate message source and run authentication, task saving and the notification permission request in the host (the frame cannot submit forms or prompt). firstLaunchRules gates start-up notification prompts until onboarding ends. Account creation metadata distinguishes new sign-ins from returning accounts; never launch feature tours or a first-launch paywall.
 - Public notes allow owner-only table reads; shared pages use an exact-slug public RPC with no owner identifiers so anonymous callers cannot list notes.

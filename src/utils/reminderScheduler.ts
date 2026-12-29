@@ -1,3 +1,4 @@
+import { launchNotificationPromptAllowed } from '@/lib/firstLaunchRules';
 /**
  * Fresh Reminder Scheduler
  * Clean implementation using @capacitor/local-notifications
@@ -641,6 +642,9 @@ export const createReminderChannels = async (): Promise<void> => {
 /**
  * Initialize the reminder system (call once on app start)
  */
+/** First launch asks through onboarding's Allow button instead of at start-up. */
+const launchPromptAllowed = () => { try { return launchNotificationPromptAllowed(localStorage); } catch { return false; } };
+
 export const initializeReminders = async (): Promise<void> => {
   // Restore web reminder timers for all tasks with reminders
   restoreWebReminderTimers().catch(console.warn);
@@ -649,14 +653,14 @@ export const initializeReminders = async (): Promise<void> => {
 
   if (!Capacitor.isNativePlatform()) {
     // Request web notification permission after a short delay
-    setTimeout(() => requestReminderPermission(), 2000);
+    if (launchPromptAllowed()) setTimeout(() => requestReminderPermission(), 2000);
     return;
   }
 
   await createReminderChannels();
   
   // Request permission after a short delay
-  setTimeout(async () => {
+  if (launchPromptAllowed()) setTimeout(async () => {
     await requestReminderPermission();
   }, 1500);
 };

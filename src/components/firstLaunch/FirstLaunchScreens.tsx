@@ -2,28 +2,40 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import welcome from './welcome.html?raw';
-import focus from './focus.html?raw';
-import css from './styles.css?raw';
+import onboarding from './onboarding.html?raw';
 import { launchText as displayText } from './translations';
 import { buildLaunchDocument } from './launchDocument';
+import { requestOnboardingNotifications, saveOnboardingResult, type OnboardingResult } from '@/lib/onboardingResult';
 
-interface Props { step: 'welcome' | 'focus'; startAuth: () => void; continueOffline: () => void; complete: () => Promise<void>; }
-export default function FirstLaunchScreens({ step, startAuth, continueOffline, complete }: Props) {
+interface Props { step: 'welcome' | 'focus'; signedIn: boolean; startAuth: () => void; continueOffline: () => void; backToWelcome: () => void; complete: () => Promise<void>; }
+export default function FirstLaunchScreens({ step, signedIn, startAuth, continueOffline, backToWelcome, complete }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const busy = useRef(false);
+  const finished = useRef(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const document = useMemo(() => buildLaunchDocument(step === 'welcome' ? welcome : focus, css, step, (text) => displayText(text)), [step, i18n.language]);
+  const document = useMemo(() => buildLaunchDocument(onboarding, step, (text) => displayText(text), !signedIn), [step, signedIn, i18n.language]);
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const receive = async (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.data?.type !== 'flowist-first-launch') return;
       const action = event.data.action;
+      if (action === 'notifications') {
+        const result = await requestOnboardingNotifications();
+        frame.current?.contentWindow?.postMessage({ type: 'flowist-first-launch-reply', result }, '*');
+        return;
+      }
+      if (action === 'complete' && step === 'focus') {
+        if (finished.current) return;
+        finished.current = true;
+        await saveOnboardingResult(event.data.detail as OnboardingResult).catch(() => {});
+        // Let the closing "You're all set" message be read before the app opens.
+        timer = setTimeout(async () => { await complete(); navigate('/', { replace: true }); }, 2200);
+        return;
+      }
+      if (action === 'back' && step === 'focus') { if (!signedIn) backToWelcome(); return; }
       if (action === 'offline' && step === 'welcome') { continueOffline(); return; }
-      if (action === 'done' && step === 'focus') { await complete(); navigate('/', { replace: true }); return; }
-      if (action === 'terms') { navigate('/terms-and-conditions'); return; }
-      if (action === 'privacy') { navigate('/privacy-policy'); return; }
       if (step !== 'welcome' || !['google', 'apple'].includes(action) || busy.current) return;
       busy.current = true; setLoading(true); startAuth();
       try {
@@ -45,10 +57,10 @@ export default function FirstLaunchScreens({ step, startAuth, continueOffline, c
       } finally { busy.current = false; setLoading(false); }
     };
     window.addEventListener('message', receive);
-    return () => window.removeEventListener('message', receive);
-  }, [step, startAuth, continueOffline, complete, navigate]);
+    return () => { window.removeEventListener('message', receive); if (timer && !finished.current) clearTimeout(timer); };
+  }, [step, signedIn, startAuth, continueOffline, backToWelcome, complete, navigate]);
   return <div className="fixed inset-0 z-[100] bg-white" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'var(--safe-bottom, env(safe-area-inset-bottom))' }}>
-    <iframe ref={frame} title={step === 'welcome' ? 'Flowist welcome' : 'Flowist focus onboarding'} sandbox="allow-scripts" srcDoc={document} className="h-full w-full border-0" />
+    <iframe ref={frame} title={step === 'welcome' ? 'Flowist welcome' : 'Flowist onboarding'} sandbox="allow-scripts" srcDoc={document} className="h-full w-full border-0" />
     {loading && <div role="status" className="absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-white px-4 py-2 text-sm shadow">{displayText('Connecting…')}</div>}
   </div>;
 }

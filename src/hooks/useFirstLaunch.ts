@@ -10,10 +10,12 @@ function writeProgress(value: LaunchProgress) {
 }
 export function useFirstLaunch() {
   const [step, setStep] = useState<FirstLaunchState>('checking');
+  const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     let alive = true;
     const resolveUser = (user: { id: string; created_at?: string } | null) => {
       if (!alive) return;
+      setSignedIn(!!user);
       const progress = readProgress();
       if (user) {
         if (needsFocusOnboarding(user, progress)) {
@@ -31,7 +33,7 @@ export function useFirstLaunch() {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
         try { localStorage.removeItem(FIRST_LAUNCH_KEY); } catch {}
-        if (alive) setStep('welcome');
+        if (alive) { setSignedIn(false); setStep('welcome'); }
         return;
       }
       resolveUser(session?.user || null);
@@ -41,6 +43,7 @@ export function useFirstLaunch() {
   }, []);
   const startAuth = useCallback(() => writeProgress({ step: 'auth', startedAt: Date.now() }), []);
   const continueOffline = useCallback(() => { writeProgress({ step: 'focus' }); setStep('focus'); }, []);
+  const backToWelcome = useCallback(() => { try { localStorage.removeItem(FIRST_LAUNCH_KEY); } catch {} setStep('welcome'); }, []);
   const complete = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
     writeProgress({ step: 'done', ...(data.session?.user ? { accountId: data.session.user.id } : {}) });
@@ -51,5 +54,5 @@ export function useFirstLaunch() {
       sessionStorage.removeItem('flowist_onboarding_paywall_pending_v1');
     } catch {}
   }, []);
-  return { step, startAuth, continueOffline, complete };
+  return { step, signedIn, startAuth, continueOffline, backToWelcome, complete };
 }

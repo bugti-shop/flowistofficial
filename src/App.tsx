@@ -677,7 +677,7 @@ const AppContent = () => {
               <Route path="/p/:slug" element={<PublicNote />} />
               <Route path="/invite/:token" element={<AcceptInvite />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
-              <Route path="*" element={launch.step === 'checking' ? <BrandedFallback /> : <FirstLaunchScreens step={launch.step as 'welcome' | 'focus'} startAuth={launch.startAuth} continueOffline={launch.continueOffline} complete={launch.complete} />} />
+              <Route path="*" element={launch.step === 'checking' ? <BrandedFallback /> : <FirstLaunchScreens step={launch.step as 'welcome' | 'focus'} signedIn={launch.signedIn} backToWelcome={launch.backToWelcome} startAuth={launch.startAuth} continueOffline={launch.continueOffline} complete={launch.complete} />} />
 
             </Routes>
           </Suspense>

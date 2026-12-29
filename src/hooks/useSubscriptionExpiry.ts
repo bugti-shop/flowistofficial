@@ -1,3 +1,4 @@
+import { launchNotificationPromptAllowed } from '@/lib/firstLaunchRules';
 import { useEffect, useRef } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { useSubscription } from '@/contexts/SubscriptionContext';
@@ -19,7 +20,7 @@ export const useSubscriptionExpiry = () => {
 
   // Request notification permission early (lazy loaded to avoid crashes)
   useEffect(() => {
-    if (isNative) return;
+    if (isNative || !launchNotificationPromptAllowed(localStorage)) return;
     import('@/utils/webNotifications')
       .then(({ requestNotificationPermission }) => requestNotificationPermission())
       .catch(() => {});
