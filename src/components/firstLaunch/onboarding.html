@@ -348,7 +348,7 @@
 
     .meadow-bowl-wrap.grown .tree-canopy-sway { animation: treeSway 5.5s ease-in-out infinite; }
 
-/* Calm 10-second focus countdown */
+/* Calm 15-second focus countdown */
     .focus-ring { position: relative; width: 96px; height: 96px; display: grid; place-items: center; }
     .focus-ring svg { position: absolute; inset: 0; }
     .focus-ring #focusRingArc { transition: stroke-dashoffset 0.3s linear; }
@@ -1080,7 +1080,7 @@
                 <circle id="focusRingArc" cx="48" cy="48" r="42" fill="none" stroke="#22A05B" stroke-width="6" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 48 48)"/>
                 <path id="focusRingCheck" d="M34 49.5 L44 59 L63 39" fill="none" stroke="#22A05B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
               </svg>
-              <div id="focusTime" role="timer" aria-live="off" class="font-display font-extrabold tabular-nums text-[#0B1F24]">10</div>
+              <div id="focusTime" role="timer" aria-live="off" class="font-display font-extrabold tabular-nums text-[#0B1F24]">15</div>
             </div>
             <button id="focusPauseBtn" type="button" onclick="toggleFocusPause()" hidden>Pause</button>
             <button type="button" onclick="endFocusSession()" class="cursor-pointer focus-skip">Skip</button>
@@ -2400,7 +2400,7 @@
     }
 
     // ---- Focus timer ----
-    const FOCUS_MS = 10 * 1000;
+    const FOCUS_MS = 15 * 1000;
     let focusLeft = FOCUS_MS, focusEndsAt = 0, focusInterval = null;
 
     function paintFocusTime() {
