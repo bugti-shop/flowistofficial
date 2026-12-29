@@ -59,21 +59,46 @@ export function buildLaunchDocument(source: string, step: 'welcome' | 'focus', t
       if (permissionReply) { permissionReply(event.data.result); permissionReply=null; }
     });
 
-    // The sandbox blocks form submission, so Add and Enter call the handler directly.
-    const taskForm=document.getElementById('quickTaskForm');
-    const addTask=(event)=>{ event.preventDefault(); submitQuickTask(event); };
-    taskForm.querySelector('[type="submit"]').addEventListener('click', addTask);
-    taskForm.querySelector('input').addEventListener('keydown', (event)=>{ if(event.key==='Enter') addTask(event); });
+    // Adding a task opens the app's real task sheet in the host; the task it saves is shown here.
+    window.openTaskInputSheet=()=>sendLaunch('task-sheet');
+    PRIORITY_META.none={ label:'', color:'#9CA3AF', ringBg:'#F3F4F6', badgeBg:'transparent', badgeText:'transparent' };
+    window.addEventListener('message', (event) => {
+      if (event.source!==parent || event.data?.type!=='flowist-first-launch-task') return;
+      quickTaskInput.value=String(event.data.title||'');
+      selectedTaskPriority=PRIORITY_META[event.data.priority] ? event.data.priority : 'none';
+      submitQuickTask({ preventDefault(){} });
+      quickTaskList.firstElementChild?.setAttribute('data-id', String(event.data.id||''));
+      selectedTaskPriority='high';
+    });
 
-    // Tasks typed during onboarding are handed to the real task list.
+    // Tasks ticked during onboarding are handed to the real task list.
     window.addEventListener('flowist:onboarding-complete', (event) => {
       const tasks=Array.from(document.querySelectorAll('#quickTaskList button[data-priority]'), (button) => ({
+        id: button.getAttribute('data-id'),
         title: button.querySelector('.qt-label').textContent.trim(),
         priority: button.getAttribute('data-priority'),
         completed: button.getAttribute('data-completed')==='true',
       })).reverse();
       sendLaunch('complete', { goal: event.detail.goal, notificationChoice: event.detail.notificationChoice, tasks });
     });
+
+    // Each screen seen, the time spent on it and each button pressed is reported; typed text never is.
+    const SCREENS=['screenAuthWelcome','screenWelcome','screenGoal','screenQuickTasks','screenHub','screenBowl','screenNotifications','screenDone'];
+    let currentScreen=null, screenSince=Date.now();
+    const scanScreens=() => {
+      const next=SCREENS.find((id) => id!==currentScreen && !document.getElementById(id)?.classList.contains('hidden'));
+      if (!next) return;
+      const now=Date.now();
+      sendLaunch('track', { event:'screen', screen:next, previous:currentScreen, ms:now-screenSince });
+      currentScreen=next; screenSince=now;
+    };
+    const screenWatch=new MutationObserver(scanScreens);
+    SCREENS.forEach((id) => { const el=document.getElementById(id); if (el) screenWatch.observe(el, { attributes:true, attributeFilter:['class'] }); });
+    document.addEventListener('click', (event) => {
+      const el=event.target instanceof Element ? event.target.closest('[onclick]') : null;
+      if (!el || el.closest('#screenAuthWelcome footer')) return;
+      sendLaunch('track', { event:'click', screen:currentScreen, name:(el.getAttribute('onclick')||'').replace(/\\(event\\)|\\(this[^)]*\\)|\\(\\)/g,'').slice(0,80), ms:Date.now()-screenSince });
+    }, true);
 
     ${step === 'focus' ? `
     window.goBackFromWelcomeToAuth=()=>sendLaunch('back');
@@ -85,6 +110,7 @@ export function buildLaunchDocument(source: string, step: 'welcome' | 'focus', t
     onboardingShell.classList.add('opacity-100');
     startWelcomeSequence();
     ` : ''}
+    scanScreens();
   })();</script>`;
   const at = html.lastIndexOf('</body>');
   return html.slice(0, at) + bridge + html.slice(at);

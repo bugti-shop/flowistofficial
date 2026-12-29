@@ -1,7 +1,7 @@
 import type { TodoItem } from '@/types/note';
 import { NOTIFICATION_DECLINED_KEY } from '@/lib/firstLaunchRules';
 
-export interface OnboardingTask { title: string; priority: string; completed: boolean }
+export interface OnboardingTask { id?: string | null; title: string; priority: string; completed: boolean }
 export interface OnboardingResult { goal?: string | null; notificationChoice?: string | null; tasks?: OnboardingTask[] }
 
 const PRIORITIES = ['high', 'medium', 'low'];
@@ -22,6 +22,19 @@ export function buildOnboardingTasks(tasks: OnboardingTask[] | undefined, now: D
     } as TodoItem));
 }
 
+/** A task made in the real task sheet during onboarding keeps everything chosen there, like one made on the Tasks page. */
+export function buildOnboardingSheetTask(task: Omit<TodoItem, 'id' | 'completed'>, now: Date, id: string): TodoItem {
+  return {
+    id, completed: false, ...task,
+    // Grocery tasks stay folderless in their aisle section.
+    folderId: task.groceryCategory ? undefined : task.folderId ?? undefined,
+    dueDate: task.dueDate || now,
+    createdAt: now, modifiedAt: now,
+    status: task.status || 'not_started',
+    reminderTime: task.dueDate && !task.reminderTime ? task.dueDate : task.reminderTime,
+  } as TodoItem;
+}
+
 export async function saveOnboardingResult(result: OnboardingResult): Promise<void> {
   if (result?.notificationChoice && result.notificationChoice !== 'granted') {
     try { localStorage.setItem(NOTIFICATION_DECLINED_KEY, 'true'); } catch {}
@@ -30,12 +43,30 @@ export async function saveOnboardingResult(result: OnboardingResult): Promise<vo
     const { setSetting } = await import('@/utils/settingsStorage');
     void setSetting('onboarding_goal', result.goal).catch(() => {});
   }
-  const created = buildOnboardingTasks(result?.tasks, new Date(), () => crypto.randomUUID());
-  if (!created.length) return;
   const { loadTodoItems, saveTodoItems } = await import('@/utils/todoItemsStorage');
   const existing = await loadTodoItems();
-  await saveTodoItems([...created.reverse(), ...existing]);
+  // Tasks made in the real sheet are already saved; only their tick state from onboarding is applied.
+  const ticked = new Map((result?.tasks || []).filter((task) => task?.id).map((task) => [String(task.id), task.completed === true]));
+  const created = buildOnboardingTasks((result?.tasks || []).filter((task) => !task?.id), new Date(), () => crypto.randomUUID());
+  const changed = existing.some((item) => ticked.has(item.id) && ticked.get(item.id) !== !!item.completed);
+  if (!created.length && !changed) { void scheduleSavedReminders(existing, ticked, result); return; }
+  const now = new Date();
+  const updated = existing.map((item) => ticked.has(item.id) && ticked.get(item.id) !== !!item.completed
+    ? { ...item, completed: ticked.get(item.id)!, completedAt: ticked.get(item.id) ? now : undefined, modifiedAt: now } as TodoItem : item);
+  await saveTodoItems([...created.reverse(), ...updated]);
   window.dispatchEvent(new Event('tasksUpdated'));
+  void scheduleSavedReminders(updated, ticked, result);
+}
+
+/** Reminders chosen in onboarding are set only once notifications were allowed there. */
+async function scheduleSavedReminders(items: TodoItem[], made: Map<string, boolean>, result: OnboardingResult): Promise<void> {
+  if (result?.notificationChoice !== 'granted') return;
+  const due = items.filter((item) => made.has(item.id) && !item.completed && item.reminderTime && new Date(item.reminderTime).getTime() > Date.now());
+  if (!due.length) return;
+  try {
+    const { scheduleTaskReminder } = await import('@/utils/reminderScheduler');
+    for (const item of due) await scheduleTaskReminder(item.id, item.text, new Date(item.reminderTime!), item.isUrgent, item.priority).catch(() => {});
+  } catch {}
 }
 
 /** Opens the real system prompt; called only after Allow is pressed in onboarding. */

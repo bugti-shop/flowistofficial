@@ -815,6 +815,52 @@ export type Database = {
           },
         ]
       }
+      onboarding_events: {
+        Row: {
+          created_at: string
+          detail: NonNullable<Json>
+          event: string
+          id: string
+          language: string | null
+          ms_on_screen: number | null
+          name: string | null
+          platform: string | null
+          screen: string | null
+          seq: number
+          session_id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event: string
+          id?: string
+          language?: string | null
+          ms_on_screen?: number | null
+          name?: string | null
+          platform?: string | null
+          screen?: string | null
+          seq?: number
+          session_id: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          detail?: NonNullable<Json>
+          event?: string
+          id?: string
+          language?: string | null
+          ms_on_screen?: number | null
+          name?: string | null
+          platform?: string | null
+          screen?: string | null
+          seq?: number
+          session_id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       onboarding_responses: {
         Row: {
           created_at: string
@@ -1993,7 +2039,16 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      onboarding_funnel: {
+        Row: {
+          avg_seconds_spent: number | null
+          left_here: number | null
+          people_reached: number | null
+          screen: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       account_mark_device_imported: {

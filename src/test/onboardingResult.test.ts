@@ -26,3 +26,29 @@ describe('Onboarding results', () => {
     expect(launchNotificationPromptAllowed(storage({ ...done, [NOTIFICATION_DECLINED_KEY]: 'true' }))).toBe(false);
   });
 });
+
+import { buildOnboardingSheetTask } from '@/lib/onboardingResult';
+import { buildOnboardingEvent } from '@/lib/onboardingTracking';
+
+describe('Onboarding task sheet and step record', () => {
+  const now = new Date('2026-12-29T10:00:00Z');
+  it('keeps everything chosen in the real task sheet', () => {
+    const due = new Date('2026-12-30T16:00:00Z');
+    const task = buildOnboardingSheetTask({ text: 'Call dentist', priority: 'high', dueDate: due, folderId: 'f1', sectionId: 's1' } as any, now, 'id1');
+    expect(task).toMatchObject({ id: 'id1', text: 'Call dentist', priority: 'high', completed: false, folderId: 'f1', sectionId: 's1', dueDate: due, reminderTime: due, createdAt: now });
+  });
+  it('gives a task without a date today and keeps grocery tasks folderless', () => {
+    const task = buildOnboardingSheetTask({ text: '2 milk', groceryCategory: 'Dairy', folderId: 'f1', sectionId: 'aisle' } as any, now, 'id2');
+    expect(task.dueDate).toEqual(now);
+    expect(task.folderId).toBeUndefined();
+    expect(task.sectionId).toBe('aisle');
+    expect(task.reminderTime).toBeUndefined();
+  });
+  it('records a step without anything a person typed', () => {
+    const row = buildOnboardingEvent({ event: 'task_added', screen: 'screenQuickTasks', ms: 1234.6, detail: { count: 2, has_reminder: true, title: { text: 'secret' }, note: 'x'.repeat(100) } as any },
+      { id: 'e1', sessionId: 's1', seq: 3, now, language: 'ko', platform: 'android' });
+    expect(row).toMatchObject({ id: 'e1', session_id: 's1', seq: 3, event: 'task_added', screen: 'screenQuickTasks', ms_on_screen: 1235, language: 'ko', platform: 'android' });
+    expect(row!.detail).toEqual({ count: 2, has_reminder: true, note: 'x'.repeat(40) });
+    expect(buildOnboardingEvent({ event: '  ' }, { id: 'e2', sessionId: 's1', seq: 4, now })).toBeNull();
+  });
+});

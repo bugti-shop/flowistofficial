@@ -57,6 +57,13 @@
       "when": 1798504910942,
       "tag": "0007_lock_public_notes_listing",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798569360976,
+      "tag": "0008_create_onboarding_events",
+      "breakpoints": true
     }
   ]
 }
