@@ -85,7 +85,7 @@ export function buildLaunchDocument(source: string, step: 'welcome' | 'focus', t
     });
 
     // Each screen seen, the time spent on it and each button pressed is reported; typed text never is.
-    const SCREENS=['screenAuthWelcome','screenWelcome','screenGoal','screenQuickTasks','screenBowl','screenNotifications','screenDone'];
+    const SCREENS=['screenAuthWelcome','screenWelcome','screenGoal','screenQuickTasks','screenBowl','screenNotifications'];
     let currentScreen=null, screenSince=Date.now();
     const scanScreens=() => {
       const next=SCREENS.find((id) => id!==currentScreen && !document.getElementById(id)?.classList.contains('hidden'));

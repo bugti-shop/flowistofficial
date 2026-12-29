@@ -12,10 +12,7 @@ const functionSource = (name: string) => {
 afterEach(() => vi.useRealTimers());
 
 describe('Onboarding tree timing', () => {
-  it('starts the countdown only when planting growth is complete', () => {
-    const startFocusSession = vi.fn();
-    new Function('startFocusSession', `${functionSource('onGrowthComplete')}\nonGrowthComplete();`)(startFocusSession);
-    expect(startFocusSession).toHaveBeenCalledOnce();
+  it('grows the tree shortly after planting', () => {
     const startGrowth = vi.fn();
     const classes = { add: vi.fn(), remove: vi.fn() };
     const rect = () => ({ left: 0, top: 0, width: 100, height: 100 });
@@ -32,25 +29,15 @@ describe('Onboarding tree timing', () => {
     expect(startGrowth).not.toHaveBeenCalled();
     vi.advanceTimersByTime(170);
     expect(startGrowth).toHaveBeenCalledOnce();
-    expect(startFocusSession).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the fully-grown tree unchanged throughout the 15-second countdown', () => {
-    vi.useFakeTimers();
-    const finishFocusCalmly = vi.fn();
-    const state = new Function('finishFocusCalmly', `
-      const FOCUS_MS = 15000;
-      let focusLeft = FOCUS_MS, focusEndsAt = 0, focusInterval = null, currentGrowthProgress = 1;
-      const paintFocusTime = () => {};
-      ${functionSource('runFocusTimer')}
-      runFocusTimer();
-      return () => ({ focusLeft, currentGrowthProgress });
-    `)(finishFocusCalmly);
-    vi.advanceTimersByTime(7500);
-    expect(state()).toEqual({ focusLeft: 7500, currentGrowthProgress: 1 });
-    vi.advanceTimersByTime(7500);
-    expect(state()).toEqual({ focusLeft: 0, currentGrowthProgress: 1 });
-    expect(finishFocusCalmly).toHaveBeenCalledOnce();
-    vi.clearAllTimers();
+  it('reveals Continue after growth without starting a countdown', () => {
+    const remove = vi.fn();
+    const applyFocusTree = vi.fn();
+    new Function('continueCtaBtn', 'requestAnimationFrame', 'applyFocusTree',
+      `${functionSource('onGrowthComplete')}\nonGrowthComplete();`
+    )({ classList: { remove } }, (callback: () => void) => callback(), applyFocusTree);
+    expect(remove.mock.calls).toEqual([['hidden'], ['opacity-0', 'translate-y-2']]);
+    expect(applyFocusTree).toHaveBeenCalledOnce();
   });
 });
