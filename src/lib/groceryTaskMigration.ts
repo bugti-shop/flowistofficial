@@ -1,6 +1,5 @@
 import type { TodoItem } from '@/types/note';
 import { detectGroceryCategory } from '@/lib/groceryCategories';
-import { ensureStoredGrocerySection } from '@/lib/groceryTasks';
 
 interface LegacyGroceryItem {
   id: string;
@@ -16,7 +15,7 @@ const MIGRATION_KEY = 'groceryTasksMigrationV1';
 const legacyTaskId = (id: string) => `legacy-grocery-${id}`;
 
 /** Pure conversion keeps quantity, brand, category and bought state in the existing task model. */
-export const legacyGroceryToTask = (item: LegacyGroceryItem, sectionId: string): TodoItem => {
+export const legacyGroceryToTask = (item: LegacyGroceryItem): TodoItem => {
   const createdAt = new Date(Number.isFinite(item.createdAt) ? item.createdAt : Date.now());
   const text = [item.quantity?.trim(), item.name?.trim()].filter(Boolean).join(' ');
   return {
@@ -27,7 +26,7 @@ export const legacyGroceryToTask = (item: LegacyGroceryItem, sectionId: string):
     completedAt: item.checked ? createdAt : undefined,
     createdAt,
     modifiedAt: createdAt,
-    sectionId,
+    sectionId: undefined,
     folderId: undefined,
     groceryCategory: item.category?.trim() || detectGroceryCategory(item.name),
     description: item.brand?.trim() ? `Brand: ${item.brand.trim()}` : undefined,
@@ -45,19 +44,13 @@ export const migrateLegacyGroceryItems = async (): Promise<number> => {
   // deliver the legacy list immediately afterwards through settingsUpdated.
   if (!Array.isArray(legacy) || legacy.length === 0) return 0;
 
-  const [sections, existing] = await Promise.all([
-    getSetting<import('@/types/note').TaskSection[]>('todoSections', []),
-    loadTasksFromDB(),
-  ]);
+  const existing = await loadTasksFromDB();
   const existingIds = new Set(existing.flatMap(task => [task.id, task.legacyGroceryItemId ? legacyTaskId(task.legacyGroceryItemId) : '']));
   const migrated: TodoItem[] = [];
-  let knownSections = sections;
   for (const item of legacy) {
     if (!item?.id || !item.name?.trim() || existingIds.has(legacyTaskId(item.id))) continue;
     const category = item.category?.trim() || detectGroceryCategory(item.name);
-    const section = await ensureStoredGrocerySection(category, knownSections);
-    if (!knownSections.some(candidate => candidate.id === section.id)) knownSections = [...knownSections, section];
-    migrated.push(legacyGroceryToTask({ ...item, category }, section.id));
+    migrated.push(legacyGroceryToTask({ ...item, category }));
   }
 
   if (migrated.length > 0 && !await bulkPutTasksInDB(migrated)) return 0;

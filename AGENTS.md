@@ -66,7 +66,7 @@
 - Garden progress grows its existing pine through completion.
 - Global activity streak uses server-dated, owner-serialized actions; passive views never count and habit streaks stay independent.
 - Widgets read stored data, not WebView memory (stale caches resurrected tasks); folderAutoAssign files only folderless items.
-- TaskInputSheet routes grocery tasks through groceryTasks into real folderless aisle sections, never folders; groceryCategories owns English/Roman Urdu detection and comma/quantity parsing. groceryTaskMigration makes one idempotent, non-destructive move of legacy groceryItems into existing task persistence; folderAutoAssign excludes grocery tasks.
+- Grocery composer routing preserves ordinary task destinations and never creates aisle sections; legacy grocery conversion also creates no sections, preserving saved item metadata and stable IDs to avoid duplicates.
 
 - Alarm screens resolve subject-focused square copies through alarmTaskImage/alarmImageCrop, preserving the original task photo; Android caches them privately for reboot/offline alarms. alarmReconcile refreshes the native registry from stored account task changes without prompting permissions in the background; it never claims to fetch cloud changes while the app is killed.
 

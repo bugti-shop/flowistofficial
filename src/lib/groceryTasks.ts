@@ -15,53 +15,14 @@ export const detectGroceryTaskCategory = (text: string): string | null => {
   return SHOPPING_INTENT.test(text) && GENERIC_GROCERY.test(text) ? 'Other' : null;
 };
 
-export const findFolderlessGrocerySection = (sections: TaskSection[], category: string): TaskSection | undefined =>
-  sections.find(section => !section.folderId && section.name.trim().toLowerCase() === category.trim().toLowerCase());
-
-export const grocerySectionId = (category: string): string =>
-  `grocery-aisle-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'other'}`;
-
-/** Resolve or create a real global section, never a folder or folder-owned section. */
-export const ensureStoredGrocerySection = async (category: string, knownSections: TaskSection[] = []): Promise<TaskSection> => {
-  const known = findFolderlessGrocerySection(knownSections, category);
-  if (known) return known;
-  const { getSetting, setSetting } = await import('@/utils/settingsStorage');
-  const stored = await getSetting<TaskSection[]>('todoSections', []);
-  const existing = findFolderlessGrocerySection(stored, category);
-  if (existing) return existing;
-  const section: TaskSection = {
-    id: grocerySectionId(category),
-    name: category,
-    color: '#127fff',
-    isCollapsed: false,
-    order: Math.max(0, ...stored.map(item => item.order || 0)) + 1,
-  };
-  const byId = new Map(stored.map(item => [item.id, item]));
-  byId.set(section.id, section);
-  await setSetting('todoSections', [...byId.values()]);
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event('sectionsRestored'));
-  return section;
-};
-
 type TaskDraft = Omit<TodoItem, 'id' | 'completed'>;
 type EnsureSection = (name: string, folderId?: string | null, folderlessOnly?: boolean) => string | null;
 
-/** Shared TaskInputSheet routing; parent handlers also preserve the folderless assignment. */
+/** Grocery text never overrides the normal composer destination or creates sections. */
 export const routeGroceryTask = async (
   task: TaskDraft,
-  sections: TaskSection[],
-  ensureSection?: EnsureSection,
+  _sections: TaskSection[],
+  _ensureSection?: EnsureSection,
 ): Promise<TaskDraft> => {
-  const category = detectGroceryTaskCategory(task.text);
-  if (!category) return task;
-
-  let sectionId = findFolderlessGrocerySection(sections, category)?.id;
-  if (!sectionId && ensureSection) {
-    const candidate = ensureSection(category, null, true);
-    const candidateSection = sections.find(section => section.id === candidate);
-    if (candidate && !candidateSection?.folderId) sectionId = candidate;
-  }
-  if (!sectionId) sectionId = (await ensureStoredGrocerySection(category, sections)).id;
-
-  return { ...task, folderId: undefined, sectionId, groceryCategory: category };
+  return task;
 };

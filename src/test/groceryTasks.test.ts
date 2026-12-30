@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { detectGroceryTaskCategory, findFolderlessGrocerySection, grocerySectionId, routeGroceryTask } from '@/lib/groceryTasks';
+import { describe, expect, it, vi } from 'vitest';
+import { detectGroceryTaskCategory, routeGroceryTask } from '@/lib/groceryTasks';
 import type { TaskSection, TodoItem } from '@/types/note';
 
 const draft = (text: string): Omit<TodoItem, 'id' | 'completed'> => ({ text, folderId: 'work', sectionId: 'work-section' });
@@ -20,18 +20,19 @@ describe('intelligent grocery tasks', () => {
     expect(detectGroceryTaskCategory('Call mom')).toBeNull();
   });
 
-  it('removes any selected folder and uses the folderless aisle section', async () => {
+  it.each(['2 dabba milk', '2 kg rice', 'Apple laini hai', 'Buy groceries'])('keeps the selected destination for %s without creating sections', async (text) => {
     const sections: TaskSection[] = [{ id: 'dairy', name: 'Dairy', color: 'red', isCollapsed: false, order: 0 }];
-    const routed = await routeGroceryTask(draft('2 dabba milk'), sections);
-    expect(routed).toMatchObject({ folderId: undefined, sectionId: 'dairy', groceryCategory: 'Dairy' });
+    const ensureSection = vi.fn();
+    const task = draft(text);
+    const routed = await routeGroceryTask(task, sections, ensureSection);
+    expect(routed).toEqual(task);
+    expect(routed.groceryCategory).toBeUndefined();
+    expect(ensureSection).not.toHaveBeenCalled();
   });
 
-  it('never reuses a same-named section owned by a folder', () => {
-    const sections: TaskSection[] = [{ id: 'folder-dairy', name: 'Dairy', color: 'red', isCollapsed: false, order: 0, folderId: 'work' }];
-    expect(findFolderlessGrocerySection(sections, 'Dairy')).toBeUndefined();
-  });
-
-  it('uses deterministic section IDs so migration/retries cannot duplicate a section', () => {
-    expect(grocerySectionId('Meat & Fish')).toBe('grocery-aisle-meat-fish');
+  it('does not invent a section when none is selected', async () => {
+    const routed = await routeGroceryTask({ text: 'milk laina' }, []);
+    expect(routed.sectionId).toBeUndefined();
+    expect(routed.folderId).toBeUndefined();
   });
 });
