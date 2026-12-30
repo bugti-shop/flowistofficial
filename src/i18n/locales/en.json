@@ -7059,7 +7059,7 @@
     "howOverdue": "A task 5 or more days overdue, each day",
     "offTitle": "Flow Points are off",
     "turnOn": "Turn on",
-    "startLine": "Add and finish tasks to earn your first Flow Points.",
+    "startLine": "Tasks, habits, notes and focus time all earn Flow Points.",
     "dailyGoalReached": "Daily goal reached!",
     "weeklyGoalReached": "Weekly goal reached!",
     "bonusPoints": "+{{points}} Flow Points",
@@ -7068,14 +7068,36 @@
     "decrease": "Decrease",
     "increase": "Increase",
     "levels": {
-      "beginner": "Beginner",
-      "novice": "Novice",
-      "intermediate": "Intermediate",
-      "professional": "Professional",
-      "expert": "Expert",
-      "master": "Master",
-      "grandMaster": "Grand Master",
-      "enlightened": "Enlightened"
+      "drop": "First Drop",
+      "stream": "Stream",
+      "river": "River",
+      "rapids": "Rapids",
+      "waterfall": "Waterfall",
+      "tide": "High Tide",
+      "ocean": "Ocean",
+      "legend": "Flow Legend"
+    },
+    "howHabit": "Check in a habit",
+    "howNote": "Write a note",
+    "howFocus": "Finish a focus session",
+    "firstUseReached": "First time bonus!",
+    "firstsTitle": "Try everything once",
+    "firstsHint": "+{{points}} points the first time you use each one",
+    "firsts": {
+      "task": "Add a task",
+      "finish": "Finish a task",
+      "dueDate": "Set a due date",
+      "reminder": "Set a reminder",
+      "repeat": "Make a task repeat",
+      "tag": "Add a tag",
+      "priority": "Set a priority",
+      "subtask": "Add a subtask",
+      "taskGoal": "Give a task a number goal",
+      "note": "Write a note",
+      "sketch": "Draw a sketch",
+      "habit": "Create a habit",
+      "habitDone": "Check in a habit",
+      "focus": "Finish a focus session"
     }
   }
 }

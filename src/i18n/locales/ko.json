@@ -7223,7 +7223,7 @@
     "howOverdue": "5일 이상 지연된 작업(매일)",
     "offTitle": "Flow Points가 꺼져 있어요",
     "turnOn": "켜기",
-    "startLine": "작업을 추가하고 완료해 첫 Flow Points를 받아보세요.",
+    "startLine": "할 일, 습관, 노트, 집중 시간 모두 Flow Points를 얻습니다.",
     "dailyGoalReached": "일일 목표 달성!",
     "weeklyGoalReached": "주간 목표 달성!",
     "bonusPoints": "+{{points}} Flow Points",
@@ -7232,14 +7232,36 @@
     "decrease": "줄이기",
     "increase": "늘리기",
     "levels": {
-      "beginner": "비기너",
-      "novice": "초급",
-      "intermediate": "중급",
-      "professional": "프로페셔널",
-      "expert": "전문가",
-      "master": "마스터",
-      "grandMaster": "그랜드 마스터",
-      "enlightened": "깨달음"
+      "drop": "첫 물방울",
+      "stream": "시냇물",
+      "river": "강",
+      "rapids": "급류",
+      "waterfall": "폭포",
+      "tide": "밀물",
+      "ocean": "바다",
+      "legend": "플로우 전설"
+    },
+    "howHabit": "습관 체크하기",
+    "howNote": "노트 쓰기",
+    "howFocus": "집중 세션 끝내기",
+    "firstUseReached": "첫 사용 보너스!",
+    "firstsTitle": "모든 기능을 한 번씩 써 보세요",
+    "firstsHint": "각 기능을 처음 사용할 때 +{{points}}점",
+    "firsts": {
+      "task": "할 일 추가하기",
+      "finish": "할 일 완료하기",
+      "dueDate": "마감일 정하기",
+      "reminder": "알림 설정하기",
+      "repeat": "할 일 반복 설정하기",
+      "tag": "태그 추가하기",
+      "priority": "우선순위 정하기",
+      "subtask": "하위 작업 추가하기",
+      "taskGoal": "할 일에 숫자 목표 정하기",
+      "note": "노트 쓰기",
+      "sketch": "스케치 그리기",
+      "habit": "습관 만들기",
+      "habitDone": "습관 체크하기",
+      "focus": "집중 세션 끝내기"
     }
   }
 }

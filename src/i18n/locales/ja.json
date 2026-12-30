@@ -7223,7 +7223,7 @@
     "howOverdue": "5日以上期限切れのタスク（1日ごと）",
     "offTitle": "Flow Pointsはオフです",
     "turnOn": "オンにする",
-    "startLine": "タスクを追加して完了すると、最初のFlow Pointsを獲得できます。",
+    "startLine": "タスク、習慣、ノート、集中時間のすべてでFlow Pointsが貯まります。",
     "dailyGoalReached": "1日の目標を達成しました！",
     "weeklyGoalReached": "1週間の目標を達成しました！",
     "bonusPoints": "+{{points}} Flow Points",
@@ -7232,14 +7232,36 @@
     "decrease": "減らす",
     "increase": "増やす",
     "levels": {
-      "beginner": "ビギナー",
-      "novice": "初級",
-      "intermediate": "中級",
-      "professional": "プロフェッショナル",
-      "expert": "エキスパート",
-      "master": "マスター",
-      "grandMaster": "グランドマスター",
-      "enlightened": "悟り"
+      "drop": "最初のしずく",
+      "stream": "小川",
+      "river": "川",
+      "rapids": "急流",
+      "waterfall": "滝",
+      "tide": "満ち潮",
+      "ocean": "大海",
+      "legend": "フローの伝説"
+    },
+    "howHabit": "習慣をチェックする",
+    "howNote": "ノートを書く",
+    "howFocus": "集中セッションを終える",
+    "firstUseReached": "初回ボーナス！",
+    "firstsTitle": "すべて一度試そう",
+    "firstsHint": "各機能を初めて使うと+{{points}}ポイント",
+    "firsts": {
+      "task": "タスクを追加する",
+      "finish": "タスクを完了する",
+      "dueDate": "期限を設定する",
+      "reminder": "リマインダーを設定する",
+      "repeat": "タスクを繰り返しにする",
+      "tag": "タグを付ける",
+      "priority": "優先度を設定する",
+      "subtask": "サブタスクを追加する",
+      "taskGoal": "タスクに数値目標を付ける",
+      "note": "ノートを書く",
+      "sketch": "スケッチを描く",
+      "habit": "習慣を作る",
+      "habitDone": "習慣をチェックする",
+      "focus": "集中セッションを終える"
     }
   }
 }

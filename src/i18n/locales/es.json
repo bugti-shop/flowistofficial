@@ -7223,7 +7223,7 @@
     "howOverdue": "Una tarea con 5 o más días de retraso, cada día",
     "offTitle": "Flow Points está desactivado",
     "turnOn": "Activar",
-    "startLine": "Añade y termina tareas para ganar tus primeros Flow Points.",
+    "startLine": "Las tareas, los hábitos, las notas y el tiempo de enfoque suman Flow Points.",
     "dailyGoalReached": "¡Meta diaria alcanzada!",
     "weeklyGoalReached": "¡Meta semanal alcanzada!",
     "bonusPoints": "+{{points}} Flow Points",
@@ -7232,14 +7232,36 @@
     "decrease": "Disminuir",
     "increase": "Aumentar",
     "levels": {
-      "beginner": "Principiante",
-      "novice": "Novato",
-      "intermediate": "Intermedio",
-      "professional": "Profesional",
-      "expert": "Experto",
-      "master": "Maestro",
-      "grandMaster": "Gran Maestro",
-      "enlightened": "Iluminado"
+      "drop": "Primera gota",
+      "stream": "Arroyo",
+      "river": "Río",
+      "rapids": "Rápidos",
+      "waterfall": "Cascada",
+      "tide": "Marea alta",
+      "ocean": "Océano",
+      "legend": "Leyenda del Flow"
+    },
+    "howHabit": "Marcar un hábito",
+    "howNote": "Escribir una nota",
+    "howFocus": "Terminar una sesión de enfoque",
+    "firstUseReached": "¡Bono por primera vez!",
+    "firstsTitle": "Prueba todo una vez",
+    "firstsHint": "+{{points}} puntos la primera vez que usas cada función",
+    "firsts": {
+      "task": "Añadir una tarea",
+      "finish": "Terminar una tarea",
+      "dueDate": "Poner una fecha límite",
+      "reminder": "Poner un recordatorio",
+      "repeat": "Hacer que una tarea se repita",
+      "tag": "Añadir una etiqueta",
+      "priority": "Elegir una prioridad",
+      "subtask": "Añadir una subtarea",
+      "taskGoal": "Dar a una tarea una meta numérica",
+      "note": "Escribir una nota",
+      "sketch": "Dibujar un boceto",
+      "habit": "Crear un hábito",
+      "habitDone": "Marcar un hábito",
+      "focus": "Terminar una sesión de enfoque"
     }
   }
 }

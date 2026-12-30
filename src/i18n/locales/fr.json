@@ -7223,7 +7223,7 @@
     "howOverdue": "Une tâche en retard de 5 jours ou plus, chaque jour",
     "offTitle": "Les Flow Points sont désactivés",
     "turnOn": "Activer",
-    "startLine": "Ajoutez et terminez des tâches pour gagner vos premiers Flow Points.",
+    "startLine": "Les tâches, les habitudes, les notes et le temps de concentration rapportent des Flow Points.",
     "dailyGoalReached": "Objectif quotidien atteint !",
     "weeklyGoalReached": "Objectif hebdomadaire atteint !",
     "bonusPoints": "+{{points}} Flow Points",
@@ -7232,14 +7232,36 @@
     "decrease": "Diminuer",
     "increase": "Augmenter",
     "levels": {
-      "beginner": "Débutant",
-      "novice": "Novice",
-      "intermediate": "Intermédiaire",
-      "professional": "Professionnel",
-      "expert": "Expert",
-      "master": "Maître",
-      "grandMaster": "Grand Maître",
-      "enlightened": "Illuminé"
+      "drop": "Première goutte",
+      "stream": "Ruisseau",
+      "river": "Rivière",
+      "rapids": "Rapides",
+      "waterfall": "Cascade",
+      "tide": "Marée haute",
+      "ocean": "Océan",
+      "legend": "Légende du Flow"
+    },
+    "howHabit": "Valider une habitude",
+    "howNote": "Écrire une note",
+    "howFocus": "Terminer une session de concentration",
+    "firstUseReached": "Bonus de première fois !",
+    "firstsTitle": "Essayez tout une fois",
+    "firstsHint": "+{{points}} points la première fois que vous utilisez chaque fonction",
+    "firsts": {
+      "task": "Ajouter une tâche",
+      "finish": "Terminer une tâche",
+      "dueDate": "Fixer une échéance",
+      "reminder": "Définir un rappel",
+      "repeat": "Répéter une tâche",
+      "tag": "Ajouter une étiquette",
+      "priority": "Choisir une priorité",
+      "subtask": "Ajouter une sous-tâche",
+      "taskGoal": "Donner un objectif chiffré à une tâche",
+      "note": "Écrire une note",
+      "sketch": "Dessiner un croquis",
+      "habit": "Créer une habitude",
+      "habitDone": "Valider une habitude",
+      "focus": "Terminer une session de concentration"
     }
   }
 }

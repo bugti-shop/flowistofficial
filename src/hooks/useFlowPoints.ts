@@ -1,50 +1,61 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { loadTodoItems } from '@/utils/todoItemsStorage';
+import { loadHabits } from '@/utils/habitStorage';
+import { loadNotesMetadataFromDB } from '@/utils/noteStorage';
+import { loadPomodoroSessions } from '@/utils/pomodoroStorage';
 import {
-  computeFlow, dayKey, deriveFlowLedger, flowLedgersEqual, mergeFlowLedger, normalizeFlowSettings, sealVacation,
-  DEFAULT_FLOW_SETTINGS, FLOW_RULES, type FlowLedger, type FlowSettings, type FlowSummary,
+  computeFlow, dayKey, deriveFlowLedger, detectFlowFirsts, flowLedgersEqual, mergeFlowFirsts, mergeFlowLedger, normalizeFlowSettings, sealVacation,
+  DEFAULT_FLOW_SETTINGS, FLOW_RULES, type FlowFirsts, type FlowLedger, type FlowSettings, type FlowSummary,
 } from '@/lib/flowPoints';
 
 export const FLOW_SETTINGS_KEY = 'flowPointsSettings';
 export const FLOW_LEDGER_KEY = 'flowPointsLedger';
+export const FLOW_FIRSTS_KEY = 'flowPointsFirsts';
 
-interface FlowState { settings: FlowSettings; summary: FlowSummary; ready: boolean }
+interface FlowState { settings: FlowSettings; summary: FlowSummary; firsts: FlowFirsts; ready: boolean }
 
-let state: FlowState = { settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), ready: false };
+let state: FlowState = { settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), firsts: {}, ready: false };
 const listeners = new Set<(next: FlowState) => void>();
 let running: Promise<void> | null = null;
 let queued = false;
 let listening = false;
 /** Which goals were already met, so a celebration fires once, only when a goal is reached in this session. */
-let seen: { day: string; daily: boolean; weekly: boolean } | null = null;
+let seen: { day: string; daily: boolean; weekly: boolean; firsts: number } | null = null;
 
 const publish = (next: FlowState) => { state = next; listeners.forEach(listener => listener(next)); };
 
-const celebrate = (summary: FlowSummary, settings: FlowSettings, today: string) => {
+const celebrate = (summary: FlowSummary, settings: FlowSettings, today: string, firstCount: number) => {
   const previous = seen;
-  seen = { day: today, daily: summary.daily.met, weekly: summary.weekly.met };
+  seen = { day: today, daily: summary.daily.met, weekly: summary.weekly.met, firsts: firstCount };
   if (!previous || previous.day !== today || !settings.enabled || !settings.celebrations) return;
   // Ordinary toasts are switched off app-wide, so the celebration is its own small banner (FlowGoalCelebration).
-  const announce = (goal: 'daily' | 'weekly', points: number) => window.dispatchEvent(new CustomEvent('flowGoalReached', { detail: { goal, points } }));
+  const announce = (goal: 'daily' | 'weekly' | 'feature', points: number) => window.dispatchEvent(new CustomEvent('flowGoalReached', { detail: { goal, points } }));
   if (summary.weekly.met && !previous.weekly) announce('weekly', FLOW_RULES.weeklyGoal);
   else if (summary.daily.met && !previous.daily) announce('daily', FLOW_RULES.dailyGoal);
+  else if (firstCount > previous.firsts) announce('feature', (firstCount - previous.firsts) * FLOW_RULES.firstUse);
 };
 
 const run = async () => {
   const now = new Date();
   const today = dayKey(now);
-  const [rawSettings, stored, tasks] = await Promise.all([
+  const [rawSettings, stored, storedFirsts, tasks, habits, notes] = await Promise.all([
     getSetting<unknown>(FLOW_SETTINGS_KEY, null),
     getSetting<FlowLedger | null>(FLOW_LEDGER_KEY, null),
+    getSetting<FlowFirsts | null>(FLOW_FIRSTS_KEY, null),
     loadTodoItems(),
+    loadHabits().catch(() => []),
+    loadNotesMetadataFromDB().catch(() => []),
   ]);
   const settings = normalizeFlowSettings(rawSettings);
-  const merged = mergeFlowLedger(stored, deriveFlowLedger(tasks, settings, now), today);
+  const activity = { habits, notes, focus: loadPomodoroSessions() };
+  const firsts = mergeFlowFirsts(storedFirsts, detectFlowFirsts(tasks, activity), today);
+  if (JSON.stringify(firsts) !== JSON.stringify(storedFirsts || {})) await setSetting(FLOW_FIRSTS_KEY, firsts);
+  const merged = mergeFlowLedger(stored, deriveFlowLedger(tasks, settings, now, { ...activity, firsts }), today);
   if (!stored || !flowLedgersEqual(stored, merged)) await setSetting(FLOW_LEDGER_KEY, merged);
   const summary = computeFlow(merged, settings, now);
-  celebrate(summary, settings, today);
-  publish({ settings, summary, ready: true });
+  celebrate(summary, settings, today, Object.keys(firsts).length);
+  publish({ settings, summary, firsts, ready: true });
 };
 
 /** Recomputes Flow Points from the stored tasks; calls made while one is running collapse into a single follow-up. */
@@ -74,7 +85,7 @@ const startListening = () => {
   if (listening || typeof window === 'undefined') return;
   listening = true;
   const refresh = () => { void refreshFlowPoints(); };
-  for (const name of ['tasksUpdated', 'tasksRestored', 'settingsUpdated']) window.addEventListener(name, refresh);
+  for (const name of ['tasksUpdated', 'tasksRestored', 'settingsUpdated', 'habitsUpdated', 'notesUpdated', 'notesRestored', 'pomodoro:session']) window.addEventListener(name, refresh);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
 };
 

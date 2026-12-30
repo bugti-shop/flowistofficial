@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { Award, Briefcase, Check, Crown, Flame, Leaf, Plus, Settings2, Sprout, Star, Sun, Zap, type LucideIcon } from 'lucide-react';
+import { Anchor, Check, Crown, Droplet, Droplets, Flame, Moon, Mountain, Plus, Settings2, Waves, Zap, type LucideIcon } from 'lucide-react';
 import { format } from '@/i18n/dateFormat';
 import { cn } from '@/lib/utils';
 import { useFlowPoints } from '@/hooks/useFlowPoints';
@@ -10,8 +10,8 @@ import type { FlowLevelKey } from '@/lib/flowPoints';
 import { FlowPointsSettingsSheet } from './FlowPointsSettingsSheet';
 
 export const FLOW_LEVEL_ICONS: Record<FlowLevelKey, LucideIcon> = {
-  beginner: Sprout, novice: Leaf, intermediate: Zap, professional: Briefcase,
-  expert: Star, master: Award, grandMaster: Crown, enlightened: Sun,
+  drop: Droplet, stream: Droplets, river: Waves, rapids: Zap,
+  waterfall: Mountain, tide: Moon, ocean: Anchor, legend: Crown,
 };
 
 const keyDate = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -23,7 +23,7 @@ export const FlowPointsCard = () => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { settings, summary, ready, update } = useFlowPoints();
+  const { settings, summary, firsts, ready, update } = useFlowPoints();
   const tab = params.get('goal') === 'weekly' ? 'weekly' : 'daily';
   const setTab = (next: 'daily' | 'weekly') => setParams(previous => {
     const copy = new URLSearchParams(previous);
@@ -33,7 +33,7 @@ export const FlowPointsCard = () => {
 
   const levelName = (key: FlowLevelKey) => t(`flow.levels.${key}`, key);
   const LevelIcon = FLOW_LEVEL_ICONS[summary.level.key];
-  const settingsSheet = <FlowPointsSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} onChange={update} />;
+  const settingsSheet = <FlowPointsSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} settings={settings} firsts={firsts} onChange={update} />;
 
   if (!settings.enabled) {
     return (
@@ -91,7 +91,7 @@ export const FlowPointsCard = () => {
 
         {summary.points === 0 && (
           <div className="mt-4 rounded-xl bg-muted/50 px-4 py-4">
-            <p className="text-[14px] leading-snug text-foreground">{t('flow.startLine', 'Add and finish tasks to earn your first Flow Points.')}</p>
+            <p className="text-[14px] leading-snug text-foreground">{t('flow.startLine', 'Tasks, habits, notes and focus time all earn Flow Points.')}</p>
             <button type="button" onClick={() => navigate('/todo/today?add=1')} className="mt-3 inline-flex h-11 items-center gap-1.5 rounded-full bg-primary px-5 text-[15px] font-semibold text-primary-foreground active:scale-[0.97] transition-transform">
               <Plus className="h-[18px] w-[18px]" strokeWidth={2.6} />{t('retention.addTask', 'Add a task')}
             </button>

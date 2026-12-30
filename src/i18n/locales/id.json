@@ -7059,7 +7059,7 @@
     "howOverdue": "Tugas yang terlambat 5 hari atau lebih, setiap hari",
     "offTitle": "Flow Points dimatikan",
     "turnOn": "Aktifkan",
-    "startLine": "Tambah dan selesaikan tugas untuk mendapatkan Flow Points pertamamu.",
+    "startLine": "Tugas, kebiasaan, catatan, dan waktu fokus semuanya menghasilkan Flow Points.",
     "dailyGoalReached": "Target harian tercapai!",
     "weeklyGoalReached": "Target mingguan tercapai!",
     "bonusPoints": "+{{points}} Flow Points",
@@ -7068,14 +7068,36 @@
     "decrease": "Kurangi",
     "increase": "Tambah",
     "levels": {
-      "beginner": "Pemula",
-      "novice": "Novis",
-      "intermediate": "Menengah",
-      "professional": "Profesional",
-      "expert": "Ahli",
-      "master": "Master",
-      "grandMaster": "Grand Master",
-      "enlightened": "Tercerahkan"
+      "drop": "Tetes Pertama",
+      "stream": "Aliran",
+      "river": "Sungai",
+      "rapids": "Jeram",
+      "waterfall": "Air Terjun",
+      "tide": "Air Pasang",
+      "ocean": "Samudra",
+      "legend": "Legenda Flow"
+    },
+    "howHabit": "Centang kebiasaan",
+    "howNote": "Tulis catatan",
+    "howFocus": "Selesaikan sesi fokus",
+    "firstUseReached": "Bonus pertama kali!",
+    "firstsTitle": "Coba semuanya sekali",
+    "firstsHint": "+{{points}} poin saat pertama kali memakai tiap fitur",
+    "firsts": {
+      "task": "Tambah tugas",
+      "finish": "Selesaikan tugas",
+      "dueDate": "Atur tenggat",
+      "reminder": "Atur pengingat",
+      "repeat": "Buat tugas berulang",
+      "tag": "Tambah tag",
+      "priority": "Atur prioritas",
+      "subtask": "Tambah subtugas",
+      "taskGoal": "Beri tugas target angka",
+      "note": "Tulis catatan",
+      "sketch": "Gambar sketsa",
+      "habit": "Buat kebiasaan",
+      "habitDone": "Centang kebiasaan",
+      "focus": "Selesaikan sesi fokus"
     }
   }
 }

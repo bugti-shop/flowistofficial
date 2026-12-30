@@ -4,14 +4,14 @@
  */
 
 export const FLOW_LEVELS = [
-  { key: 'beginner', min: 0 },
-  { key: 'novice', min: 500 },
-  { key: 'intermediate', min: 2500 },
-  { key: 'professional', min: 5000 },
-  { key: 'expert', min: 7500 },
-  { key: 'master', min: 10000 },
-  { key: 'grandMaster', min: 20000 },
-  { key: 'enlightened', min: 50000 },
+  { key: 'drop', min: 0 },
+  { key: 'stream', min: 500 },
+  { key: 'river', min: 2500 },
+  { key: 'rapids', min: 5000 },
+  { key: 'waterfall', min: 7500 },
+  { key: 'tide', min: 10000 },
+  { key: 'ocean', min: 20000 },
+  { key: 'legend', min: 50000 },
 ] as const;
 
 export type FlowLevelKey = typeof FLOW_LEVELS[number]['key'];
@@ -27,7 +27,23 @@ export const FLOW_RULES = {
   overduePerTask: 2,
   overdueDailyCap: 20,
   overdueAfterDays: 5,
+  habitDone: 3,
+  noteAdded: 2,
+  notesDailyCap: 10,
+  focusSession: 3,
+  focusMinSeconds: 300,
+  focusDailyCap: 8,
+  firstUse: 10,
 } as const;
+
+/** Every feature that pays a one-time bonus the first time it is used. */
+export const FLOW_FIRSTS = [
+  'task', 'finish', 'dueDate', 'reminder', 'repeat', 'tag', 'priority', 'subtask', 'taskGoal',
+  'note', 'sketch', 'habit', 'habitDone', 'focus',
+] as const;
+export type FlowFirstKey = typeof FLOW_FIRSTS[number];
+/** Feature -> the day its bonus was earned. Never shrinks. */
+export type FlowFirsts = Partial<Record<FlowFirstKey, string>>;
 
 export interface FlowSettings {
   enabled: boolean;
@@ -52,6 +68,11 @@ export interface FlowDay {
   onTime: number;
   /** Tasks five or more days overdue on that day. */
   overdue: number;
+  /** Habit check-ins, notes written, focus sessions finished and features tried for the first time that day. */
+  habits?: number;
+  notes?: number;
+  focus?: number;
+  firsts?: number;
   /** Daily goal in force that day; 0 means goals were off. */
   goal: number;
   /** Day off or vacation: cannot break a streak. */
@@ -70,7 +91,15 @@ export interface FlowTask {
   advancedRepeat?: unknown;
   tags?: unknown[];
   tagIds?: unknown[];
+  priority?: unknown;
+  subtasks?: unknown[];
+  goal?: unknown;
 }
+
+export interface FlowHabit { completions?: Array<{ date?: string; completed?: boolean; status?: unknown }> }
+export interface FlowNote { createdAt?: unknown; type?: unknown; isDeleted?: boolean }
+export interface FlowFocus { type?: unknown; completedAt?: unknown; durationSec?: unknown }
+export interface FlowActivity { habits?: FlowHabit[]; notes?: FlowNote[]; focus?: FlowFocus[]; firsts?: FlowFirsts }
 
 const pad = (value: number) => (value < 10 ? `0${value}` : String(value));
 export const dayKey = (date: Date): string => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -99,14 +128,47 @@ export const normalizeFlowSettings = (value: unknown): FlowSettings => {
   };
 };
 
-const usesFeature = (task: FlowTask): boolean =>
-  !!task.reminderTime || (!!task.repeatType && task.repeatType !== 'none') || !!task.advancedRepeat
-  || (Array.isArray(task.tags) && task.tags.length > 0) || (Array.isArray(task.tagIds) && task.tagIds.length > 0);
+const repeats = (task: FlowTask): boolean => (!!task.repeatType && task.repeatType !== 'none') || !!task.advancedRepeat;
+const tagged = (task: FlowTask): boolean => (Array.isArray(task.tags) && task.tags.length > 0) || (Array.isArray(task.tagIds) && task.tagIds.length > 0);
+const usesFeature = (task: FlowTask): boolean => !!task.reminderTime || repeats(task) || tagged(task);
+const habitDone = (record: { completed?: boolean; status?: unknown }): boolean => record.status ? record.status === 'done' : record.completed === true;
+const realFocus = (session: FlowFocus): boolean => session.type === 'focus' && Number(session.durationSec) >= FLOW_RULES.focusMinSeconds;
 
-const emptyDay = (goal: number, off: boolean): FlowDay => ({ added: 0, features: 0, done: 0, onTime: 0, overdue: 0, goal, off });
+/** Which one-time feature bonuses the stored data has earned so far. */
+export const detectFlowFirsts = (tasks: FlowTask[], activity: FlowActivity = {}): FlowFirstKey[] => {
+  const found = new Set<FlowFirstKey>();
+  for (const task of tasks) {
+    found.add('task');
+    if (task.completed) found.add('finish');
+    if (task.dueDate) found.add('dueDate');
+    if (task.reminderTime) found.add('reminder');
+    if (repeats(task)) found.add('repeat');
+    if (tagged(task)) found.add('tag');
+    if (task.priority && task.priority !== 'none') found.add('priority');
+    if (Array.isArray(task.subtasks) && task.subtasks.length > 0) found.add('subtask');
+    if (task.goal) found.add('taskGoal');
+  }
+  for (const note of activity.notes || []) { found.add('note'); if (note.type === 'sketch') found.add('sketch'); }
+  for (const habit of activity.habits || []) { found.add('habit'); if ((habit.completions || []).some(habitDone)) found.add('habitDone'); }
+  if ((activity.focus || []).some(realFocus)) found.add('focus');
+  return FLOW_FIRSTS.filter(key => found.has(key));
+};
 
-/** What the stored tasks say happened on each day. */
-export const deriveFlowLedger = (tasks: FlowTask[], settings: FlowSettings, now: Date): FlowLedger => {
+/** Adds newly earned bonuses on today's date; a bonus already earned keeps its day even if the item is deleted. */
+export const mergeFlowFirsts = (stored: FlowFirsts | null | undefined, detected: FlowFirstKey[], today: string): FlowFirsts => {
+  const merged: FlowFirsts = {};
+  for (const key of FLOW_FIRSTS) {
+    const saved = stored?.[key];
+    if (typeof saved === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved)) merged[key] = saved;
+    else if (detected.includes(key)) merged[key] = today;
+  }
+  return merged;
+};
+
+const emptyDay = (goal: number, off: boolean): FlowDay => ({ added: 0, features: 0, done: 0, onTime: 0, overdue: 0, habits: 0, notes: 0, focus: 0, firsts: 0, goal, off });
+
+/** What the stored tasks, habits, notes and focus sessions say happened on each day. */
+export const deriveFlowLedger = (tasks: FlowTask[], settings: FlowSettings, now: Date, activity: FlowActivity = {}): FlowLedger => {
   const ledger: FlowLedger = {};
   const today = dayKey(now);
   const day = (key: string): FlowDay => (ledger[key] ||= emptyDay(settings.dailyGoal, settings.daysOff.includes(fromKey(key).getDay())));
@@ -131,6 +193,26 @@ export const deriveFlowLedger = (tasks: FlowTask[], settings: FlowSettings, now:
       day(today).overdue += 1;
     }
   }
+  for (const habit of activity.habits || []) {
+    const counted = new Set<string>();
+    for (const record of habit.completions || []) {
+      const key = record.date;
+      if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key) || key > today || counted.has(key) || !habitDone(record)) continue;
+      counted.add(key);
+      day(key).habits! += 1;
+    }
+  }
+  for (const note of activity.notes || []) {
+    const created = toDate(note.createdAt);
+    if (created && !note.isDeleted && dayKey(created) <= today) day(dayKey(created)).notes! += 1;
+  }
+  for (const session of activity.focus || []) {
+    const finished = toDate(session.completedAt);
+    if (finished && realFocus(session) && dayKey(finished) <= today) day(dayKey(finished)).focus! += 1;
+  }
+  for (const key of Object.values(activity.firsts || {})) {
+    if (key && key <= today) day(key).firsts! += 1;
+  }
   return ledger;
 };
 
@@ -149,6 +231,10 @@ export const mergeFlowLedger = (stored: FlowLedger | null | undefined, derived: 
       done: Math.max(previous.done || 0, next.done),
       onTime: Math.max(previous.onTime || 0, next.onTime),
       overdue: Math.max(previous.overdue || 0, next.overdue),
+      habits: Math.max(previous.habits || 0, next.habits || 0),
+      notes: Math.max(previous.notes || 0, next.notes || 0),
+      focus: Math.max(previous.focus || 0, next.focus || 0),
+      firsts: Math.max(previous.firsts || 0, next.firsts || 0),
       goal: key === today ? next.goal : previous.goal,
       off: key === today ? next.off : previous.off,
     };
@@ -212,6 +298,10 @@ export const computeFlow = (ledger: FlowLedger, settings: FlowSettings, now: Dat
 
     let change = record.added * FLOW_RULES.addTask + record.features * FLOW_RULES.feature
       + record.onTime * FLOW_RULES.completeOnTime + Math.max(0, record.done - record.onTime) * FLOW_RULES.completeLate
+      + (record.habits || 0) * FLOW_RULES.habitDone
+      + Math.min(FLOW_RULES.notesDailyCap, record.notes || 0) * FLOW_RULES.noteAdded
+      + Math.min(FLOW_RULES.focusDailyCap, record.focus || 0) * FLOW_RULES.focusSession
+      + (record.firsts || 0) * FLOW_RULES.firstUse
       - Math.min(FLOW_RULES.overdueDailyCap, record.overdue * FLOW_RULES.overduePerTask);
 
     const met = goal > 0 && record.done >= goal;

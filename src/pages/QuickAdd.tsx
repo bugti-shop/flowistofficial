@@ -169,7 +169,7 @@ const QuickAdd = () => {
       // Send clears the sheet immediately; the write finishes in the background.
       // A slow phone write used to hold Send even though the task was saved.
       const id = genId();
-      const newItem: TodoItem = { id, completed: false, ...task };
+      const newItem: TodoItem = { id, completed: false, createdAt: new Date(), ...task };
       setItems(previous => [...previous.filter(item => item.id !== id), newItem]);
       void (async () => {
         // Same id on every attempt, so a late-finishing write never duplicates.

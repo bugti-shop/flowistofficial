@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  computeFlow, deriveFlowLedger, flowLevelFor, mergeFlowLedger, normalizeFlowSettings, sealVacation,
-  DEFAULT_FLOW_SETTINGS, FLOW_LEVELS, type FlowDay, type FlowLedger,
+  computeFlow, deriveFlowLedger, detectFlowFirsts, flowLevelFor, mergeFlowFirsts, mergeFlowLedger, normalizeFlowSettings, sealVacation,
+  DEFAULT_FLOW_SETTINGS, FLOW_FIRSTS, FLOW_LEVELS, type FlowDay, type FlowLedger,
 } from '@/lib/flowPoints';
 
 const now = new Date(2026, 11, 30, 12); // Wednesday
@@ -9,15 +9,15 @@ const day = (patch: Partial<FlowDay>): FlowDay => ({ added: 0, features: 0, done
 const settings = DEFAULT_FLOW_SETTINGS;
 
 describe('Flow Points levels', () => {
-  it('uses the eight levels from Beginner to Enlightened', () => {
+  it('uses eight Flowist-named levels from First Drop to Flow Legend', () => {
     expect(FLOW_LEVELS.map(level => [level.key, level.min])).toEqual([
-      ['beginner', 0], ['novice', 500], ['intermediate', 2500], ['professional', 5000],
-      ['expert', 7500], ['master', 10000], ['grandMaster', 20000], ['enlightened', 50000],
+      ['drop', 0], ['stream', 500], ['river', 2500], ['rapids', 5000],
+      ['waterfall', 7500], ['tide', 10000], ['ocean', 20000], ['legend', 50000],
     ]);
-    expect(flowLevelFor(499).key).toBe('beginner');
-    expect(flowLevelFor(500).key).toBe('novice');
+    expect(flowLevelFor(499).key).toBe('drop');
+    expect(flowLevelFor(500).key).toBe('stream');
     expect(flowLevelFor(120).toNext).toBe(380);
-    expect(flowLevelFor(50000)).toMatchObject({ key: 'enlightened', nextKey: null, toNext: 0 });
+    expect(flowLevelFor(50000)).toMatchObject({ key: 'legend', nextKey: null, toNext: 0 });
   });
 });
 
@@ -92,5 +92,59 @@ describe('Flow Points streaks', () => {
     const summary = computeFlow({ '2026-12-30': day({ added: 3 }) }, settings, now);
     expect(summary.trend).toHaveLength(7);
     expect(summary.trend[6]).toEqual({ date: '2026-12-30', points: 3, change: 3 });
+  });
+});
+
+describe('Flow Points from habits, notes and focus', () => {
+  const activity = {
+    habits: [
+      { completions: [{ date: '2026-12-30', completed: true }, { date: '2026-12-29', completed: true, status: 'skipped' }, { date: '2026-12-28', completed: false }] },
+      { completions: [{ date: '2026-12-30', completed: true }, { date: '2026-12-30', completed: true }] },
+    ],
+    notes: [{ createdAt: new Date(2026, 11, 30, 8), type: 'regular' }, { createdAt: new Date(2026, 11, 29), type: 'sketch' }, { createdAt: new Date(2026, 11, 30), isDeleted: true }],
+    focus: [
+      { type: 'focus', completedAt: new Date(2026, 11, 30, 9).getTime(), durationSec: 1500 },
+      { type: 'focus', completedAt: new Date(2026, 11, 30, 10).getTime(), durationSec: 60 },
+      { type: 'break', completedAt: new Date(2026, 11, 30, 11).getTime(), durationSec: 600 },
+    ],
+  };
+  it('counts each habit once per checked-in day, notes by the day written and real focus sessions', () => {
+    const ledger = deriveFlowLedger([], settings, now, activity);
+    expect(ledger['2026-12-30']).toMatchObject({ habits: 2, notes: 1, focus: 1 });
+    expect(ledger['2026-12-29']).toMatchObject({ habits: 0, notes: 1 });
+    expect(ledger['2026-12-28']).toBeUndefined();
+  });
+  it('scores +3 a habit check-in, +2 a note (10 a day at most) and +3 a focus session (8 a day at most)', () => {
+    expect(computeFlow({ '2026-12-30': day({ habits: 2, notes: 1, focus: 1 }) }, settings, now).points).toBe(6 + 2 + 3);
+    expect(computeFlow({ '2026-12-30': day({ notes: 40, focus: 20 }) }, settings, now).points).toBe(20 + 24);
+  });
+  it('habits, notes and focus do not count towards the task goals', () => {
+    expect(computeFlow({ '2026-12-30': day({ habits: 9, notes: 9 }) }, settings, now).daily).toMatchObject({ done: 0, met: false });
+  });
+  it('keeps habit points when the check-in is undone later', () => {
+    const merged = mergeFlowLedger({ '2026-12-29': day({ habits: 3 }) }, { '2026-12-29': day({ habits: 1 }) }, '2026-12-30');
+    expect(merged['2026-12-29'].habits).toBe(3);
+  });
+});
+
+describe('one-time bonus for trying each feature', () => {
+  it('finds every feature the stored data has used', () => {
+    expect(detectFlowFirsts([], {})).toEqual([]);
+    expect(detectFlowFirsts([{ createdAt: now, priority: 'none' }])).toEqual(['task']);
+    const all = detectFlowFirsts(
+      [{ completed: true, dueDate: now, reminderTime: now, repeatType: 'daily', tagIds: ['a'], priority: 'high', subtasks: [{}], goal: { current: 0, target: 3 } }],
+      { notes: [{ type: 'sketch' }], habits: [{ completions: [{ date: '2026-12-30', completed: true }] }], focus: [{ type: 'focus', completedAt: 1, durationSec: 600 }] },
+    );
+    expect(all).toEqual([...FLOW_FIRSTS]);
+  });
+  it('pays +10 once per feature, on the day it was first used, and never again', () => {
+    const first = mergeFlowFirsts(null, ['task', 'note'], '2026-12-29');
+    expect(first).toEqual({ task: '2026-12-29', note: '2026-12-29' });
+    const later = mergeFlowFirsts(first, ['task', 'habit'], '2026-12-30');
+    expect(later).toEqual({ task: '2026-12-29', note: '2026-12-29', habit: '2026-12-30' });
+    const ledger = deriveFlowLedger([], settings, now, { firsts: later });
+    expect(ledger['2026-12-29'].firsts).toBe(2);
+    expect(computeFlow(ledger, settings, now).points).toBe(30);
+    expect(computeFlow(mergeFlowLedger(ledger, deriveFlowLedger([], settings, now, { firsts: later }), '2026-12-30'), settings, now).points).toBe(30);
   });
 });

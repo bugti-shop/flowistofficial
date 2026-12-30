@@ -7223,7 +7223,7 @@
     "howOverdue": "Eine Aufgabe, die 5 oder mehr Tage überfällig ist, pro Tag",
     "offTitle": "Flow Points sind aus",
     "turnOn": "Einschalten",
-    "startLine": "Füge Aufgaben hinzu und erledige sie, um deine ersten Flow Points zu sammeln.",
+    "startLine": "Aufgaben, Gewohnheiten, Notizen und Fokuszeit bringen Flow Points.",
     "dailyGoalReached": "Tagesziel erreicht!",
     "weeklyGoalReached": "Wochenziel erreicht!",
     "bonusPoints": "+{{points}} Flow Points",
@@ -7232,14 +7232,36 @@
     "decrease": "Verringern",
     "increase": "Erhöhen",
     "levels": {
-      "beginner": "Anfänger",
-      "novice": "Neuling",
-      "intermediate": "Fortgeschritten",
-      "professional": "Profi",
-      "expert": "Experte",
-      "master": "Meister",
-      "grandMaster": "Großmeister",
-      "enlightened": "Erleuchtet"
+      "drop": "Erster Tropfen",
+      "stream": "Bach",
+      "river": "Fluss",
+      "rapids": "Stromschnellen",
+      "waterfall": "Wasserfall",
+      "tide": "Flut",
+      "ocean": "Ozean",
+      "legend": "Flow-Legende"
+    },
+    "howHabit": "Eine Gewohnheit abhaken",
+    "howNote": "Eine Notiz schreiben",
+    "howFocus": "Eine Fokus-Sitzung beenden",
+    "firstUseReached": "Bonus fürs erste Mal!",
+    "firstsTitle": "Alles einmal ausprobieren",
+    "firstsHint": "+{{points}} Punkte, wenn du eine Funktion zum ersten Mal nutzt",
+    "firsts": {
+      "task": "Eine Aufgabe hinzufügen",
+      "finish": "Eine Aufgabe erledigen",
+      "dueDate": "Ein Fälligkeitsdatum setzen",
+      "reminder": "Eine Erinnerung setzen",
+      "repeat": "Eine Aufgabe wiederholen lassen",
+      "tag": "Ein Tag hinzufügen",
+      "priority": "Eine Priorität setzen",
+      "subtask": "Eine Unteraufgabe hinzufügen",
+      "taskGoal": "Einer Aufgabe ein Zahlenziel geben",
+      "note": "Eine Notiz schreiben",
+      "sketch": "Eine Skizze zeichnen",
+      "habit": "Eine Gewohnheit erstellen",
+      "habitDone": "Eine Gewohnheit abhaken",
+      "focus": "Eine Fokus-Sitzung beenden"
     }
   }
 }
