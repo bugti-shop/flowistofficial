@@ -23,8 +23,6 @@ import { HideDetailsOptions } from '@/components/TaskOptionsSheet';
 import { CustomSmartView, loadCustomSmartViews } from '@/utils/customSmartViews';
 import { getSmartListFilter } from '@/components/SmartListsDropdown';
 import { isToday, isTomorrow, isThisWeek, isBefore, startOfDay } from 'date-fns';
-import { useStreakChallengeDialog } from '@/components/StreakChallengeDialog';
-import { useStreak } from '@/hooks/useStreak';
 import { getUserTaskSections } from '@/utils/taskSections';
 
 export type ViewMode = 'flat' | 'kanban-status' | 'timeline' | 'progress' | 'priority' | 'history';
@@ -154,9 +152,6 @@ export const useTodayState = () => {
   // Expanded tasks (subtask toggle)
   const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
 
-  // Streaks
-  const { showDialog: showStreakChallenge, closeDialog: closeStreakChallenge } = useStreakChallengeDialog();
-  const { data: streakData, weekData: streakWeekData } = useStreak({ autoCheck: false });
 
   const smartListData = useSmartLists(items);
   const effectiveSelectedFolderId = selectedFolderId;
@@ -788,9 +783,6 @@ export const useTodayState = () => {
     collapsedViewSections, setCollapsedViewSections,
     // Expanded
     expandedTasks, toggleSubtasks,
-    // Streaks
-    showStreakChallenge, closeStreakChallenge,
-    streakData, streakWeekData,
     // Smart lists
     smartListData,
     // Computed

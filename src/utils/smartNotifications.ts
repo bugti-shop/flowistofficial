@@ -164,7 +164,8 @@ export const scheduleSmartNotifications = async (): Promise<void> => {
     const streakData = await loadStreakData(TASK_STREAK_KEY);
 
     // No streak to protect — still send gentle reminder if user has history
-    const hasStreak = streakData.currentStreak > 0;
+    // Streak warnings were retired with Flow Points; only the gentle daily reminder remains.
+    const hasStreak = false;
 
     // Already completed today — no need
     if (isCompletedToday(streakData)) return;
@@ -326,7 +327,7 @@ const scheduleReengagementNotifications = async (): Promise<void> => {
       {
         id: BUDDY_ANGRY_ID,
         title: "I'm not happy 😠",
-        body: "2 days without you! Your streak buddy is upset. Open the app before it's too late!",
+        body: "2 days without you! Your tasks are waiting. Open the app and finish one.",
         schedule: { at: makeDate(2), allowWhileIdle: true },
         channelId: CHANNEL_URGENT,
         smallIcon: 'flowist_notification_2028',
@@ -350,7 +351,7 @@ const scheduleReengagementNotifications = async (): Promise<void> => {
       {
         id: REENGAGEMENT_5D_ID,
         title: "It's been a while! 🔥",
-        body: 'Your streak is waiting to be rebuilt. Jump back in and start fresh today!',
+        body: 'Your Flow Points are waiting. Jump back in and start fresh today!',
         schedule: { at: makeDate(5), allowWhileIdle: true },
         channelId: CHANNEL_URGENT,
         smallIcon: 'flowist_notification_2028',

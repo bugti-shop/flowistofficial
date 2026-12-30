@@ -32,7 +32,6 @@ import { BulkRepeatSheet } from '@/components/BulkRepeatSheet';
 import { BulkSectionMoveSheet } from '@/components/BulkSectionMoveSheet';
 import { BulkStatusSheet } from '@/components/BulkStatusSheet';
 import { SaveSmartViewSheet } from '@/components/SaveSmartViewSheet';
-import { StreakChallengeDialog } from '@/components/StreakChallengeDialog';
 import { playCompletionSound } from '@/utils/taskSounds';
 import { loadCustomSmartViews } from '@/utils/customSmartViews';
 import { toast } from 'sonner';
@@ -177,11 +176,6 @@ interface TodaySheetsProps {
   swipeDateTaskId: string | null;
   onCloseSwipeDate: () => void;
   onSwipeDateSet: (taskId: string, date: Date | undefined) => void;
-  // Streak
-  showStreakChallenge: boolean;
-  onCloseStreakChallenge: () => void;
-  currentStreak: number;
-  streakWeekData: Array<{ day: string; date: string; completed: boolean; isToday: boolean }>;
 }
 
 export const TodaySheets = (props: TodaySheetsProps) => {

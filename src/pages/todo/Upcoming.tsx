@@ -179,17 +179,7 @@ const Upcoming = () => {
     // Play completion sound when completing a task
     if (isNewCompletion) {
       playCompletionSound();
-      recordCompletion(TASK_STREAK_KEY).then((streakResult) => {
-        if (streakResult.newMilestone) {
-          toast.success(t('todayPage.streakMilestone', { days: streakResult.newMilestone }));
-          window.dispatchEvent(new CustomEvent('streakMilestone', { detail: { milestone: streakResult.newMilestone } }));
-        }
-        if (streakResult.earnedFreeze) {
-          toast.success(t('todayPage.earnedStreakFreeze'), { description: t('todayPage.earnedStreakFreezeDesc') });
-        }
-        if (streakResult.streakIncremented) {
-          window.dispatchEvent(new CustomEvent('streakChallengeShow', { detail: { currentStreak: streakResult.data.currentStreak } }));
-        }
+      recordCompletion(TASK_STREAK_KEY).then(() => {
         window.dispatchEvent(new CustomEvent('streakUpdated'));
       }).catch((e) => console.warn('Failed to record streak:', e));
     }

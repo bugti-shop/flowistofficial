@@ -181,21 +181,6 @@ export const onTaskCompletedCancelRisk = async (): Promise<void> => {
  * Call once on app start after reminder system is initialized
  */
 export const initializeStreakNotifications = async (): Promise<void> => {
-  if (!Capacitor.isNativePlatform()) return;
-
-  await createStreakChannel();
-  await scheduleStreakRiskNotifications();
-
-  // Re-schedule daily at midnight via a listener
-  // (The app re-schedules on every launch, which covers most cases)
-
-  // Listen for task completions to cancel risk notifications
-  window.addEventListener('streakUpdated', () => {
-    // Check if completed today, if so cancel
-    loadStreakData(TASK_STREAK_KEY).then(data => {
-      if (isCompletedToday(data)) {
-        cancelStreakRiskNotifications();
-      }
-    }).catch(console.warn);
-  });
+  // Streak reminders were retired with Flow Points; only clear ones scheduled by an older version.
+  await cancelStreakRiskNotifications();
 };

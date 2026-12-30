@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { format } from '@/i18n/dateFormat';
 import { greetingKey } from '@/lib/retention';
 
 /** The pine planted during first launch, so the empty Home continues that moment. */
@@ -35,7 +34,7 @@ export const HomeWelcome = ({ onAddTask }: { onAddTask: () => void }) => {
       <PlantedPine />
       <h2 className="mt-4 text-2xl font-bold tracking-tight text-foreground">{t(`retention.${key}`, fallback[key])}</h2>
       <p className="mt-2 max-w-[17rem] text-[15px] leading-snug text-muted-foreground">
-        {t('retention.lightUpDay', 'Finish one small task today and light up {{day}}.', { day: format(now, 'EEEE') })}
+        {t('flow.homeLine', 'Finish one small task today to earn your first Flow Points.')}
       </p>
       <Button onClick={onAddTask} className="mt-6 h-12 gap-2 rounded-full px-6 text-[15px] font-semibold">
         <Plus className="h-5 w-5" strokeWidth={2.6} />{t('retention.addFirstTask', 'Add your first task')}

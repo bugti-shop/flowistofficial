@@ -31,9 +31,9 @@ import { shouldAppBeLocked, updateLastUnlockTime } from "@/utils/appLockStorage"
 import { useJourneyAdvancement } from "@/hooks/useJourneyAdvancement";
 import { RouteSkeleton } from "@/components/skeletons/RouteSkeleton";
 
+import { FlowGoalCelebration } from "@/components/flow/FlowGoalCelebration";
 import { useAchievementToasts } from "@/hooks/useAchievementToasts";
 
-import { useCertificateToasts } from "@/hooks/useCertificateToasts";
 import { useSubscriptionExpiry } from "@/hooks/useSubscriptionExpiry";
 const AppLockScreen = lazy(() => import("@/components/AppLockScreen").then(m => ({ default: m.AppLockScreen })));
 import { useNotificationListener } from "@/hooks/useNotificationListener";
@@ -63,8 +63,6 @@ import { recurringPaywallDue } from "@/lib/firstLaunchRules";
 const FirstLaunchScreens = lazy(() => import("@/components/firstLaunch/FirstLaunchScreens"));
 
 
-const StreakMilestoneCelebration = lazy(() => import("@/components/StreakMilestoneCelebration").then(m => ({ default: m.StreakMilestoneCelebration })));
-const StreakTierCelebration = lazy(() => import("@/components/StreakTierCelebration").then(m => ({ default: m.StreakTierCelebration })));
 const SmartReviewPrompt = lazy(() => import("@/components/SmartReviewPrompt").then(m => ({ default: m.SmartReviewPrompt })));
 
 const ComboOverlay = lazy(() => import("@/components/ComboOverlay").then(m => ({ default: m.ComboOverlay })));
@@ -589,7 +587,6 @@ const AppContent = () => {
   // Global journey advancement - listens for task completions from any page
   useJourneyAdvancement();
   useAchievementToasts();
-  useCertificateToasts();
   
   // Subscription expiry watcher — warnings + notifications
   useSubscriptionExpiry();
@@ -708,8 +705,7 @@ const AppContent = () => {
       {canRenderProtectedApp && (
         <>
           <Suspense fallback={null}>
-            <StreakMilestoneCelebration />
-            <StreakTierCelebration />
+            <FlowGoalCelebration />
             <SmartReviewPrompt />
             <ComboOverlay />
             <EncouragementOverlay />

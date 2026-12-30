@@ -17,7 +17,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useUserProfile } from '@/hooks/useUserProfile';
 import { ProfileImageCropper } from '@/components/ProfileImageCropper';
 import { ProfileStatsBanner } from '@/components/profile/ProfileStats';
-import { ProfileAchievements } from '@/components/profile/ProfileAchievements';
 import { ProfileSubscriptionCard } from '@/components/profile/ProfileSubscriptionCard';
 import { CountryFlagPickerSheet } from '@/components/CountryFlagPickerSheet';
 import { ChangeEmailSheet } from '@/components/ChangeEmailSheet';
@@ -527,10 +526,6 @@ export default function Profile() {
         <ProfileStatsBanner />
       </div>
 
-      {/* Achievements Section */}
-      <div className="px-5 mt-6">
-        <ProfileAchievements onViewCertificate={() => navigate('/todo/journey-badges')} />
-      </div>
 
       {lastDashboard === 'todo' ? <TodoBottomNavigation /> : <BottomNavigation />}
 

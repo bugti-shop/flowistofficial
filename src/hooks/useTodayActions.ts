@@ -210,17 +210,7 @@ export const useTodayActions = (props: UseTodayActionsProps) => {
     completionStatsTimerRef.current = null;
     if (count <= 0) return;
     const run = () => {
-      recordCompletions(TASK_STREAK_KEY, count).then((streakResult) => {
-        if (streakResult.newMilestone) {
-          toast.success(t('todayPage.streakMilestone', { days: streakResult.newMilestone }));
-          window.dispatchEvent(new CustomEvent('streakMilestone', { detail: { milestone: streakResult.newMilestone } }));
-        }
-        if (streakResult.earnedFreeze) {
-          toast.success(t('todayPage.earnedStreakFreeze'), { description: t('todayPage.earnedStreakFreezeDesc') });
-        }
-        if (streakResult.streakIncremented) {
-          window.dispatchEvent(new CustomEvent('streakChallengeShow', { detail: { currentStreak: streakResult.data.currentStreak } }));
-        }
+      recordCompletions(TASK_STREAK_KEY, count).then(() => {
         window.dispatchEvent(new CustomEvent('streakUpdated'));
       }).catch((e) => console.warn('Failed to record streak:', e));
     };

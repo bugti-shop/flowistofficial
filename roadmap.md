@@ -338,11 +338,8 @@
 - [ ] Verify alarm delivery/crop after lock and reboot on a rebuilt Android phone; no Android device available here.
 - [ ] Receive new cloud edits while the app is fully closed: requires a native background delivery mechanism; current alarms use the last received account data.
 
-## Retention checklist (Day 1 → 90 days)
-- [x] Focus tree and scenes free for everyone; paywall comparison row removed. Rule test passes; not opened on screen this turn.
-- [x] Day 1: empty Home greeting + planted pine + "Add your first task"; Progress "Start Day 1 today" card, share/QR card hidden at 0 streak, empty-chart message, four ranges (24h/7d/30d/All). Checked at 360px.
-- [x] Day 3: Home header streak badge → Progress; "Activity streak" vs "habit streak"; 8 PM reminder names the day at risk.
-- [x] Day 7 / month: Virtual Journey above the chart, next-certificate goal line, "This month" summary, real Focus Time total.
-- [x] Existing 7-day celebration, streak freeze, widgets and Task History were retained; a usage-based Pro offer was not added.
-- [x] Add 30/60/90-day streak-only certificates and the 180-task, nine-milestone Around the World journey; correct per-milestone remaining counts and add its small progress bar. All 944 tests and 360px browser checks pass.
-- [ ] Check the new wording in es/pt/fr/de/id/ja/ko on screen, and the 8 PM reminder on a rebuilt phone.
+## Progress: Flow Points (replaced the retention checklist)
+
+- [x] Progress shows only Flow Points and Virtual Journey; the app-wide streak, week circles, all certificates, share/QR card, Completed Tasks chart, stat grid, month card, streak popups and streak reminders were removed at the user's request.
+- [x] Flow Points: eight levels, daily (5) and weekly (25) goals with streaks, days off, vacation mode, celebrations, on/off, 7-day trend, Home header count. Checked at 360px with rule tests.
+- [ ] Not checked on a real phone or in the seven other languages on screen.

@@ -271,8 +271,6 @@ const Today = () => {
     pendingCompleteTimer,
     collapsedViewSections, setCollapsedViewSections,
     expandedTasks, toggleSubtasks,
-    showStreakChallenge, closeStreakChallenge,
-    streakData, streakWeekData,
     smartListData,
     processedItems, searchFilteredItems, uncompletedItems, completedItems,
     sortedSections, toggleViewSectionCollapse, handleClearFilters,
@@ -1247,10 +1245,6 @@ const Today = () => {
         swipeDateTaskId={swipeDateTaskId}
         onCloseSwipeDate={() => setSwipeDateTaskId(null)}
         onSwipeDateSet={(taskId, date) => { updateItem(taskId, { dueDate: date }); }}
-        showStreakChallenge={showStreakChallenge}
-        onCloseStreakChallenge={closeStreakChallenge}
-        currentStreak={streakData?.currentStreak || 0}
-        streakWeekData={streakWeekData}
       />
       </Suspense>
     </TodoLayout>
