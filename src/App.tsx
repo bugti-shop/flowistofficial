@@ -28,7 +28,6 @@ import { NavigationLoader } from "@/components/NavigationLoader";
 import { NavigationBackProvider } from "@/components/NavigationBackProvider";
 import { getSetting, setSetting } from "@/utils/settingsStorage";
 import { shouldAppBeLocked, updateLastUnlockTime } from "@/utils/appLockStorage";
-import { useJourneyAdvancement } from "@/hooks/useJourneyAdvancement";
 import { RouteSkeleton } from "@/components/skeletons/RouteSkeleton";
 
 import { FlowGoalCelebration } from "@/components/flow/FlowGoalCelebration";
@@ -99,8 +98,6 @@ const DeleteAccount = lazy(() => import("./pages/DeleteAccount"));
 const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Progress = lazy(() => import("./pages/todo/Progress"));
-const JourneyHistory = lazy(() => import("./pages/todo/JourneyHistory"));
-const JourneyBadges = lazy(() => import("./pages/todo/JourneyBadges"));
 const TodoCalendar = lazy(() => import("./pages/todo/TodoCalendar"));
 const TodoSettings = lazy(() => import("./pages/todo/TodoSettings"));
 const Habits = lazy(() => import("./pages/todo/Habits"));
@@ -518,8 +515,6 @@ const AppRoutes = () => {
             <Route path="/todo/habits/new" element={<HabitNew />} />
             <Route path="/todo/habits/sections" element={<HabitSections />} />
             <Route path="/todo/habits/:id" element={<HabitDetail />} />
-            <Route path="/todo/journey-history" element={<JourneyHistory />} />
-            <Route path="/todo/journey-badges" element={<JourneyBadges />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/delete-account" element={<DeleteAccount />} />
 
@@ -584,8 +579,6 @@ const AppContent = () => {
   // Initialize keyboard height detection for mobile toolbar positioning
   useKeyboardHeight();
   
-  // Global journey advancement - listens for task completions from any page
-  useJourneyAdvancement();
   useAchievementToasts();
   
   // Subscription expiry watcher — warnings + notifications
@@ -662,6 +655,7 @@ const AppContent = () => {
       <>
         <Toaster />
         <Sonner />
+        <Suspense fallback={null}><PremiumPaywall /></Suspense>
         <BrowserRouter>
           <AuthDeepLinkBridge />
           <Suspense fallback={<BrandedFallback />}>

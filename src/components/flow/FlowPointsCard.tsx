@@ -2,20 +2,17 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { Anchor, Check, Crown, Droplet, Droplets, Flame, Moon, Mountain, Plus, Settings2, Waves, Zap, type LucideIcon } from 'lucide-react';
+import { Award, Check, ClipboardList, Crown, Flame, Hammer, Plus, Settings2, Sprout, Star, Target, Trophy, type LucideIcon } from 'lucide-react';
 import { format } from '@/i18n/dateFormat';
 import { cn } from '@/lib/utils';
 import { useFlowPoints } from '@/hooks/useFlowPoints';
-import type { FlowLevelKey } from '@/lib/flowPoints';
+import { FLOW_LEVELS, type FlowLevelKey } from '@/lib/flowPoints';
 import { FlowPointsSettingsSheet } from './FlowPointsSettingsSheet';
-import { FLOW_REWARDS } from '@/lib/flowRewards';
-import { ACCENT_THEMES } from '@/utils/accentThemes';
-import { displayText } from '@/i18n/displayText';
 import { AccentThemeDialog } from '@/components/settings/AccentThemeDialog';
 
 export const FLOW_LEVEL_ICONS: Record<FlowLevelKey, LucideIcon> = {
-  drop: Droplet, stream: Droplets, river: Waves, rapids: Zap,
-  waterfall: Mountain, tide: Moon, ocean: Anchor, legend: Crown,
+  starter: Sprout, planner: ClipboardList, builder: Hammer, achiever: Target,
+  pro: Star, master: Award, grandmaster: Trophy, flowist: Crown,
 };
 
 const keyDate = (key: string) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -28,7 +25,7 @@ export const FlowPointsCard = () => {
   const [params, setParams] = useSearchParams();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [themesOpen, setThemesOpen] = useState(false);
-  const { settings, summary, firsts, rewardPeak, ready, update } = useFlowPoints();
+  const { settings, summary, firsts, rewardPeak, picksLeft, ready, update } = useFlowPoints();
   const tab = params.get('goal') === 'weekly' ? 'weekly' : 'daily';
   const setTab = (next: 'daily' | 'weekly') => setParams(previous => {
     const copy = new URLSearchParams(previous);
@@ -96,23 +93,21 @@ export const FlowPointsCard = () => {
 
         <div className="mt-4 border-t pt-4" data-testid="flow-rewards">
           <h3 className="text-sm font-semibold">{t('flow.rewardsTitle', 'Your level rewards')}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('flow.rewardsHint', 'One theme color at every level, free forever. Earned colors stay yours even if points drop. Other Pro features stay paid.')}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('flow.rewardsHint', 'Every level you reach unlocks one theme color of your choice, yours forever. Other Pro features stay paid.')}</p>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            {FLOW_REWARDS.map(reward => {
-              const earned = ready && rewardPeak >= reward.min;
-              const theme = ACCENT_THEMES.find(([id]) => id === reward.accent)!;
-              return <div key={reward.key} className="flex items-center gap-2 rounded-xl bg-muted/50 p-2" data-testid={`flow-reward-${reward.key}`}>
-                <span className={`accent-swatch accent-swatch-${reward.accent} h-6 w-6 shrink-0 rounded-full`} />
-                <div className="min-w-0 flex-1 text-[11px] leading-4">
-                  <p className="font-semibold">{levelName(reward.key)}</p>
-                  <p className="text-muted-foreground">{displayText(theme[1])}</p>
-                  <p className={earned ? 'text-primary' : 'text-muted-foreground'}>{earned ? t('flow.rewardEarned', 'Earned forever') : t('flow.rewardAt', '{{points}} points', { points: reward.min.toLocaleString() })}</p>
+            {FLOW_LEVELS.map(level => {
+              const reached = ready && rewardPeak >= level.min;
+              return <div key={level.key} className="flex min-h-11 items-center gap-2 rounded-xl bg-muted/50 px-3 py-2" data-testid={`flow-reward-${level.key}`}>
+                <div className="min-w-0 flex-1 leading-4">
+                  <p className="truncate text-[13px] font-semibold text-foreground">{levelName(level.key)}</p>
+                  {!reached && <p className="text-[11px] text-muted-foreground">{t('flow.rewardAt', '{{points}} points', { points: level.min.toLocaleString() })}</p>}
                 </div>
-                {earned && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
+                {reached && <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={3} />}
               </div>;
             })}
           </div>
-          <button type="button" onClick={() => setThemesOpen(true)} className="mt-3 min-h-11 text-sm font-semibold text-primary">{t('flow.chooseReward', 'Choose your theme')}</button>
+          {ready && picksLeft > 0 && <p className="mt-3 text-[13px] font-medium text-foreground" data-testid="flow-picks-left">{t('flow.picksLeft', 'Colors you can unlock now: {{count}}', { count: picksLeft })}</p>}
+          <button type="button" onClick={() => setThemesOpen(true)} className="mt-1 min-h-11 text-sm font-semibold text-primary">{t('flow.chooseReward', 'Choose your theme')}</button>
         </div>
 
         {summary.points === 0 && (

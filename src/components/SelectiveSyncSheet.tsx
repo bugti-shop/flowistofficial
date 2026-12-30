@@ -25,7 +25,6 @@ const SYNC_CATEGORIES: SyncCategory[] = [
   { key: 'sync_themes', labelKey: 'Themes & Appearance', icon: Palette, description: 'Custom themes, dark mode' },
   { key: 'sync_settings', labelKey: 'Settings & Preferences', icon: Settings2, description: 'App lock, toolbar, view mode' },
   { key: 'sync_notebooks', labelKey: 'Sketch Notebooks', icon: BookOpen, description: 'Sketch notebook library' },
-  { key: 'sync_journey', labelKey: 'Virtual Journey', icon: Trophy, description: 'Journey progress and badges' },
 ];
 
 interface SelectiveSyncSheetProps {

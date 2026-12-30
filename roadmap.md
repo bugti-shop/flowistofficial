@@ -6,6 +6,9 @@
 
 # Roadmap
 
+- [x] Owner batch (30 Dec): Skip for now on onboarding steps, red Google button, paywall replaces "You're all set", Virtual Journey deleted, Focus clock-ticking button deleted, levels renamed Starter→Flowist, one self-chosen theme color per level, Progress wording in all 20 languages.
+- [ ] 7-day free trial on the onboarding paywall: waiting for the owner's choice between a card-free in-app trial and a store trial.
+
 - [x] Add eight permanent Flow-level theme rewards with a persisted highest score and historical peak recovery. Thirty focused tests pass; desktop/mobile signed-out preview verifies free reward selection, reload, all eight rewards retained at zero current points and a nonreward color opening Pro. Real cross-device account recovery and native launcher behavior remain unverified.
 
 - [x] Seven-language translations: every English text key now has es/pt/fr/de/id/ja/ko wording (about 2,290 added per language); onboarding, calendar tabs/weekdays, paywall price lines and reviews translated. Browser-checked main screens, top menus, paywall and full onboarding in ko/de/ja.

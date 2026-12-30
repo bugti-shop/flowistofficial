@@ -102,8 +102,8 @@ export const FREE_LIMITS = {
   maxNotes: Infinity,
 };
 
-// Free user lifetime limits — applies to ALL free users (not just brand-new).
-// These are LIFETIME counts: deleting items does NOT free up quota. User must upgrade to Pro.
+// Free plan limits — apply to ALL free users (not just brand-new).
+// These count what exists NOW: deleting a note or task frees its place again.
 export const SOFT_FREE_LIMITS = {
   notes: 30,
   tasks: 190, // 5 folders × 38 tasks

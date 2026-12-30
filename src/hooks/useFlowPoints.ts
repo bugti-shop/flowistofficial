@@ -4,7 +4,8 @@ import { loadTodoItems } from '@/utils/todoItemsStorage';
 import { loadHabits } from '@/utils/habitStorage';
 import { loadNotesMetadataFromDB } from '@/utils/noteStorage';
 import { loadPomodoroSessions } from '@/utils/pomodoroStorage';
-import { earnedFlowAccents, FLOW_REWARD_PEAK_KEY, mergeFlowRewardPeak } from '@/lib/flowRewards';
+import { FLOW_REWARD_PEAK_KEY, FLOW_REWARD_PICKS_KEY, flowPicksLeft, mergeFlowRewardPeak, normalizeFlowPicks, pickFlowReward } from '@/lib/flowRewards';
+import type { AccentThemeId } from '@/utils/accentThemes';
 import {
   computeFlow, dayKey, deriveFlowLedger, detectFlowFirsts, flowLedgersEqual, mergeFlowFirsts, mergeFlowLedger, normalizeFlowSettings, sealVacation,
   DEFAULT_FLOW_SETTINGS, FLOW_RULES, type FlowFirsts, type FlowLedger, type FlowSettings, type FlowSummary,
@@ -14,9 +15,9 @@ export const FLOW_SETTINGS_KEY = 'flowPointsSettings';
 export const FLOW_LEDGER_KEY = 'flowPointsLedger';
 export const FLOW_FIRSTS_KEY = 'flowPointsFirsts';
 
-interface FlowState { settings: FlowSettings; summary: FlowSummary; firsts: FlowFirsts; rewardPeak: number; ready: boolean }
+interface FlowState { settings: FlowSettings; summary: FlowSummary; firsts: FlowFirsts; rewardPeak: number; rewardPicks: AccentThemeId[]; ready: boolean }
 
-let state: FlowState = { settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), firsts: {}, rewardPeak: 0, ready: false };
+let state: FlowState = { settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), firsts: {}, rewardPeak: 0, rewardPicks: [], ready: false };
 const listeners = new Set<(next: FlowState) => void>();
 let running: Promise<void> | null = null;
 let queued = false;
@@ -40,7 +41,7 @@ const celebrate = (summary: FlowSummary, settings: FlowSettings, today: string, 
 const run = async () => {
   const now = new Date();
   const today = dayKey(now);
-  const [rawSettings, stored, storedFirsts, tasks, habits, notes, storedPeak] = await Promise.all([
+  const [rawSettings, stored, storedFirsts, tasks, habits, notes, storedPeak, storedPicks] = await Promise.all([
     getSetting<unknown>(FLOW_SETTINGS_KEY, null),
     getSetting<FlowLedger | null>(FLOW_LEDGER_KEY, null),
     getSetting<FlowFirsts | null>(FLOW_FIRSTS_KEY, null),
@@ -48,6 +49,7 @@ const run = async () => {
     loadHabits().catch(() => []),
     loadNotesMetadataFromDB().catch(() => []),
     getSetting<unknown>(FLOW_REWARD_PEAK_KEY, null),
+    getSetting<unknown>(FLOW_REWARD_PICKS_KEY, null),
   ]);
   const settings = normalizeFlowSettings(rawSettings);
   const activity = { habits, notes, focus: loadPomodoroSessions() };
@@ -59,7 +61,7 @@ const run = async () => {
   const rewardPeak = mergeFlowRewardPeak(storedPeak, summary.peakPoints);
   if (storedPeak !== rewardPeak) await setSetting(FLOW_REWARD_PEAK_KEY, rewardPeak);
   celebrate(summary, settings, today, Object.keys(firsts).length);
-  publish({ settings, summary, firsts, rewardPeak, ready: true });
+  publish({ settings, summary, firsts, rewardPeak, rewardPicks: normalizeFlowPicks(storedPicks), ready: true });
 };
 
 /** Recomputes Flow Points from the stored tasks; calls made while one is running collapse into a single follow-up. */
@@ -85,6 +87,16 @@ export const saveFlowSettings = async (patch: Partial<FlowSettings>): Promise<vo
   await refreshFlowPoints();
 };
 
+/** Spends one unused level choice on the tapped color and keeps it for good; false when no choice is left. */
+export const unlockFlowReward = async (accent: string): Promise<boolean> => {
+  await refreshFlowPoints();
+  const next = pickFlowReward(state.rewardPeak, await getSetting<unknown>(FLOW_REWARD_PICKS_KEY, null), accent);
+  if (!next) return false;
+  await setSetting(FLOW_REWARD_PICKS_KEY, next);
+  publish({ ...state, rewardPicks: next });
+  return true;
+};
+
 const startListening = () => {
   if (listening || typeof window === 'undefined') return;
   listening = true;
@@ -102,5 +114,5 @@ export const useFlowPoints = () => {
     return () => { listeners.delete(setCurrent); };
   }, []);
   const update = useCallback((patch: Partial<FlowSettings>) => saveFlowSettings(patch), []);
-  return { ...current, rewardAccents: earnedFlowAccents(current.rewardPeak), update };
+  return { ...current, rewardAccents: current.rewardPicks, picksLeft: flowPicksLeft(current.rewardPeak, current.rewardPicks), update };
 };

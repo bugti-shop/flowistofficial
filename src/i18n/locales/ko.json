@@ -7185,11 +7185,10 @@
   },
   "flow": {
     "rewardsTitle": "레벨 보상",
-    "rewardsHint": "레벨마다 테마 색상 하나를 영구 무료로 받아요. 포인트가 줄어도 받은 색상은 유지돼요. 다른 Pro 기능은 계속 유료예요.",
+    "rewardsHint": "레벨에 도달할 때마다 원하는 테마 색상 하나를 영구히 잠금 해제할 수 있어요. 다른 Pro 기능은 유료로 유지됩니다.",
     "rewardEarned": "영구 획득",
     "rewardAt": "{{points}}포인트",
     "chooseReward": "테마 선택",
-
     "title": "Flow Points",
     "points": "포인트",
     "toNext": "{{level}}까지 {{points}}포인트",
@@ -7238,17 +7237,17 @@
     "decrease": "줄이기",
     "increase": "늘리기",
     "levels": {
-      "drop": "첫 물방울",
-      "stream": "시냇물",
-      "river": "강",
-      "rapids": "급류",
-      "waterfall": "폭포",
-      "tide": "밀물",
-      "ocean": "바다",
-      "legend": "플로우 전설"
+      "starter": "스타터",
+      "planner": "플래너",
+      "builder": "빌더",
+      "achiever": "어치버",
+      "pro": "프로",
+      "master": "마스터",
+      "grandmaster": "그랜드마스터",
+      "flowist": "Flowist"
     },
     "howHabit": "습관 체크하기",
-    "howNote": "노트 쓰기",
+    "howNote": "노트 추가",
     "howFocus": "집중 세션 끝내기",
     "firstUseReached": "첫 사용 보너스!",
     "firstsTitle": "모든 기능을 한 번씩 써 보세요",
@@ -7263,11 +7262,13 @@
       "priority": "우선순위 정하기",
       "subtask": "하위 작업 추가하기",
       "taskGoal": "할 일에 숫자 목표 정하기",
-      "note": "노트 쓰기",
+      "note": "노트 추가",
       "sketch": "스케치 그리기",
       "habit": "습관 만들기",
       "habitDone": "습관 체크하기",
       "focus": "집중 세션 끝내기"
-    }
+    },
+    "picksLeft": "지금 잠금 해제할 수 있는 색상: {{count}}",
+    "pickBanner": "원하는 색상을 탭하면 영구히 잠금 해제됩니다. 잠금 해제 가능한 색상: {{count}}"
   }
 }

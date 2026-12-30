@@ -4,14 +4,14 @@
  */
 
 export const FLOW_LEVELS = [
-  { key: 'drop', min: 0 },
-  { key: 'stream', min: 500 },
-  { key: 'river', min: 2500 },
-  { key: 'rapids', min: 5000 },
-  { key: 'waterfall', min: 7500 },
-  { key: 'tide', min: 10000 },
-  { key: 'ocean', min: 20000 },
-  { key: 'legend', min: 50000 },
+  { key: 'starter', min: 0 },
+  { key: 'planner', min: 500 },
+  { key: 'builder', min: 2500 },
+  { key: 'achiever', min: 5000 },
+  { key: 'pro', min: 7500 },
+  { key: 'master', min: 10000 },
+  { key: 'grandmaster', min: 20000 },
+  { key: 'flowist', min: 50000 },
 ] as const;
 
 export type FlowLevelKey = typeof FLOW_LEVELS[number]['key'];

@@ -7185,11 +7185,10 @@
   },
   "flow": {
     "rewardsTitle": "Tus recompensas de nivel",
-    "rewardsHint": "Un color de tema en cada nivel, gratis para siempre. Los colores ganados siguen siendo tuyos aunque bajen los puntos. Las demás funciones Pro siguen siendo de pago.",
+    "rewardsHint": "Cada nivel que alcanzas desbloquea un color de tema a tu elección, tuyo para siempre. Las demás funciones Pro siguen siendo de pago.",
     "rewardEarned": "Ganado para siempre",
     "rewardAt": "{{points}} puntos",
     "chooseReward": "Elige tu tema",
-
     "title": "Flow Points",
     "points": "puntos",
     "toNext": "{{points}} puntos para {{level}}",
@@ -7238,17 +7237,17 @@
     "decrease": "Disminuir",
     "increase": "Aumentar",
     "levels": {
-      "drop": "Primera gota",
-      "stream": "Arroyo",
-      "river": "Río",
-      "rapids": "Rápidos",
-      "waterfall": "Cascada",
-      "tide": "Marea alta",
-      "ocean": "Océano",
-      "legend": "Leyenda del Flow"
+      "starter": "Principiante",
+      "planner": "Planificador",
+      "builder": "Constructor",
+      "achiever": "Triunfador",
+      "pro": "Pro",
+      "master": "Maestro",
+      "grandmaster": "Gran maestro",
+      "flowist": "Flowist"
     },
     "howHabit": "Marcar un hábito",
-    "howNote": "Escribir una nota",
+    "howNote": "Añadir una nota",
     "howFocus": "Terminar una sesión de enfoque",
     "firstUseReached": "¡Bono por primera vez!",
     "firstsTitle": "Prueba todo una vez",
@@ -7263,11 +7262,13 @@
       "priority": "Elegir una prioridad",
       "subtask": "Añadir una subtarea",
       "taskGoal": "Dar a una tarea una meta numérica",
-      "note": "Escribir una nota",
+      "note": "Añadir una nota",
       "sketch": "Dibujar un boceto",
       "habit": "Crear un hábito",
       "habitDone": "Marcar un hábito",
       "focus": "Terminar una sesión de enfoque"
-    }
+    },
+    "picksLeft": "Colores que puedes desbloquear ahora: {{count}}",
+    "pickBanner": "Toca cualquier color para desbloquearlo para siempre. Colores que puedes desbloquear: {{count}}"
   }
 }

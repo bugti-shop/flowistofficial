@@ -9,6 +9,7 @@ import OnboardingTaskSheet from './OnboardingTaskSheet';
 import { trackOnboarding } from '@/lib/onboardingTracking';
 import type { TodoItem } from '@/types/note';
 import { format } from '@/i18n/dateFormat';
+import { useSubscription } from '@/contexts/SubscriptionContext';
 import { onboardingReminderLine, requestOnboardingNotifications, saveOnboardingResult, type OnboardingResult } from '@/lib/onboardingResult';
 
 interface Props { step: 'welcome' | 'focus'; signedIn: boolean; startAuth: () => void; continueOffline: () => void; backToWelcome: () => void; complete: () => Promise<void>; }
@@ -18,6 +19,11 @@ export default function FirstLaunchScreens({ step, signedIn, startAuth, continue
   const finished = useRef(false);
   const [loading, setLoading] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The paywall replaces the old closing message; the app opens once it is closed or Pro starts.
+  const [offer, setOffer] = useState<'none' | 'opening' | 'shown'>('none');
+  const { showPaywall, openPaywall, isPro } = useSubscription();
+  const openPaywallRef = useRef(openPaywall); openPaywallRef.current = openPaywall;
+  const isProRef = useRef(isPro); isProRef.current = isPro;
   const screen = useRef<string | null>(null);
   const added = useRef(0);
   const taskAdded = (task: TodoItem) => {
@@ -35,7 +41,6 @@ export default function FirstLaunchScreens({ step, signedIn, startAuth, continue
   const { i18n } = useTranslation();
   const document = useMemo(() => buildLaunchDocument(onboarding, step, (text) => displayText(text), !signedIn, window.document.documentElement.lang || i18n.language), [step, signedIn, i18n.language]);
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const receive = async (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.data?.type !== 'flowist-first-launch') return;
       const action = event.data.action;
@@ -62,8 +67,11 @@ export default function FirstLaunchScreens({ step, signedIn, startAuth, continue
         const done = event.data.detail as OnboardingResult;
         trackOnboarding({ event: 'completed', screen: screen.current, detail: { goal: done?.goal || '', notifications: done?.notificationChoice || '', tasks: done?.tasks?.length || 0, ticked: done?.tasks?.filter((task) => task.completed).length || 0 } });
         await saveOnboardingResult(event.data.detail as OnboardingResult).catch(() => {});
-        // Let the closing "You're all set" message be read before the app opens.
-        timer = setTimeout(async () => { await complete(); navigate('/', { replace: true }); }, 2200);
+        if (isProRef.current) { await complete(); navigate('/', { replace: true }); return; }
+        trackOnboarding({ event: 'paywall_shown', screen: screen.current });
+        openPaywallRef.current('onboarding_complete');
+        // Accounts the paywall never opens for (already paid) still reach the app.
+        setOffer('opening');
         return;
       }
       if (['google', 'apple', 'offline'].includes(action)) trackOnboarding({ event: 'sign_in_choice', screen: screen.current, name: action });
@@ -91,8 +99,20 @@ export default function FirstLaunchScreens({ step, signedIn, startAuth, continue
       } finally { busy.current = false; setLoading(false); }
     };
     window.addEventListener('message', receive);
-    return () => { window.removeEventListener('message', receive); if (timer && !finished.current) clearTimeout(timer); };
+    return () => { window.removeEventListener('message', receive); };
   }, [step, signedIn, startAuth, continueOffline, backToWelcome, complete, navigate]);
+  useEffect(() => {
+    if (offer === 'none') return;
+    if (offer === 'opening') {
+      if (showPaywall) { setOffer('shown'); return; }
+      const fallback = setTimeout(() => setOffer('shown'), 1500);
+      return () => clearTimeout(fallback);
+    }
+    if (showPaywall) return;
+    setOffer('none');
+    trackOnboarding({ event: 'paywall_closed', screen: screen.current, detail: { pro: isProRef.current } });
+    void complete().then(() => navigate('/', { replace: true }));
+  }, [offer, showPaywall, complete, navigate]);
   return <><div className="fixed inset-0 z-[50] bg-white" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'var(--safe-bottom, env(safe-area-inset-bottom))' }}>
     <iframe ref={frame} title={step === 'welcome' ? 'Flowist welcome' : 'Flowist onboarding'} sandbox="allow-scripts" srcDoc={document} className="h-full w-full border-0" />
     {loading && <div role="status" className="absolute inset-x-0 top-4 mx-auto w-fit rounded-full bg-white px-4 py-2 text-sm shadow">{displayText('Connecting…')}</div>}

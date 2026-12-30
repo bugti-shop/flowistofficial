@@ -7185,11 +7185,10 @@
   },
   "flow": {
     "rewardsTitle": "Deine Stufenbelohnungen",
-    "rewardsHint": "Eine Themenfarbe pro Stufe, für immer kostenlos. Verdiente Farben bleiben dir auch bei sinkenden Punkten. Andere Pro-Funktionen bleiben kostenpflichtig.",
+    "rewardsHint": "Jedes erreichte Level schaltet eine Themenfarbe deiner Wahl frei – für immer. Andere Pro-Funktionen bleiben kostenpflichtig.",
     "rewardEarned": "Für immer verdient",
     "rewardAt": "{{points}} Punkte",
     "chooseReward": "Wähle dein Design",
-
     "title": "Flow Points",
     "points": "Punkte",
     "toNext": "{{points}} Punkte bis {{level}}",
@@ -7238,17 +7237,17 @@
     "decrease": "Verringern",
     "increase": "Erhöhen",
     "levels": {
-      "drop": "Erster Tropfen",
-      "stream": "Bach",
-      "river": "Fluss",
-      "rapids": "Stromschnellen",
-      "waterfall": "Wasserfall",
-      "tide": "Flut",
-      "ocean": "Ozean",
-      "legend": "Flow-Legende"
+      "starter": "Starter",
+      "planner": "Planer",
+      "builder": "Macher",
+      "achiever": "Erfolgstyp",
+      "pro": "Pro",
+      "master": "Meister",
+      "grandmaster": "Großmeister",
+      "flowist": "Flowist"
     },
     "howHabit": "Eine Gewohnheit abhaken",
-    "howNote": "Eine Notiz schreiben",
+    "howNote": "Notiz hinzufügen",
     "howFocus": "Eine Fokus-Sitzung beenden",
     "firstUseReached": "Bonus fürs erste Mal!",
     "firstsTitle": "Alles einmal ausprobieren",
@@ -7263,11 +7262,13 @@
       "priority": "Eine Priorität setzen",
       "subtask": "Eine Unteraufgabe hinzufügen",
       "taskGoal": "Einer Aufgabe ein Zahlenziel geben",
-      "note": "Eine Notiz schreiben",
+      "note": "Notiz hinzufügen",
       "sketch": "Eine Skizze zeichnen",
       "habit": "Eine Gewohnheit erstellen",
       "habitDone": "Eine Gewohnheit abhaken",
       "focus": "Eine Fokus-Sitzung beenden"
-    }
+    },
+    "picksLeft": "Farben, die du jetzt freischalten kannst: {{count}}",
+    "pickBanner": "Tippe auf eine Farbe, um sie für immer freizuschalten. Freischaltbare Farben: {{count}}"
   }
 }

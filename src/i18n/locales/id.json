@@ -7021,11 +7021,10 @@
   },
   "flow": {
     "rewardsTitle": "Hadiah levelmu",
-    "rewardsHint": "Satu warna tema di setiap level, gratis selamanya. Warna yang didapat tetap milikmu meski poin turun. Fitur Pro lainnya tetap berbayar.",
+    "rewardsHint": "Setiap level yang kamu capai membuka satu warna tema pilihanmu, milikmu selamanya. Fitur Pro lainnya tetap berbayar.",
     "rewardEarned": "Milikmu selamanya",
     "rewardAt": "{{points}} poin",
     "chooseReward": "Pilih temamu",
-
     "title": "Flow Points",
     "points": "poin",
     "toNext": "{{points}} poin lagi ke {{level}}",
@@ -7074,17 +7073,17 @@
     "decrease": "Kurangi",
     "increase": "Tambah",
     "levels": {
-      "drop": "Tetes Pertama",
-      "stream": "Aliran",
-      "river": "Sungai",
-      "rapids": "Jeram",
-      "waterfall": "Air Terjun",
-      "tide": "Air Pasang",
-      "ocean": "Samudra",
-      "legend": "Legenda Flow"
+      "starter": "Pemula",
+      "planner": "Perencana",
+      "builder": "Pembangun",
+      "achiever": "Peraih",
+      "pro": "Pro",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "flowist": "Flowist"
     },
     "howHabit": "Centang kebiasaan",
-    "howNote": "Tulis catatan",
+    "howNote": "Tambah catatan",
     "howFocus": "Selesaikan sesi fokus",
     "firstUseReached": "Bonus pertama kali!",
     "firstsTitle": "Coba semuanya sekali",
@@ -7099,11 +7098,13 @@
       "priority": "Atur prioritas",
       "subtask": "Tambah subtugas",
       "taskGoal": "Beri tugas target angka",
-      "note": "Tulis catatan",
+      "note": "Tambah catatan",
       "sketch": "Gambar sketsa",
       "habit": "Buat kebiasaan",
       "habitDone": "Centang kebiasaan",
       "focus": "Selesaikan sesi fokus"
-    }
+    },
+    "picksLeft": "Warna yang bisa kamu buka sekarang: {{count}}",
+    "pickBanner": "Ketuk warna mana pun untuk membukanya selamanya. Warna yang bisa dibuka: {{count}}"
   }
 }

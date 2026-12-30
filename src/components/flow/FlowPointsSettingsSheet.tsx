@@ -38,7 +38,7 @@ const Toggle = ({ id, label, hint, checked, onChange }: { id: string; label: str
 const FIRST_LABELS: Record<typeof FLOW_FIRSTS[number], string> = {
   task: 'Add a task', finish: 'Finish a task', dueDate: 'Set a due date', reminder: 'Set a reminder', repeat: 'Make a task repeat',
   tag: 'Add a tag', priority: 'Set a priority', subtask: 'Add a subtask', taskGoal: 'Give a task a number goal',
-  note: 'Write a note', sketch: 'Draw a sketch', habit: 'Create a habit', habitDone: 'Check in a habit', focus: 'Finish a focus session',
+  note: 'Add a note', sketch: 'Draw a sketch', habit: 'Create a habit', habitDone: 'Check in a habit', focus: 'Finish a focus session',
 };
 
 export const FlowPointsSettingsSheet = ({ open, onOpenChange, settings, firsts, onChange }: Props) => {
@@ -58,7 +58,7 @@ export const FlowPointsSettingsSheet = ({ open, onOpenChange, settings, firsts, 
     [t('flow.howStreak', 'Keep your daily streak going'), `+1…${FLOW_RULES.streakBonusCap}`],
     [t('flow.howWeekly', 'Reach your weekly goal'), `+${FLOW_RULES.weeklyGoal}`],
     [t('flow.howHabit', 'Check in a habit'), `+${FLOW_RULES.habitDone}`],
-    [t('flow.howNote', 'Write a note'), `+${FLOW_RULES.noteAdded}`],
+    [t('flow.howNote', 'Add a note'), `+${FLOW_RULES.noteAdded}`],
     [t('flow.howFocus', 'Finish a focus session'), `+${FLOW_RULES.focusSession}`],
     [t('flow.howOverdue', 'A task 5 or more days overdue, each day'), `−${FLOW_RULES.overduePerTask}`],
   ];

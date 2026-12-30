@@ -70,12 +70,6 @@ export const useNotificationListener = () => {
       }
     };
 
-    // 8. Journey advancement
-    const onJourney = (e: Event) => {
-      const d = (e as CustomEvent).detail;
-      push('achievement', '🗺️ Journey', d?.message || 'Journey milestone reached!', 'map', '/todo/journey-history');
-    };
-
     // 9. Sync conflict
     const onSyncConflict = () => {
       push('system', '⚠️ Sync Conflict', 'Data conflict detected. Please review.', 'alert-triangle');
@@ -94,7 +88,6 @@ export const useNotificationListener = () => {
     window.addEventListener('taskCompleted', onTaskCompleted);
     window.addEventListener('noteCreated', onNoteCreated);
     window.addEventListener('comboUpdated', onCombo);
-    window.addEventListener('journeyAdvanced', onJourney);
     window.addEventListener('syncConflictDetected', onSyncConflict);
     window.addEventListener('weeklyChallengeUpdate', onWeeklyChallenge);
 
@@ -107,7 +100,6 @@ export const useNotificationListener = () => {
       window.removeEventListener('taskCompleted', onTaskCompleted);
       window.removeEventListener('noteCreated', onNoteCreated);
       window.removeEventListener('comboUpdated', onCombo);
-      window.removeEventListener('journeyAdvanced', onJourney);
       window.removeEventListener('syncConflictDetected', onSyncConflict);
       window.removeEventListener('weeklyChallengeUpdate', onWeeklyChallenge);
     };

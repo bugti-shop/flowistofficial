@@ -7185,11 +7185,10 @@
   },
   "flow": {
     "rewardsTitle": "Vos récompenses de niveau",
-    "rewardsHint": "Une couleur de thème à chaque niveau, gratuite pour toujours. Les couleurs gagnées restent à vous même si vos points baissent. Les autres fonctions Pro restent payantes.",
+    "rewardsHint": "Chaque niveau atteint débloque une couleur de thème de votre choix, à vous pour toujours. Les autres fonctions Pro restent payantes.",
     "rewardEarned": "Acquise pour toujours",
     "rewardAt": "{{points}} points",
     "chooseReward": "Choisir votre thème",
-
     "title": "Flow Points",
     "points": "points",
     "toNext": "{{points}} points avant {{level}}",
@@ -7238,17 +7237,17 @@
     "decrease": "Diminuer",
     "increase": "Augmenter",
     "levels": {
-      "drop": "Première goutte",
-      "stream": "Ruisseau",
-      "river": "Rivière",
-      "rapids": "Rapides",
-      "waterfall": "Cascade",
-      "tide": "Marée haute",
-      "ocean": "Océan",
-      "legend": "Légende du Flow"
+      "starter": "Débutant",
+      "planner": "Planificateur",
+      "builder": "Bâtisseur",
+      "achiever": "Performeur",
+      "pro": "Pro",
+      "master": "Maître",
+      "grandmaster": "Grand maître",
+      "flowist": "Flowist"
     },
     "howHabit": "Valider une habitude",
-    "howNote": "Écrire une note",
+    "howNote": "Ajouter une note",
     "howFocus": "Terminer une session de concentration",
     "firstUseReached": "Bonus de première fois !",
     "firstsTitle": "Essayez tout une fois",
@@ -7263,11 +7262,13 @@
       "priority": "Choisir une priorité",
       "subtask": "Ajouter une sous-tâche",
       "taskGoal": "Donner un objectif chiffré à une tâche",
-      "note": "Écrire une note",
+      "note": "Ajouter une note",
       "sketch": "Dessiner un croquis",
       "habit": "Créer une habitude",
       "habitDone": "Valider une habitude",
       "focus": "Terminer une session de concentration"
-    }
+    },
+    "picksLeft": "Couleurs à débloquer maintenant : {{count}}",
+    "pickBanner": "Touchez une couleur pour la débloquer pour toujours. Couleurs à débloquer : {{count}}"
   }
 }

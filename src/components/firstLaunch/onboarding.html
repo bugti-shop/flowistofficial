@@ -2345,9 +2345,6 @@
       const card = p.closest('.thought-bubble').parentElement.nextElementSibling;
       card.style.display = 'none';
       screenNotifications.querySelector('header button').style.visibility = 'hidden';
-      p.textContent = 'You’re all set! Come back tomorrow to grow your streak.';
-      typedScreens.delete(screenNotifications);
-      typeBubble(screenNotifications);
       finishOnboarding();
     }
 

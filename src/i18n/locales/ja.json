@@ -7185,11 +7185,10 @@
   },
   "flow": {
     "rewardsTitle": "レベル報酬",
-    "rewardsHint": "各レベルでテーマカラーを1つ、永久に無料で獲得できます。ポイントが減っても獲得した色は使えます。他のPro機能は有料のままです。",
+    "rewardsHint": "レベルに到達するたびに、好きなテーマカラーを1つずっと使えるようになります。その他のPro機能は有料のままです。",
     "rewardEarned": "永久に獲得済み",
     "rewardAt": "{{points}}ポイント",
     "chooseReward": "テーマを選ぶ",
-
     "title": "Flow Points",
     "points": "ポイント",
     "toNext": "{{level}}まであと{{points}}ポイント",
@@ -7238,17 +7237,17 @@
     "decrease": "減らす",
     "increase": "増やす",
     "levels": {
-      "drop": "最初のしずく",
-      "stream": "小川",
-      "river": "川",
-      "rapids": "急流",
-      "waterfall": "滝",
-      "tide": "満ち潮",
-      "ocean": "大海",
-      "legend": "フローの伝説"
+      "starter": "スターター",
+      "planner": "プランナー",
+      "builder": "ビルダー",
+      "achiever": "アチーバー",
+      "pro": "プロ",
+      "master": "マスター",
+      "grandmaster": "グランドマスター",
+      "flowist": "Flowist"
     },
     "howHabit": "習慣をチェックする",
-    "howNote": "ノートを書く",
+    "howNote": "ノートを追加",
     "howFocus": "集中セッションを終える",
     "firstUseReached": "初回ボーナス！",
     "firstsTitle": "すべて一度試そう",
@@ -7263,11 +7262,13 @@
       "priority": "優先度を設定する",
       "subtask": "サブタスクを追加する",
       "taskGoal": "タスクに数値目標を付ける",
-      "note": "ノートを書く",
+      "note": "ノートを追加",
       "sketch": "スケッチを描く",
       "habit": "習慣を作る",
       "habitDone": "習慣をチェックする",
       "focus": "集中セッションを終える"
-    }
+    },
+    "picksLeft": "今すぐ解放できるカラー: {{count}}",
+    "pickBanner": "好きなカラーをタップすると、ずっと使えるようになります。解放できるカラー: {{count}}"
   }
 }

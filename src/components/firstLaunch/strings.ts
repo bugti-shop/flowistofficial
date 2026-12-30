@@ -17,7 +17,7 @@ export const ONBOARDING_TEXT = [
   'One 25-min deep focus', 'Plan tomorrow in 2 min', 'Drink a glass of water', 'Walk for 10 minutes', 'Tick today’s streak',
   'Review weak topics', 'Keep 7-day streak', 'Check weekly progress', 'Clear one quick win', 'Review your week',
   'Read 2 pages', 'Sleep by 11 PM', 'Check weekly streak',
-  'You’re all set! Come back tomorrow to grow your streak.', 'Session complete!', 'Session ended',
+  'Session complete!', 'Session ended',
   'Schedule car wash for Saturday', 'Sample inserted • Due Saturday', 'Renew ID card by next week', 'Priority Low • Next week',
   'Call dentist at 4pm today', 'Priority High • Today 4:00 PM', 'Type a task or tap + for a sample.', '+ Add another task',
   'Awesome! Your task is at the top of your Inbox.', 'Added to top of Inbox!',

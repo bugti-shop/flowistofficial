@@ -7021,11 +7021,10 @@
   },
   "flow": {
     "rewardsTitle": "Your level rewards",
-    "rewardsHint": "One theme color at every level, free forever. Earned colors stay yours even if points drop. Other Pro features stay paid.",
+    "rewardsHint": "Every level you reach unlocks one theme color of your choice, yours forever. Other Pro features stay paid.",
     "rewardEarned": "Earned forever",
     "rewardAt": "{{points}} points",
     "chooseReward": "Choose your theme",
-
     "title": "Flow Points",
     "points": "points",
     "toNext": "{{points}} points to {{level}}",
@@ -7074,17 +7073,17 @@
     "decrease": "Decrease",
     "increase": "Increase",
     "levels": {
-      "drop": "First Drop",
-      "stream": "Stream",
-      "river": "River",
-      "rapids": "Rapids",
-      "waterfall": "Waterfall",
-      "tide": "High Tide",
-      "ocean": "Ocean",
-      "legend": "Flow Legend"
+      "starter": "Starter",
+      "planner": "Planner",
+      "builder": "Builder",
+      "achiever": "Achiever",
+      "pro": "Pro",
+      "master": "Master",
+      "grandmaster": "Grandmaster",
+      "flowist": "Flowist"
     },
     "howHabit": "Check in a habit",
-    "howNote": "Write a note",
+    "howNote": "Add a note",
     "howFocus": "Finish a focus session",
     "firstUseReached": "First time bonus!",
     "firstsTitle": "Try everything once",
@@ -7099,11 +7098,13 @@
       "priority": "Set a priority",
       "subtask": "Add a subtask",
       "taskGoal": "Give a task a number goal",
-      "note": "Write a note",
+      "note": "Add a note",
       "sketch": "Draw a sketch",
       "habit": "Create a habit",
       "habitDone": "Check in a habit",
       "focus": "Finish a focus session"
-    }
+    },
+    "picksLeft": "Colors you can unlock now: {{count}}",
+    "pickBanner": "Tap any color to unlock it forever. Colors you can unlock: {{count}}"
   }
 }

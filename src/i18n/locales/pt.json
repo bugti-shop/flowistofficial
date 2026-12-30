@@ -7185,11 +7185,10 @@
   },
   "flow": {
     "rewardsTitle": "Suas recompensas de nível",
-    "rewardsHint": "Uma cor de tema em cada nível, grátis para sempre. As cores conquistadas continuam suas mesmo se os pontos caírem. Os outros recursos Pro continuam pagos.",
+    "rewardsHint": "Cada nível alcançado desbloqueia uma cor de tema à sua escolha, sua para sempre. Os outros recursos Pro continuam pagos.",
     "rewardEarned": "Seu para sempre",
     "rewardAt": "{{points}} pontos",
     "chooseReward": "Escolha seu tema",
-
     "title": "Flow Points",
     "points": "pontos",
     "toNext": "{{points}} pontos para {{level}}",
@@ -7238,17 +7237,17 @@
     "decrease": "Diminuir",
     "increase": "Aumentar",
     "levels": {
-      "drop": "Primeira gota",
-      "stream": "Riacho",
-      "river": "Rio",
-      "rapids": "Corredeiras",
-      "waterfall": "Cachoeira",
-      "tide": "Maré alta",
-      "ocean": "Oceano",
-      "legend": "Lenda do Flow"
+      "starter": "Iniciante",
+      "planner": "Planejador",
+      "builder": "Construtor",
+      "achiever": "Realizador",
+      "pro": "Pro",
+      "master": "Mestre",
+      "grandmaster": "Grão-mestre",
+      "flowist": "Flowist"
     },
     "howHabit": "Marcar um hábito",
-    "howNote": "Escrever uma nota",
+    "howNote": "Adicionar uma nota",
     "howFocus": "Concluir uma sessão de foco",
     "firstUseReached": "Bônus de primeira vez!",
     "firstsTitle": "Experimente tudo uma vez",
@@ -7263,11 +7262,13 @@
       "priority": "Definir uma prioridade",
       "subtask": "Adicionar uma subtarefa",
       "taskGoal": "Dar a uma tarefa uma meta numérica",
-      "note": "Escrever uma nota",
+      "note": "Adicionar uma nota",
       "sketch": "Desenhar um esboço",
       "habit": "Criar um hábito",
       "habitDone": "Marcar um hábito",
       "focus": "Concluir uma sessão de foco"
-    }
+    },
+    "picksLeft": "Cores que você pode desbloquear agora: {{count}}",
+    "pickBanner": "Toque em qualquer cor para desbloqueá-la para sempre. Cores que você pode desbloquear: {{count}}"
   }
 }

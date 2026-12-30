@@ -9,15 +9,15 @@ const day = (patch: Partial<FlowDay>): FlowDay => ({ added: 0, features: 0, done
 const settings = DEFAULT_FLOW_SETTINGS;
 
 describe('Flow Points levels', () => {
-  it('uses eight Flowist-named levels from First Drop to Flow Legend', () => {
+  it('uses the eight owner-named levels from Starter to Flowist', () => {
     expect(FLOW_LEVELS.map(level => [level.key, level.min])).toEqual([
-      ['drop', 0], ['stream', 500], ['river', 2500], ['rapids', 5000],
-      ['waterfall', 7500], ['tide', 10000], ['ocean', 20000], ['legend', 50000],
+      ['starter', 0], ['planner', 500], ['builder', 2500], ['achiever', 5000],
+      ['pro', 7500], ['master', 10000], ['grandmaster', 20000], ['flowist', 50000],
     ]);
-    expect(flowLevelFor(499).key).toBe('drop');
-    expect(flowLevelFor(500).key).toBe('stream');
+    expect(flowLevelFor(499).key).toBe('starter');
+    expect(flowLevelFor(500).key).toBe('planner');
     expect(flowLevelFor(120).toNext).toBe(380);
-    expect(flowLevelFor(50000)).toMatchObject({ key: 'legend', nextKey: null, toNext: 0 });
+    expect(flowLevelFor(50000)).toMatchObject({ key: 'flowist', nextKey: null, toNext: 0 });
   });
 });
 
