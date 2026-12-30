@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatFocusTotal, greetingKey, isChartEmpty, nextCertificateGoal, nextStreakDay, showStreakShareCard, streakDayWord, summarizeMonth } from '@/lib/retention';
+import { formatFocusTotal, greetingKey, isChartEmpty, isStreakMilestoneUnlocked, nextCertificateGoal, nextStreakDay, showStreakShareCard, STREAK_MILESTONE_DAYS, streakDayWord, streakMilestonePercent, summarizeMonth } from '@/lib/retention';
 import { isFreeFeature } from '@/utils/freeFeatures';
 
 describe('first days in the app', () => {
@@ -25,6 +25,19 @@ describe('first days in the app', () => {
     expect(nextCertificateGoal(goals, 0, 0)).toEqual({ tasks: 10, days: 3 });
     expect(nextCertificateGoal(goals, 12, 3)).toEqual({ tasks: 50, days: 7 });
     expect(nextCertificateGoal(goals, 60, 9)).toBeUndefined();
+  });
+  it('unlocks the 30, 60 and 90-day certificates from the activity streak alone', () => {
+    expect(STREAK_MILESTONE_DAYS).toEqual([30, 60, 90]);
+    for (const days of STREAK_MILESTONE_DAYS) {
+      expect(isStreakMilestoneUnlocked(days, days - 1)).toBe(false);
+      expect(isStreakMilestoneUnlocked(days, days)).toBe(true);
+      expect(streakMilestonePercent(days, days / 2)).toBe(50);
+      expect(streakMilestonePercent(days, days + 10)).toBe(100);
+    }
+  });
+  it('uses a streak-only next-certificate goal without inventing a task target', () => {
+    expect(nextCertificateGoal([{ tasks: 0, days: 30 }], 0, 29)).toEqual({ tasks: 0, days: 30 });
+    expect(nextCertificateGoal([{ tasks: 0, days: 30 }], 0, 30)).toBeUndefined();
   });
   it('sums only this month in the monthly summary', () => {
     const now = new Date(2026, 11, 30);

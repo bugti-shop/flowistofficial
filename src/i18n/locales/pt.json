@@ -3577,6 +3577,28 @@
     "badges": "Emblemas de jornada",
     "shareBadge": "Compartilhar emblema",
     "shareError": "Falha ao compartilhar emblema",
+    "around_world": {
+        "name": "Volta ao mundo",
+        "description": "Circule o globo por nove lugares famosos em uma aventura de 180 tarefas",
+        "world_1": "Londres",
+        "world_1_desc": "O Big Ben marca sua primeira parada.",
+        "world_2": "Paris",
+        "world_2_desc": "A Torre Eiffel surge à sua frente.",
+        "world_3": "Cairo",
+        "world_3_desc": "As pirâmides se erguem sobre o deserto.",
+        "world_4": "Agra",
+        "world_4_desc": "O Taj Mahal dá as boas-vindas a você.",
+        "world_5": "Bangkok",
+        "world_5_desc": "Templos dourados iluminam a cidade.",
+        "world_6": "Tóquio",
+        "world_6_desc": "Ruas de neon e o Monte Fuji esperam por você.",
+        "world_7": "Sydney",
+        "world_7_desc": "Você chegou à Ópera de Sydney.",
+        "world_8": "Nova York",
+        "world_8_desc": "A Estátua da Liberdade recebe você.",
+        "world_9": "De volta para casa",
+        "world_9_desc": "Você deu a volta ao mundo — jornada concluída!"
+    },
     "noJourneysYet": "Nenhuma jornada ainda",
     "startFromProgress": "Inicie uma jornada virtual na página de Progresso para começar sua aventura!",
     "complete": "Concluído",
@@ -3629,6 +3651,20 @@
     "streak": "Sequência",
     "notes": "Notas",
     "tasksCompletedInDays": "{{tasks}}+ Tarefas Concluídas em {{days}}+ Dias",
+    "days": "Dias",
+    "streakMilestoneSummary": "{{days}} dias de atividade consistente",
+    "streak_30": {
+        "title": "Sequência de 30 dias",
+        "subtitle": "Um mês de consistência"
+    },
+    "streak_60": {
+        "title": "Sequência de 60 dias",
+        "subtitle": "Dois meses de disciplina"
+    },
+    "streak_90": {
+        "title": "Sequência de 90 dias",
+        "subtitle": "Um hábito para a vida toda"
+    },
     "beginner": {
       "title": "Iniciante",
       "subtitle": "Primeiros Passos"
@@ -7143,6 +7179,7 @@
     "monthHabits": "hábitos marcados",
     "monthFocus": "tempo de foco",
     "nextCertificate": "Próximo certificado: {{tasks}} tarefas e uma sequência de {{days}} dias",
+    "nextStreakCertificate": "Próximo certificado: uma sequência de atividade de {{days}} dias",
     "openProgress": "Sequência de atividade de {{count}} dias. Abrir Progresso",
     "yourTree": "Sua árvore está plantada"
   }

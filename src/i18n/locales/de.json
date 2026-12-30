@@ -3577,6 +3577,28 @@
     "badges": "Reise-Abzeichen",
     "shareBadge": "Abzeichen teilen",
     "shareError": "Fehler beim Teilen des Abzeichens",
+    "around_world": {
+        "name": "Einmal um die Welt",
+        "description": "Reise in einem Abenteuer mit 180 Aufgaben durch neun berühmte Orte rund um den Globus",
+        "world_1": "London",
+        "world_1_desc": "Big Ben markiert deinen ersten Stopp.",
+        "world_2": "Paris",
+        "world_2_desc": "Der Eiffelturm kommt in Sicht.",
+        "world_3": "Kairo",
+        "world_3_desc": "Die Pyramiden ragen über die Wüste.",
+        "world_4": "Agra",
+        "world_4_desc": "Das Taj Mahal heißt dich willkommen.",
+        "world_5": "Bangkok",
+        "world_5_desc": "Goldene Tempel erleuchten die Stadt.",
+        "world_6": "Tokio",
+        "world_6_desc": "Neonstraßen und der Fuji erwarten dich.",
+        "world_7": "Sydney",
+        "world_7_desc": "Du hast die Oper von Sydney erreicht.",
+        "world_8": "New York",
+        "world_8_desc": "Die Freiheitsstatue begrüßt dich.",
+        "world_9": "Wieder zu Hause",
+        "world_9_desc": "Du hast die Welt umrundet – Reise abgeschlossen!"
+    },
     "noJourneysYet": "Noch keine Reisen",
     "startFromProgress": "Starten Sie eine virtuelle Reise von der Fortschrittsseite, um Ihr Abenteuer zu beginnen!",
     "complete": "Abgeschlossen",
@@ -3629,6 +3651,20 @@
     "streak": "Serie",
     "notes": "Notizen",
     "tasksCompletedInDays": "{{tasks}}+ Aufgaben in {{days}}+ Tagen erledigt",
+    "days": "Tage",
+    "streakMilestoneSummary": "{{days}} Tage konsequente Aktivität",
+    "streak_30": {
+        "title": "30-Tage-Serie",
+        "subtitle": "Ein Monat Beständigkeit"
+    },
+    "streak_60": {
+        "title": "60-Tage-Serie",
+        "subtitle": "Zwei Monate Disziplin"
+    },
+    "streak_90": {
+        "title": "90-Tage-Serie",
+        "subtitle": "Eine Gewohnheit fürs Leben"
+    },
     "beginner": {
       "title": "Anfänger",
       "subtitle": "Erste Schritte"
@@ -7143,6 +7179,7 @@
     "monthHabits": "Gewohnheiten abgehakt",
     "monthFocus": "Fokuszeit",
     "nextCertificate": "Nächstes Zertifikat: {{tasks}} Aufgaben und eine {{days}}-Tage-Serie",
+    "nextStreakCertificate": "Nächstes Zertifikat: eine {{days}}-tägige Aktivitätsserie",
     "openProgress": "Aktivitätsserie von {{count}} Tagen. Fortschritt öffnen",
     "yourTree": "Dein Baum ist gepflanzt"
   }

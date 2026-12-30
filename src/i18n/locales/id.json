@@ -3561,6 +3561,28 @@
     "badges": "Lencana Perjalanan",
     "shareBadge": "Bagikan Lencana",
     "shareError": "Gagal membagikan lencana",
+    "around_world": {
+        "name": "Keliling Dunia",
+        "description": "Kelilingi dunia melalui sembilan tempat terkenal dalam petualangan 180 tugas",
+        "world_1": "London",
+        "world_1_desc": "Big Ben menandai perhentian pertamamu.",
+        "world_2": "Paris",
+        "world_2_desc": "Menara Eiffel mulai terlihat.",
+        "world_3": "Kairo",
+        "world_3_desc": "Piramida menjulang di atas gurun.",
+        "world_4": "Agra",
+        "world_4_desc": "Taj Mahal menyambutmu.",
+        "world_5": "Bangkok",
+        "world_5_desc": "Kuil-kuil emas menerangi kota.",
+        "world_6": "Tokyo",
+        "world_6_desc": "Jalanan neon dan Gunung Fuji menantimu.",
+        "world_7": "Sydney",
+        "world_7_desc": "Kamu tiba di Sydney Opera House.",
+        "world_8": "New York",
+        "world_8_desc": "Patung Liberty menyambutmu.",
+        "world_9": "Kembali ke Rumah",
+        "world_9_desc": "Kamu mengelilingi dunia — perjalanan selesai!"
+    },
     "noJourneysYet": "Belum ada perjalanan",
     "startFromProgress": "Mulai perjalanan virtual dari halaman Kemajuan untuk memulai petualangan Anda!",
     "complete": "Selesai",
@@ -3613,6 +3635,20 @@
     "streak": "Runtun",
     "notes": "Catatan",
     "tasksCompletedInDays": "{{tasks}}+ Tugas Selesai dalam {{days}}+ Hari",
+    "days": "Hari",
+    "streakMilestoneSummary": "{{days}} hari aktivitas yang konsisten",
+    "streak_30": {
+        "title": "Rangkaian 30 Hari",
+        "subtitle": "Satu Bulan Konsistensi"
+    },
+    "streak_60": {
+        "title": "Rangkaian 60 Hari",
+        "subtitle": "Dua Bulan Disiplin"
+    },
+    "streak_90": {
+        "title": "Rangkaian 90 Hari",
+        "subtitle": "Kebiasaan Seumur Hidup"
+    },
     "beginner": {
       "title": "Pemula",
       "subtitle": "Langkah Pertama"
@@ -6979,6 +7015,7 @@
     "monthHabits": "kebiasaan dicentang",
     "monthFocus": "waktu fokus",
     "nextCertificate": "Sertifikat berikutnya: {{tasks}} tugas dan rentetan {{days}} hari",
+    "nextStreakCertificate": "Sertifikat berikutnya: rangkaian aktivitas {{days}} hari",
     "openProgress": "Rentetan aktivitas {{count}} hari. Buka Progres",
     "yourTree": "Pohonmu sudah ditanam"
   }

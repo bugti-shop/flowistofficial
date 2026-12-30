@@ -19,6 +19,7 @@ import {
   abandonJourney,
   VirtualJourneyData,
   getJourneyBadges,
+  getJourneyMilestoneProgress,
 } from '@/utils/virtualJourneyStorage';
 import {
   Sheet,
@@ -112,15 +113,17 @@ export const VirtualJourneyCard = () => {
     // Blend optimistic bumps in so the bar advances the moment a task is
     // ticked, even before storage / journey advancement have caught up.
     const totalDone = Math.min(rawDone + optimisticBump, totalJourneyTasks);
-    const percent = Math.min((totalDone / totalJourneyTasks) * 100, 100);
     const isComplete = !!progress.completedAt;
 
     const currentMsIndex = progress.currentMilestoneIndex ?? 0;
     const nextMilestone = currentMsIndex < journey.milestones.length ? journey.milestones[currentMsIndex] : undefined;
     const currentMsBase = progress.currentMilestoneTasks ?? 0;
-    const currentMsTasksDisplay = nextMilestone
-      ? Math.min(currentMsBase + optimisticBump, nextMilestone.tasksRequired - (currentMsIndex > 0 ? journey.milestones[currentMsIndex - 1].tasksRequired : 0))
-      : currentMsBase;
+    const milestoneProgress = nextMilestone
+      ? getJourneyMilestoneProgress(journey, currentMsIndex, currentMsBase + optimisticBump)
+      : null;
+    const currentMsTasksDisplay = milestoneProgress?.completed ?? currentMsBase;
+    const tasksAway = milestoneProgress?.remaining ?? 0;
+    const currentMilestonePercent = milestoneProgress?.percent ?? 100;
     const lastReached = [...journey.milestones].reverse().find(m => progress.milestonesReached.includes(m.id));
 
     return (
@@ -247,10 +250,25 @@ export const VirtualJourneyCard = () => {
               {isComplete
                 ? `🏆 ${t('journey.journeyComplete', 'Journey Complete! 🎉')}`
                 : nextMilestone
-                  ? `${t('journey.next', 'Next')}: ${jt.milestoneName(journey, nextMilestone)} · ${nextMilestone.tasksRequired - currentMsTasksDisplay} ${t('common.tasks', 'tasks')} ${t('journey.away', 'away')}`
+                  ? `${t('journey.next', 'Next')}: ${jt.milestoneName(journey, nextMilestone)} · ${tasksAway} ${t('common.tasks', 'tasks')} ${t('journey.away', 'away')}`
                   : lastReached ? jt.milestoneName(journey, lastReached) : t('journey.startingPoint', 'Starting point')}
             </span>
           </div>
+
+          {!isComplete && nextMilestone && (
+            <div className="mb-3 sm:mb-4" data-testid="journey-next-progress">
+              <div
+                className="h-1.5 overflow-hidden rounded-full bg-[#F3F4F6] dark:bg-muted"
+                role="progressbar"
+                aria-label={jt.milestoneName(journey, nextMilestone)}
+                aria-valuemin={0}
+                aria-valuemax={milestoneProgress?.target ?? 0}
+                aria-valuenow={currentMsTasksDisplay}
+              >
+                <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${currentMilestonePercent}%` }} />
+              </div>
+            </div>
+          )}
 
           {/* Numbered milestones list */}
           <div className="rounded-xl border border-[#E5E7EB] dark:border-border overflow-hidden">

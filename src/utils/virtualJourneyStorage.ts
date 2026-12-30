@@ -166,6 +166,25 @@ export const ALL_JOURNEYS: Journey[] = [
       { id: 'sp_6', name: 'Mars Landing!', tasksRequired: 100, icon: '🏆', description: 'One giant leap! You\'re on Mars!' },
     ],
   },
+  {
+    id: 'around_world',
+    name: 'Around the World',
+    emoji: '🌍',
+    description: 'Circle the globe through nine famous places in a 180-task adventure',
+    totalTasks: 180,
+    color: 'accent-indigo',
+    milestones: [
+      { id: 'world_1', name: 'London', tasksRequired: 12, icon: '🇬🇧', description: 'Big Ben marks your first stop.' },
+      { id: 'world_2', name: 'Paris', tasksRequired: 28, icon: '🗼', description: 'The Eiffel Tower comes into view.' },
+      { id: 'world_3', name: 'Cairo', tasksRequired: 48, icon: '🔺', description: 'The pyramids rise over the desert.' },
+      { id: 'world_4', name: 'Agra', tasksRequired: 72, icon: '🕌', description: 'The Taj Mahal welcomes you.' },
+      { id: 'world_5', name: 'Bangkok', tasksRequired: 96, icon: '🛕', description: 'Golden temples light up the city.' },
+      { id: 'world_6', name: 'Tokyo', tasksRequired: 122, icon: '🗾', description: 'Neon streets and Mount Fuji await.' },
+      { id: 'world_7', name: 'Sydney', tasksRequired: 148, icon: '🌉', description: 'You reached the Opera House.' },
+      { id: 'world_8', name: 'New York', tasksRequired: 170, icon: '🗽', description: 'The Statue of Liberty greets you.' },
+      { id: 'world_9', name: 'Home Again', tasksRequired: 180, icon: '🏆', description: 'You circled the world — journey complete!' },
+    ],
+  },
 ];
 
 const STORAGE_KEY = 'flowist_virtual_journey';
@@ -318,6 +337,25 @@ const getMilestoneTarget = (journey: Journey, milestoneIndex: number) => {
   if (!current) return 0;
   const previous = milestoneIndex > 0 ? journey.milestones[milestoneIndex - 1].tasksRequired : 0;
   return Math.max(current.tasksRequired - previous, 0);
+};
+
+export interface JourneyMilestoneProgress {
+  completed: number;
+  target: number;
+  remaining: number;
+  percent: number;
+}
+
+/** Progress inside one milestone, not against the journey's cumulative task total. */
+export const getJourneyMilestoneProgress = (journey: Journey, milestoneIndex: number, currentTasks: number): JourneyMilestoneProgress => {
+  const target = getMilestoneTarget(journey, milestoneIndex);
+  const completed = Math.min(Math.max(0, currentTasks), target);
+  return {
+    completed,
+    target,
+    remaining: Math.max(target - completed, 0),
+    percent: target > 0 ? Math.min((completed / target) * 100, 100) : 100,
+  };
 };
 
 export const advanceJourney = (): { newMilestone?: JourneyMilestone; journeyCompleted?: boolean } => {

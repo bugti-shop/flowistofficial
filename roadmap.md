@@ -343,5 +343,6 @@
 - [x] Day 1: empty Home greeting + planted pine + "Add your first task"; Progress "Start Day 1 today" card, share/QR card hidden at 0 streak, empty-chart message, four ranges (24h/7d/30d/All). Checked at 360px.
 - [x] Day 3: Home header streak badge → Progress; "Activity streak" vs "habit streak"; 8 PM reminder names the day at risk.
 - [x] Day 7 / month: Virtual Journey above the chart, next-certificate goal line, "This month" summary, real Focus Time total.
-- [ ] Not built: 7-day celebration, streak freeze, widgets, Task History and journey progress bar already existed and were left as they are; new 90-day certificate, extra journeys and a usage-based Pro offer wait on the owner's decision.
+- [x] Existing 7-day celebration, streak freeze, widgets and Task History were retained; a usage-based Pro offer was not added.
+- [x] Add 30/60/90-day streak-only certificates and the 180-task, nine-milestone Around the World journey; correct per-milestone remaining counts and add its small progress bar. All 944 tests and 360px browser checks pass.
 - [ ] Check the new wording in es/pt/fr/de/id/ja/ko on screen, and the 8 PM reminder on a rebuilt phone.

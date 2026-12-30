@@ -3577,6 +3577,28 @@
     "badges": "Insignias de viaje",
     "shareBadge": "Compartir insignia",
     "shareError": "Error al compartir insignia",
+    "around_world": {
+        "name": "La vuelta al mundo",
+        "description": "Recorre el mundo por nueve lugares famosos en una aventura de 180 tareas",
+        "world_1": "Londres",
+        "world_1_desc": "El Big Ben marca tu primera parada.",
+        "world_2": "París",
+        "world_2_desc": "La Torre Eiffel aparece ante ti.",
+        "world_3": "El Cairo",
+        "world_3_desc": "Las pirámides se alzan sobre el desierto.",
+        "world_4": "Agra",
+        "world_4_desc": "El Taj Mahal te da la bienvenida.",
+        "world_5": "Bangkok",
+        "world_5_desc": "Los templos dorados iluminan la ciudad.",
+        "world_6": "Tokio",
+        "world_6_desc": "Las calles de neón y el monte Fuji te esperan.",
+        "world_7": "Sídney",
+        "world_7_desc": "Has llegado a la Ópera de Sídney.",
+        "world_8": "Nueva York",
+        "world_8_desc": "La Estatua de la Libertad te recibe.",
+        "world_9": "De vuelta a casa",
+        "world_9_desc": "¡Has dado la vuelta al mundo: viaje completado!"
+    },
     "noJourneysYet": "Aún no hay viajes",
     "startFromProgress": "¡Inicia un viaje virtual desde la página de Progreso para comenzar tu aventura!",
     "complete": "Completado",
@@ -3629,6 +3651,20 @@
     "streak": "Racha",
     "notes": "Notas",
     "tasksCompletedInDays": "{{tasks}}+ Tareas Completadas en {{days}}+ Días",
+    "days": "Días",
+    "streakMilestoneSummary": "{{days}} días de actividad constante",
+    "streak_30": {
+        "title": "Racha de 30 días",
+        "subtitle": "Un mes de constancia"
+    },
+    "streak_60": {
+        "title": "Racha de 60 días",
+        "subtitle": "Dos meses de disciplina"
+    },
+    "streak_90": {
+        "title": "Racha de 90 días",
+        "subtitle": "Un hábito para toda la vida"
+    },
     "beginner": {
       "title": "Principiante",
       "subtitle": "Primeros Pasos"
@@ -7143,6 +7179,7 @@
     "monthHabits": "hábitos marcados",
     "monthFocus": "tiempo de enfoque",
     "nextCertificate": "Próximo certificado: {{tasks}} tareas y una racha de {{days}} días",
+    "nextStreakCertificate": "Próximo certificado: una racha de actividad de {{days}} días",
     "openProgress": "Racha de actividad de {{count}} días. Abrir Progreso",
     "yourTree": "Tu árbol está plantado"
   }

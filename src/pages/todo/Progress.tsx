@@ -443,7 +443,9 @@ const Progress = () => {
             )}
             <Award className="h-6 w-6" style={{ color: '#D97706' }} strokeWidth={2.25} />
             <span className="text-sm font-semibold" style={{ color: '#D97706' }}>{i18n.t("auto.certificates_b3e4e", "Certificates")}</span>
-            {certificateGoal && <span className="text-[12px] leading-snug text-center" style={{ color: '#92400E' }} data-testid="certificate-goal">{t('retention.nextCertificate', 'Next certificate: {{tasks}} tasks and a {{days}}-day streak', { tasks: certificateGoal.tasks, days: certificateGoal.days })}</span>}
+            {certificateGoal && <span className="text-[12px] leading-snug text-center" style={{ color: '#92400E' }} data-testid="certificate-goal">{certificateGoal.tasks > 0
+              ? t('retention.nextCertificate', 'Next certificate: {{tasks}} tasks and a {{days}}-day streak', { tasks: certificateGoal.tasks, days: certificateGoal.days })
+              : t('retention.nextStreakCertificate', 'Next certificate: a {{days}}-day activity streak', { days: certificateGoal.days })}</span>}
           </button>
         </div>
 

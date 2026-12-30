@@ -3577,6 +3577,28 @@
     "badges": "ジャーニーバッジ",
     "shareBadge": "バッジを共有",
     "shareError": "バッジの共有に失敗",
+    "around_world": {
+        "name": "世界一周",
+        "description": "180個のタスクで9つの有名な場所をめぐる冒険",
+        "world_1": "ロンドン",
+        "world_1_desc": "ビッグベンが最初の立ち寄り先を告げます。",
+        "world_2": "パリ",
+        "world_2_desc": "エッフェル塔が見えてきました。",
+        "world_3": "カイロ",
+        "world_3_desc": "ピラミッドが砂漠にそびえています。",
+        "world_4": "アーグラ",
+        "world_4_desc": "タージ・マハルがあなたを迎えます。",
+        "world_5": "バンコク",
+        "world_5_desc": "黄金の寺院が街を照らします。",
+        "world_6": "東京",
+        "world_6_desc": "ネオンの街並みと富士山が待っています。",
+        "world_7": "シドニー",
+        "world_7_desc": "シドニー・オペラハウスに到着しました。",
+        "world_8": "ニューヨーク",
+        "world_8_desc": "自由の女神があなたを迎えます。",
+        "world_9": "帰宅",
+        "world_9_desc": "世界一周を達成しました。旅完了！"
+    },
     "noJourneysYet": "まだ旅がありません",
     "startFromProgress": "進捗ページからバーチャル旅を始めて冒険を開始しましょう！",
     "complete": "完了",
@@ -3629,6 +3651,20 @@
     "streak": "連続",
     "notes": "ノート",
     "tasksCompletedInDays": "{{tasks}}+タスクを{{days}}+日で完了",
+    "days": "日",
+    "streakMilestoneSummary": "{{days}}日間の継続的なアクティビティ",
+    "streak_30": {
+        "title": "30日連続",
+        "subtitle": "1か月の継続"
+    },
+    "streak_60": {
+        "title": "60日連続",
+        "subtitle": "2か月の規律"
+    },
+    "streak_90": {
+        "title": "90日連続",
+        "subtitle": "一生の習慣"
+    },
     "beginner": {
       "title": "初心者",
       "subtitle": "最初の一歩"
@@ -7143,6 +7179,7 @@
     "monthHabits": "習慣チェック",
     "monthFocus": "集中時間",
     "nextCertificate": "次の証明書：タスク{{tasks}}件と{{days}}日連続",
+    "nextStreakCertificate": "次の証明書：{{days}}日間のアクティビティ連続記録",
     "openProgress": "アクティビティ連続 {{count}}日。進捗を開く",
     "yourTree": "あなたの木が植えられました"
   }

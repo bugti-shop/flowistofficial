@@ -3577,6 +3577,28 @@
     "badges": "Badges de voyage",
     "shareBadge": "Partager le badge",
     "shareError": "Échec du partage du badge",
+    "around_world": {
+        "name": "Le tour du monde",
+        "description": "Faites le tour du monde en passant par neuf lieux célèbres dans une aventure de 180 tâches",
+        "world_1": "Londres",
+        "world_1_desc": "Big Ben marque votre première étape.",
+        "world_2": "Paris",
+        "world_2_desc": "La tour Eiffel apparaît devant vous.",
+        "world_3": "Le Caire",
+        "world_3_desc": "Les pyramides s’élèvent au-dessus du désert.",
+        "world_4": "Agra",
+        "world_4_desc": "Le Taj Mahal vous accueille.",
+        "world_5": "Bangkok",
+        "world_5_desc": "Les temples dorés illuminent la ville.",
+        "world_6": "Tokyo",
+        "world_6_desc": "Les rues néon et le mont Fuji vous attendent.",
+        "world_7": "Sydney",
+        "world_7_desc": "Vous êtes arrivé à l’Opéra de Sydney.",
+        "world_8": "New York",
+        "world_8_desc": "La statue de la Liberté vous accueille.",
+        "world_9": "De retour à la maison",
+        "world_9_desc": "Vous avez fait le tour du monde — voyage terminé !"
+    },
     "noJourneysYet": "Aucun voyage encore",
     "startFromProgress": "Démarrez un voyage virtuel depuis la page Progrès pour commencer votre aventure !",
     "complete": "Terminé",
@@ -3629,6 +3651,20 @@
     "streak": "Série",
     "notes": "Notes",
     "tasksCompletedInDays": "{{tasks}}+ Tâches Complétées en {{days}}+ Jours",
+    "days": "Jours",
+    "streakMilestoneSummary": "{{days}} jours d’activité régulière",
+    "streak_30": {
+        "title": "Série de 30 jours",
+        "subtitle": "Un mois de régularité"
+    },
+    "streak_60": {
+        "title": "Série de 60 jours",
+        "subtitle": "Deux mois de discipline"
+    },
+    "streak_90": {
+        "title": "Série de 90 jours",
+        "subtitle": "Une habitude pour la vie"
+    },
     "beginner": {
       "title": "Débutant",
       "subtitle": "Premiers Pas"
@@ -7143,6 +7179,7 @@
     "monthHabits": "habitudes cochées",
     "monthFocus": "temps de focus",
     "nextCertificate": "Prochain certificat : {{tasks}} tâches et une série de {{days}} jours",
+    "nextStreakCertificate": "Prochain certificat : une série d’activité de {{days}} jours",
     "openProgress": "Série d'activité de {{count}} jours. Ouvrir Progrès",
     "yourTree": "Votre arbre est planté"
   }

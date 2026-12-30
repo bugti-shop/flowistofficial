@@ -3577,6 +3577,28 @@
     "badges": "여정 배지",
     "shareBadge": "배지 공유",
     "shareError": "배지 공유 실패",
+    "around_world": {
+        "name": "세계 일주",
+        "description": "180개의 할 일로 유명한 아홉 곳을 여행하는 모험",
+        "world_1": "런던",
+        "world_1_desc": "빅벤이 첫 번째 목적지를 알립니다.",
+        "world_2": "파리",
+        "world_2_desc": "에펠탑이 눈앞에 나타납니다.",
+        "world_3": "카이로",
+        "world_3_desc": "피라미드가 사막 위로 솟아 있습니다.",
+        "world_4": "아그라",
+        "world_4_desc": "타지마할이 당신을 맞이합니다.",
+        "world_5": "방콕",
+        "world_5_desc": "황금 사원이 도시를 밝힙니다.",
+        "world_6": "도쿄",
+        "world_6_desc": "네온 거리와 후지산이 기다립니다.",
+        "world_7": "시드니",
+        "world_7_desc": "시드니 오페라하우스에 도착했습니다.",
+        "world_8": "뉴욕",
+        "world_8_desc": "자유의 여신상이 당신을 맞이합니다.",
+        "world_9": "집으로",
+        "world_9_desc": "세계 일주를 완료했습니다. 여행 완료!"
+    },
     "noJourneysYet": "아직 여행이 없습니다",
     "startFromProgress": "진행 페이지에서 가상 여행을 시작하여 모험을 시작하세요!",
     "complete": "완료",
@@ -3629,6 +3651,20 @@
     "streak": "연속",
     "notes": "노트",
     "tasksCompletedInDays": "{{tasks}}+개 작업을 {{days}}+일에 완료",
+    "days": "일",
+    "streakMilestoneSummary": "{{days}}일간 꾸준한 활동",
+    "streak_30": {
+        "title": "30일 연속",
+        "subtitle": "한 달의 꾸준함"
+    },
+    "streak_60": {
+        "title": "60일 연속",
+        "subtitle": "두 달의 규율"
+    },
+    "streak_90": {
+        "title": "90일 연속",
+        "subtitle": "평생의 습관"
+    },
     "beginner": {
       "title": "초보자",
       "subtitle": "첫 걸음"
@@ -7143,6 +7179,7 @@
     "monthHabits": "습관 체크",
     "monthFocus": "집중 시간",
     "nextCertificate": "다음 인증서: 할 일 {{tasks}}개와 {{days}}일 연속",
+    "nextStreakCertificate": "다음 인증서: {{days}}일 연속 활동",
     "openProgress": "활동 {{count}}일 연속. 진행 상황 열기",
     "yourTree": "나무가 심어졌어요"
   }

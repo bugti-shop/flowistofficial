@@ -23,6 +23,7 @@ import { loadFolders } from '@/utils/folderStorage';
 import { StreakData } from '@/utils/streakStorage';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { format } from '@/i18n/dateFormat';
+import { isStreakMilestoneUnlocked, streakMilestonePercent } from '@/lib/retention';
 import { lazyHtml2canvas } from '@/utils/lazyHtml2canvas';
 import { LazyConfetti as Confetti } from '@/components/LazyConfetti';
 import { useUserProfile } from '@/hooks/useUserProfile';
@@ -35,6 +36,8 @@ import { shareImageBlob } from '@/utils/shareImage';
 
 export interface CertificateLevel {
   id: string;
+  /** When set, this certificate is earned by the activity streak alone. */
+  milestoneDays?: number;
   level: number;
   title: string;
   subtitle: string;
@@ -56,7 +59,7 @@ export interface CertificateLevel {
   };
 }
 
-const CERTIFICATE_LEVELS: CertificateLevel[] = [
+export const CERTIFICATE_LEVELS: CertificateLevel[] = [
   {
     id: 'first_step',
     level: 0,
@@ -109,8 +112,62 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
     },
   },
   {
-    id: 'expert',
+    id: 'streak_30',
     level: 3,
+    milestoneDays: 30,
+    title: '30 Day Streak',
+    get subtitle() { return i18n.t('certificates.streak_30.subtitle', 'One Month of Consistency'); },
+    icon: Flame,
+    requirements: { tasksCompleted: 0, streakDays: 30, notesCreated: 0, foldersUsed: 0 },
+    certificateText: 'This certifies that the holder has maintained a 30-day activity streak on Flowist. Thirty consecutive days of meaningful action show that productivity has become a steady part of everyday life.',
+    linkedInDescription: '🔥 I earned the Flowist 30 Day Streak Certificate!\n\nThirty consecutive days of showing up and doing something meaningful. Small actions, repeated daily, became real momentum.\n\n#30DayStreak #Flowist #Consistency #Productivity',
+    colors: {
+      bg: 'linear-gradient(160deg, hsl(20, 45%, 9%), hsl(28, 50%, 14%))',
+      accent: 'hsl(25, 95%, 55%)',
+      text: 'hsl(30, 80%, 72%)',
+      border: 'hsl(25, 55%, 30%)',
+      glow: 'hsl(25, 95%, 55%, 0.16)',
+    },
+  },
+  {
+    id: 'streak_60',
+    level: 4,
+    milestoneDays: 60,
+    title: '60 Day Streak',
+    get subtitle() { return i18n.t('certificates.streak_60.subtitle', 'Two Months of Discipline'); },
+    icon: Award,
+    requirements: { tasksCompleted: 0, streakDays: 60, notesCreated: 0, foldersUsed: 0 },
+    certificateText: 'This certifies that the holder has maintained a 60-day activity streak on Flowist. Two months of consistent action demonstrate discipline, resilience and a reliable personal productivity system.',
+    linkedInDescription: '🏆 I earned the Flowist 60 Day Streak Certificate!\n\nSixty days of meaningful action — two full months of keeping the promise I made to myself.\n\n#60DayStreak #Flowist #Discipline #PersonalGrowth',
+    colors: {
+      bg: 'linear-gradient(160deg, hsl(205, 40%, 9%), hsl(215, 45%, 14%))',
+      accent: 'hsl(200, 90%, 60%)',
+      text: 'hsl(205, 70%, 75%)',
+      border: 'hsl(205, 50%, 30%)',
+      glow: 'hsl(200, 90%, 60%, 0.16)',
+    },
+  },
+  {
+    id: 'streak_90',
+    level: 5,
+    milestoneDays: 90,
+    title: '90 Day Streak',
+    get subtitle() { return i18n.t('certificates.streak_90.subtitle', 'A Habit for Life'); },
+    icon: Crown,
+    requirements: { tasksCompleted: 0, streakDays: 90, notesCreated: 0, foldersUsed: 0 },
+    certificateText: 'This certifies that the holder has maintained a 90-day activity streak on Flowist. Three months of daily meaningful action mark the transformation from a temporary challenge into an enduring habit.',
+    linkedInDescription: '👑 I earned the Flowist 90 Day Streak Certificate!\n\nNinety consecutive days of meaningful action. What began as a daily challenge is now part of who I am.\n\n#90DayStreak #Flowist #Habits #Consistency',
+    colors: {
+      bg: 'linear-gradient(160deg, hsl(265, 38%, 9%), hsl(280, 42%, 14%))',
+      accent: 'hsl(45, 100%, 58%)',
+      text: 'hsl(45, 75%, 74%)',
+      border: 'hsl(45, 45%, 30%)',
+      glow: 'hsl(45, 100%, 58%, 0.18)',
+    },
+  },
+  {
+    id: 'expert',
+    level: 6,
     title: 'Expert',
     get subtitle() { return i18n.t("auto.provenDiscipline_22b4d", "Proven Discipline"); },
     icon: Award,
@@ -127,7 +184,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
   },
   {
     id: 'champion',
-    level: 4,
+    level: 7,
     title: 'Champion',
     get subtitle() { return i18n.t("auto.elitePerformer_0901e", "Elite Performer"); },
     icon: Crown,
@@ -144,7 +201,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
   },
   {
     id: 'master',
-    level: 5,
+    level: 8,
     title: 'Master',
     get subtitle() { return i18n.t("auto.legendaryStatus_e907a", "Legendary Status"); },
     icon: Gem,
@@ -161,7 +218,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
   },
   {
     id: 'legend',
-    level: 6,
+    level: 9,
     title: '365 Days',
     get subtitle() { return i18n.t("auto.yearLongDiscipline_da68c", "Year-Long Discipline"); },
     icon: Crown,
@@ -178,7 +235,7 @@ const CERTIFICATE_LEVELS: CertificateLevel[] = [
   },
   {
     id: 'immortal',
-    level: 7,
+    level: 10,
     title: '1000 Days',
     get subtitle() { return i18n.t("auto.immortalProductivity_ec604", "Immortal Productivity"); },
     icon: Gem,
@@ -206,19 +263,20 @@ interface UserProgress {
   foldersUsed: number;
 }
 
-const computeUnlockPercent = (progress: UserProgress, cert: CertificateLevel): number => {
+export const computeUnlockPercent = (progress: UserProgress, cert: CertificateLevel): number => {
+  if (cert.milestoneDays) return streakMilestonePercent(cert.milestoneDays, progress.longestStreak);
   const r = cert.requirements;
-  const parts = [
-    Math.min(progress.tasksCompleted / r.tasksCompleted, 1),
-    Math.min(progress.longestStreak / r.streakDays, 1),
-    Math.min(progress.notesCreated / r.notesCreated, 1),
-    Math.min(progress.foldersUsed / r.foldersUsed, 1),
-  ];
-  return Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100);
+  const parts: number[] = [];
+  if (r.tasksCompleted > 0) parts.push(Math.min(progress.tasksCompleted / r.tasksCompleted, 1));
+  if (r.streakDays > 0) parts.push(Math.min(progress.longestStreak / r.streakDays, 1));
+  if (r.notesCreated > 0) parts.push(Math.min(progress.notesCreated / r.notesCreated, 1));
+  if (r.foldersUsed > 0) parts.push(Math.min(progress.foldersUsed / r.foldersUsed, 1));
+  return parts.length ? Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100) : 0;
 };
 
-const isUnlocked = (progress: UserProgress, cert: CertificateLevel, firstStepEarned?: boolean): boolean => {
+export const isUnlocked = (progress: UserProgress, cert: CertificateLevel, firstStepEarned?: boolean): boolean => {
   if (cert.id === 'first_step') return !!firstStepEarned;
+  if (cert.milestoneDays) return isStreakMilestoneUnlocked(cert.milestoneDays, progress.longestStreak);
   const r = cert.requirements;
   return (
     progress.tasksCompleted >= r.tasksCompleted &&
@@ -605,7 +663,9 @@ const CertificateDetail = ({
   const getCertTitle = (c: CertificateLevel) => t(`certificates.${c.id}.title`, c.title);
   const getCertSubtitle = (c: CertificateLevel) => t(`certificates.${c.id}.subtitle`, c.subtitle);
 
-  const reqRows = [
+  const reqRows = cert.milestoneDays ? [
+    { label: t('certificates.streakDays', 'Streak days'), current: progress.longestStreak, required: cert.milestoneDays, icon: <Flame className="h-3 w-3" /> },
+  ] : [
     { label: t('certificates.tasksCompleted', 'Tasks completed'), current: progress.tasksCompleted, required: r.tasksCompleted, icon: <Check className="h-3 w-3" /> },
     { label: t('certificates.streakDays', 'Streak days'), current: progress.longestStreak, required: r.streakDays, icon: <Flame className="h-3 w-3" /> },
     { label: t('certificates.notesCreated', 'Notes created'), current: progress.notesCreated, required: r.notesCreated, icon: <FileText className="h-3 w-3" /> },
@@ -799,11 +859,17 @@ const CertificateCard = ({ cert, unlocked, userName, userAvatar }: { cert: Certi
         </div>
 
         <div style={{ width: '100%' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '12px' }}>
-            <CertStat value={`${cert.requirements.tasksCompleted}+`} label={t('certificates.tasks', 'Tasks')} accent={cert.colors.accent} />
-            <CertStat value={`${cert.requirements.streakDays}d`} label={t('certificates.streak', 'Streak')} accent={cert.colors.accent} />
-            <CertStat value={`${cert.requirements.notesCreated}+`} label={t('certificates.notes', 'Notes')} accent={cert.colors.accent} />
-          </div>
+          {cert.milestoneDays ? (
+            <div style={{ marginBottom: '12px' }}>
+              <CertStat value={`${cert.milestoneDays}`} label={t('certificates.days', 'Days')} accent={cert.colors.accent} />
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px', marginBottom: '12px' }}>
+              <CertStat value={`${cert.requirements.tasksCompleted}+`} label={t('certificates.tasks', 'Tasks')} accent={cert.colors.accent} />
+              <CertStat value={`${cert.requirements.streakDays}d`} label={t('certificates.streak', 'Streak')} accent={cert.colors.accent} />
+              <CertStat value={`${cert.requirements.notesCreated}+`} label={t('certificates.notes', 'Notes')} accent={cert.colors.accent} />
+            </div>
+          )}
 
           <div style={{
             textAlign: 'center', marginBottom: '16px', padding: '8px 12px',
@@ -811,7 +877,9 @@ const CertificateCard = ({ cert, unlocked, userName, userAvatar }: { cert: Certi
             border: `1px solid ${cert.colors.accent}20`,
           }}>
             <p style={{ fontSize: '11px', fontWeight: 700, color: cert.colors.accent }}>
-              {t('certificates.tasksCompletedInDays', { tasks: cert.requirements.tasksCompleted, days: cert.requirements.streakDays })}
+              {cert.milestoneDays
+                ? t('certificates.streakMilestoneSummary', '{{days}} days of consistent activity', { days: cert.milestoneDays })
+                : t('certificates.tasksCompletedInDays', { tasks: cert.requirements.tasksCompleted, days: cert.requirements.streakDays })}
             </p>
           </div>
 
@@ -1064,7 +1132,9 @@ const CertificateCelebration = ({ cert, windowSize, onDismiss }: CertificateCele
               {t('certificates.certificateOfAchievement', 'Certificate of Achievement')}
             </p>
             <p className="text-xs mt-2 leading-relaxed" style={{ color: 'hsl(0,0%,100%,0.6)' }}>
-              {cert.requirements.tasksCompleted}+ {t('certificates.tasks', 'tasks').toLowerCase()} · {cert.requirements.streakDays}d {t('certificates.streak', 'streak').toLowerCase()} · {cert.requirements.notesCreated}+ {t('certificates.notes', 'notes').toLowerCase()}
+              {cert.milestoneDays
+                ? t('certificates.streakMilestoneSummary', '{{days}} days of consistent activity', { days: cert.milestoneDays })
+                : <>{cert.requirements.tasksCompleted}+ {t('certificates.tasks', 'tasks').toLowerCase()} · {cert.requirements.streakDays}d {t('certificates.streak', 'streak').toLowerCase()} · {cert.requirements.notesCreated}+ {t('certificates.notes', 'notes').toLowerCase()}</>}
             </p>
             <div className="h-0.5 w-12 mx-auto rounded-full mt-3" style={{ background: cert.colors.accent }} />
           </div>
