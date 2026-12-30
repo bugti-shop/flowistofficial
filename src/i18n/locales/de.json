@@ -7018,7 +7018,10 @@
     "privacy": "Datenschutzerklärung",
     "usageBanner": "Du hast {{notes}} Notizen und {{tasks}} Aufgaben erstellt. Schalte unbegrenzte Nutzung frei.",
     "trialExpired": "Deine 3-tägige kostenlose Testphase ist abgelaufen. Schalte unbegrenzte Nutzung frei, um weiter Inhalte zu erstellen.",
-    "terms": "Allgemeine Geschäftsbedingungen"
+    "terms": "Allgemeine Geschäftsbedingungen",
+    "unlockTrial": "Schalte deine {{days}}-tägige Gratis-Testphase frei. Kündige vor Ablauf und du zahlst nichts.",
+    "trialThen": "{{days}} Tage gratis, danach dieser Preis. Verlängert sich bis zur Kündigung.",
+    "startTrial": "{{days}} Tage gratis testen"
   },
   "scanNote": {
     "preview": "Vorschau",

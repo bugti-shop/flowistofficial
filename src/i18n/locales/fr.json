@@ -7018,7 +7018,10 @@
     "privacy": "Politique de Confidentialité",
     "usageBanner": "Vous avez créé {{notes}} notes et {{tasks}} tâches. Passez à l’illimité.",
     "trialExpired": "Votre essai gratuit de 3 jours est terminé. Passez à l’illimité pour continuer à créer.",
-    "terms": "Conditions générales"
+    "terms": "Conditions générales",
+    "unlockTrial": "Débloquez votre essai gratuit de {{days}} jours. Annulez avant la fin et vous ne payez rien.",
+    "trialThen": "Gratuit pendant {{days}} jours, puis ce prix. Renouvelé jusqu’à annulation.",
+    "startTrial": "Démarrer l’essai gratuit de {{days}} jours"
   },
   "scanNote": {
     "preview": "Aperçu",

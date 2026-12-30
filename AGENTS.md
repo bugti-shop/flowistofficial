@@ -34,6 +34,7 @@
 - Inline compact lossless transparent web logos through themeLogo for instant accents; retain opaque native masters. Section headers use AppLogo's shared size for consistent branding.
 - Main navigation headers use SectionHeaderRow/shared section-header classes for identical geometry and typography; the shared calendar owns its month-year header to avoid duplicate titles.
 - Notes/To-Do tabs navigate on pointer-down (keyboard via click), guarded by pending path.
+- Trial wording/CTA come only from lib/storeTrial reading the store product; the app never grants trial days, so promises match store charges.
 - Source native subscription totals from the matching store product or offering and disable purchase until a localized price arrives; never substitute a USD estimate in the iOS paywall.
 - `--safe-bottom` combines SystemBars' measured Android inset with the WebView safe-area inset; never fixed heights.
 - Use native Android AlarmClock intents and a device-local reboot-restorable registry alongside existing local notifications; JS timers cannot wake a killed app or locked device.

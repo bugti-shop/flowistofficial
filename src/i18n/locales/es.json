@@ -7018,7 +7018,10 @@
     "privacy": "Política de Privacidad",
     "usageBanner": "Has creado {{notes}} notas y {{tasks}} tareas. Desbloquea el acceso ilimitado.",
     "trialExpired": "Tu prueba gratuita de 3 días ha terminado. Desbloquea el acceso ilimitado para seguir creando.",
-    "terms": "Términos y condiciones"
+    "terms": "Términos y condiciones",
+    "unlockTrial": "Desbloquea tu prueba gratis de {{days}} días. Cancela antes de que termine y no pagas nada.",
+    "trialThen": "Gratis durante {{days}} días, luego este precio. Se renueva hasta que canceles.",
+    "startTrial": "Iniciar prueba gratis de {{days}} días"
   },
   "scanNote": {
     "preview": "Vista previa",

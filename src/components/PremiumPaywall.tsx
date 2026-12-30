@@ -28,6 +28,7 @@ import { BILLING_CONFIG } from '@/lib/billing';
 import { triggerTripleHeavyHaptic } from '@/utils/haptics';
 import { supabase } from '@/lib/supabase';
 import { getLocalLifetimeMax } from '@/utils/lifetimeCountersCloud';
+import { storeTrialDays } from '@/lib/storeTrial';
 import { loadTasksFromDB, updateTaskInDB } from '@/utils/taskStorage';
 import { formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
 import { format } from '@/i18n/dateFormat';
@@ -52,6 +53,9 @@ function usePaywallLogic() {
   const [adminError, setAdminError] = useState('');
 
   const [storePrices, setStorePrices] = useState<Partial<Record<ProductType, string>>>({});
+  // Free-trial days the store reports per plan, and plans whose trial this buyer already used (App Store).
+  const [storeTrials, setStoreTrials] = useState<Partial<Record<ProductType, number>>>({});
+  const [trialUsed, setTrialUsed] = useState<Partial<Record<ProductType, boolean>>>({});
   const isNative = Capacitor.isNativePlatform();
 
   // Offerings may not contain every product. Fetch the same store products that
@@ -69,12 +73,26 @@ function usePaywallLogic() {
       .then(({ products }) => {
         if (!mounted) return;
         const prices: Partial<Record<ProductType, string>> = {};
+        const trials: Partial<Record<ProductType, number>> = {};
+        const ids: Partial<Record<ProductType, string>> = {};
         (Object.keys(BILLING_CONFIG) as ProductType[]).forEach(type => {
           const id = BILLING_CONFIG[type].productId.split(':')[0];
           const product = products.find(p => p.identifier === BILLING_CONFIG[type].productId || p.identifier === id || p.identifier?.startsWith(`${id}:`));
           if (product?.priceString) prices[type] = product.priceString;
+          if (product && type !== 'lifetime') { trials[type] = storeTrialDays(product); ids[type] = product.identifier; }
         });
         setStorePrices(prev => ({ ...prev, ...prices }));
+        setStoreTrials(prev => ({ ...prev, ...trials }));
+        // The App Store lists an introductory offer even for people who already used it.
+        if (Capacitor.getPlatform() === 'ios' && Object.keys(ids).length) {
+          (Purchases as any).checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: Object.values(ids) })
+            .then((result: Record<string, { status?: number }>) => {
+              if (!mounted) return;
+              const used: Partial<Record<ProductType, boolean>> = {};
+              (Object.keys(ids) as ProductType[]).forEach(type => { used[type] = result?.[ids[type]!]?.status === 1; });
+              setTrialUsed(used);
+            }).catch(() => {});
+        }
       })
       .catch(() => { /* Offerings may still provide localized prices. */ });
     return () => { mounted = false; };
@@ -112,13 +130,28 @@ function usePaywallLogic() {
       }
       return storePrices[type] || null;
     };
+    const findTrial = (type: ProductType): number => {
+      if (type === 'lifetime' || trialUsed[type]) return 0;
+      const expectedId = BILLING_CONFIG[type].productId.split(':')[0];
+      const pkg = allPackages.find(p => p.packageType === typeMap[type] && p.product?.identifier?.startsWith(expectedId))
+        || allPackages.find(p => p.product?.identifier?.startsWith(expectedId));
+      return storeTrialDays(pkg?.product) || storeTrials[type] || 0;
+    };
 
     return FALLBACK_PLANS.map(plan => ({
       ...plan,
       price: isNative ? findPrice(plan.id) : plan.price,
+      trialDays: isNative ? findTrial(plan.id) : 0,
       period: { monthly: 'month', yearly: 'year', lifetime: 'one-time' }[plan.id],
     }));
-  }, [offerings, storePrices, isNative]);
+  }, [offerings, storePrices, storeTrials, trialUsed, isNative]);
+
+  // The paywall that ends onboarding opens on a plan with a free trial when the store offers one.
+  const trialPlan = PLANS.find(plan => plan.id === 'yearly' && plan.trialDays > 0) || PLANS.find(plan => plan.trialDays > 0);
+  const trialPlanId = trialPlan?.id;
+  useEffect(() => {
+    if (showPaywall && paywallFeature === 'onboarding_complete' && trialPlanId) setSelectedPlan(trialPlanId);
+  }, [showPaywall, paywallFeature, trialPlanId]);
 
   const currentPlan = PLANS.find(p => p.id === selectedPlan)!;
   const pricesMissing = isNative && PLANS.some(p => !p.price);
@@ -249,7 +282,9 @@ function usePaywallLogic() {
     pro: i18n.t("auto.premiumUnlocksEveryAdvancedTool_aeb50", "Premium unlocks every advanced tool and higher free-plan limit."),
     daily_free_reminder: 'Upgrade to Premium for unlimited access across notes, tasks, habits, and tools.',
     onboarding_skip: 'Upgrade to Premium to start with every advanced feature unlocked.',
-    onboarding_complete: 'Upgrade to Premium to keep building without limits.',
+    onboarding_complete: trialPlan
+      ? t('paywall.unlockTrial', 'Unlock your {{days}}-day free trial. Cancel any time before it ends and you pay nothing.', { days: trialPlan.trialDays })
+      : 'Upgrade to Premium to keep building without limits.',
     linkedin_formatter: 'LinkedIn Text Formatter is a Premium feature. Upgrade to unlock polished posts.',
     note_templates: 'Note Templates are a Premium feature. Upgrade to save time with templates.',
     app_lock: 'App Lock is a Premium feature. Upgrade to protect your workspace.',
@@ -739,11 +774,13 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
            {currentPlan.price ?? i18n.t("auto.priceLoading_ce4aa", "Price loading…")}
          </p>
          <p className="text-[11px] text-white/70 mb-2">
-           {isLifetime ? i18n.t("auto.oneTimePurchaseNoAuto_769db", "One-time purchase · No auto-renewal.") : i18n.t("auto.autoRenewsAtThisPrice_b7c05", "Auto-renews at this price until cancelled.")}
+           {isLifetime ? i18n.t("auto.oneTimePurchaseNoAuto_769db", "One-time purchase · No auto-renewal.") : currentPlan.trialDays > 0 ? t('paywall.trialThen', 'Free for {{days}} days, then this price. Auto-renews until cancelled.', { days: currentPlan.trialDays }) : i18n.t("auto.autoRenewsAtThisPrice_b7c05", "Auto-renews at this price until cancelled.")}
          </p>
         {(() => {
           const ctaLabel = isPurchasing
             ? t('onboarding.paywall.processing')
+            : !isLifetime && currentPlan.trialDays > 0
+              ? t('paywall.startTrial', 'Start {{days}}-day free trial', { days: currentPlan.trialDays })
             : isLifetime
               ? i18n.t('localization.buyLifetime', 'Buy Lifetime · {{price}}', { price: currentPlan.price ?? displayText('Price loading…') })
               : i18n.t('localization.subscribe', 'Subscribe · {{price}} per {{period}}', { price: currentPlan.price ?? displayText('Price loading…'), period: displayText(currentPlan.period) });

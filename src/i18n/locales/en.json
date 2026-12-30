@@ -6915,7 +6915,10 @@
     "usageBanner": "You've created {{notes}} notes & {{tasks}} tasks. Unlock unlimited.",
     "trialExpired": "Your 3-day free trial has ended. Unlock unlimited to keep creating.",
     "terms": "Terms & Conditions",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "unlockTrial": "Unlock your {{days}}-day free trial. Cancel any time before it ends and you pay nothing.",
+    "trialThen": "Free for {{days}} days, then this price. Auto-renews until cancelled.",
+    "startTrial": "Start {{days}}-day free trial"
   },
   "taskCountdown": {
     "title": "Countdown",

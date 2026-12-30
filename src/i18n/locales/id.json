@@ -6854,7 +6854,10 @@
     "usageBanner": "Anda telah membuat {{notes}} catatan & {{tasks}} tugas. Buka unlimited.",
     "trialExpired": "Uji coba gratis 2 hari Anda telah berakhir. Buka unlimited untuk terus membuat.",
     "privacy": "Kebijakan Privasi",
-    "terms": "Syarat & Ketentuan"
+    "terms": "Syarat & Ketentuan",
+    "unlockTrial": "Buka uji coba gratis {{days}} hari. Batalkan sebelum berakhir dan kamu tidak membayar apa pun.",
+    "trialThen": "Gratis {{days}} hari, lalu harga ini. Diperpanjang sampai dibatalkan.",
+    "startTrial": "Mulai uji coba gratis {{days}} hari"
   },
   "scanNote": {
     "preview": "Pratinjau",

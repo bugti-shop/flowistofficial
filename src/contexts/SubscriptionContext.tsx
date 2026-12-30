@@ -849,11 +849,11 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
 
       console.log('RevenueCat: Purchasing store product directly:', storeProduct.identifier);
       
-      // Renewing plans use their base option without a free-trial offer.
+      // Renewing plans use the store's default option, which carries the free trial for eligible buyers.
       // Lifetime is a one-time store product and has no subscription option.
       const baseOption = productType === 'lifetime'
         ? null
-        : (storeProduct as any).subscriptionOptions?.find((opt: any) => opt.isBasePlan);
+        : ((storeProduct as any).defaultOption || (storeProduct as any).subscriptionOptions?.find((opt: any) => opt.isBasePlan));
       const purchaseOptions: any = { product: storeProduct };
       if (baseOption) purchaseOptions.subscriptionOption = baseOption;
 
