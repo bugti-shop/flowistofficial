@@ -9,9 +9,9 @@ describe('requested free allowances', () => {
   it('keeps exactly the four named widgets free', () => {
     expect(['single-note', 'single-task', 'single-habit', 'add-note', 'add-task', 'add-habit', 'notes', 'tasks', 'habits'].filter(isFreeWidget)).toEqual(['single-note', 'single-task', 'add-note', 'notes']);
   });
-  it('exempts the basic timer but not tree transformation or history', () => {
+  it('exempts the timer and its growing tree but not history', () => {
     expect(isFreeFeature('pomodoro')).toBe(true);
-    expect(isFreeFeature('focus_garden')).toBe(false);
+    expect(isFreeFeature('focus_garden')).toBe(true);
     expect(isFreeFeature('task_history')).toBe(false);
     expect(isFreeFeature('deadline_countdown')).toBe(false);
   });

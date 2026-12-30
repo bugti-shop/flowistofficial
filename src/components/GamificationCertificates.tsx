@@ -1099,3 +1099,7 @@ const CertificateCelebration = ({ cert, windowSize, onDismiss }: CertificateCele
     </motion.div>
   );
 };
+
+
+/** Task and streak goals of each certificate, in order, for the Progress page's next-goal line. */
+export const CERTIFICATE_GOALS = CERTIFICATE_LEVELS.map(level => ({ tasks: level.requirements.tasksCompleted, days: level.requirements.streakDays }));

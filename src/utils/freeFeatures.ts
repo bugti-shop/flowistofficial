@@ -1,5 +1,5 @@
-/** Task Focus exemption shared by legacy and current entry points. */
-export const isFreeFeature = (feature: string): boolean => feature === 'pomodoro';
+/** Focus is free in full: the timer and its growing tree and other scenes. */
+export const isFreeFeature = (feature: string): boolean => feature === 'pomodoro' || feature === 'focus_garden';
 
 export const isFreeAccent = (theme: string): boolean => theme === 'crimson' || theme === 'mocha';
 export const isFreeWidget = (widget: string): boolean =>

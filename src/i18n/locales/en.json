@@ -6955,5 +6955,31 @@
     "buyLifetime": "Buy Lifetime · {{price}}",
     "subscribe": "Subscribe · {{price}} per {{period}}",
     "allAccents": "All {{count}} accents"
+  },
+  "retention": {
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "lightUpDay": "Finish one small task today and light up {{day}}.",
+    "addFirstTask": "Add your first task",
+    "startDayOne": "Start Day 1 today",
+    "addTask": "Add a task",
+    "activityStreak": "Activity streak",
+    "activityStreakHint": "Tasks, notes, habits and focus all count",
+    "habitStreak": "habit streak",
+    "habitStreakCount": "{{count}} day habit streak",
+    "saveDay": "Do one small thing today to save Day {{day}}",
+    "comeBack": "Come back tomorrow for Day {{day}}",
+    "chartEmpty": "Finish your first task today — your chart will grow here.",
+    "range7d": "7d",
+    "range30d": "30d",
+    "rangeAll": "All",
+    "thisMonth": "This month",
+    "monthTasks": "tasks done",
+    "monthHabits": "habit check-ins",
+    "monthFocus": "focus time",
+    "nextCertificate": "Next certificate: {{tasks}} tasks and a {{days}}-day streak",
+    "openProgress": "{{count}} day activity streak. Open Progress",
+    "yourTree": "Your tree is planted"
   }
 }

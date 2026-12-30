@@ -6955,5 +6955,31 @@
     "signInRequired": "Masuk untuk menggunakan fitur AI",
     "signInRequiredDesc": "Pelanggan Pro pun perlu masuk terlebih dahulu agar kredit AI tersinkron ke akun Anda.",
     "signIn": "Masuk"
+  },
+  "retention": {
+    "goodMorning": "Selamat pagi",
+    "goodAfternoon": "Selamat siang",
+    "goodEvening": "Selamat malam",
+    "lightUpDay": "Selesaikan satu tugas kecil hari ini dan nyalakan {{day}}.",
+    "addFirstTask": "Tambahkan tugas pertamamu",
+    "startDayOne": "Mulai Hari 1 hari ini",
+    "addTask": "Tambah tugas",
+    "activityStreak": "Rentetan aktivitas",
+    "activityStreakHint": "Tugas, catatan, kebiasaan, dan fokus dihitung",
+    "habitStreak": "rentetan kebiasaan",
+    "habitStreakCount": "Rentetan kebiasaan {{count}} hari",
+    "saveDay": "Lakukan satu hal kecil hari ini untuk menyelamatkan Hari {{day}}",
+    "comeBack": "Kembali besok untuk Hari {{day}}",
+    "chartEmpty": "Selesaikan tugas pertamamu hari ini — grafikmu akan tumbuh di sini.",
+    "range7d": "7h",
+    "range30d": "30h",
+    "rangeAll": "Semua",
+    "thisMonth": "Bulan ini",
+    "monthTasks": "tugas selesai",
+    "monthHabits": "kebiasaan dicentang",
+    "monthFocus": "waktu fokus",
+    "nextCertificate": "Sertifikat berikutnya: {{tasks}} tugas dan rentetan {{days}} hari",
+    "openProgress": "Rentetan aktivitas {{count}} hari. Buka Progres",
+    "yourTree": "Pohonmu sudah ditanam"
   }
 }

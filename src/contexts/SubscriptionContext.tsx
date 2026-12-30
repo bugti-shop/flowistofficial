@@ -52,7 +52,6 @@ export type SubscriptionPlanType = 'none' | 'weekly' | 'monthly' | 'yearly' | 'l
 
 // All premium features list
 export const PREMIUM_FEATURES = [
-  'focus_garden',
   'accent_themes',
   'task_history',
   'premium_widgets',

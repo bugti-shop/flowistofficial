@@ -7119,5 +7119,31 @@
     "signInRequired": "AI機能を使うにはサインイン",
     "signInRequiredDesc": "Proプランをご利用の方も、AIクレジットをアカウントに同期するため、まずサインインしてください。",
     "signIn": "サインイン"
+  },
+  "retention": {
+    "goodMorning": "おはようございます",
+    "goodAfternoon": "こんにちは",
+    "goodEvening": "こんばんは",
+    "lightUpDay": "今日、小さなタスクを1つ終えて{{day}}を点灯させましょう。",
+    "addFirstTask": "最初のタスクを追加",
+    "startDayOne": "今日から1日目を始めよう",
+    "addTask": "タスクを追加",
+    "activityStreak": "アクティビティ連続記録",
+    "activityStreakHint": "タスク・メモ・習慣・集中がすべて対象",
+    "habitStreak": "習慣の連続",
+    "habitStreakCount": "習慣の連続 {{count}}日",
+    "saveDay": "今日小さなことを1つして{{day}}日目を守ろう",
+    "comeBack": "明日また来て{{day}}日目へ",
+    "chartEmpty": "今日最初のタスクを終えると、ここにグラフが育ちます。",
+    "range7d": "7日",
+    "range30d": "30日",
+    "rangeAll": "すべて",
+    "thisMonth": "今月",
+    "monthTasks": "完了タスク",
+    "monthHabits": "習慣チェック",
+    "monthFocus": "集中時間",
+    "nextCertificate": "次の証明書：タスク{{tasks}}件と{{days}}日連続",
+    "openProgress": "アクティビティ連続 {{count}}日。進捗を開く",
+    "yourTree": "あなたの木が植えられました"
   }
 }

@@ -26,8 +26,6 @@ import bgMountain from '@/assets/focus/focus-mountain.jpg';
 import bgForest from '@/assets/focus/focus-forest.jpg';
 import bgOcean from '@/assets/focus/focus-ocean.jpg';
 import bgAlpine from '@/assets/focus/focus-alpine.jpg';
-import { useSubscription } from '@/contexts/SubscriptionContext';
-import { PremiumCrown } from '@/components/PremiumCrown';
 
 const fmtMMSS = (sec: number) => {
   const s = Math.max(0, Math.floor(sec));
@@ -270,7 +268,6 @@ const useFocusAudio = () => {
 // ---- Component -------------------------------------------------------------
 export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCompleted = false, autoStart = false }: FocusModeProps) => {
   useTranslation();
-  const { isPro, requireProFeature } = useSubscription();
   const [prefs, setPrefs] = useState<FocusPrefs>(() => loadPrefs());
   const [remaining, setRemaining] = useState(prefs.durationMin * 60);
   const [running, setRunning] = useState(false);
@@ -739,13 +736,12 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
         <div className="absolute inset-0 focus-fullscreen-backdrop" />
       ) : (
         <>
-          {isPro ? <FocusScene scene={prefs.scene} progress={progress} running={running} durationSec={total} /> : <div className="absolute inset-0 focus-fullscreen-backdrop" />}
+          <FocusScene scene={prefs.scene} progress={progress} running={running} durationSec={total} />
           <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-black/30 to-transparent" />
         </>
       )}
 
       <div className="relative h-full w-full flex flex-col" style={{ paddingTop: 'max(env(safe-area-inset-top), 16px)', paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
-        {!isPro && !prefs.fullScreen && <Button variant="ghost" aria-label={i18n.t("auto.unlockGrowingTree_d96d0", "Unlock growing tree")} onClick={() => requireProFeature('focus_garden')} className="absolute top-20 right-4 z-10 gap-2"><PremiumCrown size={20} />{i18n.t("auto.growingTree_36279", "Growing tree")}</Button>}
         <div className={cn("relative z-10 flex items-center justify-between px-4", controlVisibility)}>
           <button onClick={attemptClose} className="h-10 w-10 grid place-items-center rounded-full hover:bg-white/10" aria-label={i18n.t("auto.close_bbfa7", "Close")}>
             <ChevronDown className="h-6 w-6" />
@@ -917,12 +913,11 @@ export const FocusMode = ({ open, onClose, taskId, taskTitle, onComplete, taskCo
               const Icon = { tree: TreePine, mountain: Mountain, campfire: Flame }[scene];
               const label = { tree: 'Tree', mountain: 'Mountain', campfire: 'Campfire' }[scene];
               return <Button key={scene} variant="ghost" aria-pressed={prefs.scene === scene} className="w-full justify-start gap-3 rounded-md" onClick={() => {
-                if (!requireProFeature('focus_garden')) return;
                 updatePrefs({ scene });
                 if (prefs.fullScreen) toggleFullscreen();
                 setShowMenu(false);
                 revealControls();
-              }}><Icon className="h-4 w-4" /><span className="flex-1 text-left">{label}</span>{prefs.scene === scene ? <Check className="h-4 w-4" /> : !isPro ? <PremiumCrown size={16} /> : null}</Button>;
+              }}><Icon className="h-4 w-4" /><span className="flex-1 text-left">{label}</span>{prefs.scene === scene ? <Check className="h-4 w-4" /> : null}</Button>;
             })}
           </div>
           {onComplete && pinnedTask.id === taskId && !taskCompleted && (

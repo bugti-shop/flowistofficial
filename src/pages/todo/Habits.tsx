@@ -357,9 +357,9 @@ const Habits = () => {
     <div className="habits-page min-h-screen pb-32">
       <header className="habits-header">
         <SectionHeaderRow title={i18n.t("auto.habitTracker_dcc9c", "Habit Tracker")} actions={
-          <div className="flex items-center gap-2"><div className="habit-streak" aria-label={i18n.t("auto.dayStreak_7e293", "{{v0}} day streak", { v0: Math.max(0, ...habits.map(h => h.currentStreak)) })}>
+          <div className="flex items-center gap-2"><div className="habit-streak" aria-label={i18n.t('retention.habitStreakCount', '{{count}} day habit streak', { count: Math.max(0, ...habits.map(h => h.currentStreak)) })}>
             <Flame className="h-6 w-6 text-primary" />
-            <div><strong>{Math.max(0, ...habits.map(h => h.currentStreak))}</strong><span>{i18n.t("auto.dayStreak_ca360", "day streak")}</span></div>
+            <div><strong>{Math.max(0, ...habits.map(h => h.currentStreak))}</strong><span>{i18n.t('retention.habitStreak', 'habit streak')}</span></div>
           </div></div>
         } />
       </header>

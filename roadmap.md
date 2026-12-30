@@ -337,3 +337,11 @@
 - [x] Auto-crop alarm artwork to a square around visually prominent content; rounded corners on web and Android; preserve the original task image and Stop size.
 - [ ] Verify alarm delivery/crop after lock and reboot on a rebuilt Android phone; no Android device available here.
 - [ ] Receive new cloud edits while the app is fully closed: requires a native background delivery mechanism; current alarms use the last received account data.
+
+## Retention checklist (Day 1 → 90 days)
+- [x] Focus tree and scenes free for everyone; paywall comparison row removed. Rule test passes; not opened on screen this turn.
+- [x] Day 1: empty Home greeting + planted pine + "Add your first task"; Progress "Start Day 1 today" card, share/QR card hidden at 0 streak, empty-chart message, four ranges (24h/7d/30d/All). Checked at 360px.
+- [x] Day 3: Home header streak badge → Progress; "Activity streak" vs "habit streak"; 8 PM reminder names the day at risk.
+- [x] Day 7 / month: Virtual Journey above the chart, next-certificate goal line, "This month" summary, real Focus Time total.
+- [ ] Not built: 7-day celebration, streak freeze, widgets, Task History and journey progress bar already existed and were left as they are; new 90-day certificate, extra journeys and a usage-based Pro offer wait on the owner's decision.
+- [ ] Check the new wording in es/pt/fr/de/id/ja/ko on screen, and the 8 PM reminder on a rebuilt phone.

@@ -2,10 +2,14 @@ import i18n from '@/i18n';
 import { lazy, Suspense, useState, useEffect, startTransition } from 'react';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { format } from '@/i18n/dateFormat';
+import { formatFocusTotal, isStreakStarted, nextCertificateGoal, nextStreakDay, summarizeMonth, type MonthSummary } from '@/lib/retention';
+import { loadPomodoroSessions } from '@/utils/pomodoroStorage';
 import { TodoLayout } from './TodoLayout';
 import { useStreak } from '@/hooks/useStreak';
 import { cn } from '@/lib/utils';
-import { Flame, Check, Snowflake, Trophy, Zap, TrendingUp, Calendar, Gift, Clock, Award, CheckSquare, FileText, Sprout } from 'lucide-react';
+import { Flame, Check, Snowflake, Trophy, Zap, TrendingUp, Calendar, Gift, Clock, Award, CheckSquare, FileText, Sprout, Plus } from 'lucide-react';
 import { loadTodoItems } from '@/utils/todoItemsStorage';
 import { tasksCache } from '@/utils/taskStorage';
 
@@ -14,7 +18,7 @@ import { startOfWeek, endOfWeek } from 'date-fns';
 import { checkDailyReward, loadDailyRewardData } from '@/utils/dailyRewardStorage';
 import { SafeComponent } from '@/components/ErrorBoundary';
 
-import { GamificationCertificates, hasNewCertificates } from '@/components/GamificationCertificates';
+import { GamificationCertificates, hasNewCertificates, CERTIFICATE_GOALS } from '@/components/GamificationCertificates';
 import { StreakDetailSheet } from '@/components/StreakDetailSheet';
 import { StreakSocietyBadge } from '@/components/StreakSocietyBadge';
 import { useFirstVisitTour } from '@/features/tours/useFeatureTour';
@@ -38,6 +42,7 @@ const summarizeProgressTasks = (tasks: NonNullable<typeof tasksCache>) => {
 
 const Progress = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { openPaywall } = useSubscription();
   const { data, isLoading, completedToday, atRisk, status, weekData, gracePeriodRemaining, isPro } = useStreak();
   useFirstVisitTour('/todo/progress');
@@ -54,6 +59,8 @@ const Progress = () => {
   const [allTasks, setAllTasks] = useState<any[]>(tasksCache || []);
   const [notesCount, setNotesCount] = useState(0);
   const [habitsThisWeek, setHabitsThisWeek] = useState(0);
+  const [month, setMonth] = useState<MonthSummary>({ tasks: 0, habits: 0, focusSec: 0 });
+  const [focusTotalSec, setFocusTotalSec] = useState(0);
   const [showCertificates, setShowCertificates] = useState(false);
   const [showStreakDetail, setShowStreakDetail] = useState(false);
   const [rewardDay, setRewardDay] = useState(1);
@@ -74,8 +81,11 @@ const Progress = () => {
   useEffect(() => {
     let alive = true;
     const loadTaskStats = async () => {
+      let monthTasks: any[] = [];
+      let monthHabits: any[] = [];
       try {
         const tasks = await loadTodoItems();
+        monthTasks = tasks;
         if (!alive) return;
         const summary = summarizeProgressTasks(tasks);
         startTransition(() => {
@@ -98,6 +108,7 @@ const Progress = () => {
         const { loadHabits } = await import('@/utils/habitStorage');
         const habits = await loadHabits();
         if (!alive) return;
+        monthHabits = habits;
         const wStart = startOfWeek(new Date(), { weekStartsOn: 0 }).getTime();
         const wEnd = endOfWeek(new Date(), { weekStartsOn: 0 }).getTime();
         let count = 0;
@@ -110,6 +121,11 @@ const Progress = () => {
         }
         setHabitsThisWeek(count);
       } catch {}
+      if (!alive) return;
+      // Real focus time and this month's totals, from what was actually finished.
+      const sessions = loadPomodoroSessions();
+      setFocusTotalSec(sessions.reduce((sum, session) => sum + (session.type === 'focus' ? session.durationSec || 0 : 0), 0));
+      setMonth(summarizeMonth(monthTasks, monthHabits, sessions, new Date()));
     };
     const loadSecondaryStats = async () => {
       try {
@@ -185,6 +201,8 @@ const Progress = () => {
     { value: 30, icon: Flame, label: i18n.t("auto.1Month_42fa5", "1 month"), color: 'text-streak' },
   ];
 
+  const streak = data?.currentStreak || 0;
+  const certificateGoal = nextCertificateGoal(CERTIFICATE_GOALS, lifetimeCompleted, data?.longestStreak || 0);
   const TASKS_FOR_FREEZE = 5;
   const dailyTaskCount = data?.dailyTaskCount || 0;
   const freezeProgress = Math.min(dailyTaskCount, TASKS_FOR_FREEZE);
@@ -195,25 +213,69 @@ const Progress = () => {
     <TodoLayout title={t('nav.progress', 'Progress')}>
       <div className="container mx-auto px-1.5 sm:px-3 py-6 sm:py-8 space-y-5 sm:space-y-7 max-w-4xl">
         
-        {/* Blue Streak Hero Card */}
+        {/* Streak Hero Card */}
         <SafeComponent fallback={null}>
+          {!isStreakStarted(streak) ? (
+            <div
+              data-testid="streak-start-card"
+              className="relative w-full rounded-xl px-6 sm:px-8 py-7 sm:py-9 text-left overflow-hidden"
+              style={{ background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-dark)) 100%)' }}
+            >
+              <div className="relative z-10 max-w-[15.5rem]">
+                <p className="text-[12px] font-semibold uppercase tracking-wider text-white/80">{t('retention.activityStreak', 'Activity streak')}</p>
+                <h2 className="mt-2 text-[28px] sm:text-4xl font-extrabold leading-[1.1] tracking-tight text-white">{t('retention.startDayOne', 'Start Day 1 today')}</h2>
+                <p className="mt-2 text-[15px] leading-snug text-white/90">{t('retention.lightUpDay', 'Finish one small task today and light up {{day}}.', { day: format(new Date(), 'EEEE') })}</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/todo/today?add=1')}
+                  className="mt-5 inline-flex h-11 items-center gap-1.5 rounded-full bg-white px-5 text-[15px] font-semibold text-primary active:scale-[0.97] transition-transform"
+                >
+                  <Plus className="h-[18px] w-[18px]" strokeWidth={2.6} />{t('retention.addTask', 'Add a task')}
+                </button>
+              </div>
+            {/* Decorative flame illustration on the right */}
+            <div className="pointer-events-none absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 opacity-90">
+              <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="sm:w-[150px] sm:h-[170px]">
+                <defs>
+                  <radialGradient id="flameGlow" cx="50%" cy="55%" r="55%">
+                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
+                    <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.12" />
+                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="72" r="58" fill="url(#flameGlow)" />
+                <path
+                  d="M60 14c8 14 22 24 22 42 0 20-14 34-22 34S38 76 38 56c0-12 8-20 14-30 2-4 6-8 8-12z"
+                  fill="#FFFFFF"
+                  fillOpacity="0.28"
+                />
+                <path
+                  d="M60 40c4 8 12 14 12 24 0 12-8 20-12 20s-12-8-12-20c0-7 4-11 8-16 2-2 3-5 4-8z"
+                  fill="#FFFFFF"
+                  fillOpacity="0.55"
+                />
+              </svg>
+            </div>
+            </div>
+          ) : (
           <button
             onClick={() => setShowStreakDetail(true)}
-            className="relative w-full rounded-xl px-6 sm:px-8 py-8 sm:py-10 text-left overflow-hidden active:scale-[0.99] transition-transform min-h-[180px] sm:min-h-[220px]"
+            className="relative w-full rounded-xl px-6 sm:px-8 py-7 sm:py-9 text-left overflow-hidden active:scale-[0.99] transition-transform min-h-[180px] sm:min-h-[220px]"
             style={{ background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-dark)) 100%)' }}
           >
-            <div className="relative z-10">
-              <p className="text-7xl sm:text-8xl font-extrabold text-white leading-none tracking-tight">
-                {data?.currentStreak || 0}
-              </p>
-              <div className="flex items-center gap-2 mt-3 sm:mt-4">
-                <span className="text-xl sm:text-2xl font-semibold text-white">
-                  {t('streak.dayStreak', 'Day Streak')}
-                </span>
+            <div className="relative z-10 max-w-[15.5rem]">
+              <p className="text-[12px] font-semibold uppercase tracking-wider text-white/80">{t('retention.activityStreak', 'Activity streak')}</p>
+              <p className="mt-1 text-7xl sm:text-8xl font-extrabold text-white leading-none tracking-tight">{streak}</p>
+              <div className="flex items-center gap-2 mt-3">
+                <span className="text-xl sm:text-2xl font-semibold text-white">{t('streak.dayStreak', 'Day Streak')}</span>
                 <Flame className="h-6 w-6 sm:h-7 sm:w-7 text-orange-300 fill-orange-400" />
               </div>
+              <p className="mt-2 text-[14px] leading-snug text-white/90">
+                {completedToday
+                  ? t('retention.comeBack', 'Come back tomorrow for Day {{day}}', { day: nextStreakDay(streak) })
+                  : t('retention.saveDay', 'Do one small thing today to save Day {{day}}', { day: nextStreakDay(streak) })}
+              </p>
             </div>
-
             {/* Decorative flame illustration on the right */}
             <div className="pointer-events-none absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 opacity-90">
               <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="sm:w-[150px] sm:h-[170px]">
@@ -238,6 +300,8 @@ const Progress = () => {
               </svg>
             </div>
           </button>
+          )}
+          <p className="mt-2 px-1 text-center text-[12px] text-muted-foreground">{t('retention.activityStreakHint', 'Tasks, notes, habits and focus all count')}</p>
         </SafeComponent>
 
         {/* Week Strip Card */}
@@ -311,7 +375,7 @@ const Progress = () => {
                 </div>
                 <p className="text-[11px] sm:text-xs text-muted-foreground truncate">{t('streak.focusTime', 'Focus Time')}</p>
               </div>
-              <p className="text-lg sm:text-xl font-bold leading-tight mt-2.5 sm:mt-1.5">0h</p>
+              <p className="text-lg sm:text-xl font-bold leading-tight mt-2.5 sm:mt-1.5">{formatFocusTotal(focusTotalSec)}</p>
             </div>
 
             <div className="bg-card rounded-xl px-3 py-3 sm:px-3.5 sm:py-2.5 border shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]">
@@ -340,6 +404,25 @@ const Progress = () => {
         </SafeComponent>
 
 
+        {/* This month — what was actually finished */}
+        <SafeComponent fallback={null}>
+          <div className="bg-card rounded-2xl border px-4 py-4 shadow-[0_6px_20px_-8px_rgba(15,23,42,0.15)]" data-testid="month-summary">
+            <h3 className="text-[15px] font-semibold text-foreground">{t('retention.thisMonth', 'This month')} · {format(new Date(), 'MMMM')}</h3>
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              {[
+                { value: String(month.tasks), label: t('retention.monthTasks', 'tasks done') },
+                { value: String(month.habits), label: t('retention.monthHabits', 'habit check-ins') },
+                { value: formatFocusTotal(month.focusSec), label: t('retention.monthFocus', 'focus time') },
+              ].map(item => (
+                <div key={item.label} className="rounded-xl bg-muted/50 px-1.5 py-3">
+                  <p className="text-xl font-bold leading-none tabular-nums text-foreground">{item.value}</p>
+                  <p className="mt-1.5 text-[11px] leading-tight text-muted-foreground">{item.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </SafeComponent>
+
         {heavyReady && <Suspense fallback={null}>
           <ProgressDetails
             tasks={allTasks}
@@ -360,6 +443,7 @@ const Progress = () => {
             )}
             <Award className="h-6 w-6" style={{ color: '#D97706' }} strokeWidth={2.25} />
             <span className="text-sm font-semibold" style={{ color: '#D97706' }}>{i18n.t("auto.certificates_b3e4e", "Certificates")}</span>
+            {certificateGoal && <span className="text-[12px] leading-snug text-center" style={{ color: '#92400E' }} data-testid="certificate-goal">{t('retention.nextCertificate', 'Next certificate: {{tasks}} tasks and a {{days}}-day streak', { tasks: certificateGoal.tasks, days: certificateGoal.days })}</span>}
           </button>
         </div>
 

@@ -8,6 +8,7 @@ import { Plus, FolderIcon, ChevronRight, ChevronDown, MoreVertical, Copy, Layout
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { FloatingAddButton } from '@/components/FloatingAddButton';
+import { HomeWelcome } from '@/components/HomeWelcome';
 import { HeaderActionsPortal } from '@/components/HeaderActionsPortal';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
@@ -972,7 +973,9 @@ const Today = () => {
 
           {/* Tasks by View Mode */}
           {processedItems.length === 0 ? (
-            <div className="text-center py-20"><p className="text-muted-foreground">{t('emptyStates.noTasks')}</p></div>
+            items.length === 0
+              ? <HomeWelcome onAddTask={() => setIsInputOpen(true)} />
+              : <div className="text-center py-20"><p className="text-muted-foreground">{t('emptyStates.noTasks')}</p></div>
           ) : (
             <Suspense fallback={null}>
               {viewMode === 'kanban-status' ? (

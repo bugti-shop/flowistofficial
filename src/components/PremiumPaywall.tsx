@@ -308,7 +308,6 @@ function usePaywallLogic() {
     note_type_visibility_advanced: 'Hiding more note types is a Pro feature.',
     widget_section_tasks: 'This widget requires Pro. Individual Notes, Individual Tasks, Add Notes and Notes List are free.',
     premium_widgets: 'This widget requires Pro. Individual Notes, Individual Tasks, Add Notes and Notes List are free.',
-    focus_garden: 'Growing tree transformation is a Pro feature. The basic Focus timer remains free.',
     accent_themes: 'This accent is a Pro feature. Default Crimson and Mocha Brown are free.',
     task_history: 'Task History details are a Pro feature.',
   };
@@ -409,7 +408,6 @@ const CAPACITY_ROWS: { label: string; free: string; pro: string }[] = [
   { get label() { return i18n.t("auto.attachments_6771a", "Attachments"); }, get free() { return displayText('1/day'); }, get pro() { return displayText('200/day'); } },
   { get label() { return i18n.t("auto.calendarView_8b0ed", "Calendar View"); }, get free() { return i18n.t("auto.monthOnly_27d1f", "Month only"); }, get pro() { return i18n.t("auto.monthWeek3Day_6ed13", "Month/Week/3-Day"); } },
   { get label() { return i18n.t("auto.themes_94d51", "Themes"); }, get free() { return i18n.t("auto.defaultMochaBrown_9a91d", "Default + Mocha Brown"); }, get pro() { return i18n.t('localization.allAccents', 'All {{count}} accents', { count: ACCENT_THEMES.length }); } },
-  { get label() { return i18n.t("auto.focus_fe7f5", "Focus"); }, get free() { return i18n.t("auto.basicTimer_cfca1", "Basic timer"); }, get pro() { return i18n.t("auto.timerGrowingTree_d887e", "Timer + growing tree"); } },
   { get label() { return i18n.t("auto.taskHistory_e5685", "Task History"); }, get free() { return i18n.t("auto.blurredPreview_804e6", "Blurred preview"); }, get pro() { return i18n.t("auto.fullLifetimeHistory_0a66b", "Full lifetime history"); } },
 ];
 

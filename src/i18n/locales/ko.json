@@ -7119,5 +7119,31 @@
     "signInRequired": "AI 기능을 사용하려면 로그인하세요",
     "signInRequiredDesc": "Pro 구독자도 AI 크레딧을 계정에 동기화하려면 먼저 로그인해야 합니다.",
     "signIn": "로그인"
+  },
+  "retention": {
+    "goodMorning": "좋은 아침이에요",
+    "goodAfternoon": "좋은 오후예요",
+    "goodEvening": "좋은 저녁이에요",
+    "lightUpDay": "오늘 작은 할 일 하나를 끝내고 {{day}}을 밝혀 보세요.",
+    "addFirstTask": "첫 할 일 추가",
+    "startDayOne": "오늘 1일차를 시작하세요",
+    "addTask": "할 일 추가",
+    "activityStreak": "활동 연속 기록",
+    "activityStreakHint": "할 일, 메모, 습관, 집중이 모두 포함돼요",
+    "habitStreak": "습관 연속",
+    "habitStreakCount": "습관 {{count}}일 연속",
+    "saveDay": "오늘 작은 일 하나로 {{day}}일차를 지키세요",
+    "comeBack": "내일 다시 와서 {{day}}일차를 이어가세요",
+    "chartEmpty": "오늘 첫 할 일을 끝내면 여기에 차트가 자라요.",
+    "range7d": "7일",
+    "range30d": "30일",
+    "rangeAll": "전체",
+    "thisMonth": "이번 달",
+    "monthTasks": "완료한 할 일",
+    "monthHabits": "습관 체크",
+    "monthFocus": "집중 시간",
+    "nextCertificate": "다음 인증서: 할 일 {{tasks}}개와 {{days}}일 연속",
+    "openProgress": "활동 {{count}}일 연속. 진행 상황 열기",
+    "yourTree": "나무가 심어졌어요"
   }
 }

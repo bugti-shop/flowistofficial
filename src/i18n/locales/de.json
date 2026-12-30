@@ -7119,5 +7119,31 @@
     "signInRequired": "Melde dich an, um KI-Funktionen zu nutzen",
     "signInRequiredDesc": "Auch Pro-Abonnenten müssen sich zuerst anmelden, damit KI-Guthaben mit ihrem Konto synchronisiert wird.",
     "signIn": "Anmelden"
+  },
+  "retention": {
+    "goodMorning": "Guten Morgen",
+    "goodAfternoon": "Guten Tag",
+    "goodEvening": "Guten Abend",
+    "lightUpDay": "Erledige heute eine kleine Aufgabe und lass {{day}} leuchten.",
+    "addFirstTask": "Erste Aufgabe hinzufügen",
+    "startDayOne": "Starte heute Tag 1",
+    "addTask": "Aufgabe hinzufügen",
+    "activityStreak": "Aktivitätsserie",
+    "activityStreakHint": "Aufgaben, Notizen, Gewohnheiten und Fokus zählen",
+    "habitStreak": "Gewohnheitsserie",
+    "habitStreakCount": "Gewohnheitsserie von {{count}} Tagen",
+    "saveDay": "Erledige heute eine Kleinigkeit, um Tag {{day}} zu retten",
+    "comeBack": "Komm morgen für Tag {{day}} wieder",
+    "chartEmpty": "Erledige heute deine erste Aufgabe – dein Diagramm wächst hier.",
+    "range7d": "7T",
+    "range30d": "30T",
+    "rangeAll": "Alle",
+    "thisMonth": "Dieser Monat",
+    "monthTasks": "Aufgaben erledigt",
+    "monthHabits": "Gewohnheiten abgehakt",
+    "monthFocus": "Fokuszeit",
+    "nextCertificate": "Nächstes Zertifikat: {{tasks}} Aufgaben und eine {{days}}-Tage-Serie",
+    "openProgress": "Aktivitätsserie von {{count}} Tagen. Fortschritt öffnen",
+    "yourTree": "Dein Baum ist gepflanzt"
   }
 }

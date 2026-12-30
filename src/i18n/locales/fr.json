@@ -7119,5 +7119,31 @@
     "signInRequired": "Connectez-vous pour utiliser les fonctionnalités d’IA",
     "signInRequiredDesc": "Même les abonnés Pro doivent d’abord se connecter pour que les crédits IA soient synchronisés avec leur compte.",
     "signIn": "Se connecter"
+  },
+  "retention": {
+    "goodMorning": "Bonjour",
+    "goodAfternoon": "Bon après-midi",
+    "goodEvening": "Bonsoir",
+    "lightUpDay": "Terminez une petite tâche aujourd'hui et illuminez {{day}}.",
+    "addFirstTask": "Ajoutez votre première tâche",
+    "startDayOne": "Commencez le Jour 1 aujourd'hui",
+    "addTask": "Ajouter une tâche",
+    "activityStreak": "Série d'activité",
+    "activityStreakHint": "Tâches, notes, habitudes et focus comptent",
+    "habitStreak": "série d'habitude",
+    "habitStreakCount": "Série d'habitude de {{count}} jours",
+    "saveDay": "Faites une petite chose aujourd'hui pour sauver le Jour {{day}}",
+    "comeBack": "Revenez demain pour le Jour {{day}}",
+    "chartEmpty": "Terminez votre première tâche aujourd'hui — votre graphique grandira ici.",
+    "range7d": "7j",
+    "range30d": "30j",
+    "rangeAll": "Tout",
+    "thisMonth": "Ce mois-ci",
+    "monthTasks": "tâches terminées",
+    "monthHabits": "habitudes cochées",
+    "monthFocus": "temps de focus",
+    "nextCertificate": "Prochain certificat : {{tasks}} tâches et une série de {{days}} jours",
+    "openProgress": "Série d'activité de {{count}} jours. Ouvrir Progrès",
+    "yourTree": "Votre arbre est planté"
   }
 }

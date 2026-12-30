@@ -96,8 +96,8 @@ export const scheduleStreakRiskNotifications = async (): Promise<void> => {
     if (now < eightPm) {
       notifications.push({
         id: STREAK_RISK_8PM_ID,
-        title: `Your ${streak} day streak is at risk! 🔥`,
-        body: 'Complete one task to keep it alive. Don\'t let your progress slip!',
+        title: `Day ${streak + 1} is at risk 🔥`,
+        body: `Finish one small task to keep your ${streak} day streak alive.`,
         schedule: { at: eightPm, allowWhileIdle: true },
         channelId: CHANNEL_ID,
         smallIcon: 'flowist_notification_2028',

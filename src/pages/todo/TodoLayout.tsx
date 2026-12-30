@@ -10,6 +10,7 @@ import { TodoBottomNavigation } from '@/components/TodoBottomNavigation';
 import { DashboardGlassActions } from '@/components/DashboardGlassActions';
 
 import { SectionHeaderRow } from '@/components/SectionHeaderRow';
+import { HomeStreakBadge } from '@/components/HomeStreakBadge';
 import { triggerHaptic } from '@/utils/haptics';
 import { prefetchRoute } from '@/utils/routePrefetch';
 
@@ -42,6 +43,7 @@ export const TodoLayout = ({ children, title, searchValue, onSearchChange, inbox
           <SectionHeaderRow title={inboxDashboard && title === 'Inbox' ? t('folders.inbox', 'Inbox') : title} actions={
             <div className="flex items-center flex-shrink-0">
               <FeatureGuideButton className="hidden" />
+              {inboxDashboard && <HomeStreakBadge />}
               <DashboardGlassActions targetId="todo-header-options">
 
               <Button
