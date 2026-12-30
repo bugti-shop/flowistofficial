@@ -260,6 +260,7 @@ export const flowLevelFor = (points: number) => {
 
 export interface FlowSummary {
   points: number;
+  peakPoints: number;
   level: ReturnType<typeof flowLevelFor>;
   /** Running total at the end of each of the last seven days, oldest first. */
   trend: Array<{ date: string; points: number; change: number }>;
@@ -279,6 +280,7 @@ export const computeFlow = (ledger: FlowLedger, settings: FlowSettings, now: Dat
   if (cursor < earliest) cursor = earliest;
 
   let points = 0;
+  let peakPoints = 0;
   let streak = 0; let longest = 0;
   let weekStreak = 0; let weekLongest = 0;
   let weekDone = 0; let weekMet = false; let weekAllOff = true; let weekStart = dayKey(cursor);
@@ -325,6 +327,7 @@ export const computeFlow = (ledger: FlowLedger, settings: FlowSettings, now: Dat
 
     const before = points;
     points = Math.max(0, points + change);
+    peakPoints = Math.max(peakPoints, points);
     history.push({ date: key, points, change: points - before, done: record.done, goal });
     if (isToday) { todayRecord = { ...record, goal, off }; todayMet = met; todayPoints = points - before; }
   }
@@ -340,6 +343,7 @@ export const computeFlow = (ledger: FlowLedger, settings: FlowSettings, now: Dat
 
   return {
     points,
+    peakPoints,
     level: flowLevelFor(points),
     trend: lastSeven,
     daily: { done: todayRecord.done, goal: settings.dailyGoal, met: todayMet, off: todayRecord.off, streak, longest, todayPoints },

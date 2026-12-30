@@ -8,6 +8,10 @@ import { cn } from '@/lib/utils';
 import { useFlowPoints } from '@/hooks/useFlowPoints';
 import type { FlowLevelKey } from '@/lib/flowPoints';
 import { FlowPointsSettingsSheet } from './FlowPointsSettingsSheet';
+import { FLOW_REWARDS } from '@/lib/flowRewards';
+import { ACCENT_THEMES } from '@/utils/accentThemes';
+import { displayText } from '@/i18n/displayText';
+import { AccentThemeDialog } from '@/components/settings/AccentThemeDialog';
 
 export const FLOW_LEVEL_ICONS: Record<FlowLevelKey, LucideIcon> = {
   drop: Droplet, stream: Droplets, river: Waves, rapids: Zap,
@@ -23,7 +27,8 @@ export const FlowPointsCard = () => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const { settings, summary, firsts, ready, update } = useFlowPoints();
+  const [themesOpen, setThemesOpen] = useState(false);
+  const { settings, summary, firsts, rewardPeak, ready, update } = useFlowPoints();
   const tab = params.get('goal') === 'weekly' ? 'weekly' : 'daily';
   const setTab = (next: 'daily' | 'weekly') => setParams(previous => {
     const copy = new URLSearchParams(previous);
@@ -88,6 +93,27 @@ export const FlowPointsCard = () => {
             ? t('flow.toNext', '{{points}} points to {{level}}', { points: summary.level.toNext.toLocaleString(), level: levelName(summary.level.nextKey) })
             : t('flow.topLevel', 'You reached the highest level')}
         </p>
+
+        <div className="mt-4 border-t pt-4" data-testid="flow-rewards">
+          <h3 className="text-sm font-semibold">{t('flow.rewardsTitle', 'Your level rewards')}</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('flow.rewardsHint', 'One theme color at every level, free forever. Earned colors stay yours even if points drop. Other Pro features stay paid.')}</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {FLOW_REWARDS.map(reward => {
+              const earned = ready && rewardPeak >= reward.min;
+              const theme = ACCENT_THEMES.find(([id]) => id === reward.accent)!;
+              return <div key={reward.key} className="flex items-center gap-2 rounded-xl bg-muted/50 p-2" data-testid={`flow-reward-${reward.key}`}>
+                <span className={`accent-swatch accent-swatch-${reward.accent} h-6 w-6 shrink-0 rounded-full`} />
+                <div className="min-w-0 flex-1 text-[11px] leading-4">
+                  <p className="font-semibold">{levelName(reward.key)}</p>
+                  <p className="text-muted-foreground">{displayText(theme[1])}</p>
+                  <p className={earned ? 'text-primary' : 'text-muted-foreground'}>{earned ? t('flow.rewardEarned', 'Earned forever') : t('flow.rewardAt', '{{points}} points', { points: reward.min.toLocaleString() })}</p>
+                </div>
+                {earned && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
+              </div>;
+            })}
+          </div>
+          <button type="button" onClick={() => setThemesOpen(true)} className="mt-3 min-h-11 text-sm font-semibold text-primary">{t('flow.chooseReward', 'Choose your theme')}</button>
+        </div>
 
         {summary.points === 0 && (
           <div className="mt-4 rounded-xl bg-muted/50 px-4 py-4">
@@ -160,6 +186,7 @@ export const FlowPointsCard = () => {
         </div>
       </section>
       {settingsSheet}
+      <AccentThemeDialog open={themesOpen} onOpenChange={setThemesOpen} />
     </>
   );
 };

@@ -7020,6 +7020,12 @@
     "yourTree": "Your tree is planted"
   },
   "flow": {
+    "rewardsTitle": "Your level rewards",
+    "rewardsHint": "One theme color at every level, free forever. Earned colors stay yours even if points drop. Other Pro features stay paid.",
+    "rewardEarned": "Earned forever",
+    "rewardAt": "{{points}} points",
+    "chooseReward": "Choose your theme",
+
     "title": "Flow Points",
     "points": "points",
     "toNext": "{{points}} points to {{level}}",

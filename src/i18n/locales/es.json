@@ -7184,6 +7184,12 @@
     "yourTree": "Tu árbol está plantado"
   },
   "flow": {
+    "rewardsTitle": "Tus recompensas de nivel",
+    "rewardsHint": "Un color de tema en cada nivel, gratis para siempre. Los colores ganados siguen siendo tuyos aunque bajen los puntos. Las demás funciones Pro siguen siendo de pago.",
+    "rewardEarned": "Ganado para siempre",
+    "rewardAt": "{{points}} puntos",
+    "chooseReward": "Elige tu tema",
+
     "title": "Flow Points",
     "points": "puntos",
     "toNext": "{{points}} puntos para {{level}}",

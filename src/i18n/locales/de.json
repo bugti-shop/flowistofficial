@@ -7184,6 +7184,12 @@
     "yourTree": "Dein Baum ist gepflanzt"
   },
   "flow": {
+    "rewardsTitle": "Deine Stufenbelohnungen",
+    "rewardsHint": "Eine Themenfarbe pro Stufe, für immer kostenlos. Verdiente Farben bleiben dir auch bei sinkenden Punkten. Andere Pro-Funktionen bleiben kostenpflichtig.",
+    "rewardEarned": "Für immer verdient",
+    "rewardAt": "{{points}} Punkte",
+    "chooseReward": "Wähle dein Design",
+
     "title": "Flow Points",
     "points": "Punkte",
     "toNext": "{{points}} Punkte bis {{level}}",

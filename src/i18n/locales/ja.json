@@ -7184,6 +7184,12 @@
     "yourTree": "あなたの木が植えられました"
   },
   "flow": {
+    "rewardsTitle": "レベル報酬",
+    "rewardsHint": "各レベルでテーマカラーを1つ、永久に無料で獲得できます。ポイントが減っても獲得した色は使えます。他のPro機能は有料のままです。",
+    "rewardEarned": "永久に獲得済み",
+    "rewardAt": "{{points}}ポイント",
+    "chooseReward": "テーマを選ぶ",
+
     "title": "Flow Points",
     "points": "ポイント",
     "toNext": "{{level}}まであと{{points}}ポイント",

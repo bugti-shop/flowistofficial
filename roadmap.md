@@ -6,6 +6,8 @@
 
 # Roadmap
 
+- [x] Add eight permanent Flow-level theme rewards with a persisted highest score and historical peak recovery. Thirty focused tests pass; desktop/mobile signed-out preview verifies free reward selection, reload, all eight rewards retained at zero current points and a nonreward color opening Pro. Real cross-device account recovery and native launcher behavior remain unverified.
+
 - [x] Seven-language translations: every English text key now has es/pt/fr/de/id/ja/ko wording (about 2,290 added per language); onboarding, calendar tabs/weekdays, paywall price lines and reviews translated. Browser-checked main screens, top menus, paywall and full onboarding in ko/de/ja.
 - [ ] Open each remaining sheet and secondary dialog in the seven languages for wording still written directly in code (template sentences); default "Inbox" notebook name is stored data and stays as created.
 - [x] Initialize first installation in supported device language before rendering, preserve explicit selections and load bundles before switching. Ten detection tests pass; browser verifies fresh Korean device language, all seven Settings language switches and French Notebooks after navigation. Native device detection needs a rebuilt phone check.

@@ -7020,6 +7020,12 @@
     "yourTree": "Pohonmu sudah ditanam"
   },
   "flow": {
+    "rewardsTitle": "Hadiah levelmu",
+    "rewardsHint": "Satu warna tema di setiap level, gratis selamanya. Warna yang didapat tetap milikmu meski poin turun. Fitur Pro lainnya tetap berbayar.",
+    "rewardEarned": "Milikmu selamanya",
+    "rewardAt": "{{points}} poin",
+    "chooseReward": "Pilih temamu",
+
     "title": "Flow Points",
     "points": "poin",
     "toNext": "{{points}} poin lagi ke {{level}}",

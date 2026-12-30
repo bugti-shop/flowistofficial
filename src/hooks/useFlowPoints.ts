@@ -4,6 +4,7 @@ import { loadTodoItems } from '@/utils/todoItemsStorage';
 import { loadHabits } from '@/utils/habitStorage';
 import { loadNotesMetadataFromDB } from '@/utils/noteStorage';
 import { loadPomodoroSessions } from '@/utils/pomodoroStorage';
+import { earnedFlowAccents, FLOW_REWARD_PEAK_KEY, mergeFlowRewardPeak } from '@/lib/flowRewards';
 import {
   computeFlow, dayKey, deriveFlowLedger, detectFlowFirsts, flowLedgersEqual, mergeFlowFirsts, mergeFlowLedger, normalizeFlowSettings, sealVacation,
   DEFAULT_FLOW_SETTINGS, FLOW_RULES, type FlowFirsts, type FlowLedger, type FlowSettings, type FlowSummary,
@@ -13,9 +14,9 @@ export const FLOW_SETTINGS_KEY = 'flowPointsSettings';
 export const FLOW_LEDGER_KEY = 'flowPointsLedger';
 export const FLOW_FIRSTS_KEY = 'flowPointsFirsts';
 
-interface FlowState { settings: FlowSettings; summary: FlowSummary; firsts: FlowFirsts; ready: boolean }
+interface FlowState { settings: FlowSettings; summary: FlowSummary; firsts: FlowFirsts; rewardPeak: number; ready: boolean }
 
-let state: FlowState = { settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), firsts: {}, ready: false };
+let state: FlowState = { settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), firsts: {}, rewardPeak: 0, ready: false };
 const listeners = new Set<(next: FlowState) => void>();
 let running: Promise<void> | null = null;
 let queued = false;
@@ -39,13 +40,14 @@ const celebrate = (summary: FlowSummary, settings: FlowSettings, today: string, 
 const run = async () => {
   const now = new Date();
   const today = dayKey(now);
-  const [rawSettings, stored, storedFirsts, tasks, habits, notes] = await Promise.all([
+  const [rawSettings, stored, storedFirsts, tasks, habits, notes, storedPeak] = await Promise.all([
     getSetting<unknown>(FLOW_SETTINGS_KEY, null),
     getSetting<FlowLedger | null>(FLOW_LEDGER_KEY, null),
     getSetting<FlowFirsts | null>(FLOW_FIRSTS_KEY, null),
     loadTodoItems(),
     loadHabits().catch(() => []),
     loadNotesMetadataFromDB().catch(() => []),
+    getSetting<unknown>(FLOW_REWARD_PEAK_KEY, null),
   ]);
   const settings = normalizeFlowSettings(rawSettings);
   const activity = { habits, notes, focus: loadPomodoroSessions() };
@@ -54,8 +56,10 @@ const run = async () => {
   const merged = mergeFlowLedger(stored, deriveFlowLedger(tasks, settings, now, { ...activity, firsts }), today);
   if (!stored || !flowLedgersEqual(stored, merged)) await setSetting(FLOW_LEDGER_KEY, merged);
   const summary = computeFlow(merged, settings, now);
+  const rewardPeak = mergeFlowRewardPeak(storedPeak, summary.peakPoints);
+  if (storedPeak !== rewardPeak) await setSetting(FLOW_REWARD_PEAK_KEY, rewardPeak);
   celebrate(summary, settings, today, Object.keys(firsts).length);
-  publish({ settings, summary, firsts, ready: true });
+  publish({ settings, summary, firsts, rewardPeak, ready: true });
 };
 
 /** Recomputes Flow Points from the stored tasks; calls made while one is running collapse into a single follow-up. */
@@ -98,5 +102,5 @@ export const useFlowPoints = () => {
     return () => { listeners.delete(setCurrent); };
   }, []);
   const update = useCallback((patch: Partial<FlowSettings>) => saveFlowSettings(patch), []);
-  return { ...current, update };
+  return { ...current, rewardAccents: earnedFlowAccents(current.rewardPeak), update };
 };
