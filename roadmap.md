@@ -1,3 +1,9 @@
+## Current request: Android Apple sign-in and iOS subscriptions
+- [x] Hide Apple sign-in on Android onboarding/Profile and guard onboarding Apple actions.
+- [x] Hide Lifetime purchase on iOS, keep Monthly/Yearly and existing permanent Pro access.
+- [x] Read App Store trial duration and show it only for confirmed eligible buyers; fix bundled Apple plugin loading/retry. Fifteen focused tests pass; Android/iPhone browser visibility checked.
+- [ ] Verify real Apple sign-in and eligible/ineligible 7-day trial checkout on rebuilt iPhones; physical iOS device/store identity unavailable here.
+
 ## Current request: secure sharing and new first launch
 - [x] Restrict shared-note listing; anonymous listing denied, exact-link lookup checked, blocking security finding resolved on rescan.
 - [x] Uploaded welcome → interactive focus → meadow → app; new/offline users proceed, existing accounts bypass; no first-launch paywall. Browser flow/reload and account-rule tests pass.
@@ -8,7 +14,7 @@
 
 - [x] Owner batch (30 Dec): Skip for now on onboarding steps, red Google button, paywall replaces "You're all set", Virtual Journey deleted, Focus clock-ticking button deleted, levels renamed Starter→Flowist, one self-chosen theme color per level, Progress wording in all 20 languages.
 - [x] Store 7-day free trial (owner's choice): paywall shows trial wording and "Start free trial" only when the store reports a trial; onboarding paywall preselects that plan.
-- [ ] Owner: create the 7-day free trial offers in Play Console and App Store Connect, then verify the trial purchase on rebuilt phones (stores unavailable here).
+- [ ] Verify the owner-configured 7-day trial offers on rebuilt phones (native stores unavailable here); explicit Android offer-ID wiring from the prior request remains pending.
 
 - [x] Add eight permanent Flow-level theme rewards with a persisted highest score and historical peak recovery. Thirty focused tests pass; desktop/mobile signed-out preview verifies free reward selection, reload, all eight rewards retained at zero current points and a nonreward color opening Pro. Real cross-device account recovery and native launcher behavior remain unverified.
 

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import onboarding from './onboarding.html?raw';
 import { launchText as displayText } from './translations';
 import { buildLaunchDocument } from './launchDocument';
+import { showAppleSignIn } from '@/lib/platformOffers';
 import OnboardingTaskSheet from './OnboardingTaskSheet';
 import { trackOnboarding } from '@/lib/onboardingTracking';
 import type { TodoItem } from '@/types/note';
@@ -44,6 +45,7 @@ export default function FirstLaunchScreens({ step, signedIn, startAuth, continue
     const receive = async (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow || event.data?.type !== 'flowist-first-launch') return;
       const action = event.data.action;
+      if (action === 'apple' && !showAppleSignIn()) return;
       if (action === 'track') {
         const detail = event.data.detail || {};
         if (detail.event === 'screen') {

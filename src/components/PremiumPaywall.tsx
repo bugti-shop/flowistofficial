@@ -29,6 +29,7 @@ import { triggerTripleHeavyHaptic } from '@/utils/haptics';
 import { supabase } from '@/lib/supabase';
 import { getLocalLifetimeMax } from '@/utils/lifetimeCountersCloud';
 import { storeTrialDays } from '@/lib/storeTrial';
+import { showLifetimeOffer, hasEligibleIntroTrial } from '@/lib/platformOffers';
 import { loadTasksFromDB, updateTaskInDB } from '@/utils/taskStorage';
 import { formatDistanceToNow, isToday, isTomorrow } from 'date-fns';
 import { format } from '@/i18n/dateFormat';
@@ -57,6 +58,7 @@ function usePaywallLogic() {
   const [storeTrials, setStoreTrials] = useState<Partial<Record<ProductType, number>>>({});
   const [trialUsed, setTrialUsed] = useState<Partial<Record<ProductType, boolean>>>({});
   const isNative = Capacitor.isNativePlatform();
+  const lifetimeVisible = showLifetimeOffer();
 
   // Offerings may not contain every product. Fetch the same store products that
   // the purchase fallback uses; never show a USD estimate as an iOS price.
@@ -68,8 +70,9 @@ function usePaywallLogic() {
   useEffect(() => {
     if (!isNative || !showPaywall) return;
     let mounted = true;
+    if (Capacitor.getPlatform() === 'ios') setTrialUsed({ monthly: true, yearly: true });
     if (priceAttempt > 0 || !offerings) void getOfferings();
-    Purchases.getProducts({ productIdentifiers: Object.values(BILLING_CONFIG).map(p => p.productId) })
+    Purchases.getProducts({ productIdentifiers: (Object.keys(BILLING_CONFIG) as ProductType[]).filter(type => type !== 'lifetime' || lifetimeVisible).map(type => BILLING_CONFIG[type].productId) })
       .then(({ products }) => {
         if (!mounted) return;
         const prices: Partial<Record<ProductType, string>> = {};
@@ -85,11 +88,11 @@ function usePaywallLogic() {
         setStoreTrials(prev => ({ ...prev, ...trials }));
         // The App Store lists an introductory offer even for people who already used it.
         if (Capacitor.getPlatform() === 'ios' && Object.keys(ids).length) {
-          (Purchases as any).checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: Object.values(ids) })
+          Purchases.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: Object.values(ids) })
             .then((result: Record<string, { status?: number }>) => {
               if (!mounted) return;
               const used: Partial<Record<ProductType, boolean>> = {};
-              (Object.keys(ids) as ProductType[]).forEach(type => { used[type] = result?.[ids[type]!]?.status === 1; });
+              (Object.keys(ids) as ProductType[]).forEach(type => { used[type] = !hasEligibleIntroTrial(result?.[ids[type]!]?.status); });
               setTrialUsed(used);
             }).catch(() => {});
         }
@@ -131,20 +134,20 @@ function usePaywallLogic() {
       return storePrices[type] || null;
     };
     const findTrial = (type: ProductType): number => {
-      if (type === 'lifetime' || trialUsed[type]) return 0;
+      if (type === 'lifetime' || (Capacitor.getPlatform() === 'ios' ? trialUsed[type] !== false : trialUsed[type])) return 0;
       const expectedId = BILLING_CONFIG[type].productId.split(':')[0];
       const pkg = allPackages.find(p => p.packageType === typeMap[type] && p.product?.identifier?.startsWith(expectedId))
         || allPackages.find(p => p.product?.identifier?.startsWith(expectedId));
       return storeTrialDays(pkg?.product) || storeTrials[type] || 0;
     };
 
-    return FALLBACK_PLANS.map(plan => ({
+    return FALLBACK_PLANS.filter(plan => plan.id !== 'lifetime' || lifetimeVisible).map(plan => ({
       ...plan,
       price: isNative ? findPrice(plan.id) : plan.price,
       trialDays: isNative ? findTrial(plan.id) : 0,
       period: { monthly: 'month', yearly: 'year', lifetime: 'one-time' }[plan.id],
     }));
-  }, [offerings, storePrices, storeTrials, trialUsed, isNative]);
+  }, [offerings, storePrices, storeTrials, trialUsed, isNative, lifetimeVisible]);
 
   // The paywall that ends onboarding opens on a plan with a free trial when the store offers one.
   const trialPlan = PLANS.find(plan => plan.id === 'yearly' && plan.trialDays > 0) || PLANS.find(plan => plan.trialDays > 0);
@@ -153,7 +156,7 @@ function usePaywallLogic() {
     if (showPaywall && paywallFeature === 'onboarding_complete' && trialPlanId) setSelectedPlan(trialPlanId);
   }, [showPaywall, paywallFeature, trialPlanId]);
 
-  const currentPlan = PLANS.find(p => p.id === selectedPlan)!;
+  const currentPlan = PLANS.find(p => p.id === selectedPlan) || PLANS[0];
   const pricesMissing = isNative && PLANS.some(p => !p.price);
   const priceRetriesExhausted = pricesMissing && priceAttempt >= 6;
   useEffect(() => {
@@ -198,6 +201,7 @@ function usePaywallLogic() {
     _extras?: { quantity?: number },
   ) => {
     const planType = (planOverride ?? selectedPlan) as ProductType;
+    if (planType === 'lifetime' && !lifetimeVisible) return;
     setIsPurchasing(true);
     setAdminError('');
     try {
@@ -687,7 +691,7 @@ function PaywallScreen({ logic }: { logic: ReturnType<typeof usePaywallLogic> })
           <h2 className="text-[17px] font-bold mb-2 mt-6" style={{ color: PRO_BLUE, fontFamily: "'Nunito', sans-serif" }}>
             {i18n.t("auto.selectYourPlan_0b1dc", "Select Your Plan")}
           </h2>
-          <div className="grid grid-cols-3 gap-2.5 pt-3">
+          <div className={`grid ${PLANS.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2.5 pt-3`}>
             {PLANS.map((plan) => {
               const active = selectedPlan === plan.id;
               return (

@@ -35,20 +35,12 @@ type CapgoModule = { SocialLogin: CapgoSocialLogin; default?: { SocialLogin: Cap
 
 let capgoInitialized = false;
 const loadCapgo = async (): Promise<CapgoSocialLogin> => {
-  const mod = await import(
-    /* @vite-ignore */ ('@capgo/' + 'capacitor-social-login') as string
-  ) as CapgoModule;
+  const mod = await import('@capgo/capacitor-social-login') as unknown as CapgoModule;
   const SocialLogin = mod.SocialLogin ?? mod.default?.SocialLogin;
   if (!SocialLogin) throw new Error('@capgo/capacitor-social-login is not available');
   if (!capgoInitialized) {
-    try {
-      // On iOS native sheet handles everything — no clientId needed.
-      // Android would need a Services ID + redirectUrl; we only run Apple on iOS today.
-      await SocialLogin.initialize({ apple: {} });
-    } catch (initErr) {
-      // initialize is idempotent — ignore "already initialized" style errors.
-      console.warn('[AppleAuth] SocialLogin.initialize warning:', initErr);
-    }
+    // Mark ready only after successful initialization, so a failure can be retried.
+    await SocialLogin.initialize({ apple: {} });
     capgoInitialized = true;
   }
   return SocialLogin;

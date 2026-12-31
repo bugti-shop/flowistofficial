@@ -22,6 +22,7 @@ import { CountryFlagPickerSheet } from '@/components/CountryFlagPickerSheet';
 import { ChangeEmailSheet } from '@/components/ChangeEmailSheet';
 
 import { Capacitor } from '@capacitor/core';
+import { showAppleSignIn } from '@/lib/platformOffers';
 
 
 
@@ -131,7 +132,7 @@ export default function Profile() {
   const [lastSyncTime, setLastSyncTime] = useState<number>(0);
   // Apple Sign-In is iOS-only — Android has no native flow and the web OAuth
   // round-trip 404s back into the app, so we hide the button on Android.
-  const isAndroid = Capacitor.getPlatform() === 'android';
+  const isAndroid = !showAppleSignIn();
 
   useEffect(() => {
     getSetting<number>('flowist_last_drive_sync', 0).then(setLastSyncTime);
