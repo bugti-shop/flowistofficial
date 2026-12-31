@@ -11,13 +11,24 @@ const settings = DEFAULT_FLOW_SETTINGS;
 describe('Flow Points levels', () => {
   it('uses the eight owner-named levels from Starter to Flowist', () => {
     expect(FLOW_LEVELS.map(level => [level.key, level.min])).toEqual([
-      ['starter', 0], ['planner', 500], ['builder', 2500], ['achiever', 5000],
-      ['pro', 7500], ['master', 10000], ['grandmaster', 20000], ['flowist', 50000],
+      ['starter', 0], ['planner', 150], ['builder', 500], ['achiever', 1500],
+      ['pro', 3500], ['master', 7500], ['grandmaster', 15000], ['flowist', 50000],
     ]);
-    expect(flowLevelFor(499).key).toBe('starter');
-    expect(flowLevelFor(500).key).toBe('planner');
-    expect(flowLevelFor(120).toNext).toBe(380);
+    expect(flowLevelFor(120).toNext).toBe(30);
     expect(flowLevelFor(50000)).toMatchObject({ key: 'flowist', nextKey: null, toNext: 0 });
+  });
+  it.each([
+    ['starter', 0, 'planner', 150],
+    ['planner', 150, 'builder', 500],
+    ['builder', 500, 'achiever', 1500],
+    ['achiever', 1500, 'pro', 3500],
+    ['pro', 3500, 'master', 7500],
+    ['master', 7500, 'grandmaster', 15000],
+    ['grandmaster', 15000, 'flowist', 50000],
+  ])('%s progresses to %s at the exact threshold', (key, min, nextKey, nextMin) => {
+    expect(flowLevelFor(min as number)).toMatchObject({ key, nextKey, toNext: (nextMin as number) - (min as number), progress: 0 });
+    expect(flowLevelFor((nextMin as number) - 1)).toMatchObject({ key, nextKey, toNext: 1 });
+    expect(flowLevelFor(nextMin as number).key).toBe(nextKey);
   });
 });
 
