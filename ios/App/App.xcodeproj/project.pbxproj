@@ -153,6 +153,25 @@
 			knownRegions = (
 				en,
 				Base,
+				es,
+				fr,
+				de,
+				pt,
+				ar,
+				he,
+				ko,
+				it,
+				zh,
+				hi,
+				ur,
+				tr,
+				ja,
+				bn,
+				ru,
+				id,
+				mr,
+				te,
+				ta,
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			productRefGroup = 504EC3051FED79650016851F /* Products */;
