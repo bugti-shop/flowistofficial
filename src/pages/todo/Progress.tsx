@@ -2,10 +2,11 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TodoLayout } from './TodoLayout';
 import { SafeComponent } from '@/components/ErrorBoundary';
+import { ProgressMomentsCards } from '@/components/flow/ProgressMomentsCards';
 import { FlowPointsCard } from '@/components/flow/FlowPointsCard';
 import { useFirstVisitTour } from '@/features/tours/useFeatureTour';
 
-/** Progress holds one thing only: Flow Points. */
+/** Flow Points and quiet personal evidence of progress. */
 const Progress = () => {
   const { t } = useTranslation();
   useFirstVisitTour('/todo/progress');
@@ -21,6 +22,7 @@ const Progress = () => {
     <TodoLayout title={t('nav.progress', 'Progress')}>
       <div className="container mx-auto px-1.5 sm:px-3 py-6 sm:py-8 space-y-5 sm:space-y-7 max-w-4xl">
         <SafeComponent fallback={null}><FlowPointsCard /></SafeComponent>
+        <SafeComponent fallback={null}><ProgressMomentsCards /></SafeComponent>
       </div>
     </TodoLayout>
   );

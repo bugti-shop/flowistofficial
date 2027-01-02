@@ -1,3 +1,7 @@
+## Current request: four personal Progress cards
+- [ ] Add memories from a year or six months ago, Wins Jar, monthly consistency and a never-shrinking pine garden using existing account-backed activity.
+- [ ] Localize the new wording in all 20 app languages and check tests and desktop/mobile preview.
+
 ## Current request: Android Apple sign-in and iOS subscriptions
 - [x] Hide Apple sign-in on Android onboarding/Profile and guard onboarding Apple actions.
 - [x] Hide Lifetime purchase on iOS, keep Monthly/Yearly and existing permanent Pro access.

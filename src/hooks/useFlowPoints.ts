@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { computeMoments, type ProgressMoments } from '@/lib/progressMoments';
 import { getSetting, setSetting } from '@/utils/settingsStorage';
 import { loadTodoItems } from '@/utils/todoItemsStorage';
 import { loadHabits } from '@/utils/habitStorage';
@@ -15,9 +16,9 @@ export const FLOW_SETTINGS_KEY = 'flowPointsSettings';
 export const FLOW_LEDGER_KEY = 'flowPointsLedger';
 export const FLOW_FIRSTS_KEY = 'flowPointsFirsts';
 
-interface FlowState { settings: FlowSettings; summary: FlowSummary; firsts: FlowFirsts; rewardPeak: number; rewardPicks: AccentThemeId[]; ready: boolean }
+interface FlowState { moments: ProgressMoments; settings: FlowSettings; summary: FlowSummary; firsts: FlowFirsts; rewardPeak: number; rewardPicks: AccentThemeId[]; ready: boolean }
 
-let state: FlowState = { settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), firsts: {}, rewardPeak: 0, rewardPicks: [], ready: false };
+let state: FlowState = { moments: computeMoments({}, DEFAULT_FLOW_SETTINGS, [], [], new Date()), settings: DEFAULT_FLOW_SETTINGS, summary: computeFlow({}, DEFAULT_FLOW_SETTINGS, new Date()), firsts: {}, rewardPeak: 0, rewardPicks: [], ready: false };
 const listeners = new Set<(next: FlowState) => void>();
 let running: Promise<void> | null = null;
 let queued = false;
@@ -61,7 +62,7 @@ const run = async () => {
   const rewardPeak = mergeFlowRewardPeak(storedPeak, summary.peakPoints);
   if (storedPeak !== rewardPeak) await setSetting(FLOW_REWARD_PEAK_KEY, rewardPeak);
   celebrate(summary, settings, today, Object.keys(firsts).length);
-  publish({ settings, summary, firsts, rewardPeak, rewardPicks: normalizeFlowPicks(storedPicks), ready: true });
+  publish({ moments: computeMoments(merged, settings, tasks, notes, now), settings, summary, firsts, rewardPeak, rewardPicks: normalizeFlowPicks(storedPicks), ready: true });
 };
 
 /** Recomputes Flow Points from the stored tasks; calls made while one is running collapse into a single follow-up. */
